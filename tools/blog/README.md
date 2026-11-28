@@ -1,0 +1,103 @@
+# 부동산 블로그 운영 안내
+
+전국부동산계산기를 꾸준히 알리기 위한 네이버 블로그 계획입니다(2026-11-28 시작).
+`tools/`는 사이트 배포에서 빠지므로 이 문서는 사이트에 올라가지 않습니다.
+
+## 왜 블로그인가
+
+- 2026-11 서치콘솔: 검색 대상 185쪽 중 구글 색인 80쪽, 안내 글은 101편 중 18편.
+  색인 안 된 87쪽 중 76쪽이 「발견됨 - 현재 색인이 생성되지 않음」(구글이 아직 가져가지 않음)이었다.
+  새 사이트라 우선순위가 밀린 것이고, 바깥에서 들어오는 링크가 가장 큰 해결책이다
+- 2026-11 네이버 애널리틱스: 검색 유입의 99%가 네이버. 블로그도 네이버에서 시작한다
+
+## 블로그 기본 설정
+
+- **플랫폼**: 네이버 블로그. 구글 쪽 링크가 더 필요해지면 티스토리를 나중에 더한다
+- **블로그 이름 후보**: 「숫자로 보는 부동산」, 「계산해 보는 부동산」, 「전국부동산계산기 블로그」
+- **소개글**(프로필):
+  > 전세·월세, 대출, 집 살 때와 팔 때의 세금을 계산기로 뽑은 숫자로 정리합니다.
+  > 전국부동산계산기(https://전국부동산계산기.com)를 만들고 있습니다.
+  > 모든 숫자는 참고용이며 특정 상품·지역을 권하지 않습니다.
+- **카테고리**: 아래 「시리즈」의 10개 묶음 그대로
+- **맨 위 고정 글**: 사이트 소개 한 편(계산기 38개, 회원가입 없음, 입력값을 보내지 않음, 홈 링크)
+- 운영자 개인 이름·연락처는 블로그에도 적지 않는다(사이트 문의 메일만)
+
+## 글 쓰는 원칙
+
+1. **사이트 글을 복사하지 않는다.** 네이버는 같은 글이 여러 곳에 있으면 「유사 문서」로 보고 한쪽만 노출한다.
+   블로그 글은 새로 쓰고, 핵심 숫자 1~2개와 계산 방법 한 줄만 옮긴 뒤 자세한 표는 사이트 글로 넘긴다
+2. **숫자는 사이트 글·계산기와 똑같이.** 조건을 바꾸고 싶으면 계산기로 새로 뽑는다. 글과 계산기가 다른 숫자를 말하면 신뢰가 깨진다
+3. **링크는 2~3개**: 관련 안내 글 1편 + 계산기 1개(+ 이어지는 블로그 글). 많으면 광고 글로 보인다
+4. **단정하지 않는다.** 「이득」 「무조건」 「꼭 하세요」 대신 「경계는 연 4%」처럼 숫자로. 「참고용 계산」 한 줄을 끝에 둔다
+5. **사진**: 계산기의 「이미지 저장」 결과, 또는 그 글의 공유 카드(`https://전국부동산계산기.com/og/<글 파일 이름>.jpg`)를 대표 이미지로 쓴다. 직접 만든 이미지라 유사 문서 걱정이 없다
+6. **속도**: 주 2~3편. 한꺼번에 몰아 올리지 않는다
+7. **글 초안을 이 공개 저장소에 올리지 않는다.** 깃허브에 같은 글이 먼저 있으면 블로그가 복사본으로 보일 수 있다. 초안은 작업 세션에서 받아 바로 블로그에 올린다
+
+## 한 편의 틀 (1,000~1,500자)
+
+1. 상황 2~3줄 (누가 어떤 고민을 하는지)
+2. 계산 방법 2~3줄
+3. 핵심 숫자 + 이미지 1장
+4. 내 경우에 넣어 보려면 → 계산기 링크, 자세한 표 → 안내 글 링크
+5. 다음 편 예고 1줄, 기준일·참고용 1줄
+6. 해시태그 5~8개
+
+링크는 한글 주소를 쓰고, 블로그 편집기에서 깨지면 퓨니코드 주소(`https://xn--989anm2s84p8on6teba611m.com/...`)로 바꾼다. 올리기 전 미리보기에서 눌러 본다.
+
+## 시리즈 (40편)
+
+부동산 블로그라 월급·퇴직·저축 글은 넣지 않았다(월세 세액공제만 전세·월세 묶음에). 괄호는 함께 링크할 수 있는 글.
+
+| 묶음 | 편 | 연결할 안내 글 |
+|---|---|---|
+| A. 보유세 | 1 종부세 고지서 공시가격별 금액 | `guide-jongbuse-threshold` |
+| | 2 종부세 나눠 내기·납부유예 | `guide-jongbuse-payment` |
+| | 3 재산세 공시가격별 금액 | `guide-property-tax-table` |
+| | 4 6월 1일, 잔금일에 따라 누가 내나 | `guide-property-tax` |
+| B. 전세·월세 실부담 | 1 전세 vs 월세, 매달 실제로 나가는 돈 | `guide-jeonse-vs-monthly` |
+| | 2 보증금 올리고 월세 깎기 | `guide-deposit-vs-rent` |
+| | 3 전세대출 끼고 전세 vs 월세 | `guide-jeonse-loan-vs-rent` (`guide-jeonse-loan-interest`) |
+| | 4 월세 세액공제, 누가 얼마 받나 | `guide-rent-tax-credit-who` |
+| | 5 놓친 월세 공제 5년 안에 돌려받기 | `guide-rent-credit-refund` |
+| C. 전세 안전 | 1 계약 전 등기부에서 볼 세 가지 | `guide-jeonse-registry` |
+| | 2 전세가율 몇 %부터 위험한가 | `guide-jeonse-ratio` |
+| | 3 전세보증보험 가입이 안 되는 집 | `guide-jeonse-insurance-fail` |
+| | 4 이사 후 14일, 전입신고와 확정일자 | `guide-moving-14days` |
+| | 5 만기에 보증금을 못 받을 때 | `guide-deposit-return` |
+| D. 갱신·전환 | 1 기준금리 인상, 전환율 상한 5.25% | `guide-conversion` (`guide-base-rate-change`) |
+| | 2 갱신 때 월세로 올리자고 하면 | `guide-renewal-rent-increase` |
+| | 3 갱신 거절, 실거주는 누가 들어와야 하나 | `guide-renewal-refusal` (`guide-renewal-family`) |
+| | 4 전월세 신고, 누가 언제까지 | `guide-rent-report` |
+| E. 대출 | 1 기준금리 0.25%p, 내 대출 이자 | `guide-base-rate-change` |
+| | 2 2억·3억·5억 대출 이자 | `guide-loan-interest-by-amount` (`guide-loan-100m-interest`) |
+| | 3 연봉별 주택담보대출 한도 | `guide-mortgage-limit` (`guide-credit-loan-mortgage-limit`) |
+| | 4 DSR과 LTV | `guide-dsr-ltv` |
+| | 5 대출 갈아타기, 수수료를 넘는 금리 차 | `guide-refinance` (`guide-prepayment`) |
+| F. 집 살 때 | 1 집값 말고 드는 돈 | `guide-buying-costs` |
+| | 2 취득세, 주택 수에 따라 | `guide-acquisition-tax` (`guide-acquisition-6-9`) |
+| | 3 생애최초 취득세 감면 | `guide-first-home-acquisition` |
+| | 4 두 번째 집 취득세 | `guide-second-home-acquisition` |
+| | 5 오피스텔은 주택인가 | `guide-officetel` |
+| G. 집 팔 때 | 1 1세대 1주택 비과세 2년 | `guide-cgt-exemption` |
+| | 2 일시적 2주택 3년 | `guide-temporary-two-homes` |
+| | 3 12억 넘는 집, 거주 기간이 가른다 | `guide-cgt-high-price` (`guide-long-term-deduction`) |
+| | 4 2주택 양도세 중과 | `guide-cgt-heavy` |
+| H. 상속·증여 | 1 자녀 증여, 세금 없이 줄 수 있는 돈 | `guide-gift-tax-free` (`guide-family-loan`) |
+| | 2 상속세 얼마부터 | `guide-inheritance-threshold` (`guide-inheritance-spouse`) |
+| | 3 증여와 상속, 세금 차이 | `guide-gift-vs-inheritance` |
+| I. 청약 | 1 청약 가점 예시 | `guide-subscription-points-examples` (`guide-subscription-points`) |
+| | 2 청약 1순위 조건 | `guide-subscription-first-rank` (`guide-subscription-deduction`) |
+| J. 집값 흐름 | 1 서울 25개 구 아파트값 | `guide-seoul-apartment-gu` |
+| | 2 경기도 시·군별 아파트값 | `guide-gyeonggi-apartment` |
+| | 3 물가를 빼면 집값은 올랐나 | `guide-real-price-multiple` |
+
+**올리는 순서**(시즌 우선): A1·A2(종부세 12월 15일 마감) → D1·E1(금리 인상) → B4·B5(연말정산) → A3·A4 →
+B1~B3 → F → G → C → D2~D4 → E2~E5 → H → I → J. 주 3편이면 석 달 남짓.
+
+- 1월에 요율·최저임금이 바뀌면 사이트 글을 먼저 고치고, 이미 올린 블로그 글은 숫자가 달라진 편만 「○년 ○월 기준」을 덧붙이거나 고친다
+- 새 안내 글을 쓰면 이 표에 한 줄 더한다
+
+## 효과 보기
+
+- 네이버 애널리틱스 「유입분석 → 유입상세URL」에서 `blog.naver.com`으로 들어온 방문을 본다
+- 서치콘솔 「색인 생성 → 페이지」에서 색인 수가 늘어나는지 2주마다 본다. 안내 글 50편 이상 색인되면 애드센스 재신청을 검토한다
