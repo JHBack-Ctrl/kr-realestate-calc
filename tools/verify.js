@@ -160,6 +160,11 @@ function near(label, got, want, tol) {
   expect('줄 많은 숫자 표는 360px에서도 표 그대로', await page.$$eval('.tbl.stack', e => e.length), 0);
   await page.setViewportSize({ width: 390, height: 844 });
   console.log(`  구조 검사 끝 (390px·320px·360px·412px) — 검색 대상 ${SITEMAP.size}쪽, 검색 제외 ${PAGES.length - SITEMAP.size}쪽`);
+  // rss.xml(네이버 RSS 제출용)은 빌드가 사이트맵과 같은 쪽으로 만든다. 어긋나면 빌드를 다시 돌리지 않은 것
+  const rssItems = fs.readFileSync(path.join(ROOT, 'rss.xml'), 'utf8').match(/<item>[\s\S]*?<\/item>/g) || [];
+  const rssLinks = new Set(rssItems.map(i => ((i.match(/<link>([^<]+)<\/link>/) || [])[1] || '').replace(/^https?:\/\/[^/]+\//, '') || 'index.html'));
+  expect('rss.xml 쪽 = 사이트맵 쪽', rssItems.length === SITEMAP.size && [...SITEMAP].every(f => rssLinks.has(f)), true);
+  expect('rss.xml 항목마다 제목·설명·날짜', rssItems.every(i => /<title>[^<]+<\/title>/.test(i) && /<description>[^<]+<\/description>/.test(i) && /<pubDate>[^<]+<\/pubDate>/.test(i)), true);
 
   // ------------------------------------------------------------ 계산기 값
   console.log('--- 계산기 ---');

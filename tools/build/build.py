@@ -178,8 +178,10 @@ self.addEventListener('fetch', function (e) {
 write("sw.js", sw)
 
 # sitemap
+SITEMAP_FILES = []   # 사이트맵에 넣은 쪽. rss.xml도 이 쪽만 싣는다
 def url(f, freq, pri):
     if is_noindex(f): return ""   # 검색 제외 쪽은 사이트맵에도 넣지 않는다 (site_core.is_noindex)
+    SITEMAP_FILES.append(f)
     return f"  <url>\n    <loc>{BASE + ('' if f == 'index.html' else f)}</loc>\n    <lastmod>{PAGE_DATES[f]['modified']}</lastmod>\n    <changefreq>{freq}</changefreq>\n    <priority>{pri}</priority>\n  </url>\n"
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 sm += url("index.html", "weekly", "1.0")
@@ -194,5 +196,39 @@ for f in TERM_HTML: sm += url(f, "monthly", "0.6")
 for d in DOCS: sm += url(d[0], "yearly", "0.3")
 sm += "</urlset>\n"
 write("sitemap.xml", sm)
+
+# rss.xml — 네이버 서치어드바이저 「요청 → RSS 제출」용 (2026-11-30)
+# 네이버 색인이 11/03 뒤로 약 120쪽에서 멈춰 그 뒤에 올린 글이 수집되지 않아 넣었다. 네이버는 RSS로 새 글을 빨리 가져간다.
+# 사이트맵과 같은 쪽을 수정일 최신순으로 싣는다. 날짜는 사이트맵 lastmod와 같은 PAGE_DATES의 수정일이고,
+# lastBuildDate도 그중 가장 늦은 날이라 빌드를 다시 돌려도 결과가 같다(멱등). 빌드한 시각을 넣으면 멱등이 깨진다.
+import html as _html
+from datetime import date as _date
+from xml.sax.saxutils import escape as _esc
+def rfc822(d):
+    y, m, dd = map(int, d.split("-"))
+    wd = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][_date(y, m, dd).weekday()]
+    mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]
+    return f"{wd}, {dd:02d} {mon} {y} 00:00:00 +0900"
+def head_text(f, src, pat):
+    m = re.search(pat, src, re.S)
+    assert m, f + ": rss.xml에 넣을 제목·설명이 없습니다"
+    return _esc(_html.unescape(m.group(1).strip()))
+rss_files = sorted(sorted(SITEMAP_FILES), key=lambda f: (PAGE_DATES[f]["modified"], PAGE_DATES[f]["published"]), reverse=True)
+rss = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
+       '  <title>전국부동산계산기</title>\n'
+       f'  <link>{BASE}</link>\n'
+       '  <description>월세 실부담부터 양도세, 연봉 실수령액까지 계산기와 안내 글</description>\n'
+       '  <language>ko</language>\n'
+       f'  <lastBuildDate>{rfc822(PAGE_DATES[rss_files[0]]["modified"])}</lastBuildDate>\n'
+       f'  <atom:link href="{BASE}rss.xml" rel="self" type="application/rss+xml"/>\n')
+for f in rss_files:
+    src = read(f); link = BASE + ('' if f == 'index.html' else f)
+    title = head_text(f, src, r'<title>(.*?)</title>')
+    desc = head_text(f, src, r'<meta name="description" content="(.*?)">')
+    pub = rfc822(PAGE_DATES[f]["modified"])
+    rss += (f'  <item>\n    <title>{title}</title>\n    <link>{link}</link>\n    <guid isPermaLink="true">{link}</guid>\n'
+            f'    <description>{desc}</description>\n    <pubDate>{pub}</pubDate>\n  </item>\n')
+rss += "</channel>\n</rss>\n"
+write("rss.xml", rss)
 save_page_dates()
 print("완료")
