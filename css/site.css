@@ -870,6 +870,7 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 .calc-about { margin: 24px 0 0; padding: 18px 2px 0; border-top: 1px solid var(--line); }
 .calc-about h2 { font-size: 15px; margin: 0 0 6px; }
 .calc-about p { margin: 0; color: var(--ink-2); max-width: 70ch; }
+.calc-about p + p { margin-top: 8px; }
 .calc-about + .card { margin-top: 20px; }
 /* 입력하는 즉시 계산되므로 폰에서는 계산 버튼이 결과로 내려가는 버튼(site_core.calc_button) */
 .btn .when-narrow { display: none; }

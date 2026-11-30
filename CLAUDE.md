@@ -293,7 +293,7 @@ https://전국부동산계산기.com/guide-prepayment.html
     땅값 계산기는 지역 평균 땅값(원/㎡) 공식 자료가 없고 임야·논밭·대지가 섞여 의미도 약해 자동으로 넣지 않는다
   - 자료를 새로 받으면 안내 글을 다시 뽑을 것(숫자는 전부 verify에 있어 실패한 곳이 고칠 곳):
     아파트 — `guide-apartment-multiple.html`(시·도 표), `guide-seoul-apartment-gu.html`(서울 25개 구 표·평균가), `guide-gyeonggi-apartment.html`(경기 시·구 표·평균가), `guide-inheritance-threshold.html`(서울 평균 아파트 예시)
-    땅값 — `guide-land-price-lookup.html`(전국 지가지수), `guide-land-index-sido.html`(시·도 표, 1987·1990년부터)
+    땅값 — `guide-land-price-lookup.html`(전국 지가지수), `guide-land-index-sido.html`(시·도 연평균 상승률·배수 표, 1987·1990년부터)
     둘 다 — `guide-apartment-vs-land.html`(같은 지역 비교), `guide-real-price-multiple.html`(물가 뺀 배수. 물가 자료가 바뀌어도)
   - 자료 파일이 없으면 처음 화면이 매매가 직접 입력이고 지역 고르기는 「자료 준비 중」. 시안은 `APT_INDEX_FILE=<가짜 자료 경로>`로 빌드해 보고 그 뒤 그냥 다시 빌드할 것
 - `js/parental-leave.js` — 육아휴직 급여 상한(250·200·160만원, 6+6 단계별 상한). 고용보험법 시행령이 바뀌면 안내 글 `guide-parental-leave-pay.html`도
@@ -394,6 +394,9 @@ https://전국부동산계산기.com/guide-prepayment.html
 - **함께 읽는 안내 글**: 계산기 입력·결과 바로 아래에 관련 안내 글 1~3편 카드가 붙습니다(`site_core.TOOL_GUIDES`, `with_related_guides`).
   2026-10 네이버 애널리틱스에서 평균 체류 39초·방문당 1.63쪽이라 계산 뒤 다음 쪽으로 이어지게 넣었습니다.
   **새 안내 글을 쓰면 관련 계산기 줄에 파일 이름을 더하세요.** 없는 글을 적으면 빌드가 멈추고, 카드가 빠진 계산기는 verify가 잡습니다
+- **「이 계산기는」 끝의 이어 보기 문장**(2026-11, 서치콘솔 색인 개선): `site_core.TOOL_NEXT`에 계산기별 문장형 링크를 적으면 「이 계산기는」 칸 끝에 붙습니다(`calc_head`).
+  이미 색인된 계산기에서 아직 색인되지 않은 계산기·안내 글로 바로 잇는 용도라 카드와 겹쳐도 됩니다. 지금 대출이자·연말정산·연봉·땅값 계산기 4개.
+  서치콘솔에서 「크롤링됨/발견됨 - 색인 안 됨」으로 오래 남는 쪽이 있으면, 색인된 계산기 중 가까운 곳에 한 줄 더하는 방식으로 씁니다
 - **상가주택 취득세**: 취득세 계산기의 물건 종류 「상가주택」은 주택 부분 비율로 취득가액을 나눠 주택 부분은 주택 세율(주택 부분 가액으로 1~3% 구간),
   상가 부분은 4.6%로 따로 계산합니다. 주택 부분 가액으로 구간을 정하는 것은 지방세법 시행령(한꺼번에 취득한 부동산은 시가표준액 비율로 안분)에 따른
   해석이고, 화면과 글에 「지자체 확인」을 적어 두었습니다. 행안부 해석이 다르게 나오면 `js/acquisition-tax.js`의 `calc`와 글을 고칠 것
