@@ -321,8 +321,8 @@ GUIDES = [
      "1억원을 연 3% 정기예금에 1년 넣으면 세전 300만원, 세후 253만 8,000원입니다. 금리·기간별 세후 이자, 이자가 2,000만원을 넘는 금액, 예금자보호 1억원 한도와 이자의 관계를 계산기로 정리했습니다."),    # ---- 2026-11: 땅값·아파트값 글 4편 ----
     ("guide-seoul-apartment-gu.html", "서울 25개 구 아파트값, 몇 배 올랐나", "서울 구별 아파트값 상승 배수 — 25개 구 매매가격지수, 2006·2012·2020년부터",
      "한국부동산원 아파트 매매가격지수로 서울 25개 구의 아파트값이 2006년·2012년·2020년부터 몇 배가 됐는지 표로 정리했습니다. 출발 연도에 따라 순서가 바뀌는 이유와 구별 평균 매매가도 함께 봅니다."),
-    ("guide-land-index-sido.html", "땅값은 몇 배 올랐나, 시·도별 지가지수 표", "시·도별 땅값 상승 배수 — 지가지수로 본 1987·1990·2006년부터",
-     "한국부동산원 지가지수로 전국과 17개 시·도의 땅값이 2006년·2012년·2020년부터 몇 배가 됐는지, 1987년과 1990년부터 보면 왜 배수가 두 배씩 차이 나는지 계산기로 정리했습니다."),
+    ("guide-land-index-sido.html", "시·도별 땅값 상승률, 한 해 몇 %씩 올랐나", "시·도별 땅값 상승률 — 지가지수 연평균 상승률과 2006·2012·2020년부터 배수, 1987년부터 보면",
+     "전국 땅값은 2006년 12월부터 2026년 9월까지 1.57배, 연평균 2.32%씩 올랐습니다. 서울 2.94%, 2012년부터 세종 4.71%. 17개 시·도의 연평균 상승률과 배수, 1987년부터 보면 커지는 숫자를 정리했습니다."),
     ("guide-apartment-vs-land.html", "같은 동네, 아파트값과 땅값 중 어느 쪽이 더 올랐나", "아파트값과 땅값 비교 — 같은 지역 매매가격지수와 지가지수 배수",
      "같은 시·도와 구에서 2006년부터 아파트 매매가격지수와 지가지수가 각각 몇 배가 됐는지 나란히 놓았습니다. 두 숫자가 다르게 움직이는 이유와 출발 연도에 따라 앞뒤가 바뀌는 곳도 정리했습니다."),
     ("guide-real-price-multiple.html", "물가를 빼면 아파트값·땅값은 올랐을까", "물가 뺀 아파트값·땅값 — 소비자물가로 나눈 시·도별 배수",
@@ -493,6 +493,14 @@ TOOL_GUIDES = {
     "income-tax.html": ["guide-freelancer-refund.html", "guide-income-tax-brackets.html", "guide-year-end-dependents.html"],
     "land-multiple.html": ["guide-land-price-lookup.html", "guide-land-index-sido.html", "guide-apartment-vs-land.html"],
     "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-gyeonggi-apartment.html"],
+}
+# 「이 계산기는」 칸 끝에 붙는 문장형 링크(2026-11, 서치콘솔 색인 개선).
+# 이미 색인된 계산기에서 아직 색인되지 않은 계산기·안내 글로 바로 이어지게 한다. 카드(TOOL_GUIDES)와 겹쳐도 된다.
+TOOL_NEXT = {
+    "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 4,000만원부터 1억원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도</a>에 표로 정리했습니다.",
+    "year-end-tax.html": "병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다.",
+    "salary.html": "연봉 2,400만원부터 1억원까지의 월 실수령액은 <a href='guide-salary-table.html'>연봉별 실수령액 표</a>에 한 번에 정리했습니다.",
+    "land-multiple.html": "전국과 17개 시·도의 땅값이 연평균 몇 %씩 올랐는지는 <a href='guide-land-index-sido.html'>시·도별 땅값 상승률</a>에, 내 땅의 개별공시지가를 연도별로 찾는 순서는 <a href='guide-land-price-lookup.html'>공시지가 연도별 조회하는 법</a>에 정리했습니다.",
 }
 DOCS = [
     ("about.html", "사이트 소개"), ("privacy.html", "개인정보처리방침"), ("terms.html", "이용약관"),
@@ -883,7 +891,7 @@ def with_crumbs(path, main):
     if c is None: return main
     return re.sub(r'<p class="eyebrow">.*?</p>|<div class="hero-top">.*?</div>', lambda m: c, main, count=1, flags=re.S)
 
-def calc_head(main):
+def calc_head(main, path=""):
     if 'id="calc-form"' not in main: return main
     about = None
     m = re.search(r'\n\s*<p class="hero-body">(.*?)</p>', main, re.S)
@@ -896,10 +904,11 @@ def calc_head(main):
     i = main.find('<div class="layout">'); j = main.find('\n    </div>', i)
     assert i >= 0 and j >= 0, "계산기 layout을 찾지 못했습니다"
     j += len('\n    </div>')
+    nxt = f"\n      <p class=\"calc-next\">{TOOL_NEXT[path]}</p>" if path in TOOL_NEXT else ""
     block = f'''
     <section class="calc-about" aria-labelledby="about-title">
       <h2 id="about-title">이 계산기는</h2>
-      <p>{about}</p>
+      <p>{about}</p>{nxt}
     </section>'''
     return main[:j] + block + main[j:]
 
@@ -913,7 +922,7 @@ def calc_button(main):
     return re.sub(r'<button type="submit" class="btn btn-primary">(.*?)</button>', fix, main, count=1, flags=re.S)
 
 def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False, sticky=None, with_rails=True, disclaimer=None, og_type="website"):
-    main_html = calc_button(calc_head(with_crumbs(path, main_html)))
+    main_html = calc_button(calc_head(with_crumbs(path, main_html), path))
     main_html = fit_tables(fit_suffixes(main_html))
     sc = "".join(f'\n  <script src="{asset(s)}"></script>' for s in scripts)
     sticky_html = f'''

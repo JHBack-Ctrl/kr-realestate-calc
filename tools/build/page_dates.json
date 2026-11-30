@@ -320,13 +320,13 @@
   "published": "2026-10-27"
  },
  "guide-land-index-sido.html": {
-  "hash": "bb31353c3aa8",
-  "modified": "2026-11-05",
+  "hash": "45f7ee093c50",
+  "modified": "2026-11-30",
   "published": "2026-11-05"
  },
  "guide-land-price-lookup.html": {
-  "hash": "236e6a0af173",
-  "modified": "2026-11-03",
+  "hash": "017088556473",
+  "modified": "2026-11-30",
   "published": "2026-11-03"
  },
  "guide-loan-100m-interest.html": {
@@ -370,8 +370,8 @@
   "published": "2026-11-25"
  },
  "guide-mortgage-limit.html": {
-  "hash": "384e3e95fcb7",
-  "modified": "2026-10-23",
+  "hash": "5733af782dba",
+  "modified": "2026-11-30",
   "published": "2026-10-21"
  },
  "guide-moving-14days.html": {
@@ -475,8 +475,8 @@
   "published": "2026-10-21"
  },
  "guide-salary-table.html": {
-  "hash": "0ad2b8efaab9",
-  "modified": "2026-11-10",
+  "hash": "4b1e36478a9c",
+  "modified": "2026-11-30",
   "published": "2026-11-10"
  },
  "guide-savings-monthly-table.html": {
@@ -570,8 +570,8 @@
   "published": "2026-10-27"
  },
  "guide-year-end-dependents.html": {
-  "hash": "f107b071fb48",
-  "modified": "2026-10-31",
+  "hash": "7dd06b46eec9",
+  "modified": "2026-11-30",
   "published": "2026-10-31"
  },
  "guide-year-end-education.html": {
@@ -585,13 +585,13 @@
   "published": "2026-10-31"
  },
  "guide-year-end-medical.html": {
-  "hash": "946fad2bb074",
-  "modified": "2026-10-31",
+  "hash": "696b904bc417",
+  "modified": "2026-11-30",
   "published": "2026-10-31"
  },
  "guide-year-end-result.html": {
-  "hash": "95cba27a4005",
-  "modified": "2026-10-31",
+  "hash": "1b939e330761",
+  "modified": "2026-11-30",
   "published": "2026-10-31"
  },
  "guide-yield-leverage.html": {
@@ -605,8 +605,8 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "c677c84e74d9",
-  "modified": "2026-11-28",
+  "hash": "f917d1bd03d7",
+  "modified": "2026-11-30",
   "published": "2026-09-17"
  },
  "hourly-wage.html": {
@@ -620,8 +620,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "54fbd1fd7ec7",
-  "modified": "2026-11-28",
+  "hash": "737da99daba5",
+  "modified": "2026-11-30",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -645,13 +645,13 @@
   "published": "2026-10-26"
  },
  "land-multiple.html": {
-  "hash": "01f85888b55e",
-  "modified": "2026-11-05",
+  "hash": "5242889a110a",
+  "modified": "2026-11-30",
   "published": "2026-11-02"
  },
  "loan.html": {
-  "hash": "1e2056decd6c",
-  "modified": "2026-11-23",
+  "hash": "e5494fc62fde",
+  "modified": "2026-11-30",
   "published": "2026-09-17"
  },
  "moving.html": {
@@ -695,8 +695,8 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "378a7369cad6",
-  "modified": "2026-11-28",
+  "hash": "4a8cbf71b200",
+  "modified": "2026-11-30",
   "published": "2026-09-20"
  },
  "registration-cost.html": {
@@ -725,8 +725,8 @@
   "published": "2026-10-27"
  },
  "salary.html": {
-  "hash": "acd6a47ecd8a",
-  "modified": "2026-11-10",
+  "hash": "2747d0570311",
+  "modified": "2026-11-30",
   "published": "2026-09-17"
  },
  "savings.html": {
@@ -805,8 +805,8 @@
   "published": "2026-09-17"
  },
  "term-dsr.html": {
-  "hash": "2c4e54cb4be2",
-  "modified": "2026-10-23",
+  "hash": "81502ab8f801",
+  "modified": "2026-11-30",
   "published": "2026-09-17"
  },
  "term-dti.html": {
@@ -945,8 +945,8 @@
   "published": "2026-09-17"
  },
  "term-stress-dsr.html": {
-  "hash": "1625f9ecbaa3",
-  "modified": "2026-10-23",
+  "hash": "1e502446243f",
+  "modified": "2026-11-30",
   "published": "2026-09-17"
  },
  "term-teugyak.html": {
@@ -980,8 +980,8 @@
   "published": "2026-10-26"
  },
  "year-end-tax.html": {
-  "hash": "e0a029404b0a",
-  "modified": "2026-11-23",
+  "hash": "9cbf4e08d1c1",
+  "modified": "2026-11-30",
   "published": "2026-10-27"
  },
  "yield.html": {
