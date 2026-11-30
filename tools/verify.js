@@ -1121,6 +1121,39 @@ function near(label, got, want, tol) {
     await radio('age', age); await page.selectOption('#years', yrs); await type('hours', hours); await type('wage', w); expect(`실업급여 글 ${w} ${age} ${yrs} ${hours}h`, await get('out-total'), want);
   }
 
+  // ------------------------------------------------------------ 짧은 글 5편 보강 (2026-12) 본문 숫자
+  // guide-rent-tax-credit-who.html — 연말정산 계산기, 본인 1명, 기납부 비움, 1년 월세만. 표준세액공제 13만원이 빠지고 결정세액이 한도
+  for (const [sal, rent, want] of [['30000000', '4800000', '409,040'], ['40000000', '6000000', '979,000'], ['50000000', '6000000', '979,000'], ['70000000', '8400000', '1,243,000']]) {
+    await fresh('year-end-tax.html'); await openGroups(); await type('salary', sal); await type('rent', rent); expect(`월세공제 글 ${sal} 월세 ${rent}`, await get('out-total'), want);
+  }
+  await fresh('year-end-tax.html'); await type('salary', '30000000'); expect('월세공제 글 3천 월세 없을 때 결정세액', await get('out-tax'), '371,860');
+  // guide-fixed-vs-variable.html — 3억 30년 손익분기, 대출이자 3억 30년 4·5·6%
+  await fresh('rate-compare.html'); await type('principal', '300000000'); await page.fill('#years', '30'); await page.fill('#fixedRate', '4.5'); await page.fill('#varRate', '4'); await page.fill('#varChange', '0');
+  expect('고정변동 글 30년 손익분기', await get('out-be'), '+0.05%p'); expect('고정변동 글 30년 고정 월', await get('out-fixed-pay'), '1,520,056'); expect('고정변동 글 30년 변동 첫 달', await get('out-var-first'), '1,432,246');
+  await fresh('loan.html');
+  for (const [r, want] of [['4', '1,432,246'], ['5', '1,610,465'], ['6', '1,798,652']]) { await type('principal', '300000000'); await page.fill('#rate', r); await page.fill('#months', '360'); expect(`고정변동 글 3억 30년 ${r}%`, await get('out-first'), want); }
+  // guide-prepayment.html — 1억, 실행 1년 뒤 상환, 요율·부과 기간별
+  await fresh('prepayment.html');
+  for (const [rate, per, fee, ratio] of [['1.2', '24', '600,000', '50.00'], ['0.6', '36', '400,182', '66.70'], ['0.6', '24', '300,000', '50.00'], ['1.2', '12', '0', '0.00']]) {
+    await type('amount', '100000000'); await page.fill('#feeRate', rate); await page.fill('#period', per); await page.fill('#start', '2025-09-21'); await page.fill('#pay', '2026-09-21');
+    expect(`중도상환 글 ${rate}% ${per}개월 수수료`, await get('out-fee'), fee); expect(`중도상환 글 ${rate}% ${per}개월 비율`, await get('out-ratio'), ratio);
+  }
+  // guide-severance.html — 하루 차이, 마지막 3개월 수당, 상여금
+  await fresh('severance.html');
+  for (const [j, l, m, bonus, want] of [['2025-09-21', '2026-09-21', '3000000', '', '2,934,783'], ['2025-09-21', '2026-09-20', '3000000', '', '0'],
+      ['2021-09-21', '2026-09-21', '3500000', '', '17,128,946'], ['2021-09-21', '2026-09-21', '3000000', '', '14,681,954'], ['2021-09-21', '2026-09-21', '3000000', '6000000', '17,128,946']]) {
+    await page.fill('#join', j); await page.fill('#leave', l); await type('monthly', m); await page.fill('#bonus', ''); if (bonus) await type('bonus', bonus);
+    expect(`퇴직금 글 ${j}~${l} 월${Number(m) / 1e4}만 상여${bonus || 0}`, await get('out-sev'), want);
+  }
+  // guide-acquisition-tax.html — 1주택 집값별 합계(85㎡ 이하·초과)
+  await fresh('acquisition-tax.html'); await page.selectOption('#situation', 'one');
+  for (const [large, rows] of [[false, [['300000000', '3,300,000'], ['500000000', '5,500,000'], ['600000000', '6,600,000'], ['700000000', '12,859,000'], ['800000000', '20,504,000'], ['900000000', '29,700,000'], ['1000000000', '33,000,000'], ['1200000000', '39,600,000'], ['1500000000', '49,500,000']]],
+                               [true, [['300000000', '3,900,000'], ['500000000', '6,500,000'], ['600000000', '7,800,000'], ['700000000', '14,259,000'], ['800000000', '22,104,000'], ['900000000', '31,500,000'], ['1000000000', '35,000,000'], ['1200000000', '42,000,000'], ['1500000000', '52,500,000']]]]) {
+    if ((await page.isChecked('#large')) !== large) await toggle('large');
+    for (const [pr, want] of rows) { await type('price', pr); expect(`취득세 글 ${pr} ${large ? '85초과' : '85이하'}`, await get('out-total'), want); }
+  }
+  await type('price', '700000000'); await page.click('#large ~ .knob'); expect('취득세 글 7억 실효세율', await get('out-effective'), '1.84');
+
   // ------------------------------------------------------------ 안내 글 5편 (2026-11) 본문 숫자
   // guide-salary-table.html — 기본값(비과세 20만, 본인 1명). 요율이 바뀌면 표 전체를 다시 뽑을 것
   await fresh('salary.html');

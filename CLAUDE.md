@@ -234,7 +234,7 @@ https://전국부동산계산기.com/guide-prepayment.html
   혼인세액공제는 2026년 혼인신고분까지라 연장 여부를 확인하고, 안내 글 `guide-year-end-december.html`(카드·연금·혼인 숫자)과
   `guide-year-end-dependents.html`(부양가족·자녀 결정세액 표)·`guide-year-end-result.html`(기납부세액별 환급 표)·
   `guide-year-end-medical.html`(의료비 금액별·총급여별 표)·`guide-year-end-job-change.html`(퇴사 2,500만원·이직 합산 표)·
-  `guide-year-end-education.html`(교육비별 줄어드는 세금, 한도 300만·900만원, 표준세액공제 13만원)도 다시 뽑을 것.
+  `guide-year-end-education.html`(교육비별 줄어드는 세금, 한도 300만·900만원, 표준세액공제 13만원)·`guide-rent-tax-credit-who.html`(「실제로 줄어드는 세금」 표, 표준세액공제와 결정세액 한도)도 다시 뽑을 것.
   자녀세액공제가 바뀌면 `js/income-tax.js`의 `CHILD_CREDIT`도 같이(같은 값이 복사돼 있음).
   청약통장 소득공제(`SUBSCRIPTION_*`, 연 300만원 × 40%, 총급여 7천만원)는 2028년까지 기한이 있고 2026년 개편안의 상시화는 **국회 통과 전**.
   바뀌면 `guide-subscription-deduction.html`(납입액별·전세대출 합산 표)도 다시 뽑을 것
