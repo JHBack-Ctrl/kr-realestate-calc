@@ -25,7 +25,12 @@ python3 tools/build/build.py
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 38개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
 - `pages_guides2.py` — 안내 글 97편
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
-- `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `js/analytics.js`를 생성
+- `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 185쪽을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+
+**윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 198쪽 전부 바뀝니다(2026-11-30 겪음).
+`git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
+빌드 뒤 `git status`에 고친 쪽만 보이는지 꼭 확인하세요.
 
 `sw.js`의 VERSION은 캐시 대상 파일 내용 해시로 자동 생성됩니다. 손으로 올리지 마세요.
 이 값이 안 바뀌면 방문자 브라우저가 옛 파일을 계속 씁니다(실제로 한 번 겪음).
@@ -157,7 +162,7 @@ python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이�
 1. **구글 서치콘솔** — 상단 URL 검사창에 **전체 URL**을 넣고 → 색인 생성 요청
    사이트맵이 자동으로 물어가긴 하지만, 직접 요청하면 며칠 빨라집니다
 2. **네이버 서치어드바이저** — 요청 → 웹 페이지 수집에 **전체 URL**을 넣고 확인
-   반영까지 보통 2~7일
+   반영까지 보통 2~7일. 빌드하면 `rss.xml`에도 새 글이 맨 앞에 들어가므로, RSS를 제출해 둔 뒤로는 네이버가 RSS로도 가져감
 3. 새 글이 홈 「안내 글 · 참고」 맨 앞과 `guides.html` 「새로 올린 글」·주제 묶음에 떴는지 눈으로 확인
 
 URL 형식 주의 — 두 곳 다 **전체 URL이어야 합니다.**
@@ -447,7 +452,9 @@ https://전국부동산계산기.com/guide-prepayment.html
 
 - 구글 서치콘솔 — 도메인 속성(가비아 TXT). 계정: 운영자 개인 지메일(100lab 계정 아님 —
   100lab으로 로그인하면 접근 거부가 뜸)
-- 네이버 서치어드바이저 — HTML 태그. 값은 `site_core.NAVER_VERIFY`
+- 네이버 서치어드바이저 — HTML 태그. 값은 `site_core.NAVER_VERIFY`.
+  2026-11-30 진단: 색인 약 120쪽이 11/03부터 늘지 않음(사이트맵 185쪽). 그래서 `rss.xml`을 만듦. 제출은 운영자가 「요청 → RSS 제출」에서 `https://xn--989anm2s84p8on6teba611m.com/rss.xml`로 한다.
+  색인제외 3쪽 중 meta robots 2쪽(`tables`, `forms`)은 의도대로이고, 소프트 404 1쪽은 `guide-jeonse-vs-monthly.htm`(끝 l 빠진 주소, 사이트 안에는 이 링크가 없음)으로 보임
 - GA4 `G-H6LHC9GYQH`, 네이버 애널리틱스 `1c5c9c6d95dc2d0` — `build.py`의 analytics 생성부
 - 문의 메일 100lab.studio@gmail.com — `about.html`에 난독화해 넣음
 - 애드센스 — 2026-09-27 가입, 검토 요청. **2026-10-05 거절: 가치가 별로 없는 콘텐츠.**
