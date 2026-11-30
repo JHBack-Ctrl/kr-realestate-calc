@@ -433,10 +433,19 @@ TERMS = [
 
 def term_path(slug): return f"term-{slug}.html"
 
+def iran(word):
+    """「…이란/…란」: 마지막 글자에 받침이 있으면 이란, 없으면 란(관리비란, 취득세란, 대항력이란).
+    영문·숫자로 끝나면 읽는 소리로 정한다(DSR → 알 → 이란). 2026-11 전에는 모두 「이란」이라 「관리비이란」이 검색 제목에 나갔음."""
+    for ch in reversed(word):
+        if "가" <= ch <= "힣": return word + ("이란" if (ord(ch) - 0xAC00) % 28 else "란")
+        if ch.isalpha(): return word + ("이란" if ch.upper() in "LMNR" else "란")
+        if ch.isdigit(): return word + ("이란" if ch in "013678" else "란")
+    return word + "이란"
+
 def term_page(t):
     slug, name, cat, one, paras, rel_paths = t
     path = term_path(slug)
-    title = f"{name}이란 — 뜻과 확인 방법 | 부동산 용어 사전"
+    title = f"{iran(name)} — 뜻과 확인 방법 | 부동산 용어 사전"
     head = f"{name}: {one}. "   # 검색 결과에 잘리지 않게 설명은 160자 이내(tools/verify.js가 확인)
     desc = head + re.sub(r"<[^>]+>", "", paras[0])[:min(110, 159 - len(head))] + "…"
     rel_src = [x for x in TOOLS if x[0] in rel_paths] + [(f, n, "", "", "", d) for (f, n, _t, _d, d) in TABLES + FORMS if f in rel_paths]
