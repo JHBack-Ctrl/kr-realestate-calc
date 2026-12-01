@@ -74,6 +74,9 @@ main에 머지하면 `.github/workflows/pages.yml`이 GitHub Pages로 올립니�
 빌드·수정에는 영향이 없고, 사이트 주소로 개발 문서를 열 수만 없게 한 것입니다.
 사이트에 새로 개발용 파일을 두게 되면 이 워크플로의 제외 목록에도 넣으세요.
 
+배포 단계가 「Found 0 artifact(s) / Fetching artifact metadata failed」로 실패하면 올린 묶음이 GitHub 목록에 늦게 잡힌 것입니다(2026-11-30, 같은 커밋이 네 번 연속 실패).
+워크플로가 Deploy 전에 묶음이 목록에 보일 때까지 최대 5분 기다립니다(`Wait until the artifact is listed`). 그래도 실패하면 Actions 화면에서 「Re-run jobs」.
+
 `favicon.ico`는 어느 쪽에서도 링크하지 않지만 브라우저와 구글이 기본 주소로 찾아서 둡니다(없어서 9월부터 서치콘솔에 404가 났음, 2026-11).
 `favicon.svg`를 바꾸면 그 그림으로 16·32·48px PNG를 담은 ICO를 다시 만드세요.
 
