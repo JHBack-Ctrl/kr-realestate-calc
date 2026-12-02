@@ -1121,6 +1121,25 @@ function near(label, got, want, tol) {
     await radio('age', age); await page.selectOption('#years', yrs); await type('hours', hours); await type('wage', w); expect(`실업급여 글 ${w} ${age} ${yrs} ${hours}h`, await get('out-total'), want);
   }
 
+  // ------------------------------------------------------------ guide-year-end-dual-income.html (2026-12) — 두 사람을 따로 넣고 결정세액·지방소득세 확인
+  for (const [label, f, tax, local] of [
+      ['A 8천 기본', { salary: '80000000' }, '7,294,790', '729,470'], ['B 4천 기본', { salary: '40000000' }, '1,430,480', '143,040'],
+      ['A 자녀2', { salary: '80000000', family: '3', kids: '2', kids8: '2' }, '6,024,790', '602,470'], ['B 자녀2', { salary: '40000000', family: '3', kids: '2', kids8: '2' }, '430,480', '43,040'],
+      ['A 자녀1', { salary: '80000000', family: '2', kids: '1', kids8: '1' }, '6,684,790', '668,470'], ['B 자녀1', { salary: '40000000', family: '2', kids: '1', kids8: '1' }, '955,480', '95,540'],
+      ['A 부모1', { salary: '80000000', family: '2' }, '6,934,790', '693,470'], ['B 부모1', { salary: '40000000', family: '2' }, '1,205,480', '120,540'],
+      ['B 의료비 본인 500', { salary: '40000000', medSelf: '5000000' }, '990,480', '99,040'], ['A 의료비 배우자 500', { salary: '80000000', medOther: '5000000' }, '7,034,790', '703,470'],
+      ['A 카드 2,400', { salary: '80000000', credit: '24000000' }, '7,150,790', '715,070'], ['B 카드 2,400', { salary: '40000000', credit: '24000000' }, '1,115,480', '111,540'],
+      ['A 카드 1,200', { salary: '80000000', credit: '12000000' }, '7,294,790', '729,470'], ['B 카드 1,200', { salary: '40000000', credit: '12000000' }, '1,385,480', '138,540'],
+      ['B 카드+의료비', { salary: '40000000', credit: '24000000', medSelf: '5000000' }, '675,480', '67,540'],
+      ['B 전부', { salary: '40000000', family: '3', kids: '2', kids8: '2', credit: '24000000', medSelf: '5000000' }, '0', '0'],
+      ['A 전부', { salary: '80000000', family: '3', kids: '2', kids8: '2', credit: '24000000', medOther: '5000000' }, '5,620,790', '562,070'],
+      ['A 7천 기본', { salary: '70000000' }, '5,217,206', '521,720'], ['A 7천 자녀2', { salary: '70000000', family: '3', kids: '2', kids8: '2' }, '4,217,206', '421,720']]) {
+    await fresh('year-end-tax.html'); await openGroups();
+    for (const [k, v] of Object.entries(f)) if (k !== 'salary') await type(k, v);
+    await type('salary', f.salary);
+    expect(`맞벌이 글 ${label} 결정세액`, await get('out-tax'), tax); expect(`맞벌이 글 ${label} 지방소득세`, await get('out-local'), local);
+  }
+
   // ------------------------------------------------------------ 짧은 글 5편 보강 (2026-12) 본문 숫자
   // guide-rent-tax-credit-who.html — 연말정산 계산기, 본인 1명, 기납부 비움, 1년 월세만. 표준세액공제 13만원이 빠지고 결정세액이 한도
   for (const [sal, rent, want] of [['30000000', '4800000', '409,040'], ['40000000', '6000000', '979,000'], ['50000000', '6000000', '979,000'], ['70000000', '8400000', '1,243,000']]) {

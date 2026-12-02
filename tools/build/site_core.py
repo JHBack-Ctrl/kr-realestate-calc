@@ -396,6 +396,8 @@ GUIDES = [
      "청약 가점은 만 33세 미혼 1인이면 26점, 만 35세 3인 가족 47점, 만 42세 4인 가족 67점입니다. 나이·혼인 시기·가족 수별 점수와 예전에 집이 있었을 때의 차이를 정리했습니다."),
     ("guide-buy-vs-rent-by-price.html", "집값별로 사는 것과 전세, 4년 비용 비교", "매매 vs 전세 비용 비교 — 5억·8억·12억원 집 4년 비용, 집값 상승률별 표",
      "집값이 그대로라면 8억원 집을 사서 4년 살 때 사라지는 돈은 1억 4,048만원, 5억원 전세는 6,550만원입니다. 5억·8억·12억원 집의 4년 비용과 두 쪽이 같아지는 상승률을 정리했습니다."),
+    ("guide-year-end-dual-income.html", "맞벌이 연말정산, 자녀·카드·의료비는 누구 쪽에", "맞벌이 부부 연말정산 몰아주기 — 자녀·부모 공제, 신용카드, 의료비를 누구 쪽에 넣으면 얼마 차이",
+     "맞벌이 연말정산은 자녀 공제는 세율이 높은 쪽, 카드·의료비는 총급여가 낮은 쪽에서 더 줄어듭니다. 총급여 8,000만원·4,000만원 부부는 나눠 넣으면 737만 280원, 한쪽에 몰면 775만~802만원입니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
@@ -407,7 +409,7 @@ GUIDE_TOPICS = [
                            "cgt-exemption cgt-heavy cgt-high-price long-term-deduction cgt-filing temporary-two-homes officetel area-84 yield-vacancy yield-leverage"),
     ("hold", "보유세·상속·증여", "property-tax property-tax-table jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance inheritance-threshold inheritance-spouse"),
     ("sub", "청약", "subscription-points subscription-points-examples subscription-notice-date subscription-first-rank subscription-deduction"),
-    ("pay", "월급·연말정산", "salary-net salary-raise salary-table year-end-december card-deduction year-end-dependents year-end-result year-end-medical year-end-education year-end-job-change "
+    ("pay", "월급·연말정산", "salary-net salary-raise salary-table year-end-december card-deduction year-end-dependents year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
                           "rent-tax-credit-who rent-credit-refund pension-tax-credit freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay unemployment-floor unemployment-days "
                             "savings-real-rate savings-monthly-table deposit-interest-table deposit-100m"),
@@ -484,7 +486,7 @@ TOOL_GUIDES = {
     "savings.html": ["guide-savings-monthly-table.html", "guide-deposit-interest-table.html", "guide-deposit-100m.html"],
     "unemployment-benefit.html": ["guide-unemployment-days.html", "guide-unemployment-floor.html", "guide-severance.html"],
     "hourly-wage.html": ["guide-hourly-wage-table.html", "guide-monthly-to-hourly.html", "guide-weekly-holiday-pay.html"],
-    "year-end-tax.html": ["guide-year-end-result.html", "guide-card-deduction.html", "guide-year-end-education.html"],
+    "year-end-tax.html": ["guide-year-end-result.html", "guide-year-end-dual-income.html", "guide-card-deduction.html"],
     "registration-cost.html": ["guide-self-registration.html", "guide-buying-costs.html", "guide-acquisition-tax.html"],
     "pension-tax-credit.html": ["guide-pension-tax-credit.html", "guide-year-end-december.html", "guide-freelancer-refund.html"],
     "parental-leave.html": ["guide-parental-leave-pay.html"],
@@ -498,7 +500,7 @@ TOOL_GUIDES = {
 # 이미 색인된 계산기에서 아직 색인되지 않은 계산기·안내 글로 바로 이어지게 한다. 카드(TOOL_GUIDES)와 겹쳐도 된다.
 TOOL_NEXT = {
     "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 4,000만원부터 1억원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도</a>에 표로 정리했습니다.",
-    "year-end-tax.html": "병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다.",
+    "year-end-tax.html": "병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 학원비·대학 등록금은 <a href='guide-year-end-education.html'>연말정산 교육비 공제</a>에서 1명당 한도를 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다.",
     "salary.html": "연봉 2,400만원부터 1억원까지의 월 실수령액은 <a href='guide-salary-table.html'>연봉별 실수령액 표</a>에 한 번에 정리했습니다.",
     "land-multiple.html": "전국과 17개 시·도의 땅값이 연평균 몇 %씩 올랐는지는 <a href='guide-land-index-sido.html'>시·도별 땅값 상승률</a>에, 내 땅의 개별공시지가를 연도별로 찾는 순서는 <a href='guide-land-price-lookup.html'>공시지가 연도별 조회하는 법</a>에 정리했습니다.",
 }

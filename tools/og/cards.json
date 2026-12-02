@@ -2224,6 +2224,28 @@
   "page": "guide-year-end-dependents.html",
   "title": "연말정산 부양가족 공제, 누구까지 되고 얼마나 줄어드나"
  },
+ "og/guide-year-end-dual-income.jpg": {
+  "chip": "안내 글 · 월급·연말정산",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "d29b47615628",
+  "keys": [
+   [
+    "737만 280원",
+    "8,000만원·4,000만원 부부, 나눠 넣을 때 세금 합계"
+   ],
+   [
+    "29만 7,000원",
+    "자녀 2명을 세율 높은 쪽에 넣을 때 차이"
+   ],
+   [
+    "34만 6,500원",
+    "카드 2,400만원을 총급여 낮은 쪽에 모을 때"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-year-end-dual-income.html",
+  "title": "맞벌이 연말정산, 자녀·카드·의료비는 누구 쪽에"
+ },
  "og/guide-year-end-education.jpg": {
   "chip": "안내 글 · 월급·연말정산",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
