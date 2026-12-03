@@ -5,7 +5,7 @@
   var S = window.Site, $ = S.$;
 
   // =================== 상수 (기준일 표시) ===================
-  var RULES_DATE = '2026년 1월 기준 소득세법·조세특례제한법';
+  var RULES_DATE = '2026년 1월 기준 소득세법·조세특례제한법(2027·2028년 다주택 중과 완화는 2026년 12월 2일 국회 통과분)';
   // 기본 누진세율: [과세표준 상한, 세율%, 누진공제]
   var BRACKETS = [
     [14000000, 6, 0], [50000000, 15, 1260000], [88000000, 24, 5760000], [150000000, 35, 15440000],
@@ -17,7 +17,11 @@
   var NONBUSINESS_LAND_ADD = 10;                  // 비사업용 토지 가산 %p
   var UNREGISTERED_RATE = 70;                     // 미등기 양도
   var HEAVY_ADD = { 2: 20, 3: 30 };               // 조정대상지역 다주택 중과 가산 %p (2주택 / 3주택 이상)
-  var HEAVY_SUSPENDED_UNTIL = '2026-05-09';       // 다주택 중과 한시 배제 종료일. 2026-05-10부터 중과 재개 (2026-09 확인). 2027~28년 완화는 정부안 단계라 미반영
+  var HEAVY_SUSPENDED_UNTIL = '2026-05-09';       // 다주택 중과 한시 배제 종료일. 2026-05-10부터 중과 재개 (2026-09 확인)
+  // 다주택 중과 한시 완화 — 2026-12-02 국회 통과 소득세법(공포 전). 2년 이상 보유한 조정대상지역 주택, 양도일 기준. 2029년부터 원래 가산(HEAVY_ADD)
+  var HEAVY_RELIEF = [{ year: 2027, add: { 2: 5, 3: 10 } }, { year: 2028, add: { 2: 10, 3: 15 } }];
+  var HEAVY_RELIEF_MIN_HOLD = 2;                  // 완화 대상 최소 보유기간(년)
+  var LTD_ONEHOME_REFORM_FROM = 2028;             // 이 해 양도분부터 1세대 1주택 장기보유특별공제가 거주 중심으로 바뀜(국회 통과, 시행령 확정 뒤 반영)
   var BASIC_DEDUCTION = 2500000;                  // 양도소득 기본공제 (연 1회)
   var HIGH_PRICE_CAP = 1200000000;                // 1세대 1주택 비과세 한도 (양도가액 12억)
   var LTD_GENERAL = { minYears: 3, perYear: 2, max: 30 };                       // 장기보유특별공제 표1
@@ -142,12 +146,25 @@
       var lvl = homes >= 3 ? 3 : (homes === 2 ? 2 : 0);
       if (lvl) {
         if (i.heavySuspended) heavyNote = '조정대상지역 ' + homes + '주택이지만 중과 한시 배제(유예)를 적용해 기본세율과 장기보유특별공제를 적용했습니다.';
-        else { heavy = HEAVY_ADD[lvl]; heavyNote = '조정대상지역 ' + (lvl === 3 ? '3주택 이상' : '2주택') + ' 중과: 기본세율에 ' + heavy + '%p 가산, 장기보유특별공제 배제.'; }
+        else {
+          var who = lvl === 3 ? '3주택 이상' : '2주택', saleYear = i.saleDate.getFullYear();
+          var relief = HEAVY_RELIEF.filter(function (x) { return x.year === saleYear; })[0];
+          heavy = HEAVY_ADD[lvl];
+          if (relief && holdRate >= HEAVY_RELIEF_MIN_HOLD) {
+            heavy = relief.add[lvl];
+            heavyNote = '조정대상지역 ' + who + ' 중과(' + saleYear + '년 양도분 한시 완화): 기본세율에 ' + heavy + '%p 가산(원래 ' + HEAVY_ADD[lvl] + '%p), 장기보유특별공제 배제. 2026년 12월 국회를 통과한 개정 내용입니다.';
+          } else {
+            heavyNote = '조정대상지역 ' + who + ' 중과: 기본세율에 ' + heavy + '%p 가산, 장기보유특별공제 배제.';
+            if (relief) heavyNote += ' 보유 ' + HEAVY_RELIEF_MIN_HOLD + '년 미만이라 ' + saleYear + '년 한시 완화(' + relief.add[lvl] + '%p)는 적용하지 않았습니다.';
+          }
+        }
       }
     }
     if (i.heavyExcluded && isHouse && i.adjArea && homes >= 2) heavyNote = '중과 배제 대상 주택으로 지정해 중과하지 않았습니다.';
     var suspendedUntil = S.parseDate(HEAVY_SUSPENDED_UNTIL);
     if (isHouse && i.adjArea && homes >= 2 && i.saleDate > suspendedUntil && i.heavySuspended) warns.push('양도일이 중과 유예 종료일(' + HEAVY_SUSPENDED_UNTIL + ') 이후입니다. 유예는 종료되어 원칙적으로 중과가 적용되며, 2026-05-09까지 계약 체결·계약금 지급이 증빙되는 경우에만 배제됩니다.');
+    if (heavy && i.saleDate.getFullYear() === 2026 && holdRate >= HEAVY_RELIEF_MIN_HOLD)
+      warns.push('2026년 12월 국회를 통과한 개정 소득세법 부칙에 따르면 2년 이상 보유한 주택의 2026년 양도분을 2027년 1월 1일 이후에 예정·확정신고하면 2027년 완화 가산(2주택 5%p, 3주택 이상 10%p)을 적용받을 수 있습니다. 공포 전이라 신고 전에 홈택스·세무서로 확인하세요.');
     out.heavy = heavy; out.heavyNote = heavyNote;
 
     // ---- 장기보유특별공제 ----
@@ -163,6 +180,7 @@
         var h = Math.min(LTD_ONEHOME.holdMax, LTD_ONEHOME.holdPerYear * Math.floor(holdLtd));
         var r = resYears >= 3 ? Math.min(LTD_ONEHOME.resMax, LTD_ONEHOME.resPerYear * Math.floor(resYears)) : LTD_ONEHOME.res2to3;
         ltdRate = h + r; ltdTable = '표2 (1세대 1주택: 보유 ' + h + '% + 거주 ' + r + '%)';
+        if (i.saleDate.getFullYear() >= LTD_ONEHOME_REFORM_FROM) notes.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 1세대 1주택 장기보유특별공제를 거주기간 중심으로 바꾸는 개정이 2026년 12월 국회를 통과했습니다. 이 계산기는 시행령이 확정될 때까지 지금의 표2로 계산합니다.');
       } else {
         ltdRate = Math.min(LTD_GENERAL.max, LTD_GENERAL.perYear * Math.floor(holdLtd)); ltdTable = '표1 (일반: 연 ' + LTD_GENERAL.perYear + '%, ' + Math.floor(holdLtd) + '년)';
       }
