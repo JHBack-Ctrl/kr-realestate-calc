@@ -489,6 +489,21 @@ function near(label, got, want, tol) {
   expect('양도세 예정신고 기한 11/2 양도', (await page.textContent('#judge-list')).includes('2027-01-31'), true);
   await cgt('양도세 조정 2주택 중과', { homes: '2', adj: true }, '233,816,000');
   await cgt('양도세 조정 3주택 중과', { homes: '3', adj: true }, '277,541,000');
+  expect('양도세 2026 중과 신고 시점 부칙 경고', (await page.textContent('#judge-list')).includes('2027년 1월 1일 이후에 예정·확정신고'), true);
+  // 2027·2028년 한시 완화(2026-12-02 국회 통과): 같은 집을 그해 11월 2일에 양도. guide-cgt-heavy.html 「2027·2028년에 팔면」 표
+  const cgtY = async (label, homes, adj, sale, want, acq = '2016-06-01') => {
+    await fresh('capital-gains-tax.html');
+    await page.selectOption('#kind', 'house'); await page.selectOption('#dealType', 'sale'); await page.selectOption('#acqCause', 'buy');
+    await page.fill('#acqDate', acq); await type('acqPrice', '500000000'); await page.fill('#saleDate', sale); await type('salePrice', '900000000');
+    await page.selectOption('#homes', homes); await page.fill('#resMonths', '0');
+    if ((await page.isChecked('#adjArea')) !== adj) await page.evaluate(() => { const e = document.getElementById('adjArea'); e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(label, await get('out-total'), want);
+  };
+  for (const [sale, two, three] of [['2027-11-02', '168,228,500', '190,091,000'], ['2028-11-02', '190,091,000', '211,953,500'], ['2029-11-02', '233,816,000', '277,541,000']]) {
+    await cgtY(`양도세 ${sale.slice(0, 4)} 조정 2주택`, '2', true, sale, two); await cgtY(`양도세 ${sale.slice(0, 4)} 조정 3주택`, '3', true, sale, three);
+  }
+  await cgtY('양도세 2027 조정 2주택 완화 문구', '2', true, '2027-11-02', '168,228,500'); expect('양도세 2027 완화 문구', (await page.textContent('#judge-list')).includes('2027년 양도분 한시 완화'), true);
+  await cgtY('양도세 2027 보유 1년 반은 완화 없음', '2', true, '2027-11-02', '262,350,000', '2026-05-01');
   await cgt('양도세 1주택 비과세', { homes: '1', adj: false }, '0');
   await cgt('양도세 차익1억 비조정', { homes: '2', adj: false, salePrice: '600000000' }, '14,124,000'); expect('차익1억 양도소득세', await get('out-tax'), '12,840,000');   // guide-cgt-filing.html 가산세·분납
   await cgt('양도세 차익1억 중과', { homes: '2', adj: true, salePrice: '600000000' }, '42,003,500');

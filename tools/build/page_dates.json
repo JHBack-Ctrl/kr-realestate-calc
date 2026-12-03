@@ -40,8 +40,8 @@
   "published": "2026-09-17"
  },
  "capital-gains-tax.html": {
-  "hash": "5af7f70b257f",
-  "modified": "2026-11-25",
+  "hash": "1e13c4ad6712",
+  "modified": "2026-12-03",
   "published": "2026-09-17"
  },
  "checklist.html": {
@@ -50,8 +50,8 @@
   "published": "2026-09-17"
  },
  "comprehensive-property-tax.html": {
-  "hash": "4664d0eb1a69",
-  "modified": "2026-11-03",
+  "hash": "d5fe8438a83b",
+  "modified": "2026-12-03",
   "published": "2026-10-24"
  },
  "conversion.html": {
@@ -175,8 +175,8 @@
   "published": "2026-10-23"
  },
  "guide-cgt-heavy.html": {
-  "hash": "b39af3e68065",
-  "modified": "2026-10-16",
+  "hash": "c34bb49c3ab6",
+  "modified": "2026-12-03",
   "published": "2026-10-16"
  },
  "guide-cgt-high-price.html": {
@@ -310,13 +310,13 @@
   "published": "2026-09-17"
  },
  "guide-jongbuse-payment.html": {
-  "hash": "b81b6d2675bb",
-  "modified": "2026-11-03",
+  "hash": "65192988fec9",
+  "modified": "2026-12-03",
   "published": "2026-11-03"
  },
  "guide-jongbuse-threshold.html": {
-  "hash": "5b9ef97cb68f",
-  "modified": "2026-11-28",
+  "hash": "7e591227d2bc",
+  "modified": "2026-12-03",
   "published": "2026-10-27"
  },
  "guide-land-index-sido.html": {
@@ -350,8 +350,8 @@
   "published": "2026-09-21"
  },
  "guide-long-term-deduction.html": {
-  "hash": "d62d95833c78",
-  "modified": "2026-11-25",
+  "hash": "7d2e890ec44a",
+  "modified": "2026-12-03",
   "published": "2026-11-25"
  },
  "guide-minimum-wage-2027.html": {
@@ -565,8 +565,8 @@
   "published": "2026-11-10"
  },
  "guide-year-end-december.html": {
-  "hash": "63282de3e8b1",
-  "modified": "2026-10-27",
+  "hash": "3618cf86d85e",
+  "modified": "2026-12-03",
   "published": "2026-10-27"
  },
  "guide-year-end-dependents.html": {
@@ -610,8 +610,8 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "6f8a51491299",
-  "modified": "2026-12-01",
+  "hash": "d3ac524ed16f",
+  "modified": "2026-12-03",
   "published": "2026-09-17"
  },
  "hourly-wage.html": {
@@ -760,8 +760,8 @@
   "published": "2026-09-17"
  },
  "table-capital-gains-tax.html": {
-  "hash": "e18846f56936",
-  "modified": "2026-09-20",
+  "hash": "af7848192d7e",
+  "modified": "2026-12-03",
   "published": "2026-09-17"
  },
  "table-subscription-points.html": {
@@ -985,8 +985,8 @@
   "published": "2026-10-26"
  },
  "year-end-tax.html": {
-  "hash": "64b55f524b9f",
-  "modified": "2026-12-01",
+  "hash": "d337eef24c6b",
+  "modified": "2026-12-03",
   "published": "2026-10-27"
  },
  "yield.html": {
