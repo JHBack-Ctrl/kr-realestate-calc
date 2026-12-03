@@ -164,7 +164,7 @@
     var suspendedUntil = S.parseDate(HEAVY_SUSPENDED_UNTIL);
     if (isHouse && i.adjArea && homes >= 2 && i.saleDate > suspendedUntil && i.heavySuspended) warns.push('양도일이 중과 유예 종료일(' + HEAVY_SUSPENDED_UNTIL + ') 이후입니다. 유예는 종료되어 원칙적으로 중과가 적용되며, 2026-05-09까지 계약 체결·계약금 지급이 증빙되는 경우에만 배제됩니다.');
     if (heavy && i.saleDate.getFullYear() === 2026 && holdRate >= HEAVY_RELIEF_MIN_HOLD)
-      warns.push('2026년 12월 국회를 통과한 개정 소득세법 부칙에 따르면 2년 이상 보유한 주택의 2026년 양도분을 2027년 1월 1일 이후에 예정·확정신고하면 2027년 완화 가산(2주택 5%p, 3주택 이상 10%p)을 적용받을 수 있습니다. 공포 전이라 신고 전에 홈택스·세무서로 확인하세요.');
+      warns.push('2026년 12월 국회를 통과한 개정 소득세법에는 2년 이상 보유한 주택의 2026년 양도분도 2027년 1월 1일 이후에 예정·확정신고하면 2027년 완화 가산(2주택 5%p, 3주택 이상 10%p)을 적용하는 부칙이 들어 있는 것으로 보도됐습니다. 이 계산은 완화 전 가산 기준이며, 공포 전이니 신고 전에 홈택스·세무서로 확인하세요.');
     out.heavy = heavy; out.heavyNote = heavyNote;
 
     // ---- 장기보유특별공제 ----
