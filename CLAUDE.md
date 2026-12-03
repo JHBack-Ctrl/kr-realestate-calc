@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 199쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 205쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -23,10 +23,10 @@ python3 tools/build/build.py
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 38개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
-- `pages_guides2.py` — 안내 글 98편
+- `pages_guides2.py` — 안내 글 104편
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-01 기준 186쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-03 기준 192쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -49,8 +49,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-199쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 186쪽입니다(2026-12-01). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+205쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 192쪽입니다(2026-12-03). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 404
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -144,7 +144,7 @@ node tools/verify.js
 
 ```
 python3 tools/build/build.py          # 카드 숫자 확인 + tools/og/cards.json
-python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이면 전부). 141장이 5초
+python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이면 전부). 147장이 5초
 ```
 
 - 계산기: `tools/build/og_cards.py`의 `OG_TOOLS`에 (칩, 머리말, 큰 숫자 앞말, 큰 숫자, 아래 줄[, 숫자가 있는 안내 글]).
@@ -225,7 +225,9 @@ https://전국부동산계산기.com/guide-prepayment.html
   안내 글 `guide-cgt-heavy.html`(2주택 양도세 중과)도 숫자와 「앞으로 바뀔 수 있는 것」 절을 고치고,
   `tools/verify.js`의 양도세 기대값을 새로 뽑을 것.
   비과세 한도(12억)나 장기보유특별공제가 바뀌면 `guide-cgt-high-price.html`과 `guide-long-term-deduction.html`(공제율 표, 5억·10억 차익 양도세)도 다시 뽑을 것.
-  중과·일시적 2주택 기한(`TEMP_TWO_YEARS`)이 바뀌면 `guide-temporary-two-homes.html`의 조정지역 숫자도 다시 뽑을 것
+  중과·일시적 2주택 기한(`TEMP_TWO_YEARS`)이 바뀌면 `guide-temporary-two-homes.html`의 조정지역 숫자도 다시 뽑을 것.
+  세율표·단기 세율(분양권 70·60%)·이월과세 기간(10년, 2022년 이전 증여 5년)이 바뀌면 `guide-presale-right-cgt.html`(차익별 표, 준공 뒤 주택 비교)·
+  `guide-inherited-home-cgt.html`(평가액 6억·4억 비교, 6개월 안 양도, 1주택 비과세 표)·`guide-gifted-home-cgt.html`(네 가지 경우 표, 5년 규정 표, 배우자 예시)도 다시 뽑을 것
 - 취득세: `js/acquisition-tax.js`. 바뀌면 `js/buy-vs-rent.js`의 `PRESET_ACQ_RATE`(8억 예시 버튼의
   취득세율, 현재 2.56%)도 취득세 계산기에 8억·1주택을 넣어 다시 뽑은 실효세율로 바꿀 것.
   안내 글 `guide-acquisition-tax.html`·`guide-acquisition-6-9.html`·`guide-buying-costs.html`·`guide-mixed-use-acquisition.html`(상가주택)·`guide-second-home-acquisition.html`(2주택 8%, 집값별 표, 일시적 2주택 3년)의 숫자도 다시 뽑을 것.
@@ -239,7 +241,7 @@ https://전국부동산계산기.com/guide-prepayment.html
   계산기·글은 2026년분(2026년 12월 고지) 기준이라고 적어 둠. 2027년 시행령(실제 공정시장가액비율·세율표)이 나오면 2027년분으로 바꾸고 계산기 안내 문구(`pages_tax.py`)를 고칠 것.
   안내 글 `guide-jongbuse-threshold.html`의 공시가격별 표와 공동명의 예시, `guide-jongbuse-payment.html`(세액별 분납 금액·납부유예 소득 기준)도 다시 뽑을 것
 - 증여세: `js/gift-tax.js`의 `RATES`, `DEDUCT`, `MARRIAGE_BIRTH`. 상속·증여세 개편(유산취득세 등)이 통과되면 확인.
-  바뀌면 안내 글 `guide-gift-tax-free.html`(관계별 한도·금액별 증여세 표)도 다시 뽑을 것.
+  바뀌면 안내 글 `guide-gift-tax-free.html`(관계별 한도·금액별 증여세 표)도 다시 뽑을 것. `guide-gifted-home-cgt.html`의 7억원 증여세(1억 3,095만원)와 그걸 필요경비로 넣은 양도세도 같이
   `guide-family-loan.html`은 적정 이자율 연 4.6%·이자 차액 1,000만원 기준(상증세법 41조의4)으로 쓴 규정 글. 이자율이 바뀌면 표와 「약 2억 1,739만원」을 고칠 것
 - 상속세: `js/inheritance-tax.js`의 `LUMP`, `CHILD`, `SPOUSE_MIN/MAX`, `RATES`. 자녀공제 5억 상향·유산취득세 전환이
   **국회 통과 전이라 미반영**(2026-10). 통과되면 상수와 계산기 FAQ 「앞으로 바뀔 수 있나요?」(`pages_tools3.py`), verify 기대값,
@@ -383,8 +385,10 @@ https://전국부동산계산기.com/guide-prepayment.html
 - 전세대출 규제(1주택자 수도권·규제지역 2억원 한도는 2025-09 대책, 이자 DSR 반영은 2025-10-29부터) →
   계산기에는 상수가 없고 `pages_tools3.jeonse_loan_page`의 FAQ·본문 문장과 안내 글 `guide-jeonse-loan-vs-rent.html`(1주택자 2억 한도 절)·`guide-jeonse-loan-interest.html`에만 있음. 바뀌면 그 문장을 고칠 것
 - 등기신청수수료·국민주택채권 매입률 → `js/registration-cost.js`의 `FEE`, `BOND`. 수수료는 2025-08-01에 올랐음(서면 18,000·
-  전자표준양식 15,000·전자 10,000). 채권 할인율은 매일 바뀌어 입력값으로 둠(기본 10%는 예시). 바뀌면 안내 글 `guide-self-registration.html`도
-- 중개보수 요율 → 거의 안 바뀜. 바뀌면 `guide-buy-vs-rent-by-price.html`의 가정 표도
+  전자표준양식 15,000·전자 10,000). 채권 할인율은 매일 바뀌어 입력값으로 둠(기본 10%는 예시). 바뀌면 안내 글 `guide-self-registration.html`도.
+  `guide-registration-cost-table.html`(집값 3억~12억 표 두 개, 채권 매입률 표, 인지세)과 `guide-down-payment.html`(「잔금 때 따로 드는 돈」 열 = 등기비용 합계 + 중개보수 상한 × 1.1)은
+  취득세·채권 매입률·인지세·수수료·중개보수 요율 중 하나만 바뀌어도 다시 뽑을 것
+- 중개보수 요율 → 거의 안 바뀜. 바뀌면 `guide-buy-vs-rent-by-price.html`의 가정 표와 `guide-brokerage-table.html`(매매·전세·월세 금액별 표 전체)도
 - 청약 가점표(무주택 32·부양가족 35·통장 17) → 바뀌면 `guide-subscription-points-examples.html`(다섯 경우 점수, 공고일 2026-12-01 고정)도
 - 공공 사이트 링크 모음(홈 맨 아래 묶음 `#c-links`과 `refs.html` 「자주 쓰는 공공 사이트」, 13곳) → `pages_guides.PUBLIC_LINKS`(넷째 칸이 홈 타일의 짧은 이름). 주소가 바뀌거나 사이트가 합쳐지면 여기만 고칠 것.
   실거래가·토지이음·인터넷등기소·부동산거래관리시스템·홈택스·위택스는 작업 환경(해외 접속)에서 응답이 없어 2026-11-25에 열어 보지 못했음. 해마다 한 번 눌러 볼 것
@@ -482,7 +486,7 @@ https://전국부동산계산기.com/guide-prepayment.html
 
 ## 미뤄둔 일
 
-- **부동산 블로그**(2026-11-28 시작): 운영 계획·원칙·40편 시리즈 목록은 `tools/blog/README.md`, 블로그 세션 인수인계는 `tools/blog/HANDOFF.md`(둘 다 배포 제외).
+- **부동산 블로그**(2026-11-28 시작): 운영 계획·원칙·44편 시리즈 목록은 `tools/blog/README.md`, 블로그 세션 인수인계는 `tools/blog/HANDOFF.md`(둘 다 배포 제외).
   블로그 글은 별도 「부동산 블로그」 세션이 쓰고, 사이트 코드는 이 저장소의 사이트 작업 세션이 맡는다.
   구글 색인이 80/185쪽(안내 글 18/101편)이고 나머지 대부분이 「발견됨 - 색인 안 됨」이라 바깥 링크를 만들려는 것.
   **블로그 글 초안은 이 공개 저장소에 올리지 않는다**(깃허브에 먼저 있으면 블로그가 유사 문서로 보일 수 있음).

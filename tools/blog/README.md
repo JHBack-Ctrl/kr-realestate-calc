@@ -46,7 +46,7 @@
 
 링크는 한글 주소를 쓰고, 블로그 편집기에서 깨지면 퓨니코드 주소(`https://xn--989anm2s84p8on6teba611m.com/...`)로 바꾼다. 올리기 전 미리보기에서 눌러 본다.
 
-## 시리즈 (40편)
+## 시리즈 (44편)
 
 부동산 블로그라 월급·퇴직·저축 글은 넣지 않았다(월세 세액공제만 전세·월세 묶음에). 괄호는 함께 링크할 수 있는 글.
 
@@ -75,18 +75,22 @@
 | | 3 연봉별 주택담보대출 한도 | `guide-mortgage-limit` (`guide-credit-loan-mortgage-limit`) |
 | | 4 DSR과 LTV | `guide-dsr-ltv` |
 | | 5 대출 갈아타기, 수수료를 넘는 금리 차 | `guide-refinance` (`guide-prepayment`) |
-| F. 집 살 때 | 1 집값 말고 드는 돈 | `guide-buying-costs` |
+| F. 집 살 때 | 1 집값 말고 드는 돈 | `guide-buying-costs` (`guide-registration-cost-table`, `guide-brokerage-table`) |
 | | 2 취득세, 주택 수에 따라 | `guide-acquisition-tax` (`guide-acquisition-6-9`) |
 | | 3 생애최초 취득세 감면 | `guide-first-home-acquisition` |
 | | 4 두 번째 집 취득세 | `guide-second-home-acquisition` |
 | | 5 오피스텔은 주택인가 | `guide-officetel` |
+| | 6 아파트 계약금 몇 프로, 깨면 얼마 | `guide-down-payment` |
 | G. 집 팔 때 | 1 1세대 1주택 비과세 2년 | `guide-cgt-exemption` |
 | | 2 일시적 2주택 3년 | `guide-temporary-two-homes` |
 | | 3 12억 넘는 집, 거주 기간이 가른다 | `guide-cgt-high-price` (`guide-long-term-deduction`) |
 | | 4 2주택 양도세 중과 | `guide-cgt-heavy` |
+| | 5 분양권 팔 때 양도세 | `guide-presale-right-cgt` |
 | H. 상속·증여 | 1 자녀 증여, 세금 없이 줄 수 있는 돈 | `guide-gift-tax-free` (`guide-family-loan`) |
 | | 2 상속세 얼마부터 | `guide-inheritance-threshold` (`guide-inheritance-spouse`) |
 | | 3 증여와 상속, 세금 차이 | `guide-gift-vs-inheritance` |
+| | 4 상속받은 집 팔 때 양도세 | `guide-inherited-home-cgt` |
+| | 5 증여받은 집, 10년 안에 팔면 | `guide-gifted-home-cgt` |
 | I. 청약 | 1 청약 가점 예시 | `guide-subscription-points-examples` (`guide-subscription-points`) |
 | | 2 청약 1순위 조건 | `guide-subscription-first-rank` (`guide-subscription-deduction`) |
 | J. 집값 흐름 | 1 서울 25개 구 아파트값 | `guide-seoul-apartment-gu` |
