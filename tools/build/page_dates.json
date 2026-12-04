@@ -40,8 +40,8 @@
   "published": "2026-09-17"
  },
  "capital-gains-tax.html": {
-  "hash": "1e13c4ad6712",
-  "modified": "2026-12-03",
+  "hash": "7df11bc8cb7d",
+  "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "checklist.html": {
@@ -65,8 +65,8 @@
   "published": "2026-09-17"
  },
  "fee.html": {
-  "hash": "fb8909e86157",
-  "modified": "2026-10-30",
+  "hash": "a767871c3da7",
+  "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "form-notice.html": {
@@ -139,6 +139,11 @@
   "modified": "2026-11-28",
   "published": "2026-10-21"
  },
+ "guide-brokerage-table.html": {
+  "hash": "57a0eeaf7ae1",
+  "modified": "2026-12-04",
+  "published": "2026-12-04"
+ },
  "guide-brokerage.html": {
   "hash": "3bf2b5771522",
   "modified": "2026-10-06",
@@ -180,8 +185,8 @@
   "published": "2026-10-16"
  },
  "guide-cgt-high-price.html": {
-  "hash": "74d5b77f3e37",
-  "modified": "2026-10-21",
+  "hash": "6668b53c0460",
+  "modified": "2026-12-04",
   "published": "2026-10-21"
  },
  "guide-conversion.html": {
@@ -213,6 +218,11 @@
   "hash": "cd5e1efd54a6",
   "modified": "2026-09-30",
   "published": "2026-09-30"
+ },
+ "guide-down-payment.html": {
+  "hash": "ce30f259bd2a",
+  "modified": "2026-12-04",
+  "published": "2026-12-04"
  },
  "guide-dsr-ltv.html": {
   "hash": "6ca9f83fe365",
@@ -249,6 +259,11 @@
   "modified": "2026-10-27",
   "published": "2026-10-27"
  },
+ "guide-gifted-home-cgt.html": {
+  "hash": "3af9af765a79",
+  "modified": "2026-12-04",
+  "published": "2026-12-04"
+ },
  "guide-gyeonggi-apartment.html": {
   "hash": "e95ef92785da",
   "modified": "2026-11-25",
@@ -273,6 +288,11 @@
   "hash": "206d8a2770b5",
   "modified": "2026-11-03",
   "published": "2026-11-03"
+ },
+ "guide-inherited-home-cgt.html": {
+  "hash": "e9ae55a64e8b",
+  "modified": "2026-12-04",
+  "published": "2026-12-04"
  },
  "guide-jeonse-deemed-rent.html": {
   "hash": "46e0cf7d0fbe",
@@ -310,8 +330,8 @@
   "published": "2026-09-17"
  },
  "guide-jongbuse-payment.html": {
-  "hash": "65192988fec9",
-  "modified": "2026-12-03",
+  "hash": "c9799b060021",
+  "modified": "2026-12-04",
   "published": "2026-11-03"
  },
  "guide-jongbuse-threshold.html": {
@@ -380,8 +400,8 @@
   "published": "2026-09-22"
  },
  "guide-officetel.html": {
-  "hash": "606bf0635f86",
-  "modified": "2026-10-30",
+  "hash": "7c1297d4a70b",
+  "modified": "2026-12-04",
   "published": "2026-09-21"
  },
  "guide-one-home-rental-tax.html": {
@@ -404,6 +424,11 @@
   "modified": "2026-11-30",
   "published": "2026-09-21"
  },
+ "guide-presale-right-cgt.html": {
+  "hash": "131569ef6e80",
+  "modified": "2026-12-04",
+  "published": "2026-12-04"
+ },
  "guide-property-tax-table.html": {
   "hash": "1219c6bc2a91",
   "modified": "2026-11-10",
@@ -423,6 +448,11 @@
   "hash": "777bb8e8f56e",
   "modified": "2026-10-23",
   "published": "2026-10-23"
+ },
+ "guide-registration-cost-table.html": {
+  "hash": "14a20d2bb504",
+  "modified": "2026-12-04",
+  "published": "2026-12-04"
  },
  "guide-renewal-family.html": {
   "hash": "e49f1e12c716",
@@ -545,8 +575,8 @@
   "published": "2026-09-20"
  },
  "guide-temporary-two-homes.html": {
-  "hash": "35d457c35e39",
-  "modified": "2026-10-23",
+  "hash": "872c28726498",
+  "modified": "2026-12-04",
   "published": "2026-10-23"
  },
  "guide-unemployment-days.html": {
@@ -610,8 +640,8 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "d3ac524ed16f",
-  "modified": "2026-12-03",
+  "hash": "de079120ed95",
+  "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "hourly-wage.html": {
@@ -625,8 +655,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "ae24db760e71",
-  "modified": "2026-12-02",
+  "hash": "7b945a9c3e11",
+  "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -700,13 +730,13 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "bc8e990db11e",
-  "modified": "2026-12-01",
+  "hash": "e88c8a792ba9",
+  "modified": "2026-12-04",
   "published": "2026-09-20"
  },
  "registration-cost.html": {
-  "hash": "0ccbdf811d81",
-  "modified": "2026-10-30",
+  "hash": "0c0b574a19ec",
+  "modified": "2026-12-04",
   "published": "2026-10-27"
  },
  "renewal.html": {
@@ -775,8 +805,8 @@
   "published": "2026-09-20"
  },
  "tax-calendar.html": {
-  "hash": "305f96af0da9",
-  "modified": "2026-10-30",
+  "hash": "9c68a866449b",
+  "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "term-budambujeungyeo.html": {
@@ -885,8 +915,8 @@
   "published": "2026-09-17"
  },
  "term-jangteukgongje.html": {
-  "hash": "8bc0dc05a748",
-  "modified": "2026-10-16",
+  "hash": "939c277cd10b",
+  "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "term-jeonsegayul.html": {
@@ -970,8 +1000,8 @@
   "published": "2026-09-17"
  },
  "term-yangdose.html": {
-  "hash": "b9acd4b1892a",
-  "modified": "2026-10-21",
+  "hash": "b2354001b382",
+  "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "terms.html": {

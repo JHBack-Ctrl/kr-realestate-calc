@@ -326,6 +326,28 @@
   "page": "guide-base-rate-change.html",
   "title": "기준금리 0.25%p, 내 대출 이자는 얼마나 바뀌나"
  },
+ "og/guide-brokerage-table.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "e5bddd52a7d0",
+  "keys": [
+   [
+    "240만원",
+    "6억원 매매 상한"
+   ],
+   [
+    "90만원",
+    "3억원 전세 상한"
+   ],
+   [
+    "30만원",
+    "보증금 1,000만원·월세 70만원 상한"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-brokerage-table.html",
+  "title": "복비 표, 매매·전세·월세 금액별 중개보수 상한"
+ },
  "og/guide-brokerage.jpg": {
   "chip": "안내 글 · 전세·월세",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -656,6 +678,28 @@
   "page": "guide-deposit-vs-rent.html",
   "title": "보증금 올리고 월세 내리기, 언제 이득인가"
  },
+ "og/guide-down-payment.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "77f3c5c5d22f",
+  "keys": [
+   [
+    "10%",
+    "관행상 계약금 비율"
+   ],
+   [
+    "5,000만원",
+    "5억원 집 계약금"
+   ],
+   [
+    "870만원",
+    "5억원 집, 잔금 때 따로 드는 돈"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-down-payment.html",
+  "title": "아파트 계약금은 몇 프로, 깨면 얼마를 포기하나"
+ },
  "og/guide-dsr-ltv.jpg": {
   "chip": "안내 글 · 대출",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -806,6 +850,28 @@
   "page": "guide-gift-vs-inheritance.html",
   "title": "부모님 재산, 증여와 상속 세금은 얼마나 다른가"
  },
+ "og/guide-gifted-home-cgt.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "c925a6625810",
+  "keys": [
+   [
+    "10년",
+    "이월과세 기간"
+   ],
+   [
+    "1억 3,134만 3,960원",
+    "3억원 취득·7억원 증여·9억원 양도"
+   ],
+   [
+    "5,560만 5,000원",
+    "이월과세가 없다면"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-gifted-home-cgt.html",
+  "title": "증여받은 집, 10년 안에 팔면 양도세가 달라진다"
+ },
  "og/guide-gyeonggi-apartment.jpg": {
   "chip": "안내 글 · 집값·땅값 흐름",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -915,6 +981,28 @@
   "kind": "guide",
   "page": "guide-inheritance-threshold.html",
   "title": "상속세, 얼마부터 내나"
+ },
+ "og/guide-inherited-home-cgt.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "e70d55ffdb5f",
+  "keys": [
+   [
+    "5,560만 5,000원",
+    "평가액 6억원, 8억원에 양도"
+   ],
+   [
+    "1억 3,580만 6,000원",
+    "평가액이 4억원이었다면"
+   ],
+   [
+    "0원",
+    "6개월 안에 같은 값에 양도"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-inherited-home-cgt.html",
+  "title": "상속받은 집 팔 때 양도세, 취득가액은 얼마로 보나"
  },
  "og/guide-jeonse-deemed-rent.jpg": {
   "chip": "안내 글 · 보유세·상속·증여",
@@ -1484,6 +1572,28 @@
   "page": "guide-prepayment.html",
   "title": "중도상환수수료, 3년이 기준인 이유"
  },
+ "og/guide-presale-right-cgt.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "9e64495dfa69",
+  "keys": [
+   [
+    "70%",
+    "보유 1년 미만 세율"
+   ],
+   [
+    "60%",
+    "1년 이상 세율"
+   ],
+   [
+    "7,507만 5,000원",
+    "프리미엄 1억원, 1년 미만"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-presale-right-cgt.html",
+  "title": "분양권 팔 때 양도세, 1년 미만 70%·1년 이상 60%"
+ },
  "og/guide-property-tax-table.jpg": {
   "chip": "안내 글 · 보유세·상속·증여",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -1571,6 +1681,28 @@
   "kind": "guide",
   "page": "guide-refinance.html",
   "title": "대출 갈아타기, 금리가 얼마나 낮아야 수수료를 넘나"
+ },
+ "og/guide-registration-cost-table.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "25c5b952c947",
+  "keys": [
+   [
+    "778만 2,000원",
+    "서울 6억원, 취득세 포함"
+   ],
+   [
+    "118만 2,000원",
+    "그중 채권·인지세·수수료"
+   ],
+   [
+    "2,205만원",
+    "서울 8억원, 취득세 포함"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-registration-cost-table.html",
+  "title": "등기비용 표, 집값 3억~12억원 소유권이전 비용"
  },
  "og/guide-renewal-family.jpg": {
   "chip": "안내 글 · 전세·월세",

@@ -1155,6 +1155,84 @@ function near(label, got, want, tol) {
     expect(`맞벌이 글 ${label} 결정세액`, await get('out-tax'), tax); expect(`맞벌이 글 ${label} 지방소득세`, await get('out-local'), local);
   }
 
+  // ------------------------------------------------------------ 새 안내 글 6편 (2026-12): 복비 표·분양권·상속받은 집·증여 이월과세·등기비용 표·계약금
+  {
+    const man = n => Math.round(n * 1e4).toLocaleString('en-US'); const eok = n => String(Math.round(n * 1e8));
+    // guide-brokerage-table.html — 주택, 부가세 별도. 요율·한도액이 바뀌면 글의 표 세 개를 다시 뽑을 것
+    await fresh('fee.html'); await radio('kind', 'house'); await radio('deal', 'sale');
+    for (const [p, want] of [[1, 50], [1.5, 75], [1.9, 80], [2, 80], [3, 120], [4, 160], [5, 200], [6, 240], [7, 280], [8, 320], [8.9, 356], [9, 450], [10, 500], [11.9, 595], [12, 720], [15, 1050], [20, 1400]]) {
+      await type('price', eok(p)); expect(`복비 표 글 매매 ${p}억`, await get('out-fee'), man(want));
+    }
+    await radio('deal', 'jeonse');
+    for (const [p, want] of [[0.5, 20], [0.9, 30], [1, 30], [2, 60], [3, 90], [4, 120], [5, 150], [5.9, 177], [6, 240], [7, 280], [10, 400]]) {
+      await type('price', eok(p)); expect(`복비 표 글 전세 ${p}억`, await get('out-fee'), man(want));
+    }
+    await radio('deal', 'monthly');
+    for (const [d, r, base, want] of [[500, 40, 3300, 16.5], [1000, 50, 6000, 24], [1000, 70, 8000, 30], [2000, 80, 10000, 30], [5000, 100, 15000, 45], [10000, 150, 25000, 75], [30000, 100, 40000, 120]]) {
+      await type('deposit', String(d * 1e4)); await type('rent', String(r * 1e4));
+      expect(`복비 표 글 월세 ${d}/${r} 환산`, await get('out-base'), man(base)); expect(`복비 표 글 월세 ${d}/${r}`, await get('out-fee'), man(want));
+    }
+    // 양도세 계산기 공통 입력(분양권·상속·증여 글)
+    const cgtG = async (label, o, want) => {
+      await fresh('capital-gains-tax.html');
+      await page.selectOption('#kind', o.kind || 'house'); await page.selectOption('#dealType', 'sale'); await page.selectOption('#acqCause', o.cause || 'buy');
+      await page.fill('#acqDate', o.acq); await type('acqPrice', eok(o.acqPrice)); await page.fill('#saleDate', o.sale); await type('salePrice', eok(o.salePrice));
+      if (o.decedent) await page.fill('#decedentDate', o.decedent);
+      if (o.same) await setChk('sameHousehold', true);
+      if (o.cause === 'gift') { await page.selectOption('#donorRel', o.donorRel || 'spouse_lineal'); await page.fill('#donorDate', o.donorDate); await type('donorPrice', eok(o.donorPrice)); if (o.giftTax) await type('giftTax', o.giftTax); }
+      if (o.kind !== 'right_sale') { await page.selectOption('#homes', o.homes || '2'); await page.fill('#resMonths', '0'); }
+      expect(label, await get('out-total'), want);
+    };
+    // guide-presale-right-cgt.html — 분양권 취득 2025-03-02 5억원. 1년 미만(2026-01-05 양도) 70%, 1년 이상(2026-11-02 양도) 60%
+    for (const [g, short, long] of [[0.3, '21,175,000', '18,150,000'], [0.5, '36,575,000', '31,350,000'], [1, '75,075,000', '64,350,000'], [2, '152,075,000', '130,350,000'], [3, '229,075,000', '196,350,000']]) {
+      await cgtG(`분양권 글 차익 ${g}억 1년 미만`, { kind: 'right_sale', acq: '2025-03-02', acqPrice: 5, sale: '2026-01-05', salePrice: 5 + g }, short);
+      await cgtG(`분양권 글 차익 ${g}억 1년 이상`, { kind: 'right_sale', acq: '2025-03-02', acqPrice: 5, sale: '2026-11-02', salePrice: 5 + g }, long);
+    }
+    await cgtG('분양권 글 3년 5개월 보유도 60%', { kind: 'right_sale', acq: '2023-06-01', acqPrice: 5, sale: '2026-11-02', salePrice: 6 }, '64,350,000');
+    for (const [l, sale, want] of [['9개월', '2025-03-03', '75,075,000'], ['1년 8개월', '2026-02-02', '64,350,000'], ['2년 5개월', '2026-11-02', '20,553,500']])
+      await cgtG(`분양권 글 준공 뒤 주택 ${l}`, { acq: '2024-06-03', acqPrice: 5, sale, salePrice: 6 }, want);
+    // guide-inherited-home-cgt.html — 취득 원인 상속, 피상속인 취득 2010-03-02
+    const INH = { cause: 'inherit', decedent: '2010-03-02' };
+    await cgtG('상속 글 평가액 6억 → 8억 (2주택)', { ...INH, acq: '2023-05-02', acqPrice: 6, sale: '2026-11-02', salePrice: 8 }, '55,605,000');
+    await cgtG('상속 글 평가액 4억 → 8억 (2주택)', { ...INH, acq: '2023-05-02', acqPrice: 4, sale: '2026-11-02', salePrice: 8 }, '135,806,000');
+    await cgtG('상속 글 6개월 안 같은 값', { ...INH, acq: '2026-05-04', acqPrice: 6, sale: '2026-10-05', salePrice: 6 }, '0');
+    await cgtG('상속 글 1년 1개월, 피상속인 취득일 있음', { ...INH, acq: '2025-10-01', acqPrice: 6, sale: '2026-11-02', salePrice: 7 }, '20,553,500');
+    await cgtG('상속 글 1년 1개월, 피상속인 취득일 비움', { cause: 'inherit', acq: '2025-10-01', acqPrice: 6, sale: '2026-11-02', salePrice: 7 }, '64,350,000');
+    await cgtG('상속 글 1주택 별도세대 3년 6개월', { ...INH, acq: '2023-05-02', acqPrice: 6, sale: '2026-11-02', salePrice: 8, homes: '1' }, '0');
+    await cgtG('상속 글 1주택 별도세대 1년 1개월', { ...INH, acq: '2025-10-01', acqPrice: 6, sale: '2026-11-02', salePrice: 7, homes: '1' }, '20,553,500');
+    await cgtG('상속 글 1주택 동일세대 1년 1개월', { ...INH, acq: '2025-10-01', acqPrice: 6, sale: '2026-11-02', salePrice: 7, homes: '1', same: true }, '0');
+    // guide-gifted-home-cgt.html — 부모 취득 2015-03-02 3억원, 증여 2023-06-01 시가 7억원(증여세 1억 3,095만원), 양도 9억원
+    await fresh('gift-tax.html'); await page.selectOption('#rel', 'adult'); await type('amount', eok(7)); expect('증여 이월과세 글 7억 증여세', await get('out-tax'), '130,950,000');
+    const GIFT = { cause: 'gift', acq: '2023-06-01', acqPrice: 7, donorDate: '2015-03-02', donorPrice: 3, giftTax: '130950000', sale: '2026-11-02', salePrice: 9 };
+    await cgtG('증여 이월과세 글 3년 5개월 뒤 양도', GIFT, '131,343,960');
+    await cgtG('증여 이월과세 글 증여세 칸 비움', { ...GIFT, giftTax: '' }, '176,286,000');
+    await cgtG('증여 이월과세 글 이월과세 없다면', { ...GIFT, donorRel: 'other' }, '55,605,000');
+    await cgtG('증여 이월과세 글 10년 지난 뒤', { ...GIFT, sale: '2033-07-01' }, '43,901,000');
+    await cgtG('증여 이월과세 글 2021-12 증여 5년 안', { ...GIFT, acq: '2021-12-01' }, '131,343,960');
+    await cgtG('증여 이월과세 글 2021-12 증여 5년 지남', { ...GIFT, acq: '2021-12-01', sale: '2026-12-02' }, '52,261,000');
+    await cgtG('증여 이월과세 글 부모가 직접 양도', { acq: '2015-03-02', acqPrice: 3, sale: '2026-11-02', salePrice: 9 }, '176,286,000');
+    await cgtG('증여 이월과세 글 배우자 6억 증여', { cause: 'gift', acq: '2024-06-03', acqPrice: 6, donorDate: '2018-06-01', donorPrice: 3, sale: '2026-11-02', salePrice: 9 }, '192,159,000');
+    // guide-registration-cost-table.html·guide-down-payment.html — 공시가격 = 매매가의 70%, 할인율 10%, 전자표준양식, 인지세 반씩. 취득세는 85㎡ 이하 1주택
+    const ACQ = { 3: 330, 4: 440, 5: 550, 6: 660, 7: 1285.9, 8: 2050.4, 9: 2970, 10: 3300, 12: 3960 };
+    await fresh('acquisition-tax.html'); await page.selectOption('#situation', 'one');
+    for (const [p, want] of Object.entries(ACQ)) { await type('price', eok(+p)); expect(`등기비용 표 글 취득세 ${p}억`, await get('out-total'), man(want)); }
+    const REG = { metro: { 3: [57.3, 387.3], 4: [81.8, 521.8], 5: [100, 650], 6: [118.2, 778.2], 7: [136.4, 1422.3], 8: [154.6, 2205], 9: [204.3, 3174.3], 10: [226, 3526], 12: [279.4, 4239.4] },
+                  other: { 3: [46.8, 376.8], 4: [67.8, 507.8], 5: [82.5, 632.5], 6: [97.2, 757.2], 7: [111.9, 1397.8], 8: [126.6, 2177], 9: [172.8, 3142.8], 10: [191, 3491], 12: [237.4, 4197.4] } };
+    for (const region of ['metro', 'other']) for (const [p, [legal, total]] of Object.entries(REG[region])) {
+      await fresh('registration-cost.html'); await type('price', eok(+p)); await type('std', eok(+p * 0.7)); await page.selectOption('#region', region); await type('acq', String(Math.round(ACQ[p] * 1e4)));
+      expect(`등기비용 표 글 ${region} ${p}억 채권·인지세·수수료`, await get('out-legal'), man(legal)); expect(`등기비용 표 글 ${region} ${p}억 합계`, await get('out-total'), man(total));
+    }
+    await fresh('registration-cost.html'); await type('price', eok(6)); await type('std', eok(4.2));
+    expect('등기비용 표 글 6억 채권 매입액', await get('out-bond'), '10,920,000'); expect('등기비용 표 글 6억 채권 부담 10%', await get('out-bond-cost'), '1,092,000');
+    for (const [d, want] of [['8', '873,600'], ['12', '1,310,400']]) { await page.fill('#discount', d); expect(`등기비용 표 글 6억 할인율 ${d}%`, await get('out-bond-cost'), want); }
+    // guide-down-payment.html — 잔금 때 따로 드는 돈 = 등기비용 합계(특별시·광역시) + 중개보수 상한 × 1.1
+    await fresh('fee.html'); await radio('kind', 'house'); await radio('deal', 'sale');
+    for (const [p, fee, sum] of [[3, 120, 519.3], [5, 200, 870], [6, 240, 1042.2], [8, 320, 2557], [10, 500, 4076]]) {
+      await type('price', eok(p)); const f = +(await get('out-fee')).replace(/,/g, ''); const v = +(await get('out-vat')).replace(/,/g, '');
+      expect(`계약금 글 ${p}억 중개보수`, f, fee * 1e4); expect(`계약금 글 ${p}억 잔금 때 따로 드는 돈`, Math.round(REG.metro[p][1] * 1e4) + f + v, Math.round(sum * 1e4));
+    }
+  }
+
   // ------------------------------------------------------------ 짧은 글 5편 보강 (2026-12) 본문 숫자
   // guide-rent-tax-credit-who.html — 연말정산 계산기, 본인 1명, 기납부 비움, 1년 월세만. 표준세액공제 13만원이 빠지고 결정세액이 한도
   for (const [sal, rent, want] of [['30000000', '4800000', '409,040'], ['40000000', '6000000', '979,000'], ['50000000', '6000000', '979,000'], ['70000000', '8400000', '1,243,000']]) {
