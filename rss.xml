@@ -5,8 +5,64 @@
   <link>https://xn--989anm2s84p8on6teba611m.com/</link>
   <description>월세 실부담부터 양도세, 연봉 실수령액까지 계산기와 안내 글</description>
   <language>ko</language>
-  <lastBuildDate>Fri, 04 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Sat, 05 Dec 2026 00:00:00 +0900</lastBuildDate>
   <atom:link href="https://xn--989anm2s84p8on6teba611m.com/rss.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>연봉별 주택담보대출 한도 표 — 연봉 3천~1억 5천, 수도권·지방, 자기 돈별 집값</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/guide-mortgage-limit.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-mortgage-limit.html</guid>
+    <description>연봉 3,000만원부터 1억 5,000만원까지 주택담보대출 한도를 수도권·지방으로 나눈 표입니다. 연봉 5,000만원은 수도권 2억 3,836만원, 지방 3억 182만원. 월 상환액, 지방 40년 만기, 자기 돈 3억원으로 살 수 있는 집값까지 계산했습니다.</description>
+    <pubDate>Sat, 05 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>DSR·LTV 대출 한도 계산기 — 주택담보대출 가능 금액</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/dsr.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/dsr.html</guid>
+    <description>DSR·LTV 대출 한도 계산기. 연소득, 담보 시세, 기존 대출 상환액, 스트레스 금리를 넣으면 LTV 한도와 DSR 한도 중 낮은 값으로 주택담보대출 가능 금액을 추정합니다.</description>
+    <pubDate>Sat, 05 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>안내 글 — 부동산 숫자 읽는 법</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/guides.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guides.html</guid>
+    <description>월세, 대출, 전월세 전환, 중개보수를 이해하는 데 필요한 개념을 설명하는 안내 글 모음입니다.</description>
+    <pubDate>Sat, 05 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>전국부동산계산기 — 월세 실부담부터 양도세, 연봉 실수령액까지 계산기 모음</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/</guid>
+    <description>월세 실부담, 계약 갱신 청구권, 대출이자, DSR·LTV 한도, 취득세, 양도소득세, 청약 가점, 연봉 실수령액, 퇴직금 등 계산기 38개와 세율표, 부동산 용어 사전, 계약 서식. 회원가입 없이 브라우저에서만 계산하며 입력값을 저장하지 않습니다.</description>
+    <pubDate>Sat, 05 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>대출이자 계산기 — 원리금균등·원금균등·만기일시</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/loan.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/loan.html</guid>
+    <description>대출이자 계산기. 대출금액·연금리·기간을 넣으면 원리금균등, 원금균등, 만기일시 상환 방식별 월 상환액과 총 이자, 회차별 상환표를 계산합니다.</description>
+    <pubDate>Sat, 05 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>세제·정책 참고 — 공식 확인처 모음</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/policy.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/policy.html</guid>
+    <description>부동산 세금과 정책을 확인할 때 참고할 공식 기관과 확인 포인트 모음. 세율이나 법령을 해석하지 않으며 어디서 무엇을 확인해야 하는지 안내합니다.</description>
+    <pubDate>Sat, 05 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>DSR (총부채원리금상환비율)이란 — 뜻과 확인 방법 | 부동산 용어 사전</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/term-dsr.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/term-dsr.html</guid>
+    <description>DSR (총부채원리금상환비율): 연소득 대비 모든 대출의 연간 원리금 상환액 비율. DSR은 1년 동안 갚아야 하는 모든 대출의 원금과 이자를 연소득으로 나눈 비율입니다. 주택담보대출뿐 아니라 신용대출, 자동차 할부, 카드론이 다 들어갑니다. 은행권은 40%, 2금융권은 50%가 …</description>
+    <pubDate>Sat, 05 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>스트레스 DSR이란 — 뜻과 확인 방법 | 부동산 용어 사전</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/term-stress-dsr.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/term-stress-dsr.html</guid>
+    <description>스트레스 DSR: 금리 상승을 가정해 가산금리를 얹어 DSR을 계산하는 규제. 스트레스 DSR은 변동금리·혼합형·주기형 대출에 실제 금리보다 높은 '스트레스 금리'를 가정해 DSR을 계산하는 제도입니다. 상환액이 커지므로 대출 한도가 줄어듭니다.…</description>
+    <pubDate>Sat, 05 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
   <item>
     <title>복비 표 — 매매 1억~20억, 전세·월세 금액별 중개보수 상한 (2026)</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-brokerage-table.html</link>
@@ -96,20 +152,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/fee.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/fee.html</guid>
     <description>부동산 중개보수(복비) 계산기. 주택·오피스텔·상가의 매매, 전세, 월세 거래금액을 넣으면 법정 상한 요율 기준 예상 최대 중개보수와 부가세를 계산합니다.</description>
-    <pubDate>Fri, 04 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>안내 글 — 부동산 숫자 읽는 법</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/guides.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guides.html</guid>
-    <description>월세, 대출, 전월세 전환, 중개보수를 이해하는 데 필요한 개념을 설명하는 안내 글 모음입니다.</description>
-    <pubDate>Fri, 04 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>전국부동산계산기 — 월세 실부담부터 양도세, 연봉 실수령액까지 계산기 모음</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/</guid>
-    <description>월세 실부담, 계약 갱신 청구권, 대출이자, DSR·LTV 한도, 취득세, 양도소득세, 청약 가점, 연봉 실수령액, 퇴직금 등 계산기 38개와 세율표, 부동산 용어 사전, 계약 서식. 회원가입 없이 브라우저에서만 계산하며 입력값을 저장하지 않습니다.</description>
     <pubDate>Fri, 04 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -239,13 +281,6 @@
     <pubDate>Mon, 30 Nov 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
-    <title>연봉별 주택담보대출 한도 — 연봉 4천·5천·6천·8천·1억 DSR 40%, 스트레스 DSR 반영</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/guide-mortgage-limit.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-mortgage-limit.html</guid>
-    <description>연봉 4,000만원부터 1억원까지 주택담보대출 DSR 한도를 계산했습니다. 연봉 5,000만원은 가산 없이 3억 2,893만원, 지방(0.75%p) 3억 182만원, 수도권(3.0%p) 2억 3,836만원입니다. 기간·금리·기존 대출과 금액 상한, 집값 경계까지 정리했습니다.</description>
-    <pubDate>Mon, 30 Nov 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
     <title>중도상환수수료 계산법과 면제 시점 — 슬라이딩 방식과 3년 상한</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-prepayment.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-prepayment.html</guid>
@@ -281,31 +316,10 @@
     <pubDate>Mon, 30 Nov 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
-    <title>대출이자 계산기 — 원리금균등·원금균등·만기일시</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/loan.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/loan.html</guid>
-    <description>대출이자 계산기. 대출금액·연금리·기간을 넣으면 원리금균등, 원금균등, 만기일시 상환 방식별 월 상환액과 총 이자, 회차별 상환표를 계산합니다.</description>
-    <pubDate>Mon, 30 Nov 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
     <title>연봉 실수령액 계산기 — 4대보험·소득세 뺀 월 실수령액과 연봉별 표</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/salary.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/salary.html</guid>
     <description>연봉 실수령액 계산기. 연봉과 부양가족, 비과세 수당을 넣으면 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 뺀 월 실수령액을 추정하고 연봉 2,400만~2억 실수령액 표를 보여줍니다. 요율은 기준일과 함께 상수로 관리합니다.</description>
-    <pubDate>Mon, 30 Nov 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>DSR (총부채원리금상환비율)이란 — 뜻과 확인 방법 | 부동산 용어 사전</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/term-dsr.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/term-dsr.html</guid>
-    <description>DSR (총부채원리금상환비율): 연소득 대비 모든 대출의 연간 원리금 상환액 비율. DSR은 1년 동안 갚아야 하는 모든 대출의 원금과 이자를 연소득으로 나눈 비율입니다. 주택담보대출뿐 아니라 신용대출, 자동차 할부, 카드론이 다 들어갑니다. 은행권은 40%, 2금융권은 50%가 …</description>
-    <pubDate>Mon, 30 Nov 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>스트레스 DSR이란 — 뜻과 확인 방법 | 부동산 용어 사전</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/term-stress-dsr.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/term-stress-dsr.html</guid>
-    <description>스트레스 DSR: 금리 상승을 가정해 가산금리를 얹어 DSR을 계산하는 규제. 스트레스 DSR은 변동금리·혼합형·주기형 대출에 실제 금리보다 높은 '스트레스 금리'를 가정해 DSR을 계산하는 제도입니다. 상환액이 커지므로 대출 한도가 줄어듭니다.…</description>
     <pubDate>Mon, 30 Nov 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -495,13 +509,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/acquisition-tax.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/acquisition-tax.html</guid>
     <description>취득세 계산기. 취득가액, 주택 수와 조정대상지역 여부, 전용면적을 넣으면 취득세와 지방교육세, 농어촌특별세를 합한 예상 세금을 참고용으로 추정합니다. 상가주택은 주택·상가 부분을 나눠 계산합니다.</description>
-    <pubDate>Wed, 25 Nov 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>DSR·LTV 대출 한도 계산기 — 주택담보대출 가능 금액</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/dsr.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/dsr.html</guid>
-    <description>DSR·LTV 대출 한도 계산기. 연소득, 담보 시세, 기존 대출 상환액, 스트레스 금리를 넣으면 LTV 한도와 DSR 한도 중 낮은 값으로 주택담보대출 가능 금액을 추정합니다.</description>
     <pubDate>Wed, 25 Nov 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -1258,13 +1265,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-loan-rate-structure.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-loan-rate-structure.html</guid>
     <description>같은 은행에서 같은 날 대출을 받아도 사람마다 금리가 다른 이유를 구조로 설명합니다. 지표금리(코픽스·금융채·한국은행 기준금리), 가산금리, 우대금리가 각각 무엇으로 정해지는지, 0.3%p 차이가 총 이자에 얼마가 되는지, 지금 금리는 어디서 확인하는지 정리합니다.</description>
-    <pubDate>Mon, 21 Sep 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>세제·정책 참고 — 공식 확인처 모음</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/policy.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/policy.html</guid>
-    <description>부동산 세금과 정책을 확인할 때 참고할 공식 기관과 확인 포인트 모음. 세율이나 법령을 해석하지 않으며 어디서 무엇을 확인해야 하는지 안내합니다.</description>
     <pubDate>Mon, 21 Sep 2026 00:00:00 +0900</pubDate>
   </item>
   <item>

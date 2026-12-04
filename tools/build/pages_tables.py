@@ -15,7 +15,8 @@ def table_page(idx, eyebrow, sub, body_sections, related_paths):
       <div class="tool-grid">{rel}</div>
     </section>'''
     ld = jsonld({"@context": "https://schema.org", "@type": "Dataset", "name": name, "description": desc, "url": BASE + f, "inLanguage": "ko-KR", "dateModified": DATE_MOD,
-                 "creator": {"@type": "Organization", "name": "전국부동산계산기", "url": BASE}, "isAccessibleForFree": True})
+                 "creator": {"@type": "Organization", "name": "전국부동산계산기", "url": BASE}, "isAccessibleForFree": True,
+                 "license": BASE + "terms.html"})   # 서치콘솔 「license 입력란 누락」 권고(2026-12). 이용 조건은 이용약관 7항(출처를 밝힌 인용 허용)
     return page(title, desc, f, main, extra_head=ld + breadcrumb_ld(name, f), disclaimer="본 표는 참고용이며 법령 개정에 따라 바뀔 수 있습니다. 금융·세무·법률 자문이 아닙니다.")
 
 def tbl(head, rows, cls="tbl nowrap-head"):
