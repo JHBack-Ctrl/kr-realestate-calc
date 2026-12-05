@@ -1155,6 +1155,66 @@ function near(label, got, want, tol) {
     expect(`맞벌이 글 ${label} 결정세액`, await get('out-tax'), tax); expect(`맞벌이 글 ${label} 지방소득세`, await get('out-local'), local);
   }
 
+  // ------------------------------------------------------------ 새 안내 글 5편 (2026-12): 전세 사기 신호·공동명의 양도세·집 팔 때 빠지는 돈·육아휴직 vs 월급·2027 부동산 세금
+  {
+    const won = n => Number(n).toLocaleString('en-US'); const N = s => +String(s).replace(/,/g, '');
+    // guide-jeonse-fraud-signs.html — 항목 가중치와 네 집·다가구 점수
+    expect('전세 사기 글 가중치', (await (async () => { await fresh('jeonse-fraud-check.html'); return page.$$eval('.risk-item input', a => a.map(x => x.getAttribute('data-weight')).join(',')); })()), '25,20,15,15,15,10,10,10,10,10');
+    for (const [label, pr, dep, sen, rs, ratio, score, level] of [
+        ['아파트 신호 없음', '400000000', '260000000', '0', [], '65.00', '0', '낮음'], ['아파트 근저당 1.2억', '500000000', '250000000', '120000000', ['r1'], '74.00', '40', '주의'],
+        ['같은 아파트 10% 하락', '450000000', '250000000', '120000000', ['r1'], '82.22', '60', '높음'],
+        ['신축 빌라 동시진행', '250000000', '230000000', '0', ['r3', 'r4', 'r8'], '92.00', '75', '높음'], ['신탁 오피스텔', '200000000', '160000000', '0', ['r2'], '80.00', '55', '주의'],
+        ['신탁 오피스텔 다른 계좌', '200000000', '160000000', '0', ['r2', 'r10'], '80.00', '65', '높음'],
+        ['다가구 선순위 미확인', '1200000000', '150000000', '300000000', ['r1', 'r5'], '37.50', '40', '주의'], ['다가구 선순위 6억 확인', '1200000000', '150000000', '900000000', ['r1'], '87.50', '60', '높음']]) {
+      await fresh('jeonse-fraud-check.html'); await type('price', pr); await type('deposit', dep); await type('senior', sen); for (const r of rs) await setChk(r, true);
+      expect(`전세 사기 글 ${label} 전세가율`, await get('out-ratio'), ratio); expect(`전세 사기 글 ${label} 점수`, await get('out-score'), score); expect(`전세 사기 글 ${label} 등급`, await get('out-big'), level);
+    }
+    // 양도세 계산기 공통(공동명의·집 팔 때). 공동명의는 금액을 반씩 넣은 한 사람 세금 × 2
+    const cgtS = async o => {
+      await fresh('capital-gains-tax.html');
+      await page.selectOption('#kind', 'house'); await page.selectOption('#dealType', 'sale'); await page.selectOption('#acqCause', 'buy');
+      await page.fill('#acqDate', o.acq || '2016-06-01'); await type('acqPrice', String(o.acqPrice)); await page.fill('#saleDate', o.sale || '2026-11-02'); await type('salePrice', String(o.salePrice));
+      if (o.saleCost) await type('saleCost', String(o.saleCost));
+      await page.selectOption('#homes', o.homes || '2'); await page.fill('#resMonths', o.res || '0'); await setChk('adjArea', !!o.adj);
+      return N(await get('out-total'));
+    };
+    // guide-joint-ownership-cgt.html — 2016-06-01 5억 취득, 2026-11-02 양도
+    for (const [g, single, joint, adj] of [[1, 14124000, 9603000, false], [2, 43901000, 28248000, false], [4, 111166000, 87802000, false], [6, 181566000, 154682000, false], [2, 104071000, 84007000, true], [4, 233816000, 208142000, true]]) {
+      expect(`공동명의 글 차익 ${g}억${adj ? ' 중과' : ''} 단독`, await cgtS({ acqPrice: 5e8, salePrice: (5 + g) * 1e8, adj }), single);
+      expect(`공동명의 글 차익 ${g}억${adj ? ' 중과' : ''} 공동 합계`, 2 * await cgtS({ acqPrice: 2.5e8, salePrice: (5 + g) * 1e8 / 2, adj }), joint);
+    }
+    expect('공동명의 글 1년 미만 단독', await cgtS({ acq: '2025-12-01', acqPrice: 5e8, salePrice: 6e8 }), 75075000);
+    expect('공동명의 글 1년 미만 공동 합계', 2 * await cgtS({ acq: '2025-12-01', acqPrice: 2.5e8, salePrice: 3e8 }), 73150000);
+    expect('공동명의 글 1주택 9억 비과세', await cgtS({ acqPrice: 5e8, salePrice: 9e8, homes: '1', res: '24' }), 0);
+    // guide-selling-costs.html — 중개보수(부가세 포함)·인지세 반·양도세(집값의 60%에 취득, 중개보수를 양도비로)·합계
+    const SELL = { 5: [2200000, 75000, 0, 43165320], 7: [3080000, 75000, 0, 69623048], 9: [4950000, 75000, 0, 95749720], 12: [7920000, 175000, 0, 136538160], 15: [11550000, 175000, 2085270, 177500400] };
+    const SUM = { 5: [2275000, 45440320], 7: [3155000, 72778048], 9: [5025000, 100774720], 12: [8095000, 144633160], 15: [13810270, 189225400] };
+    for (const [p, [fee, stamp, one, two]] of Object.entries(SELL)) {
+      await fresh('fee.html'); await radio('kind', 'house'); await radio('deal', 'sale'); await type('price', String(p * 1e8));
+      expect(`집 팔 때 글 ${p}억 중개보수(부가세 포함)`, N(await get('out-fee')) + N(await get('out-vat')), fee);
+      await fresh('registration-cost.html'); await type('price', String(p * 1e8)); await type('std', String(p * 0.7e8)); expect(`집 팔 때 글 ${p}억 인지세 반`, await get('out-stamp-mine'), won(stamp));
+      expect(`집 팔 때 글 ${p}억 1주택 양도세`, await cgtS({ acqPrice: p * 0.6e8, salePrice: p * 1e8, homes: '1', res: '120', saleCost: fee }), one);
+      expect(`집 팔 때 글 ${p}억 2주택 양도세`, await cgtS({ acqPrice: p * 0.6e8, salePrice: p * 1e8, saleCost: fee }), two);
+      expect(`집 팔 때 글 ${p}억 합계`, [fee + stamp + one, fee + stamp + two].join('/'), SUM[p].join('/'));
+    }
+    expect('집 팔 때 글 9억 2주택 양도비 없이', await cgtS({ acqPrice: 5.4e8, salePrice: 9e8 }), 97405000);
+    await fresh('prepayment.html'); await page.fill('#period', '36'); await page.fill('#start', '2025-03-01'); await page.fill('#pay', '2026-11-02'); await type('amount', '300000000');
+    await page.fill('#feeRate', '1.2'); expect('집 팔 때 글 중도상환 1.2%', await get('out-fee'), '1,593,066'); expect('집 팔 때 글 남은 기간 비율', await get('out-ratio'), '44.25');
+    expect('집 팔 때 글 손에 남는 돈', 900000000 - 300000000 - 5025000 - N(await get('out-fee')), 593381934);
+    await page.fill('#feeRate', '0.6'); expect('집 팔 때 글 중도상환 0.6%', await get('out-fee'), '796,533');
+    // guide-parental-leave-vs-salary.html — 연봉 실수령(비과세 20만, 1명)과 육아휴직 12개월(통상임금 = 연봉 ÷ 12)
+    for (const [sal, net, netY, leave, m1, m4, m7] of [['24000000', '1,813,480', '21,761,760', '21,600,000', '2,000,000원', '2,000,000원', '1,600,000원'], ['30000000', '2,253,610', '27,043,320', '23,100,000'],
+        ['36000000', '2,667,740', '32,012,880', '23,100,000'], ['48000000', '3,438,630', '41,263,560', '23,100,000', '2,500,000원', '2,000,000원', '1,600,000원'], ['60000000', '4,200,750', '50,409,000', '23,100,000']]) {
+      await fresh('salary.html'); await type('salary', sal); expect(`육아휴직 글 연봉 ${sal} 월 실수령`, await get('out-net'), net); expect(`육아휴직 글 연봉 ${sal} 1년 실수령`, await get('out-net-year'), netY);
+      await fresh('parental-leave.html'); await type('months', '12'); await type('wage', String(+sal / 12)); expect(`육아휴직 글 연봉 ${sal} 1년 급여`, await get('out-total'), leave);
+      if (m1) { const rows = await page.$$eval('#table-body tr td:last-child', t => t.map(x => x.textContent.trim())); expect(`육아휴직 글 연봉 ${sal} 1·4·7개월째`, [rows[0], rows[3], rows[6]].join('/'), [m1, m4, m7].join('/')); }
+    }
+    // guide-2027-real-estate-tax.html — 2026년분 종부세(1주택, 공제 없음). 양도세 연도별 숫자는 위 guide-cgt-heavy 검사(cgtY)와 같다
+    await fresh('comprehensive-property-tax.html'); await page.selectOption('#kind', 'one'); await page.selectOption('#age', 'a0'); await page.selectOption('#hold', 'h0');
+    for (const [pr, want] of [['1300000000', '230,400'], ['1400000000', '460,800']]) { await type('price', pr); expect(`2027 세금 글 종부세 ${pr}`, await get('out-total'), want); }
+    expect('2027 세금 글 2주택 차익 4억 2026→2027 차이', 233816000 - await cgtS({ acqPrice: 5e8, salePrice: 9e8, adj: true, sale: '2027-11-02' }), 65587500);
+  }
+
   // ------------------------------------------------------------ guide-mortgage-limit.html 다시 쓴 표 (2026-12, 서치콘솔 「크롤링됨 - 색인 안 됨」 대응)
   // 연봉 열 가지 × 지방(0.75%p)·수도권(3.0%p), 지방 30년 월 상환액, 지방 40년, 자기 돈 3억원으로 살 수 있는 집값(= 3억 + min(DSR 한도, 집값 × LTV))
   {

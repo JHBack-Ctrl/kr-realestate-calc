@@ -410,20 +410,30 @@ GUIDES = [
      "집값 3억~12억원의 소유권이전등기 비용을 표로 정리했습니다. 서울 6억원 아파트 778만 2,000원, 8억원 2,205만원. 취득세, 국민주택채권 할인 부담, 인지세, 등기신청수수료를 특별시·광역시와 그 밖의 지역으로 나눴습니다."),
     ("guide-down-payment.html", "아파트 계약금은 몇 프로, 깨면 얼마를 포기하나", "아파트 계약금 몇 프로 — 10% 관행, 배액 상환, 가계약금",
      "아파트 계약금은 보통 매매가의 10%이고 법으로 정해진 비율은 아닙니다. 집값별 계약금과 잔금 때 따로 드는 돈, 계약을 깰 때 포기·배액 상환, 일부만 보낸 계약금, 가계약금을 돌려받는 조건을 정리했습니다."),
+    ("guide-jeonse-fraud-signs.html", "전세 사기 위험 신호 열 가지, 계약금 보내기 전에", "전세 사기 위험 신호 — 열 가지 체크 항목과 점수, 네 집 비교",
+     "전세 사기는 계약 전에 신호가 보입니다. 동시진행·신탁·다가구 선순위 보증금 등 열 가지 위험 신호와 전세가율 점수를 정리하고, 신축 빌라 75점·아파트 0점처럼 네 집을 계산기로 비교했습니다."),
+    ("guide-joint-ownership-cgt.html", "부부 공동명의로 팔면 양도세가 얼마나 줄어드나", "부부 공동명의 양도세 — 단독 명의와 차익별 세금 비교",
+     "양도세는 사람마다 따로 계산해 부부 반반 명의면 차익이 둘로 나뉩니다. 2주택 차익 4억원이면 단독 1억 1,116만 6,000원, 공동명의 합계 8,780만 2,000원. 중과·단기 보유·1주택에서 달라지는 점까지 정리했습니다."),
+    ("guide-selling-costs.html", "집 팔 때 집값에서 빠지는 돈", "집 팔 때 드는 비용 — 중개보수·인지세·양도세·중도상환수수료 집값별 표",
+     "집을 팔 때 매도인이 내는 돈을 집값 5억~15억원으로 계산했습니다. 9억원 1주택(10년 거주)은 502만 5,000원, 같은 집이 2주택이면 양도세까지 1억 77만 4,720원. 대출 중도상환수수료와 손에 남는 돈도 정리했습니다."),
+    ("guide-parental-leave-vs-salary.html", "육아휴직 1년, 월급보다 얼마나 줄어드나", "육아휴직 급여와 월급 실수령액 비교 — 연봉 2,400만~6,000만원, 1년 합계",
+     "연봉 3,600만원이면 1년 실수령액 3,201만 2,880원, 육아휴직 1년 급여 2,310만원입니다. 연봉 2,400만~6,000만원별로 1년 합계와 달마다 받는 돈을 비교하고 세금·연말정산·퇴직금에서 챙길 것을 정리했습니다."),
+    ("guide-2027-real-estate-tax.html", "2027년부터 달라지는 부동산 세금", "2027년 달라지는 부동산 세금 — 양도세 중과 완화·종부세 공제 14억·월세 공제 1,400만원",
+     "2026년 12월 국회를 통과한 개정으로 2027년부터 바뀌는 부동산 세금을 정리했습니다. 조정 2주택 차익 4억원이면 2027년 양도세가 6,558만 7,500원 줄고, 10년 거주 1주택 기본공제 2,500만원, 종부세 실거주 공제 14억원(보도 기준)."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
 GUIDE_TOPICS = [
-    ("rent", "전세·월세", "conversion jeonse-vs-monthly jeonse-registry renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return "
+    ("rent", "전세·월세", "conversion jeonse-vs-monthly jeonse-registry jeonse-fraud-signs renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return "
                          "renewal-rent-increase jeonse-ratio renewal-family rent-report jeonse-loan-vs-rent jeonse-loan-interest brokerage brokerage-table"),
     ("loan", "대출", "dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount fixed-vs-variable loan-rate-structure prepayment base-rate-change refinance loan-30-vs-40"),
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
-                           "cgt-exemption cgt-heavy cgt-high-price long-term-deduction cgt-filing presale-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel area-84 yield-vacancy yield-leverage"),
+                           "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel area-84 yield-vacancy yield-leverage"),
     ("hold", "보유세·상속·증여", "property-tax property-tax-table jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance inheritance-threshold inheritance-spouse"),
     ("sub", "청약", "subscription-points subscription-points-examples subscription-notice-date subscription-first-rank subscription-deduction"),
     ("pay", "월급·연말정산", "salary-net salary-raise salary-table year-end-december card-deduction year-end-dependents year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
                           "rent-tax-credit-who rent-credit-refund pension-tax-credit freelancer-refund income-tax-brackets"),
-    ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay unemployment-floor unemployment-days "
+    ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
                             "savings-real-rate savings-monthly-table deposit-interest-table deposit-100m"),
     ("price", "집값·땅값 흐름", "apartment-multiple seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
 ]
@@ -475,7 +485,7 @@ TOOL_GUIDES = {
     "fee.html": ["guide-brokerage-table.html", "guide-brokerage.html", "guide-buying-costs.html"],
     "loan.html": ["guide-loan-100m-interest.html", "guide-loan-interest-by-amount.html", "guide-repayment.html"],
     "dsr.html": ["guide-dsr-ltv.html", "guide-mortgage-limit.html", "guide-credit-loan-mortgage-limit.html"],
-    "prepayment.html": ["guide-prepayment.html", "guide-refinance.html", "guide-repayment.html"],
+    "prepayment.html": ["guide-prepayment.html", "guide-refinance.html", "guide-selling-costs.html"],
     "acquisition-tax.html": ["guide-acquisition-tax.html", "guide-first-home-acquisition.html", "guide-second-home-acquisition.html"],
     "capital-gains-tax.html": ["guide-cgt-exemption.html", "guide-long-term-deduction.html", "guide-cgt-heavy.html"],
     "yield.html": ["guide-yield-vacancy.html", "guide-yield-leverage.html", "guide-mixed-use-acquisition.html"],
@@ -483,13 +493,13 @@ TOOL_GUIDES = {
     "area.html": ["guide-area-84.html", "guide-officetel.html"],
     "renewal.html": ["guide-renewal-refusal.html", "guide-renewal-family.html", "guide-renewal-rent-increase.html"],
     "jeonse-insurance.html": ["guide-jeonse-insurance-fail.html", "guide-jeonse-ratio.html", "guide-deposit-return.html"],
-    "jeonse-fraud-check.html": ["guide-jeonse-registry.html", "guide-jeonse-ratio.html", "guide-deposit-return.html"],
+    "jeonse-fraud-check.html": ["guide-jeonse-fraud-signs.html", "guide-jeonse-registry.html", "guide-jeonse-ratio.html"],
     "moving.html": ["guide-moving-14days.html", "guide-rent-report.html", "guide-jeonse-registry.html"],
     "rate-compare.html": ["guide-fixed-vs-variable.html", "guide-loan-rate-structure.html", "guide-base-rate-change.html"],
     "buy-vs-rent.html": ["guide-buy-vs-rent.html", "guide-buy-vs-rent-by-price.html", "guide-buying-costs.html"],
     "tax-calendar.html": ["guide-property-tax.html", "guide-cgt-filing.html", "guide-down-payment.html"],
     "property-tax.html": ["guide-property-tax-table.html", "guide-property-tax.html", "guide-jongbuse-threshold.html"],
-    "comprehensive-property-tax.html": ["guide-jongbuse-payment.html", "guide-jongbuse-threshold.html", "guide-property-tax.html"],
+    "comprehensive-property-tax.html": ["guide-jongbuse-payment.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
     "gift-tax.html": ["guide-gift-tax-free.html", "guide-family-loan.html", "guide-gift-vs-inheritance.html"],
     "salary.html": ["guide-salary-net.html", "guide-salary-table.html", "guide-salary-raise.html"],
     "severance.html": ["guide-severance-table.html", "guide-severance.html", "guide-severance-tax.html"],
@@ -501,7 +511,7 @@ TOOL_GUIDES = {
     "year-end-tax.html": ["guide-year-end-result.html", "guide-year-end-dual-income.html", "guide-card-deduction.html"],
     "registration-cost.html": ["guide-registration-cost-table.html", "guide-self-registration.html", "guide-buying-costs.html"],
     "pension-tax-credit.html": ["guide-pension-tax-credit.html", "guide-year-end-december.html", "guide-freelancer-refund.html"],
-    "parental-leave.html": ["guide-parental-leave-pay.html"],
+    "parental-leave.html": ["guide-parental-leave-pay.html", "guide-parental-leave-vs-salary.html"],
     "annual-leave.html": ["guide-annual-leave-days.html", "guide-annual-leave-pay.html", "guide-minimum-wage-2027.html"],
     "rental-income-tax.html": ["guide-one-home-rental-tax.html", "guide-rental-income-two-homes.html", "guide-jeonse-deemed-rent.html"],
     "income-tax.html": ["guide-freelancer-refund.html", "guide-income-tax-brackets.html", "guide-year-end-dependents.html"],
@@ -516,7 +526,7 @@ TOOL_NEXT = {
     "year-end-tax.html": "병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 학원비·대학 등록금은 <a href='guide-year-end-education.html'>연말정산 교육비 공제</a>에서 1명당 한도를 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다.",
     "salary.html": "연봉 2,400만원부터 1억원까지의 월 실수령액은 <a href='guide-salary-table.html'>연봉별 실수령액 표</a>에 한 번에 정리했습니다.",
     "land-multiple.html": "전국과 17개 시·도의 땅값이 연평균 몇 %씩 올랐는지는 <a href='guide-land-index-sido.html'>시·도별 땅값 상승률</a>에, 내 땅의 개별공시지가를 연도별로 찾는 순서는 <a href='guide-land-price-lookup.html'>공시지가 연도별 조회하는 법</a>에 정리했습니다.",
-    "capital-gains-tax.html": "분양권을 팔 때의 70%·60% 세율은 <a href='guide-presale-right-cgt.html'>분양권 팔 때 양도세</a>에, 상속받은 집의 취득가액은 <a href='guide-inherited-home-cgt.html'>상속받은 집 팔 때 양도세</a>에, 증여받은 집을 10년 안에 팔 때의 이월과세는 <a href='guide-gifted-home-cgt.html'>증여받은 집 양도세</a>에 계산 예시로 정리했습니다.",
+    "capital-gains-tax.html": "분양권을 팔 때의 70%·60% 세율은 <a href='guide-presale-right-cgt.html'>분양권 팔 때 양도세</a>에, 상속받은 집의 취득가액은 <a href='guide-inherited-home-cgt.html'>상속받은 집 팔 때 양도세</a>에, 증여받은 집을 10년 안에 팔 때의 이월과세는 <a href='guide-gifted-home-cgt.html'>증여받은 집 양도세</a>에 계산 예시로 정리했습니다. 부부 공동명의로 팔 때의 세금 차이는 <a href='guide-joint-ownership-cgt.html'>공동명의 양도세</a>에, 세금 말고 집을 팔 때 빠지는 돈은 <a href='guide-selling-costs.html'>집 팔 때 빠지는 돈</a>에, 2027년 양도분부터 낮아지는 중과는 <a href='guide-2027-real-estate-tax.html'>2027년부터 달라지는 부동산 세금</a>에 있습니다.",
 }
 DOCS = [
     ("about.html", "사이트 소개"), ("privacy.html", "개인정보처리방침"), ("terms.html", "이용약관"),

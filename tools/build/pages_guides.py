@@ -409,7 +409,9 @@ def home():
                    "guide-deposit-interest-table.html": "예금 이자 표", "guide-credit-loan-mortgage-limit.html": "신용대출과 주담대 한도", "guide-yield-leverage.html": "대출 낀 상가 수익률",
                    "guide-one-home-rental-tax.html": "1주택 월세 세금", "guide-inheritance-spouse.html": "배우자 있을 때 상속세", "guide-subscription-points-examples.html": "청약 가점 예시", "guide-buy-vs-rent-by-price.html": "집값별 매수 vs 전세", "guide-year-end-dual-income.html": "맞벌이 연말정산",
                    "guide-brokerage-table.html": "복비 표", "guide-presale-right-cgt.html": "분양권 양도세", "guide-inherited-home-cgt.html": "상속받은 집 양도세",
-                   "guide-gifted-home-cgt.html": "증여받은 집 양도세", "guide-registration-cost-table.html": "등기비용 표", "guide-down-payment.html": "아파트 계약금"}
+                   "guide-gifted-home-cgt.html": "증여받은 집 양도세", "guide-registration-cost-table.html": "등기비용 표", "guide-down-payment.html": "아파트 계약금",
+                   "guide-jeonse-fraud-signs.html": "전세 사기 신호", "guide-joint-ownership-cgt.html": "공동명의 양도세", "guide-selling-costs.html": "집 팔 때 드는 돈",
+                   "guide-parental-leave-vs-salary.html": "육아휴직 vs 월급", "guide-2027-real-estate-tax.html": "2027 부동산 세금"}
     gtile = lambda g: (f'<a class="tile" href="{g[0]}" data-k="{g[1]}" data-pub="{PAGE_DATES.get(g[0], {}).get("published", "")}">'
                        f'{tile_icon(g[0])}<span class="t">{GUIDE_SHORT.get(g[0], g[1])}</span></a>')
     # 안내 글은 새 글 몇 편만 먼저 보이고 나머지는 접어 둔다(2026-11: 타일 78개가 폰에서 화면 4개 분량이었다).

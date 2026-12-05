@@ -46,7 +46,7 @@
 
 링크는 한글 주소를 쓰고, 블로그 편집기에서 깨지면 퓨니코드 주소(`https://xn--989anm2s84p8on6teba611m.com/...`)로 바꾼다. 올리기 전 미리보기에서 눌러 본다.
 
-## 시리즈 (44편)
+## 시리즈 (48편)
 
 부동산 블로그라 월급·퇴직·저축 글은 넣지 않았다(월세 세액공제만 전세·월세 묶음에). 괄호는 함께 링크할 수 있는 글.
 
@@ -66,6 +66,7 @@
 | | 3 전세보증보험 가입이 안 되는 집 | `guide-jeonse-insurance-fail` |
 | | 4 이사 후 14일, 전입신고와 확정일자 | `guide-moving-14days` |
 | | 5 만기에 보증금을 못 받을 때 | `guide-deposit-return` |
+| | 6 전세 사기 위험 신호 열 가지 | `guide-jeonse-fraud-signs` |
 | D. 갱신·전환 | 1 기준금리 인상, 전환율 상한 5.25% | `guide-conversion` (`guide-base-rate-change`) |
 | | 2 갱신 때 월세로 올리자고 하면 | `guide-renewal-rent-increase` |
 | | 3 갱신 거절, 실거주는 누가 들어와야 하나 | `guide-renewal-refusal` (`guide-renewal-family`) |
@@ -86,6 +87,9 @@
 | | 3 12억 넘는 집, 거주 기간이 가른다 | `guide-cgt-high-price` (`guide-long-term-deduction`) |
 | | 4 2주택 양도세 중과 | `guide-cgt-heavy` |
 | | 5 분양권 팔 때 양도세 | `guide-presale-right-cgt` |
+| | 6 부부 공동명의로 팔면 양도세 | `guide-joint-ownership-cgt` |
+| | 7 집 팔 때 집값에서 빠지는 돈 | `guide-selling-costs` |
+| | 8 2027년부터 달라지는 부동산 세금 | `guide-2027-real-estate-tax` |
 | H. 상속·증여 | 1 자녀 증여, 세금 없이 줄 수 있는 돈 | `guide-gift-tax-free` (`guide-family-loan`) |
 | | 2 상속세 얼마부터 | `guide-inheritance-threshold` (`guide-inheritance-spouse`) |
 | | 3 증여와 상속, 세금 차이 | `guide-gift-vs-inheritance` |

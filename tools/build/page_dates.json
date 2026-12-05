@@ -40,8 +40,8 @@
   "published": "2026-09-17"
  },
  "capital-gains-tax.html": {
-  "hash": "556494ae2ba5",
-  "modified": "2026-12-04",
+  "hash": "87fd62f40a2d",
+  "modified": "2026-12-05",
   "published": "2026-09-17"
  },
  "checklist.html": {
@@ -50,8 +50,8 @@
   "published": "2026-09-17"
  },
  "comprehensive-property-tax.html": {
-  "hash": "5944435e4ffd",
-  "modified": "2026-12-03",
+  "hash": "22953e57d6b2",
+  "modified": "2026-12-05",
   "published": "2026-10-24"
  },
  "conversion.html": {
@@ -98,6 +98,11 @@
   "hash": "9358c88ee200",
   "modified": "2026-09-20",
   "published": "2026-09-17"
+ },
+ "guide-2027-real-estate-tax.html": {
+  "hash": "bcfb2f997115",
+  "modified": "2026-12-05",
+  "published": "2026-12-05"
  },
  "guide-acquisition-6-9.html": {
   "hash": "5670f369a5b9",
@@ -299,6 +304,11 @@
   "modified": "2026-11-20",
   "published": "2026-11-20"
  },
+ "guide-jeonse-fraud-signs.html": {
+  "hash": "a11f60b43d54",
+  "modified": "2026-12-05",
+  "published": "2026-12-05"
+ },
  "guide-jeonse-insurance-fail.html": {
   "hash": "b17624efd531",
   "modified": "2026-09-20",
@@ -328,6 +338,11 @@
   "hash": "3d86d8d119d2",
   "modified": "2026-11-02",
   "published": "2026-09-17"
+ },
+ "guide-joint-ownership-cgt.html": {
+  "hash": "6e0bff3ec162",
+  "modified": "2026-12-05",
+  "published": "2026-12-05"
  },
  "guide-jongbuse-payment.html": {
   "hash": "5abf71af4857",
@@ -413,6 +428,11 @@
   "hash": "8b56f96f6a71",
   "modified": "2026-10-30",
   "published": "2026-10-30"
+ },
+ "guide-parental-leave-vs-salary.html": {
+  "hash": "6802f3fcc688",
+  "modified": "2026-12-05",
+  "published": "2026-12-05"
  },
  "guide-pension-tax-credit.html": {
   "hash": "043efb0be54d",
@@ -529,6 +549,11 @@
   "modified": "2026-10-30",
   "published": "2026-10-30"
  },
+ "guide-selling-costs.html": {
+  "hash": "a61cb5fd896d",
+  "modified": "2026-12-05",
+  "published": "2026-12-05"
+ },
  "guide-seoul-apartment-gu.html": {
   "hash": "2f4aa14b0806",
   "modified": "2026-11-05",
@@ -640,7 +665,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "fcb296e5782d",
+  "hash": "78430216aeff",
   "modified": "2026-12-05",
   "published": "2026-09-17"
  },
@@ -655,7 +680,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "ebaf0df6e45d",
+  "hash": "2c66dbd429f3",
   "modified": "2026-12-05",
   "published": "2026-09-17"
  },
@@ -665,8 +690,8 @@
   "published": "2026-10-26"
  },
  "jeonse-fraud-check.html": {
-  "hash": "accc2dd4b63e",
-  "modified": "2026-10-30",
+  "hash": "50931f525a5f",
+  "modified": "2026-12-05",
   "published": "2026-09-17"
  },
  "jeonse-insurance.html": {
@@ -695,8 +720,8 @@
   "published": "2026-09-17"
  },
  "parental-leave.html": {
-  "hash": "64983a1bafa2",
-  "modified": "2026-11-03",
+  "hash": "1d25ed3cf876",
+  "modified": "2026-12-05",
   "published": "2026-10-27"
  },
  "pension-tax-credit.html": {
@@ -710,8 +735,8 @@
   "published": "2026-09-17"
  },
  "prepayment.html": {
-  "hash": "d2e4e915a0a2",
-  "modified": "2026-11-03",
+  "hash": "5b7026e0e7cc",
+  "modified": "2026-12-05",
   "published": "2026-09-17"
  },
  "privacy.html": {
@@ -730,7 +755,7 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "b6529b230cf1",
+  "hash": "c1009b6b61a1",
   "modified": "2026-12-05",
   "published": "2026-09-20"
  },
