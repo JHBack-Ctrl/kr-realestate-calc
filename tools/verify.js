@@ -1155,6 +1155,33 @@ function near(label, got, want, tol) {
     expect(`맞벌이 글 ${label} 결정세액`, await get('out-tax'), tax); expect(`맞벌이 글 ${label} 지방소득세`, await get('out-local'), local);
   }
 
+  // ------------------------------------------------------------ guide-mortgage-limit.html 다시 쓴 표 (2026-12, 서치콘솔 「크롤링됨 - 색인 안 됨」 대응)
+  // 연봉 열 가지 × 지방(0.75%p)·수도권(3.0%p), 지방 30년 월 상환액, 지방 40년, 자기 돈 3억원으로 살 수 있는 집값(= 3억 + min(DSR 한도, 집값 × LTV))
+  {
+    await fresh('dsr.html');
+    await type('value', '3000000000'); await page.fill('#ltv', '70'); await type('senior', '0'); await type('existing', '0'); await page.fill('#rate', '4.5'); await page.fill('#years', '30'); await page.fill('#dsr', '40');
+    for (const [inc, local, metro] of [['30000000', '181,092,592', '143,017,627'], ['70000000', '422,549,382', '333,707,797'], ['90000000', '543,277,777', '429,052,882'],
+                                       ['120000000', '724,370,370', '572,070,509'], ['150000000', '905,462,962', '715,088,137']]) {
+      await type('income', inc); await page.fill('#stress', '0.75'); expect(`한도 표 글 연봉 ${inc} 지방`, await get('out-dsr'), local);
+      await page.fill('#stress', '3'); expect(`한도 표 글 연봉 ${inc} 수도권`, await get('out-dsr'), metro);
+    }
+    await page.fill('#stress', '0.75');
+    for (const [inc, mon, y40] of [['40000000', '1,223,426', '267,270,518'], ['50000000', '1,529,283', '334,088,147'], ['60000000', '1,835,139', '400,905,777'], ['80000000', '2,446,852', '534,541,035'], ['100000000', '3,058,565', '668,176,294']]) {
+      await type('income', inc); await page.fill('#years', '30'); expect(`한도 표 글 연봉 ${inc} 지방 월 상환액`, await get('out-monthly'), mon);
+      await page.fill('#years', '40'); expect(`한도 표 글 연봉 ${inc} 지방 40년`, await get('out-dsr'), y40);
+    }
+    await page.fill('#years', '30');
+    // 자기 돈 3억원: [연봉, 가산, LTV, 집값, 대출 한도, 한도를 정하는 쪽]
+    for (const [inc, st, ltv, price, limit, by] of [
+        ['30000000', '3', '40', '443010000', '143,017,627', 'DSR'], ['40000000', '3', '40', '490690000', '190,690,170', 'DSR'], ['50000000', '3', '40', '500000000', '200,000,000', 'LTV'], ['100000000', '3', '40', '500000000', '200,000,000', 'LTV'],
+        ['30000000', '0.75', '70', '481090000', '181,092,592', 'DSR'], ['40000000', '0.75', '70', '541450000', '241,456,790', 'DSR'], ['50000000', '0.75', '70', '601820000', '301,820,987', 'DSR'],
+        ['70000000', '0.75', '70', '722540000', '422,549,382', 'DSR'], ['100000000', '0.75', '70', '903640000', '603,641,975', 'DSR'], ['120000000', '0.75', '70', '1000000000', '700,000,000', 'LTV']]) {
+      await type('income', inc); await page.fill('#stress', st); await page.fill('#ltv', ltv); await type('value', price);
+      expect(`한도 표 글 자기 돈 3억 연봉 ${inc} LTV ${ltv}% 대출`, await get('out-limit'), limit); expect(`한도 표 글 자기 돈 3억 연봉 ${inc} LTV ${ltv}% 기준`, (await get('out-binding')).startsWith(by), true);
+      const loan = +limit.replace(/,/g, ''); expect(`한도 표 글 자기 돈 3억 연봉 ${inc} LTV ${ltv}% 집값`, 300000000 + Math.floor(loan / 1e4) * 1e4, +price);
+    }
+  }
+
   // ------------------------------------------------------------ 새 안내 글 6편 (2026-12): 복비 표·분양권·상속받은 집·증여 이월과세·등기비용 표·계약금
   {
     const man = n => Math.round(n * 1e4).toLocaleString('en-US'); const eok = n => String(Math.round(n * 1e8));
@@ -1670,7 +1697,7 @@ function near(label, got, want, tol) {
   { const noCrumb = PAGES.filter(f => f !== 'index.html' && f !== '404.html' && !fs.readFileSync(path.join(ROOT, f), 'utf8').includes('<nav class="crumbs"'));
     expect('경로(홈 › 분류)가 없는 쪽', noCrumb.join(',') || '없음', '없음');
     const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    const badHash = [...new Set(TOOL_PAGES.flatMap(f => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<nav class="crumbs".*?<\/nav>/g)].flatMap(m => [...m[0].matchAll(/href="index\.html#([^"]+)"/g)].map(x => x[1]))))].filter(id => !home.includes(`id="${id}"`));
+    const badHash = [...new Set(TOOL_PAGES.flatMap(f => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<nav class="crumbs".*?<\/nav>/g)].flatMap(m => [...m[0].matchAll(/href="\.\/#([^"]+)"/g)].map(x => x[1]))))].filter(id => !home.includes(`id="${id}"`));
     expect('계산기 경로의 분류가 홈에 있음', badHash.join(',') || '없음', '없음'); }
   { const firstLow = [], barEarly = [];
     for (const t of TOOL_PAGES) {

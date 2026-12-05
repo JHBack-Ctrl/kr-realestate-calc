@@ -245,8 +245,8 @@ GUIDES = [
      "퇴직소득세는 퇴직금 액수보다 근속연수에 크게 좌우됩니다. 월 350만원으로 10년 일한 퇴직금 3,426만원의 세금은 33만원, 같은 금액을 5년 만에 받으면 113만원입니다. 계산 다섯 단계와 근속연수공제표, 근속별 세금, IRP로 받을 때 달라지는 점을 퇴직금 계산기로 정리했습니다."),
     ("guide-buying-costs.html", "집 살 때 집값 말고 드는 돈", "아파트 살 때 부대비용 — 6억·7억 5천·9억 취득세, 중개보수, 대출이자 첫해",
      "아파트를 살 때 집값 외에 드는 돈을 취득세·중개보수·대출이자로 나눠 계산했습니다. 6억원이면 924만원, 7억 5천만원이면 1,980만원, 9억원이면 3,465만원으로 집값보다 훨씬 빠르게 늘어나는 이유와 생애최초 감면, 85㎡ 초과, 계산기에 없는 비용, 내는 시점을 정리했습니다."),
-    ("guide-mortgage-limit.html", "연봉별 주택담보대출 한도, DSR이 정하는 금액", "연봉별 주택담보대출 한도 — 연봉 4천·5천·6천·8천·1억 DSR 40%, 스트레스 DSR 반영",
-     "연봉 4,000만원부터 1억원까지 주택담보대출 DSR 한도를 계산했습니다. 연봉 5,000만원은 가산 없이 3억 2,893만원, 지방(0.75%p) 3억 182만원, 수도권(3.0%p) 2억 3,836만원입니다. 기간·금리·기존 대출과 금액 상한, 집값 경계까지 정리했습니다."),
+    ("guide-mortgage-limit.html", "연봉별 주택담보대출 한도 표, 3천만원부터 1억 5천만원까지", "연봉별 주택담보대출 한도 표 — 연봉 3천~1억 5천, 수도권·지방, 자기 돈별 집값",
+     "연봉 3,000만원부터 1억 5,000만원까지 주택담보대출 한도를 수도권·지방으로 나눈 표입니다. 연봉 5,000만원은 수도권 2억 3,836만원, 지방 3억 182만원. 월 상환액, 지방 40년 만기, 자기 돈 3억원으로 살 수 있는 집값까지 계산했습니다."),
     ("guide-cgt-high-price.html", "12억 넘는 집을 팔 때 세금, 거주 기간이 가른다", "고가주택 양도세 — 12억 초과 1세대 1주택, 장기보유특별공제 80% 거주기간별 계산",
      "양도가액 12억원을 넘는 1세대 1주택은 초과분 비율만큼만 과세하고 장기보유특별공제를 최대 80%까지 해 줍니다. 15억원에 팔면 거주 10년 480만원, 거주 없음 4,390만원으로 9배 차이 나는 계산과 20억원, 조정대상지역 취득 사례를 양도세 계산기로 정리했습니다."),
     ("guide-base-rate-change.html", "기준금리 0.25%p, 내 대출 이자는 얼마나 바뀌나", "기준금리 0.25%p 변동 시 대출 이자 — 1억·3억·5억 월 상환액, 대출 한도, 전월세 전환율 상한",
@@ -416,7 +416,7 @@ GUIDES = [
 GUIDE_TOPICS = [
     ("rent", "전세·월세", "conversion jeonse-vs-monthly jeonse-registry renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return "
                          "renewal-rent-increase jeonse-ratio renewal-family rent-report jeonse-loan-vs-rent jeonse-loan-interest brokerage brokerage-table"),
-    ("loan", "대출", "repayment loan-100m-interest loan-interest-by-amount dsr-ltv fixed-vs-variable loan-rate-structure prepayment mortgage-limit credit-loan-mortgage-limit base-rate-change refinance loan-30-vs-40"),
+    ("loan", "대출", "dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount fixed-vs-variable loan-rate-structure prepayment base-rate-change refinance loan-30-vs-40"),
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
                            "cgt-exemption cgt-heavy cgt-high-price long-term-deduction cgt-filing presale-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel area-84 yield-vacancy yield-leverage"),
     ("hold", "보유세·상속·증여", "property-tax property-tax-table jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance inheritance-threshold inheritance-spouse"),
@@ -511,7 +511,8 @@ TOOL_GUIDES = {
 # 「이 계산기는」 칸 끝에 붙는 문장형 링크(2026-11, 서치콘솔 색인 개선).
 # 이미 색인된 계산기에서 아직 색인되지 않은 계산기·안내 글로 바로 이어지게 한다. 카드(TOOL_GUIDES)와 겹쳐도 된다.
 TOOL_NEXT = {
-    "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 4,000만원부터 1억원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도</a>에 표로 정리했습니다.",
+    "dsr.html": "연봉 3,000만원부터 1억 5,000만원까지의 한도를 수도권·지방으로 나눈 표와, 자기 돈 3억원으로 살 수 있는 집값은 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 정리했습니다. 신용대출이나 마이너스통장이 한도를 얼마나 줄이는지는 <a href='guide-credit-loan-mortgage-limit.html'>신용대출과 주택담보대출 한도</a>에서 볼 수 있습니다.",
+    "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 3,000만원부터 1억 5,000만원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 수도권·지방으로 나눠 정리했습니다.",
     "year-end-tax.html": "병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 학원비·대학 등록금은 <a href='guide-year-end-education.html'>연말정산 교육비 공제</a>에서 1명당 한도를 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다.",
     "salary.html": "연봉 2,400만원부터 1억원까지의 월 실수령액은 <a href='guide-salary-table.html'>연봉별 실수령액 표</a>에 한 번에 정리했습니다.",
     "land-multiple.html": "전국과 17개 시·도의 땅값이 연평균 몇 %씩 올랐는지는 <a href='guide-land-index-sido.html'>시·도별 땅값 상승률</a>에, 내 땅의 개별공시지가를 연도별로 찾는 순서는 <a href='guide-land-price-lookup.html'>공시지가 연도별 조회하는 법</a>에 정리했습니다.",
@@ -566,7 +567,7 @@ ICON_SUN = '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="
 ICON_MOON = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
 ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 
-QUICK_NAV = [("index.html", "홈"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료"), ("guides.html", "안내 글")]
+QUICK_NAV = [("./", "홈"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료"), ("guides.html", "안내 글")]
 
 # 홈 타일 아이콘. 24×24 stroke 방식, 색은 CSS가 정한다.
 _P = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg>'
@@ -886,7 +887,7 @@ CAT_IDS = {"임대": "rent", "대출": "loan", "매매·투자": "buy", "생활"
 
 def crumbs(path):
     tools = {t[0]: t for t in TOOLS}
-    if path in tools and tools[path][4] in CAT_IDS: items = [("index.html#c-" + CAT_IDS[tools[path][4]], tools[path][4])]
+    if path in tools and tools[path][4] in CAT_IDS: items = [("./#c-" + CAT_IDS[tools[path][4]], tools[path][4])]
     elif path in {g[0] for g in GUIDES}:
         topic = [(k, label) for k, label, names in GUIDE_TOPICS if path[6:-5] in names.split()]
         items = [("guides.html", "안내 글")] + [("guides.html#t-" + k, label) for k, label in topic[:1]]
@@ -898,7 +899,7 @@ def crumbs(path):
     elif path in {h[0] for h in HUBS} or path == "guides.html" or path in {d[0] for d in DOCS}: items = []
     else: return None
     sep = '<span class="sep" aria-hidden="true">›</span>'
-    links = ['<a href="index.html">홈</a>'] + [f'<a href="{h}">{n}</a>' for h, n in items]
+    links = ['<a href="./">홈</a>'] + [f'<a href="{h}">{n}</a>' for h, n in items]
     return '<div class="hero-top"><nav class="crumbs" aria-label="현재 위치">' + sep.join(links) + '</nav></div>'
 
 def with_crumbs(path, main):

@@ -5,1022 +5,1022 @@
   "published": "2026-09-17"
  },
  "about.html": {
-  "hash": "feb0b91396e1",
+  "hash": "5148e41862f4",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "acquisition-tax.html": {
-  "hash": "90fcd13f57ee",
+  "hash": "07ee8f961ed5",
   "modified": "2026-11-25",
   "published": "2026-09-17"
  },
  "annual-leave.html": {
-  "hash": "df7e6869c7fb",
+  "hash": "c665d70f4aca",
   "modified": "2026-11-10",
   "published": "2026-10-27"
  },
  "apartment-multiple.html": {
-  "hash": "b25b1907041b",
+  "hash": "0f74e3c2dd51",
   "modified": "2026-11-25",
   "published": "2026-11-03"
  },
  "area.html": {
-  "hash": "323cb068c04e",
+  "hash": "c1b003e39905",
   "modified": "2026-11-03",
   "published": "2026-09-17"
  },
  "base-rate-history.html": {
-  "hash": "481c05b050f9",
+  "hash": "768c83ac93ad",
   "modified": "2026-11-28",
   "published": "2026-09-17"
  },
  "buy-vs-rent.html": {
-  "hash": "c196b0f3fd55",
+  "hash": "dc02474bdab7",
   "modified": "2026-11-28",
   "published": "2026-09-17"
  },
  "capital-gains-tax.html": {
-  "hash": "7df11bc8cb7d",
+  "hash": "556494ae2ba5",
   "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "checklist.html": {
-  "hash": "f05040d0a553",
+  "hash": "10b4d60ea1ea",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "comprehensive-property-tax.html": {
-  "hash": "d5fe8438a83b",
+  "hash": "5944435e4ffd",
   "modified": "2026-12-03",
   "published": "2026-10-24"
  },
  "conversion.html": {
-  "hash": "8dae19f58a8a",
+  "hash": "9822fdfb627c",
   "modified": "2026-11-28",
   "published": "2026-09-17"
  },
  "dsr.html": {
-  "hash": "6437413348d2",
-  "modified": "2026-11-25",
+  "hash": "8a467b531499",
+  "modified": "2026-12-05",
   "published": "2026-09-17"
  },
  "fee.html": {
-  "hash": "a767871c3da7",
+  "hash": "05d0349bfa94",
   "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "form-notice.html": {
-  "hash": "5ff8492e7076",
+  "hash": "d93ee1816587",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "form-rent-receipt.html": {
-  "hash": "191a1bf920bc",
+  "hash": "a154ebcc6b68",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "form-special-terms.html": {
-  "hash": "5380dcb1f4b3",
+  "hash": "05e7613df4e8",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "forms.html": {
-  "hash": "99f54847a931",
+  "hash": "6b39a991955e",
   "modified": "2026-09-20",
   "published": "2026-09-20"
  },
  "gift-tax.html": {
-  "hash": "29f8269cc31c",
+  "hash": "20ebc2774554",
   "modified": "2026-11-20",
   "published": "2026-10-24"
  },
  "glossary.html": {
-  "hash": "9f2ab84befdd",
+  "hash": "9358c88ee200",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "guide-acquisition-6-9.html": {
-  "hash": "9d1ed69e99e3",
+  "hash": "5670f369a5b9",
   "modified": "2026-11-10",
   "published": "2026-10-21"
  },
  "guide-acquisition-tax.html": {
-  "hash": "0c53d3fb73cc",
+  "hash": "78804ad7ed48",
   "modified": "2026-11-30",
   "published": "2026-09-20"
  },
  "guide-annual-leave-days.html": {
-  "hash": "6c565f34cb1f",
+  "hash": "69589a5bbd55",
   "modified": "2026-11-10",
   "published": "2026-11-10"
  },
  "guide-annual-leave-pay.html": {
-  "hash": "8d602093dd8f",
+  "hash": "7749d3498656",
   "modified": "2026-10-30",
   "published": "2026-10-30"
  },
  "guide-apartment-multiple.html": {
-  "hash": "d18a5fc2379d",
+  "hash": "0629876dc59c",
   "modified": "2026-11-03",
   "published": "2026-11-03"
  },
  "guide-apartment-vs-land.html": {
-  "hash": "8ce0bdafab33",
+  "hash": "0aaa7b58f938",
   "modified": "2026-11-05",
   "published": "2026-11-05"
  },
  "guide-area-84.html": {
-  "hash": "04d90317cdbd",
+  "hash": "7ad368bc0a69",
   "modified": "2026-10-06",
   "published": "2026-09-20"
  },
  "guide-base-rate-change.html": {
-  "hash": "ad61b75e413f",
+  "hash": "059c424bd079",
   "modified": "2026-11-28",
   "published": "2026-10-21"
  },
  "guide-brokerage-table.html": {
-  "hash": "57a0eeaf7ae1",
+  "hash": "8ae354bfd1e9",
   "modified": "2026-12-04",
   "published": "2026-12-04"
  },
  "guide-brokerage.html": {
-  "hash": "3bf2b5771522",
+  "hash": "0de1b595ec85",
   "modified": "2026-10-06",
   "published": "2026-09-17"
  },
  "guide-buy-vs-rent-by-price.html": {
-  "hash": "2e3b86153c94",
+  "hash": "11399995729f",
   "modified": "2026-11-28",
   "published": "2026-11-28"
  },
  "guide-buy-vs-rent.html": {
-  "hash": "0ae6785cc010",
+  "hash": "76c70c86b55d",
   "modified": "2026-09-30",
   "published": "2026-09-30"
  },
  "guide-buying-costs.html": {
-  "hash": "a36472fbb592",
+  "hash": "f59b1bc8c633",
   "modified": "2026-10-21",
   "published": "2026-10-21"
  },
  "guide-card-deduction.html": {
-  "hash": "5b5603240dc4",
+  "hash": "b8b98ae9cb61",
   "modified": "2026-11-20",
   "published": "2026-11-20"
  },
  "guide-cgt-exemption.html": {
-  "hash": "c72fd942e3b5",
+  "hash": "0ead135f79a2",
   "modified": "2026-09-20",
   "published": "2026-09-20"
  },
  "guide-cgt-filing.html": {
-  "hash": "cd4a32efcecc",
+  "hash": "74b6c6528397",
   "modified": "2026-10-23",
   "published": "2026-10-23"
  },
  "guide-cgt-heavy.html": {
-  "hash": "c34bb49c3ab6",
+  "hash": "bd4763fbb418",
   "modified": "2026-12-03",
   "published": "2026-10-16"
  },
  "guide-cgt-high-price.html": {
-  "hash": "6668b53c0460",
+  "hash": "28992233b5e5",
   "modified": "2026-12-04",
   "published": "2026-10-21"
  },
  "guide-conversion.html": {
-  "hash": "952fd27b70bd",
+  "hash": "43cd03b03dcd",
   "modified": "2026-11-28",
   "published": "2026-09-17"
  },
  "guide-credit-loan-mortgage-limit.html": {
-  "hash": "efb5db2847d7",
+  "hash": "857770760a67",
   "modified": "2026-11-25",
   "published": "2026-11-25"
  },
  "guide-deposit-100m.html": {
-  "hash": "6efe8a509474",
+  "hash": "d5aad95f62cd",
   "modified": "2026-11-03",
   "published": "2026-11-03"
  },
  "guide-deposit-interest-table.html": {
-  "hash": "205f6d2f264e",
+  "hash": "0b4cf440b286",
   "modified": "2026-11-25",
   "published": "2026-11-25"
  },
  "guide-deposit-return.html": {
-  "hash": "59cd72f6d024",
+  "hash": "1374db7a255f",
   "modified": "2026-10-21",
   "published": "2026-10-21"
  },
  "guide-deposit-vs-rent.html": {
-  "hash": "cd5e1efd54a6",
+  "hash": "0aac721ae046",
   "modified": "2026-09-30",
   "published": "2026-09-30"
  },
  "guide-down-payment.html": {
-  "hash": "ce30f259bd2a",
+  "hash": "625fcf0d3b57",
   "modified": "2026-12-04",
   "published": "2026-12-04"
  },
  "guide-dsr-ltv.html": {
-  "hash": "6ca9f83fe365",
+  "hash": "bcdeaa47172b",
   "modified": "2026-11-19",
   "published": "2026-09-20"
  },
  "guide-family-loan.html": {
-  "hash": "028e445407ea",
+  "hash": "c9e36f495900",
   "modified": "2026-11-20",
   "published": "2026-11-20"
  },
  "guide-first-home-acquisition.html": {
-  "hash": "92ded3dceeff",
+  "hash": "9db9999f38da",
   "modified": "2026-11-10",
   "published": "2026-11-10"
  },
  "guide-fixed-vs-variable.html": {
-  "hash": "df846c2046e6",
+  "hash": "dbec53dcbd72",
   "modified": "2026-11-30",
   "published": "2026-09-20"
  },
  "guide-freelancer-refund.html": {
-  "hash": "fa162e5ebc79",
+  "hash": "2d255ece5f68",
   "modified": "2026-11-24",
   "published": "2026-10-31"
  },
  "guide-gift-tax-free.html": {
-  "hash": "8298e7527361",
+  "hash": "b262089751ca",
   "modified": "2026-11-03",
   "published": "2026-11-03"
  },
  "guide-gift-vs-inheritance.html": {
-  "hash": "ed6bb5f385d3",
+  "hash": "a63094c7573f",
   "modified": "2026-10-27",
   "published": "2026-10-27"
  },
  "guide-gifted-home-cgt.html": {
-  "hash": "3af9af765a79",
+  "hash": "ff1e45d079ce",
   "modified": "2026-12-04",
   "published": "2026-12-04"
  },
  "guide-gyeonggi-apartment.html": {
-  "hash": "e95ef92785da",
+  "hash": "b1ed2ed0108b",
   "modified": "2026-11-25",
   "published": "2026-11-25"
  },
  "guide-hourly-wage-table.html": {
-  "hash": "5c2922b48314",
+  "hash": "1b6207c2d4c7",
   "modified": "2026-11-24",
   "published": "2026-11-23"
  },
  "guide-income-tax-brackets.html": {
-  "hash": "6f1db4623ffb",
+  "hash": "8213717fc85c",
   "modified": "2026-11-23",
   "published": "2026-11-23"
  },
  "guide-inheritance-spouse.html": {
-  "hash": "c2c156a52f62",
+  "hash": "34e1c02f8bc3",
   "modified": "2026-11-28",
   "published": "2026-11-28"
  },
  "guide-inheritance-threshold.html": {
-  "hash": "206d8a2770b5",
+  "hash": "a207a5dd5728",
   "modified": "2026-11-03",
   "published": "2026-11-03"
  },
  "guide-inherited-home-cgt.html": {
-  "hash": "e9ae55a64e8b",
+  "hash": "66668fd0ed3f",
   "modified": "2026-12-04",
   "published": "2026-12-04"
  },
  "guide-jeonse-deemed-rent.html": {
-  "hash": "46e0cf7d0fbe",
+  "hash": "6836658f52bb",
   "modified": "2026-11-20",
   "published": "2026-11-20"
  },
  "guide-jeonse-insurance-fail.html": {
-  "hash": "4aac64e9227e",
+  "hash": "b17624efd531",
   "modified": "2026-09-20",
   "published": "2026-09-20"
  },
  "guide-jeonse-loan-interest.html": {
-  "hash": "0451407356f8",
+  "hash": "f98fc4dccba8",
   "modified": "2026-11-25",
   "published": "2026-11-25"
  },
  "guide-jeonse-loan-vs-rent.html": {
-  "hash": "747c6bb078a6",
+  "hash": "cddf3032a5b8",
   "modified": "2026-10-30",
   "published": "2026-10-30"
  },
  "guide-jeonse-ratio.html": {
-  "hash": "d5902fd4127f",
+  "hash": "9615def27425",
   "modified": "2026-10-23",
   "published": "2026-10-23"
  },
  "guide-jeonse-registry.html": {
-  "hash": "5620f1b99751",
+  "hash": "9a9d10707be2",
   "modified": "2026-09-20",
   "published": "2026-09-20"
  },
  "guide-jeonse-vs-monthly.html": {
-  "hash": "61379c152658",
+  "hash": "3d86d8d119d2",
   "modified": "2026-11-02",
   "published": "2026-09-17"
  },
  "guide-jongbuse-payment.html": {
-  "hash": "c9799b060021",
+  "hash": "5abf71af4857",
   "modified": "2026-12-04",
   "published": "2026-11-03"
  },
  "guide-jongbuse-threshold.html": {
-  "hash": "7e591227d2bc",
+  "hash": "6fca60622f55",
   "modified": "2026-12-03",
   "published": "2026-10-27"
  },
  "guide-land-index-sido.html": {
-  "hash": "45f7ee093c50",
+  "hash": "a5c4bce7a833",
   "modified": "2026-11-30",
   "published": "2026-11-05"
  },
  "guide-land-price-lookup.html": {
-  "hash": "017088556473",
+  "hash": "310284c265d9",
   "modified": "2026-11-30",
   "published": "2026-11-03"
  },
  "guide-loan-100m-interest.html": {
-  "hash": "f01a43daac3c",
+  "hash": "ceed5b5ec46c",
   "modified": "2026-11-20",
   "published": "2026-11-20"
  },
  "guide-loan-30-vs-40.html": {
-  "hash": "9fb77d289ae5",
+  "hash": "b4963af7c9b4",
   "modified": "2026-11-10",
   "published": "2026-11-10"
  },
  "guide-loan-interest-by-amount.html": {
-  "hash": "47f1f16a7929",
+  "hash": "a06633f5da49",
   "modified": "2026-11-23",
   "published": "2026-11-23"
  },
  "guide-loan-rate-structure.html": {
-  "hash": "a1fe041e0911",
+  "hash": "a489f7a0ef68",
   "modified": "2026-09-21",
   "published": "2026-09-21"
  },
  "guide-long-term-deduction.html": {
-  "hash": "7d2e890ec44a",
+  "hash": "2ac9c585139c",
   "modified": "2026-12-03",
   "published": "2026-11-25"
  },
  "guide-minimum-wage-2027.html": {
-  "hash": "537ac161b045",
+  "hash": "72457a39ada4",
   "modified": "2026-11-24",
   "published": "2026-10-30"
  },
  "guide-mixed-use-acquisition.html": {
-  "hash": "0ed3fb965fd1",
+  "hash": "5029183efab9",
   "modified": "2026-10-30",
   "published": "2026-10-30"
  },
  "guide-monthly-to-hourly.html": {
-  "hash": "2f4043d9ac2b",
+  "hash": "d693e7503c1d",
   "modified": "2026-11-25",
   "published": "2026-11-25"
  },
  "guide-mortgage-limit.html": {
-  "hash": "5733af782dba",
-  "modified": "2026-11-30",
+  "hash": "7a5d1e168083",
+  "modified": "2026-12-05",
   "published": "2026-10-21"
  },
  "guide-moving-14days.html": {
-  "hash": "f58adcdc2613",
+  "hash": "9735eed8be7b",
   "modified": "2026-09-22",
   "published": "2026-09-22"
  },
  "guide-officetel.html": {
-  "hash": "7c1297d4a70b",
+  "hash": "26e7f142550c",
   "modified": "2026-12-04",
   "published": "2026-09-21"
  },
  "guide-one-home-rental-tax.html": {
-  "hash": "c090c96238f4",
+  "hash": "8ae762c8b779",
   "modified": "2026-11-28",
   "published": "2026-11-28"
  },
  "guide-parental-leave-pay.html": {
-  "hash": "3125fdf3bd31",
+  "hash": "8b56f96f6a71",
   "modified": "2026-10-30",
   "published": "2026-10-30"
  },
  "guide-pension-tax-credit.html": {
-  "hash": "b9f711b167fd",
+  "hash": "043efb0be54d",
   "modified": "2026-11-10",
   "published": "2026-11-10"
  },
  "guide-prepayment.html": {
-  "hash": "d2a2b1a76ede",
+  "hash": "25faf9d09baf",
   "modified": "2026-11-30",
   "published": "2026-09-21"
  },
  "guide-presale-right-cgt.html": {
-  "hash": "131569ef6e80",
+  "hash": "605fb0c1a880",
   "modified": "2026-12-04",
   "published": "2026-12-04"
  },
  "guide-property-tax-table.html": {
-  "hash": "1219c6bc2a91",
+  "hash": "f905b05a95b4",
   "modified": "2026-11-10",
   "published": "2026-11-10"
  },
  "guide-property-tax.html": {
-  "hash": "1ffeaa53902b",
+  "hash": "c7a4e3aeec7a",
   "modified": "2026-10-24",
   "published": "2026-09-21"
  },
  "guide-real-price-multiple.html": {
-  "hash": "6d1087f24760",
+  "hash": "8368ab178b9e",
   "modified": "2026-11-05",
   "published": "2026-11-05"
  },
  "guide-refinance.html": {
-  "hash": "777bb8e8f56e",
+  "hash": "3d042271770f",
   "modified": "2026-10-23",
   "published": "2026-10-23"
  },
  "guide-registration-cost-table.html": {
-  "hash": "14a20d2bb504",
+  "hash": "173f9900d658",
   "modified": "2026-12-04",
   "published": "2026-12-04"
  },
  "guide-renewal-family.html": {
-  "hash": "e49f1e12c716",
+  "hash": "6b9abd5ef5cb",
   "modified": "2026-10-30",
   "published": "2026-10-30"
  },
  "guide-renewal-refusal.html": {
-  "hash": "656fb69bca21",
+  "hash": "6523e66c1b38",
   "modified": "2026-09-20",
   "published": "2026-09-20"
  },
  "guide-renewal-rent-increase.html": {
-  "hash": "59a667169425",
+  "hash": "f9353545851b",
   "modified": "2026-11-28",
   "published": "2026-10-21"
  },
  "guide-rent-credit-refund.html": {
-  "hash": "593992ae85ce",
+  "hash": "3eb1bc05dc32",
   "modified": "2026-10-21",
   "published": "2026-10-21"
  },
  "guide-rent-report.html": {
-  "hash": "54cacee9edfe",
+  "hash": "3cee2261f3bc",
   "modified": "2026-11-10",
   "published": "2026-11-10"
  },
  "guide-rent-tax-credit-who.html": {
-  "hash": "2638541c61ab",
+  "hash": "a8181b667c40",
   "modified": "2026-11-30",
   "published": "2026-09-20"
  },
  "guide-rental-income-two-homes.html": {
-  "hash": "246ccb047e16",
+  "hash": "143a2022fdb1",
   "modified": "2026-11-20",
   "published": "2026-10-30"
  },
  "guide-repayment.html": {
-  "hash": "2d6b75c6ac4b",
+  "hash": "c18db0d15850",
   "modified": "2026-10-06",
   "published": "2026-09-17"
  },
  "guide-salary-net.html": {
-  "hash": "adc6e77cdfc2",
+  "hash": "2703d8c35227",
   "modified": "2026-10-23",
   "published": "2026-09-20"
  },
  "guide-salary-raise.html": {
-  "hash": "39ba8016ffa1",
+  "hash": "93379bce952b",
   "modified": "2026-10-27",
   "published": "2026-10-21"
  },
  "guide-salary-table.html": {
-  "hash": "4b1e36478a9c",
+  "hash": "f1e1ef67723c",
   "modified": "2026-11-30",
   "published": "2026-11-10"
  },
  "guide-savings-monthly-table.html": {
-  "hash": "a2f73a601099",
+  "hash": "96103bd1abea",
   "modified": "2026-11-25",
   "published": "2026-11-25"
  },
  "guide-savings-real-rate.html": {
-  "hash": "cfa5071b7ae7",
+  "hash": "acfdb9922914",
   "modified": "2026-10-27",
   "published": "2026-10-27"
  },
  "guide-second-home-acquisition.html": {
-  "hash": "9ee98af3e94c",
+  "hash": "097ae148d18e",
   "modified": "2026-11-25",
   "published": "2026-11-25"
  },
  "guide-self-registration.html": {
-  "hash": "64f64d44c47d",
+  "hash": "68b2360df301",
   "modified": "2026-10-30",
   "published": "2026-10-30"
  },
  "guide-seoul-apartment-gu.html": {
-  "hash": "0b1a1b6a15b3",
+  "hash": "2f4aa14b0806",
   "modified": "2026-11-05",
   "published": "2026-11-05"
  },
  "guide-severance-table.html": {
-  "hash": "3836f2328b18",
+  "hash": "46a459e3bc85",
   "modified": "2026-11-20",
   "published": "2026-11-20"
  },
  "guide-severance-tax.html": {
-  "hash": "71c4d73e0c5e",
+  "hash": "2036e6c11852",
   "modified": "2026-10-20",
   "published": "2026-10-20"
  },
  "guide-severance.html": {
-  "hash": "50d4aba27312",
+  "hash": "160e45ee83ee",
   "modified": "2026-11-30",
   "published": "2026-09-20"
  },
  "guide-subscription-deduction.html": {
-  "hash": "51f31085b141",
+  "hash": "e551d6c0149f",
   "modified": "2026-11-10",
   "published": "2026-11-10"
  },
  "guide-subscription-first-rank.html": {
-  "hash": "7dad9a7b5740",
+  "hash": "a8d1b97eec83",
   "modified": "2026-11-10",
   "published": "2026-11-10"
  },
  "guide-subscription-notice-date.html": {
-  "hash": "320398dabab8",
+  "hash": "4205010e5e98",
   "modified": "2026-10-01",
   "published": "2026-10-01"
  },
  "guide-subscription-points-examples.html": {
-  "hash": "a01e70144f5d",
+  "hash": "a92d5b39ea90",
   "modified": "2026-11-28",
   "published": "2026-11-28"
  },
  "guide-subscription-points.html": {
-  "hash": "50f034e65b4b",
+  "hash": "65d16f9b1bfd",
   "modified": "2026-09-20",
   "published": "2026-09-20"
  },
  "guide-temporary-two-homes.html": {
-  "hash": "872c28726498",
+  "hash": "7ddd63703369",
   "modified": "2026-12-04",
   "published": "2026-10-23"
  },
  "guide-unemployment-days.html": {
-  "hash": "6878509085c7",
+  "hash": "5eef2f4c6141",
   "modified": "2026-11-24",
   "published": "2026-11-23"
  },
  "guide-unemployment-floor.html": {
-  "hash": "2c98bbbb0c4e",
+  "hash": "9ed6fe56eee9",
   "modified": "2026-11-24",
   "published": "2026-10-30"
  },
  "guide-weekly-holiday-pay.html": {
-  "hash": "342a37262c3c",
+  "hash": "24f79c773827",
   "modified": "2026-11-10",
   "published": "2026-11-10"
  },
  "guide-year-end-december.html": {
-  "hash": "3618cf86d85e",
+  "hash": "21967aead29d",
   "modified": "2026-12-03",
   "published": "2026-10-27"
  },
  "guide-year-end-dependents.html": {
-  "hash": "7dd06b46eec9",
+  "hash": "743a9fc10755",
   "modified": "2026-11-30",
   "published": "2026-10-31"
  },
  "guide-year-end-dual-income.html": {
-  "hash": "edb212d30d7e",
+  "hash": "f72126a7acd2",
   "modified": "2026-12-02",
   "published": "2026-12-02"
  },
  "guide-year-end-education.html": {
-  "hash": "63b5d3551d74",
+  "hash": "e82436457b65",
   "modified": "2026-11-23",
   "published": "2026-11-23"
  },
  "guide-year-end-job-change.html": {
-  "hash": "c180e9b58529",
+  "hash": "a80615e2506c",
   "modified": "2026-10-31",
   "published": "2026-10-31"
  },
  "guide-year-end-medical.html": {
-  "hash": "696b904bc417",
+  "hash": "db54901d6610",
   "modified": "2026-11-30",
   "published": "2026-10-31"
  },
  "guide-year-end-result.html": {
-  "hash": "1b939e330761",
+  "hash": "151338e2a2ee",
   "modified": "2026-11-30",
   "published": "2026-10-31"
  },
  "guide-yield-leverage.html": {
-  "hash": "5e363912444d",
+  "hash": "b882bc990168",
   "modified": "2026-11-25",
   "published": "2026-11-25"
  },
  "guide-yield-vacancy.html": {
-  "hash": "4dc485eff077",
+  "hash": "7d4d321f749a",
   "modified": "2026-09-27",
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "de079120ed95",
-  "modified": "2026-12-04",
+  "hash": "fcb296e5782d",
+  "modified": "2026-12-05",
   "published": "2026-09-17"
  },
  "hourly-wage.html": {
-  "hash": "f666d863ade7",
+  "hash": "b47bef247edb",
   "modified": "2026-11-25",
   "published": "2026-10-26"
  },
  "income-tax.html": {
-  "hash": "e3cc330ace18",
+  "hash": "63ad579615ff",
   "modified": "2026-11-24",
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "7b945a9c3e11",
-  "modified": "2026-12-04",
+  "hash": "ebaf0df6e45d",
+  "modified": "2026-12-05",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
-  "hash": "5631471114c5",
+  "hash": "aac1d18ddd56",
   "modified": "2026-11-28",
   "published": "2026-10-26"
  },
  "jeonse-fraud-check.html": {
-  "hash": "c29da7b8c6e6",
+  "hash": "accc2dd4b63e",
   "modified": "2026-10-30",
   "published": "2026-09-17"
  },
  "jeonse-insurance.html": {
-  "hash": "79374c92a06c",
+  "hash": "17d7ca5a79cb",
   "modified": "2026-11-03",
   "published": "2026-09-17"
  },
  "jeonse-loan.html": {
-  "hash": "0daa0477a316",
+  "hash": "f8f45433ba48",
   "modified": "2026-11-25",
   "published": "2026-10-26"
  },
  "land-multiple.html": {
-  "hash": "5242889a110a",
+  "hash": "f6778299a6b5",
   "modified": "2026-11-30",
   "published": "2026-11-02"
  },
  "loan.html": {
-  "hash": "e5494fc62fde",
-  "modified": "2026-11-30",
+  "hash": "3a3b6af8c37d",
+  "modified": "2026-12-05",
   "published": "2026-09-17"
  },
  "moving.html": {
-  "hash": "9c040397af91",
+  "hash": "9f709817ab1e",
   "modified": "2026-11-10",
   "published": "2026-09-17"
  },
  "parental-leave.html": {
-  "hash": "b78c78d9b024",
+  "hash": "64983a1bafa2",
   "modified": "2026-11-03",
   "published": "2026-10-27"
  },
  "pension-tax-credit.html": {
-  "hash": "f164d9f0ce3a",
+  "hash": "3753fc459539",
   "modified": "2026-11-10",
   "published": "2026-10-27"
  },
  "policy.html": {
-  "hash": "81fe2ceb474f",
-  "modified": "2026-09-21",
+  "hash": "3492da27a2de",
+  "modified": "2026-12-05",
   "published": "2026-09-17"
  },
  "prepayment.html": {
-  "hash": "c906b347eaf1",
+  "hash": "d2e4e915a0a2",
   "modified": "2026-11-03",
   "published": "2026-09-17"
  },
  "privacy.html": {
-  "hash": "987abfc2b96e",
+  "hash": "98464872aaa7",
   "modified": "2026-10-24",
   "published": "2026-09-17"
  },
  "property-tax.html": {
-  "hash": "c1e7e54ab880",
+  "hash": "65f4b8153846",
   "modified": "2026-11-10",
   "published": "2026-10-24"
  },
  "rate-compare.html": {
-  "hash": "64da9c4c3550",
+  "hash": "e1909046f786",
   "modified": "2026-10-30",
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "e88c8a792ba9",
-  "modified": "2026-12-04",
+  "hash": "b6529b230cf1",
+  "modified": "2026-12-05",
   "published": "2026-09-20"
  },
  "registration-cost.html": {
-  "hash": "0c0b574a19ec",
+  "hash": "f931cc542e18",
   "modified": "2026-12-04",
   "published": "2026-10-27"
  },
  "renewal.html": {
-  "hash": "a0940eea8e58",
+  "hash": "6aa335cfe5eb",
   "modified": "2026-11-28",
   "published": "2026-09-17"
  },
  "rent-tax-credit.html": {
-  "hash": "b694afe3fae5",
+  "hash": "12f6f46cdae3",
   "modified": "2026-11-03",
   "published": "2026-09-17"
  },
  "rent.html": {
-  "hash": "6be78019c871",
+  "hash": "4ff6083499db",
   "modified": "2026-11-03",
   "published": "2026-09-17"
  },
  "rental-income-tax.html": {
-  "hash": "08964abcd656",
+  "hash": "9a5cb4283779",
   "modified": "2026-11-28",
   "published": "2026-10-27"
  },
  "salary.html": {
-  "hash": "2747d0570311",
+  "hash": "8001001f21d4",
   "modified": "2026-11-30",
   "published": "2026-09-17"
  },
  "savings.html": {
-  "hash": "17c3886b31e2",
+  "hash": "3d82750e875a",
   "modified": "2026-11-25",
   "published": "2026-10-26"
  },
  "severance.html": {
-  "hash": "8db1df2272b9",
+  "hash": "c80e8319908a",
   "modified": "2026-11-20",
   "published": "2026-09-17"
  },
  "subscription.html": {
-  "hash": "f2caa5d266d0",
+  "hash": "53f01ad99894",
   "modified": "2026-11-28",
   "published": "2026-09-17"
  },
  "table-acquisition-tax.html": {
-  "hash": "2b2acd4819d6",
+  "hash": "0c719938eab0",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "table-brokerage-fee.html": {
-  "hash": "d57526b8eed1",
+  "hash": "665cb8c81568",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "table-capital-gains-tax.html": {
-  "hash": "af7848192d7e",
+  "hash": "852ee0fc34cf",
   "modified": "2026-12-03",
   "published": "2026-09-17"
  },
  "table-subscription-points.html": {
-  "hash": "cc33e8e7074b",
+  "hash": "c327ad113421",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "d07e9336f224",
+  "hash": "c77ab49fde64",
   "modified": "2026-09-20",
   "published": "2026-09-20"
  },
  "tax-calendar.html": {
-  "hash": "9c68a866449b",
+  "hash": "3627ae0e7f18",
   "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "term-budambujeungyeo.html": {
-  "hash": "95faf696ead5",
+  "hash": "8363f24e9d4b",
   "modified": "2026-10-21",
   "published": "2026-09-17"
  },
  "term-cheongyak-gajeom.html": {
-  "hash": "60c7da9fa48e",
+  "hash": "2f5b95f3a421",
   "modified": "2026-10-20",
   "published": "2026-09-17"
  },
  "term-choeuseonbyeonje.html": {
-  "hash": "b251b7413b78",
+  "hash": "415d4f46f5ea",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "term-chwideukse.html": {
-  "hash": "36b5e6b010b2",
+  "hash": "9bfaf534166c",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-daehangryeok.html": {
-  "hash": "3e71a06255f2",
+  "hash": "af18e589b4fc",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-deunggibu.html": {
-  "hash": "983b49ff4805",
+  "hash": "1136ae2a9ae3",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "term-dsr.html": {
-  "hash": "81502ab8f801",
-  "modified": "2026-11-30",
+  "hash": "ec96733f021e",
+  "modified": "2026-12-05",
   "published": "2026-09-17"
  },
  "term-dti.html": {
-  "hash": "fa1b0a835fc3",
+  "hash": "e842e910522f",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "term-gaapryu.html": {
-  "hash": "8ad174861208",
+  "hash": "ceb644c9e46c",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "term-gaesinyogugwon.html": {
-  "hash": "00f1cc6cf983",
+  "hash": "8fa18785d8fb",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-geochigigan.html": {
-  "hash": "b2383e180c59",
+  "hash": "99973e46448a",
   "modified": "2026-10-20",
   "published": "2026-09-17"
  },
  "term-geunjeodanggwon.html": {
-  "hash": "e7464e38c52c",
+  "hash": "0ffdd391c10a",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-gwallibi.html": {
-  "hash": "41f868c5def8",
+  "hash": "b9eb0f5d596b",
   "modified": "2026-10-21",
   "published": "2026-09-17"
  },
  "term-hwakjeongilja.html": {
-  "hash": "3f2bfcb7d1d0",
+  "hash": "7c8bc3c90dd3",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-ilsegae-iljutaek.html": {
-  "hash": "f2180cb9d670",
+  "hash": "565606688433",
   "modified": "2026-10-20",
   "published": "2026-09-17"
  },
  "term-ilsijeok-2jutaek.html": {
-  "hash": "321ac0ef9bce",
+  "hash": "29416e9bc788",
   "modified": "2026-10-20",
   "published": "2026-09-17"
  },
  "term-imchagwondeunggi.html": {
-  "hash": "8323abea50a2",
+  "hash": "42e5e191e106",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "term-ipjugwon-bunyanggwon.html": {
-  "hash": "274714e61d80",
+  "hash": "d1dd85a8ce00",
   "modified": "2026-10-21",
   "published": "2026-09-17"
  },
  "term-iwolgwase.html": {
-  "hash": "4ba87a97f05e",
+  "hash": "ccebf59f586d",
   "modified": "2026-10-21",
   "published": "2026-09-17"
  },
  "term-jaesanse.html": {
-  "hash": "b71dee0de6c8",
+  "hash": "3281607a7825",
   "modified": "2026-10-24",
   "published": "2026-09-17"
  },
  "term-jangam-jungdogeum.html": {
-  "hash": "0e54d3809e10",
+  "hash": "a1140c87cb36",
   "modified": "2026-10-21",
   "published": "2026-09-17"
  },
  "term-jangteukgongje.html": {
-  "hash": "939c277cd10b",
+  "hash": "492d926ea55d",
   "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "term-jeonsegayul.html": {
-  "hash": "e94f265f7e5d",
+  "hash": "fe265d618e17",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-jeonsegwon.html": {
-  "hash": "860afb25fc5f",
+  "hash": "05f32e422aaa",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "term-jeonwolse-jeonhwanyul.html": {
-  "hash": "b47b638e62f9",
+  "hash": "31f5bc2e3fa7",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-jeonyongmyeonjeok.html": {
-  "hash": "a57565b7311a",
+  "hash": "af389dc86bbc",
   "modified": "2026-10-20",
   "published": "2026-09-17"
  },
  "term-jojeongdaesangjiyeok.html": {
-  "hash": "ba604bcba9ca",
+  "hash": "08df93d74ea0",
   "modified": "2026-10-21",
   "published": "2026-09-17"
  },
  "term-jongbuse.html": {
-  "hash": "d46e3ea0ee60",
+  "hash": "b5458b0dc4fe",
   "modified": "2026-10-24",
   "published": "2026-09-17"
  },
  "term-jungdosanghwan.html": {
-  "hash": "20c817deb68d",
+  "hash": "60895963b601",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-junggaebosu.html": {
-  "hash": "b623a760f583",
+  "hash": "20873df89d6e",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-kkangtongjeonse.html": {
-  "hash": "6931dbeeb6b8",
+  "hash": "7446358f9a4e",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-ltv.html": {
-  "hash": "d7779ebaf728",
+  "hash": "5f9226f07a9a",
   "modified": "2026-11-19",
   "published": "2026-09-17"
  },
  "term-muksijeokgaesin.html": {
-  "hash": "03694a73da03",
+  "hash": "db91fbb80314",
   "modified": "2026-10-21",
   "published": "2026-09-17"
  },
  "term-sintak.html": {
-  "hash": "c37fb6e7ee4b",
+  "hash": "9099d94a8c25",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "term-stress-dsr.html": {
-  "hash": "1e502446243f",
-  "modified": "2026-11-30",
+  "hash": "1b05f8a6d1f4",
+  "modified": "2026-12-05",
   "published": "2026-09-17"
  },
  "term-teugyak.html": {
-  "hash": "3f2bf5288737",
+  "hash": "15a34d112d93",
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
  "term-useonbyeonjegwon.html": {
-  "hash": "3ac378ef5499",
+  "hash": "0a3279e55b5a",
   "modified": "2026-10-21",
   "published": "2026-09-17"
  },
  "term-wonrigeum-gyundeung.html": {
-  "hash": "740f535bed71",
+  "hash": "b233da952a69",
   "modified": "2026-10-16",
   "published": "2026-09-17"
  },
  "term-yangdose.html": {
-  "hash": "b2354001b382",
+  "hash": "cb2aab56fab9",
   "modified": "2026-12-04",
   "published": "2026-09-17"
  },
  "terms.html": {
-  "hash": "8d1ac8335bec",
+  "hash": "24ae460dd586",
   "modified": "2026-09-17",
   "published": "2026-09-17"
  },
  "unemployment-benefit.html": {
-  "hash": "008509495f0b",
+  "hash": "46475504a540",
   "modified": "2026-11-23",
   "published": "2026-10-26"
  },
  "year-end-tax.html": {
-  "hash": "d337eef24c6b",
+  "hash": "0152a633379c",
   "modified": "2026-12-03",
   "published": "2026-10-27"
  },
  "yield.html": {
-  "hash": "a8ef46fd7066",
+  "hash": "54a039b5d19d",
   "modified": "2026-11-25",
   "published": "2026-09-17"
  }
