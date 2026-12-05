@@ -150,6 +150,28 @@
   "src": [],
   "sub": "미성년 2,000만원 · 혼인·출산은 1억원 더"
  },
+ "og/guide-2027-real-estate-tax.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "dee995c0fea3",
+  "keys": [
+   [
+    "6,558만 7,500원",
+    "조정 2주택 차익 4억원, 2027년에 팔면 줄어드는 양도세"
+   ],
+   [
+    "14억원",
+    "2027년분 실거주 1주택 종부세 공제(보도 기준)"
+   ],
+   [
+    "1,400만원",
+    "2027년 소득분 월세 세액공제 대상 금액"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-2027-real-estate-tax.html",
+  "title": "2027년부터 달라지는 부동산 세금"
+ },
  "og/guide-acquisition-6-9.jpg": {
   "chip": "안내 글 · 집 살 때·팔 때",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -1026,6 +1048,28 @@
   "page": "guide-jeonse-deemed-rent.html",
   "title": "전세만 놓아도 세금이 나오는 경우, 간주임대료"
  },
+ "og/guide-jeonse-fraud-signs.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "aafb23bd58d6",
+  "keys": [
+   [
+    "75점",
+    "신축 빌라, 동시진행·이사비, 전세가율 92%"
+   ],
+   [
+    "0점",
+    "시세 4억원 아파트, 보증금 2억 6,000만원"
+   ],
+   [
+    "60점",
+    "위험도 「높음」이 되는 점수"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-jeonse-fraud-signs.html",
+  "title": "전세 사기 위험 신호 열 가지, 계약금 보내기 전에"
+ },
  "og/guide-jeonse-insurance-fail.jpg": {
   "chip": "안내 글 · 전세·월세",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -1157,6 +1201,28 @@
   "kind": "guide",
   "page": "guide-jeonse-vs-monthly.html",
   "title": "전세와 월세, 숫자로 비교하는 법"
+ },
+ "og/guide-joint-ownership-cgt.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "f3abde6f29bd",
+  "keys": [
+   [
+    "1억 1,116만 6,000원",
+    "2주택 차익 4억원, 단독 명의"
+   ],
+   [
+    "8,780만 2,000원",
+    "같은 집 공동명의, 두 사람 합계"
+   ],
+   [
+    "192만 5,000원",
+    "1년 안에 팔 때 차이"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-joint-ownership-cgt.html",
+  "title": "부부 공동명의로 팔면 양도세가 얼마나 줄어드나"
  },
  "og/guide-jongbuse-payment.jpg": {
   "chip": "안내 글 · 보유세·상속·증여",
@@ -1527,6 +1593,28 @@
   "kind": "guide",
   "page": "guide-parental-leave-pay.html",
   "title": "육아휴직 1년, 통상임금별로 받는 돈"
+ },
+ "og/guide-parental-leave-vs-salary.jpg": {
+  "chip": "안내 글 · 퇴직·휴가·저축",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "2912ea3bf0c2",
+  "keys": [
+   [
+    "2,310만원",
+    "육아휴직 1년 급여, 월 통상임금 250만원 이상"
+   ],
+   [
+    "891만 2,880원",
+    "연봉 3,600만원, 1년 실수령액과의 차이"
+   ],
+   [
+    "16만 1,760원",
+    "연봉 2,400만원은 거의 같음"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-parental-leave-vs-salary.html",
+  "title": "육아휴직 1년, 월급보다 얼마나 줄어드나"
  },
  "og/guide-pension-tax-credit.jpg": {
   "chip": "안내 글 · 월급·연말정산",
@@ -2033,6 +2121,28 @@
   "kind": "guide",
   "page": "guide-self-registration.html",
   "title": "셀프등기로 줄어드는 돈, 그대로인 돈"
+ },
+ "og/guide-selling-costs.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "cb3c4809316f",
+  "keys": [
+   [
+    "502만 5,000원",
+    "9억원 1주택(10년 거주) 매도 비용"
+   ],
+   [
+    "1억 77만 4,720원",
+    "같은 집이 2주택일 때, 양도세 포함"
+   ],
+   [
+    "159만 3,066원",
+    "3억원 대출을 1년 8개월 만에 갚을 때 수수료"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-selling-costs.html",
+  "title": "집 팔 때 집값에서 빠지는 돈"
  },
  "og/guide-seoul-apartment-gu.jpg": {
   "chip": "안내 글 · 집값·땅값 흐름",
