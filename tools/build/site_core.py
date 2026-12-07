@@ -980,6 +980,23 @@ TERM_LINKS = {   # 쪽 → 그 쪽에서 링크할 용어
     "rent.html": ["kkangtongjeonse"], "renewal.html": ["muksijeokgaesin"], "guide-renewal-refusal.html": ["muksijeokgaesin"], "guide-renewal-family.html": ["muksijeokgaesin"],
     "guide-cgt-filing.html": ["yangdose"],
 }
+# 둘째 묶음(2026-12-07): 이미 색인됐지만 사이트 본문에서 들어오는 링크가 하나도 없던 용어 8쪽
+TERM_PHRASES.update({
+    "dsr": ["DSR"], "ltv": ["LTV"], "jeonsegayul": ["전세가율"], "jeonwolse-jeonhwanyul": ["전월세 전환율", "전환율"],
+    "jungdosanghwan": ["중도상환수수료"], "gwallibi": ["관리비"], "jeonyongmyeonjeok": ["전용면적"], "ilsegae-iljutaek": ["1세대 1주택 비과세", "1세대 1주택"],
+})
+for _p, _slugs in {
+    "dsr.html": ["dsr", "ltv"], "guide-dsr-ltv.html": ["dsr", "ltv"], "guide-mortgage-limit.html": ["dsr", "ltv"], "guide-credit-loan-mortgage-limit.html": ["dsr"],
+    "guide-loan-30-vs-40.html": ["dsr"], "guide-first-home-acquisition.html": ["ltv"],
+    "guide-jeonse-ratio.html": ["jeonsegayul"], "jeonse-fraud-check.html": ["jeonsegayul"], "guide-jeonse-fraud-signs.html": ["jeonsegayul"], "guide-jeonse-loan-interest.html": ["jeonsegayul"],
+    "conversion.html": ["jeonwolse-jeonhwanyul"], "guide-conversion.html": ["jeonwolse-jeonhwanyul"], "guide-base-rate-change.html": ["jeonwolse-jeonhwanyul"],
+    "guide-renewal-rent-increase.html": ["jeonwolse-jeonhwanyul"], "guide-deposit-vs-rent.html": ["jeonwolse-jeonhwanyul", "gwallibi"],
+    "prepayment.html": ["jungdosanghwan"], "guide-prepayment.html": ["jungdosanghwan"], "guide-refinance.html": ["jungdosanghwan"], "guide-selling-costs.html": ["jungdosanghwan"],
+    "rent.html": ["gwallibi"], "guide-jeonse-vs-monthly.html": ["gwallibi"], "guide-jeonse-loan-vs-rent.html": ["gwallibi"],
+    "area.html": ["jeonyongmyeonjeok"], "guide-area-84.html": ["jeonyongmyeonjeok"], "guide-officetel.html": ["jeonyongmyeonjeok", "ilsegae-iljutaek"], "acquisition-tax.html": ["jeonyongmyeonjeok"],
+    "guide-cgt-exemption.html": ["ilsegae-iljutaek"], "capital-gains-tax.html": ["ilsegae-iljutaek"], "guide-cgt-high-price.html": ["ilsegae-iljutaek"], "guide-cgt-filing.html": ["ilsegae-iljutaek"],
+}.items():
+    TERM_LINKS.setdefault(_p, []).extend(_slugs)
 _TERM_SKIP_TAGS = {"a", "h1", "h2", "h3", "h4", "th", "td", "summary", "button", "label", "script", "style"}
 _TERM_SKIP_CLASS = {"hero", "hero-top", "keynums", "kn-grid", "toc", "check-list", "tool-grid", "related", "stat", "field", "crumbs", "cta-box"}
 _TERM_VOID = {"br", "img", "input", "meta", "link", "hr", "source", "path", "circle", "rect", "line", "polyline", "polygon", "wbr"}
