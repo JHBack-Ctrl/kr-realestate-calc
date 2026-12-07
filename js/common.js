@@ -140,9 +140,9 @@
     });
     return location.origin + location.pathname + (q.length ? '?' + q.join('&') : '');
   }
-  function readQuery() {
+  function readQuery(str) {   // str을 주면 그 문자열을, 없으면 주소의 ?… 를 읽는다
     var out = {};
-    var s = location.search.replace(/^\?/, '');
+    var s = str != null ? str : location.search.replace(/^\?/, '');
     if (!s) return out;
     s.split('&').forEach(function (kv) {
       var i = kv.indexOf('=');
@@ -599,6 +599,8 @@
     bindNativeShare('native-share-btn', function () { var s = o.share(); return { title: s.title, text: s.text, params: shareParams() }; });
     bindImageSave('image-btn', o.card);
     var q = readQuery();
+    // 안내 글의 「이 조건 그대로 계산기에서 열기」 링크는 값을 #v=… 에 담는다(검색 로봇이 값마다 다른 주소로 보지 않게, 2026-12)
+    if (!Object.keys(q).length && (location.hash || '').indexOf('#v=') === 0) q = readQuery(location.hash.slice(3));
     if (Object.keys(q).length) { applyState(form, q); if (o.onApply) o.onApply(); touchCalc(); }
     else mem.load();
     initStickLeft();

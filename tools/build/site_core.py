@@ -48,8 +48,8 @@ TOOLS = [
     ("prepayment.html", "중도상환수수료", "중도상환수수료 계산기 — 잔여일수 기준",
      "중도상환수수료 계산기. 상환금액, 수수료율, 대출 실행일과 상환일을 넣으면 잔여일수 비율로 중도상환수수료와 면제일을 계산합니다.",
      "대출", "잔여일수 비율로 계산한 수수료와 면제일"),
-    ("acquisition-tax.html", "취득세", "취득세 계산기 — 주택·상가·상가주택 취득세와 지방교육세·농특세",
-     "취득세 계산기. 취득가액, 주택 수와 조정대상지역 여부, 전용면적을 넣으면 취득세와 지방교육세, 농어촌특별세를 합한 예상 세금을 참고용으로 추정합니다. 상가주택은 주택·상가 부분을 나눠 계산합니다.",
+    ("acquisition-tax.html", "취득세", "취득세 계산기 — 주택 취득세·상가 취득세·상가주택, 지방교육세·농특세 포함",
+     "취득세 계산기. 주택 취득세는 취득가액·주택 수·조정대상지역·전용면적으로, 상가 취득세는 4.6%로 계산해 지방교육세·농어촌특별세를 합한 예상 세금을 참고용으로 추정합니다. 상가주택은 주택·상가 부분을 나눠 계산합니다.",
      "매매·투자", "취득세·지방교육세·농특세 참고용 추정"),
     ("capital-gains-tax.html", "양도소득세", "양도소득세 계산기 — 1세대 1주택 비과세·장기보유특별공제·다주택 중과",
      "양도소득세 계산기. 주택·입주권·분양권·토지·상가·국외 부동산의 양도차익에 1세대 1주택 비과세, 고가주택 안분, 장기보유특별공제, 단기·다주택 중과, 이월과세, 부담부증여, 감면까지 반영해 양도세와 지방소득세를 참고용으로 추정합니다.",
@@ -64,8 +64,8 @@ TOOLS = [
      "평수 변환기. 평을 제곱미터로, 제곱미터를 평으로 바꾸고 총액과 면적으로 평당·㎡당 가격을 계산합니다. 전용면적과 공급면적 차이도 설명합니다.",
      "매매·투자", "평 ↔ ㎡ 변환과 평당 가격"),
     # ---- 2차 추가 ----
-    ("renewal.html", "계약 갱신 청구권", "계약 갱신 청구권 계산기 — 갱신 요구 기간과 임대료 5% 상한",
-     "계약 갱신 청구권 계산기. 계약 시작일과 기간을 넣으면 만기와 갱신 요구 가능 기간(만기 6~2개월 전), 오늘 기준 남은 날짜가 나옵니다. 보증금·월세 5% 인상 상한과 전환 시 환산보증금 기준 상한도 계산합니다.",
+    ("renewal.html", "계약 갱신 청구권", "계약 갱신 청구권 계산기 — 전세·월세 갱신 요구 기간과 임대료 5% 상한",
+     "계약 갱신 청구권 계산기. 계약 시작일과 기간을 넣으면 만기와 갱신 요구 가능 기간(만기 6~2개월 전), 오늘 기준 남은 날짜가 나옵니다. 전세·월세·반전세의 5% 인상 상한과 전환 시 환산보증금 기준 상한도 계산합니다.",
      "임대", "갱신 요구 기간 D-day와 5% 인상 상한"),
     ("jeonse-insurance.html", "전세보증보험 자가진단", "전세보증보험 가입 가능 여부 자가진단 — 보증금 한도·담보인정비율 90%",
      "전세보증금 반환보증 가입 자가진단. 지역별 보증금 한도, 담보인정비율 90%, 선순위채권 60%, 계약기간과 신청 시기, 전입신고·확정일자 등 HUG 요건을 입력값과 비교해 가능 보증금 상한과 미충족 항목을 보여줍니다.",
@@ -223,7 +223,7 @@ GUIDES = [
      "고정금리와 변동금리 중 무엇을 고를지 총 이자로 비교합니다. 변동금리가 매년 몇 %p 올라야 고정이 유리해지는지 손익분기점을 예시 숫자로 보여주고, 대출 기간이 길수록 고정이 유리해지는 이유와 중도상환·대환이라는 탈출구를 정리합니다."),
     ("guide-loan-rate-structure.html", "대출금리는 어떻게 정해지나", "대출금리 구조 — 코픽스·금융채 지표금리, 가산금리, 우대금리",
      "같은 은행에서 같은 날 대출을 받아도 사람마다 금리가 다른 이유를 구조로 설명합니다. 지표금리(코픽스·금융채·한국은행 기준금리), 가산금리, 우대금리가 각각 무엇으로 정해지는지, 0.3%p 차이가 총 이자에 얼마가 되는지, 지금 금리는 어디서 확인하는지 정리합니다."),
-    ("guide-officetel.html", "오피스텔은 주택인가", "오피스텔 1가구 2주택 되나 — 주택 수 포함 여부, 취득세·양도세·종부세·청약 판정",
+    ("guide-officetel.html", "오피스텔은 주택인가, 1가구 2주택이 되는 경우", "오피스텔 1가구 2주택 되나 — 주택 수 포함 여부, 취득세·양도세·종부세·청약 판정",
      "아파트 한 채에 주거용 오피스텔 한 채면 세금에서는 대개 1가구 2주택입니다. 취득세는 주택 외 4%인데 주택 수에는 들어가고, 양도세·종부세는 주거용이면 주택입니다. 주택 수에서 빠지는 오피스텔과 청약 판정까지 정리합니다."),
     ("guide-property-tax.html", "재산세·종부세, 6월 1일이 가르는 것", "재산세·종합부동산세 납부 시기와 계산 구조 — 과세기준일 6월 1일",
      "재산세와 종합부동산세는 6월 1일 소유자에게 1년치가 부과됩니다. 잔금일 하루 차이로 부담자가 바뀌는 이유, 재산세 7월·9월 분납과 종부세 12월 납부 일정, 공시가격에서 세액이 나오는 구조, 1세대 1주택 공제와 확인처를 정리합니다."),
@@ -253,8 +253,8 @@ GUIDES = [
      "기준금리가 0.25%p 움직이면 3억원 30년 대출의 월 상환액은 약 4만 3천원, 대출 한도는 약 700만원대, 2억원 전월세 전환 월세 상한은 4만 1,667원씩 달라집니다. 대출금리가 바로 바뀌지 않는 이유와 함께 계산기로 정리했습니다."),
     ("guide-deposit-return.html", "전세 만기에 보증금을 못 받을 때, 날짜순으로 할 일", "전세 보증금 못 받을 때 — 계약 종료 통지 기한, 임차권등기명령, 보증보험 청구 순서",
      "전세 만기에 보증금을 돌려받지 못할 때 할 일을 날짜순으로 정리했습니다. 만기 6~2개월 전 종료 통지, 만기일에 이사·전입을 서두르면 안 되는 이유, 임차권등기명령, 보증보험 청구, 지급명령·소송·경매까지 계약갱신 계산기의 날짜로 설명합니다."),
-    ("guide-renewal-rent-increase.html", "갱신 때 월세로 올리자고 하면, 5% 상한 계산법", "전세 갱신 5% 상한 계산 — 보증금·월세 섞어 올릴 때 환산 보증금으로 비교하는 법",
-     "계약갱신요구권으로 갱신할 때 보증금과 월세를 섞어 올리면 전환율로 보증금 환산해 5% 상한과 비교합니다. 전세 3억원이면 월세 6만 2,500원까지, 보증금 2억원·월세 50만원이면 월세 56만 6,666원까지가 상한 안인 계산과 상한이 적용되지 않는 경우를 정리했습니다."),
+    ("guide-renewal-rent-increase.html", "갱신 때 반전세·월세로 올리자고 하면, 5% 상한 계산법", "반전세·월세 계약갱신 5% 상한 계산 — 보증금·월세 섞어 올릴 때 환산 보증금으로 비교하는 법",
+     "계약갱신요구권으로 갱신할 때 전세를 반전세로 돌리거나 보증금·월세를 섞어 올리면 전환율로 환산해 5% 상한과 비교합니다. 전세 3억원이면 월세 6만 2,500원까지, 보증금 2억원·월세 50만원이면 월세 56만 6,666원까지가 상한 안입니다."),
     ("guide-rent-credit-refund.html", "월세 세액공제, 놓친 해도 5년 안에 돌려받는다", "월세 세액공제 경정청구 — 연말정산 놓쳤을 때 5년 안에 돌려받는 법, 서류와 기한",
      "연말정산에서 월세 세액공제를 빠뜨렸어도 5년 안에 경정청구로 돌려받을 수 있습니다. 총급여 5,000만원·월세 60만원이면 1년 122만 4,000원입니다. 월세·총급여별 공제액, 2024·2025년분 기한, 방법과 서류, 요건을 계산기로 정리했습니다."),
     ("guide-acquisition-6-9.html", "6억~9억 취득세, 5천만원마다 얼마씩 오르나", "6억 7억 8억 9억 취득세 — 6억 초과 9억 이하 세율 계산식과 반올림, 구간별 세금",
@@ -1140,6 +1140,34 @@ def related(cur):
       <div class="tool-grid">{cards}</div>
     </section>'''
 
+# 계산 결과 바로 아래 「다음 계산」(2026-12-07). 네이버 애널리틱스에서 반송률 81.9%·방문당 1.31쪽이었고, 계산기 쪽에서 다른 계산기로 가는
+# 첫 링크가 본문 2,000~3,000자 뒤(맨 아래 「함께 쓰는 계산기」)에 있었다. 계산기마다 흐름이 이어지는 계산기 3개를 적는다.
+# 계산기를 새로 만들면 여기에도 한 줄 넣어야 빌드가 된다.
+TOOL_FLOW = {
+    "rent": "conversion rent-tax-credit jeonse-loan", "conversion": "renewal rent jeonse-loan", "rent-tax-credit": "year-end-tax rent salary",
+    "fee": "acquisition-tax registration-cost moving", "loan": "dsr rate-compare prepayment", "dsr": "loan acquisition-tax rate-compare",
+    "prepayment": "loan rate-compare dsr", "acquisition-tax": "registration-cost fee loan", "capital-gains-tax": "fee tax-calendar acquisition-tax",
+    "yield": "loan acquisition-tax rental-income-tax", "subscription": "dsr acquisition-tax area", "area": "acquisition-tax fee apartment-multiple",
+    "renewal": "conversion rent fee", "jeonse-insurance": "jeonse-fraud-check jeonse-loan moving", "jeonse-fraud-check": "jeonse-insurance renewal moving",
+    "moving": "fee jeonse-insurance renewal", "rate-compare": "loan dsr prepayment", "buy-vs-rent": "loan acquisition-tax dsr",
+    "tax-calendar": "acquisition-tax capital-gains-tax property-tax", "property-tax": "comprehensive-property-tax tax-calendar rental-income-tax",
+    "comprehensive-property-tax": "property-tax capital-gains-tax tax-calendar", "gift-tax": "inheritance-tax acquisition-tax capital-gains-tax",
+    "salary": "year-end-tax severance dsr", "severance": "salary unemployment-benefit pension-tax-credit", "inheritance-tax": "gift-tax capital-gains-tax acquisition-tax",
+    "jeonse-loan": "rent jeonse-insurance conversion", "savings": "pension-tax-credit salary loan", "unemployment-benefit": "severance salary annual-leave",
+    "hourly-wage": "salary annual-leave unemployment-benefit", "year-end-tax": "rent-tax-credit pension-tax-credit salary", "registration-cost": "acquisition-tax fee loan",
+    "pension-tax-credit": "year-end-tax savings severance", "parental-leave": "salary annual-leave year-end-tax", "annual-leave": "severance hourly-wage parental-leave",
+    "rental-income-tax": "property-tax income-tax yield", "income-tax": "year-end-tax rental-income-tax salary",
+    "land-multiple": "apartment-multiple acquisition-tax capital-gains-tax", "apartment-multiple": "land-multiple buy-vs-rent loan",
+}
+def next_calcs(cur):
+    names = {t[0]: t[1] for t in TOOLS}
+    assert cur[:-5] in TOOL_FLOW, cur + ": TOOL_FLOW(다음 계산)에 없습니다"
+    files = [x + ".html" for x in TOOL_FLOW[cur[:-5]].split()]
+    bad = [f for f in files if f not in names or f == cur]
+    assert not bad, cur + ": TOOL_FLOW에 없는 계산기 " + ", ".join(bad)
+    links = "".join(f'<a class="chip" href="{f}">{names[f]}</a>' for f in files)
+    return f'\n      <nav class="next-calcs" aria-label="다음에 볼 계산기"><span class="k">다음 계산</span>{links}</nav>'
+
 def related_guides(cur):
     gmap = {g[0]: g for g in GUIDES}
     files = TOOL_GUIDES.get(cur, [])
@@ -1148,7 +1176,7 @@ def related_guides(cur):
     if not files: return ""
     cards = "".join(f'<a class="tool-card" href="{f}"><p class="t">{gmap[f][1]}</p><p class="d">{gmap[f][3]}</p></a>' for f in files)
     return f'''
-    <section class="card related related-guides" aria-labelledby="rel-guides-title">
+    <section class="card related related-guides" aria-labelledby="rel-guides-title">{next_calcs(cur)}
       <h2 id="rel-guides-title">이 계산기와 함께 읽는 안내 글</h2>
       <div class="tool-grid">{cards}</div>
     </section>'''
