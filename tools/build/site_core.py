@@ -947,8 +947,85 @@ def calc_button(main):
         return f'<button type="submit" class="btn btn-primary"><span class="when-wide">{label}</span><span class="when-narrow">결과 보기 ↓</span></button>'
     return re.sub(r'<button type="submit" class="btn btn-primary">(.*?)</button>', fix, main, count=1, flags=re.S)
 
+# ---------- 용어 쪽으로 가는 본문 문맥 링크 (2026-12-07) ----------
+# 서치콘솔에서 검색 대상 용어 30쪽 중 19쪽이 「발견됨 - 색인 안 됨」이었고 여럿이 glossary.html 한 곳에서만 링크를 받았다.
+# TERM_LINKS의 쪽 본문에서 그 용어가 처음 나오는 곳 한 군데를 용어 쪽 링크로 감싼다(문장은 그대로, 쪽마다 용어당 1개).
+# 본문 문단(class 없는 p·li)만 보고 표·제목·핵심 숫자 상자·결과 칸·카드는 건너뛴다. 이미 그 용어 쪽 링크가 있으면 그대로 둔다.
+# 글을 고쳐 그 낱말이 본문에서 사라지면 빌드가 멈추니, 다른 낱말을 TERM_PHRASES에 더하거나 TERM_LINKS에서 그 쪽을 뺄 것.
+TERM_PHRASES = {
+    "cheongyak-gajeom": ["청약 가점제", "가점제", "청약 가점"], "chwideukse": ["취득세"], "gaesinyogugwon": ["계약갱신요구권", "갱신요구권"],
+    "geochigigan": ["거치기간", "거치 기간"], "geunjeodanggwon": ["근저당권", "근저당"], "hwakjeongilja": ["확정일자"],
+    "ilsijeok-2jutaek": ["일시적 2주택"], "ipjugwon-bunyanggwon": ["분양권", "입주권"], "iwolgwase": ["이월과세"],
+    "jaesanse": ["과세기준일", "재산세"], "jangam-jungdogeum": ["중도금", "계약금"], "jangteukgongje": ["장기보유특별공제"],
+    "jojeongdaesangjiyeok": ["조정대상지역"], "junggaebosu": ["중개보수"], "kkangtongjeonse": ["깡통전세"],
+    "muksijeokgaesin": ["묵시적 갱신"], "useonbyeonjegwon": ["우선변제권"], "wonrigeum-gyundeung": ["원리금균등"], "yangdose": ["양도소득세", "양도세"],
+}
+TERM_LINKS = {   # 쪽 → 그 쪽에서 링크할 용어
+    "subscription.html": ["cheongyak-gajeom"], "guide-subscription-points.html": ["cheongyak-gajeom"], "guide-subscription-first-rank.html": ["cheongyak-gajeom"],
+    "guide-subscription-points-examples.html": ["cheongyak-gajeom"],
+    "acquisition-tax.html": ["chwideukse", "jojeongdaesangjiyeok"], "guide-acquisition-tax.html": ["chwideukse", "ipjugwon-bunyanggwon", "jojeongdaesangjiyeok"],
+    "guide-first-home-acquisition.html": ["chwideukse"], "guide-acquisition-6-9.html": ["chwideukse"],
+    "guide-renewal-rent-increase.html": ["gaesinyogugwon"], "guide-rent-report.html": ["gaesinyogugwon"],
+    "loan.html": ["geochigigan", "wonrigeum-gyundeung"], "guide-repayment.html": ["geochigigan", "wonrigeum-gyundeung"],
+    "guide-loan-100m-interest.html": ["geochigigan", "wonrigeum-gyundeung"], "guide-loan-30-vs-40.html": ["wonrigeum-gyundeung"],
+    "guide-jeonse-registry.html": ["geunjeodanggwon"], "guide-registration-cost-table.html": ["geunjeodanggwon"], "guide-jeonse-ratio.html": ["geunjeodanggwon"],
+    "guide-jeonse-fraud-signs.html": ["geunjeodanggwon", "hwakjeongilja", "jangam-jungdogeum"],
+    "guide-moving-14days.html": ["hwakjeongilja", "useonbyeonjegwon"], "jeonse-fraud-check.html": ["hwakjeongilja"], "moving.html": ["hwakjeongilja", "useonbyeonjegwon"],
+    "guide-temporary-two-homes.html": ["ilsijeok-2jutaek", "ipjugwon-bunyanggwon"], "guide-second-home-acquisition.html": ["ilsijeok-2jutaek"],
+    "guide-cgt-exemption.html": ["ilsijeok-2jutaek"], "capital-gains-tax.html": ["ipjugwon-bunyanggwon", "jangteukgongje", "yangdose"],
+    "guide-cgt-heavy.html": ["ipjugwon-bunyanggwon", "jojeongdaesangjiyeok"], "guide-gift-tax-free.html": ["iwolgwase"],
+    "property-tax.html": ["jaesanse"], "guide-property-tax.html": ["jaesanse"], "guide-property-tax-table.html": ["jaesanse"], "tax-calendar.html": ["jaesanse", "yangdose"],
+    "guide-long-term-deduction.html": ["jangteukgongje"], "guide-2027-real-estate-tax.html": ["jangteukgongje"],
+    "fee.html": ["junggaebosu"], "guide-brokerage-table.html": ["junggaebosu"], "guide-selling-costs.html": ["junggaebosu"], "guide-buying-costs.html": ["junggaebosu"],
+    "rent.html": ["kkangtongjeonse"], "renewal.html": ["muksijeokgaesin"], "guide-renewal-refusal.html": ["muksijeokgaesin"], "guide-renewal-family.html": ["muksijeokgaesin"],
+    "guide-cgt-filing.html": ["yangdose"],
+}
+_TERM_SKIP_TAGS = {"a", "h1", "h2", "h3", "h4", "th", "td", "summary", "button", "label", "script", "style"}
+_TERM_SKIP_CLASS = {"hero", "hero-top", "keynums", "kn-grid", "toc", "check-list", "tool-grid", "related", "stat", "field", "crumbs", "cta-box"}
+_TERM_VOID = {"br", "img", "input", "meta", "link", "hr", "source", "path", "circle", "rect", "line", "polyline", "polygon", "wbr"}
+_TERM_PARTICLES = set("은는이가을를와과의도로으에만까보부처나란라랑께")
+
+def _term_spot(main, phrases):
+    """본문 문단에서 phrases 중 하나가 처음 나오는 (위치, 낱말). 앞뒤가 다른 낱말에 붙어 있으면(조사는 허용) 건너뛴다."""
+    hangul = lambda c: "\uac00" <= c <= "\ud7a3"
+    stack = []
+    for m in re.finditer(r"<(/?)([a-zA-Z0-9]+)([^>]*?)(/?)>|([^<]+)", main):
+        text = m.group(5)
+        if text is None:
+            close, tag, attrs, selfc = m.group(1), m.group(2).lower(), m.group(3), m.group(4)
+            if tag in _TERM_VOID: continue
+            if close:
+                while stack and stack[-1][0] != tag: stack.pop()
+                if stack: stack.pop()
+            elif not selfc:
+                cm = re.search(r'class="([^"]*)"', attrs or "")
+                stack.append((tag, set(cm.group(1).split()) if cm else set()))
+            continue
+        blocks = [x for x in stack if x[0] in ("p", "li")]
+        if not blocks or blocks[-1][1] or any(x[0] in _TERM_SKIP_TAGS or x[1] & _TERM_SKIP_CLASS for x in stack): continue
+        best = None
+        for ph in phrases:
+            for k in re.finditer(re.escape(ph), text):
+                i, j = k.start(), k.end()
+                prev, nxt = (text[i - 1] if i else " "), (text[j] if j < len(text) else " ")
+                if hangul(prev) or (hangul(nxt) and nxt not in _TERM_PARTICLES): continue
+                if best is None or i < best[0]: best = (i, ph)
+                break
+        if best: return m.start(5) + best[0], best[1]
+    return None
+
+def link_terms(path, main):
+    for slug in TERM_LINKS.get(path, []):
+        href = f"term-{slug}.html"
+        if f"href='{href}'" in main or f'href="{href}"' in main: continue
+        spot = _term_spot(main, TERM_PHRASES[slug])
+        assert spot, f"{path}: 본문 문단에서 {TERM_PHRASES[slug]}를 찾지 못해 {href} 링크를 걸 수 없습니다(TERM_LINKS)"
+        i, ph = spot
+        main = main[:i] + f'<a href="{href}">{ph}</a>' + main[i + len(ph):]
+    return main
+
 def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False, sticky=None, with_rails=True, disclaimer=None, og_type="website"):
-    main_html = calc_button(calc_head(with_crumbs(path, main_html), path))
+    main_html = link_terms(path, calc_button(calc_head(with_crumbs(path, main_html), path)))
     main_html = fit_tables(fit_suffixes(main_html))
     sc = "".join(f'\n  <script src="{asset(s)}"></script>' for s in scripts)
     sticky_html = f'''
