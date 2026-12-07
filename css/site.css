@@ -837,6 +837,13 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 .more-tiles.searching summary { display: none; }
 /* 안내 글 목록: 주제 바로가기와 주제별 묶음 */
 .guide-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+/* 계산 결과 바로 아래 「다음 계산」(2026-12) */
+.next-calcs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.next-calcs .k { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-right: 2px; }
+.next-calcs .chip { text-decoration: none; padding: 9px 13px; }
+/* 안내 글 예시의 값을 채운 계산기 링크(2026-12) */
+.prose p.try a { font-weight: 700; text-decoration: none; }
+.prose p.try a:hover { text-decoration: underline; }
 .guide-jump .chip { text-decoration: none; padding: 9px 13px; }
 .guide-jump .chip .n { color: var(--ink-3); font-weight: 500; margin-left: 2px; }
 .guide-topic { scroll-margin-top: 120px; }

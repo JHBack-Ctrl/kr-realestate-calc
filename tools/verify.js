@@ -1155,6 +1155,38 @@ function near(label, got, want, tol) {
     expect(`맞벌이 글 ${label} 결정세액`, await get('out-tax'), tax); expect(`맞벌이 글 ${label} 지방소득세`, await get('out-local'), local);
   }
 
+  // ------------------------------------------------------------ 네이버 애널리틱스 분석 반영 (2026-12-07): 다음 계산·값 채운 링크·제철 묶음·제목
+  {
+    // 계산기마다 결과 아래 「다음 계산」 3개(site_core.TOOL_FLOW). 자기 자신이나 없는 쪽을 가리키면 안 된다
+    const badNext = TOOL_PAGES.filter(f => { const m = fs.readFileSync(path.join(ROOT, f), 'utf8').match(/<nav class="next-calcs"[\s\S]*?<\/nav>/);
+      const hrefs = m ? [...m[0].matchAll(/href="([^"]+)"/g)].map(x => x[1]) : []; return hrefs.length !== 3 || hrefs.includes(f) || hrefs.some(h => !TOOL_PAGES.includes(h)); });
+    expect('「다음 계산」 3개가 없는 계산기', badNext.join(',') || '없음', '없음');
+    // 안내 글의 「이 조건 그대로 계산기에서 열기」(#v=…): 링크를 그대로 열었을 때 계산기 결과가 글의 숫자와 같아야 한다
+    const tryLinks = {};
+    for (const f of PAGES.filter(f => f.startsWith('guide-'))) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<p class="try"><a href='([^']+)'/g)) (tryLinks[f] = tryLinks[f] || []).push(m[1].replace(/&amp;/g, '&'));
+    const TRY = [['guide-jongbuse-threshold.html', 0, 'out-total', '691,200'], ['guide-officetel.html', 0, 'out-total', '67,200,000'], ['guide-renewal-rent-increase.html', 0, 'out-dep-cap', '315,000,000'],
+                 ['guide-renewal-rent-increase.html', 1, 'out-equiv-cap', '336,000,000'], ['guide-mortgage-limit.html', 0, 'out-dsr', '238,362,712'], ['guide-cgt-high-price.html', 0, 'out-total', '4,801,500']];
+    expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
+    for (const [g, i, id, want] of TRY) {
+      const href = (tryLinks[g] || [])[i] || '';
+      await page.goto('about:blank'); await page.goto(BASE + href);   // 같은 쪽을 #만 바꿔 열면 다시 읽지 않으므로 빈 쪽을 거친다
+      expect(`값 채운 링크 ${g} #${i + 1} (${id})`, href ? await get(id) : '링크 없음', want);
+    }
+    expect('값 채운 링크로 열면 하단 결과 막대가 뜸', await page.evaluate(() => getComputedStyle(document.getElementById('sticky-summary')).display !== 'none'), true);
+    // 홈 제철 묶음: 고정 시계 2026-09-21에는 「재산세 · 9월 납부」 하나만 보이고, 검색 중에는 숨는다
+    await page.goto(BASE + 'index.html');
+    expect('홈 제철 묶음(9월 21일)', (await page.$$eval('.season-sec:not([hidden]) h2', h => h.map(x => x.textContent))).join('|'), '재산세 · 9월 납부');
+    await page.fill('#q', '취득세'); expect('홈 제철 묶음 검색 중 숨김', await page.$$eval('.season-sec:not([hidden])', h => h.length), 0); await page.fill('#q', '');
+    expect('홈 제철 묶음 쪽 링크', [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<section class="sec season-sec"[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/href="([^"]+)"/g)].map(x => x[1])).filter(h => !PAGES.includes(h)).join(',') || '없음', '없음');
+    // 네이버 검색어에 맞춘 제목(반전세·상가 취득세·1가구 2주택): 다시 빠지지 않게
+    const titleOf = f => (fs.readFileSync(path.join(ROOT, f), 'utf8').match(/<title>(.*?)<\/title>/) || [])[1] || '';
+    const h1Of = f => ((fs.readFileSync(path.join(ROOT, f), 'utf8').match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '');
+    expect('갱신 5% 글 제목에 반전세', titleOf('guide-renewal-rent-increase.html').includes('반전세') && h1Of('guide-renewal-rent-increase.html').includes('반전세'), true);
+    expect('갱신 계산기 제목에 월세', titleOf('renewal.html').includes('월세'), true);
+    expect('취득세 계산기 제목에 상가 취득세', titleOf('acquisition-tax.html').includes('상가 취득세'), true);
+    expect('오피스텔 글 h1에 1가구 2주택', h1Of('guide-officetel.html').includes('1가구 2주택'), true);
+  }
+
   // ------------------------------------------------------------ 새 안내 글 5편 (2026-12): 전세 사기 신호·공동명의 양도세·집 팔 때 빠지는 돈·육아휴직 vs 월급·2027 부동산 세금
   {
     const won = n => Number(n).toLocaleString('en-US'); const N = s => +String(s).replace(/,/g, '');

@@ -316,6 +316,16 @@ def refs_index():
                  ("자주 쓰는 공공 사이트", "실거래가, 공시가격, 등기부, 청약, 세금 신고처럼 직접 확인해야 하는 곳입니다. 모두 공공기관 사이트이고 새 창으로 열립니다.", [(f, n, d) for (f, n, d, _s) in PUBLIC_LINKS]),
                  ("안내 글", f"부동산 숫자를 읽는 법 {len(GUIDES)}편.", [(f, n, "") for (f, n, _t, _d) in GUIDES] + [("guides.html", "안내 글 목록 전체 보기", "")])])
 
+# 홈 제철 묶음: (시작 월-일, 끝 월-일, 제목, 쪽들). 끝이 시작보다 앞이면 해를 넘기는 기간. 기간이 겹치면 둘 다 보인다
+SEASONS = [
+    ("11-20", "12-15", "종합부동산세 · 12월 15일까지", "comprehensive-property-tax guide-jongbuse-threshold guide-jongbuse-payment property-tax"),
+    ("12-10", "02-28", "연말정산 · 월세 세액공제", "year-end-tax rent-tax-credit pension-tax-credit guide-rent-tax-credit-who guide-rent-credit-refund guide-year-end-december guide-card-deduction guide-year-end-dual-income"),
+    ("02-15", "04-30", "봄 이사철", "moving jeonse-fraud-check jeonse-insurance fee guide-jeonse-fraud-signs guide-moving-14days"),
+    ("05-01", "05-31", "종합소득세 · 5월 신고", "income-tax rental-income-tax guide-freelancer-refund guide-rental-income-two-homes"),
+    ("06-01", "07-31", "재산세 · 7월 납부", "property-tax tax-calendar guide-property-tax guide-property-tax-table"),
+    ("09-01", "09-30", "재산세 · 9월 납부", "property-tax tax-calendar guide-property-tax-table"),
+]
+
 def home():
     """타일형 홈. 등록부에서 직접 만들기 때문에 계산기를 추가하면 홈에도 자동으로 붙는다."""
     def tile(f, name, desc, extra_cls="", show_desc=True):
@@ -439,6 +449,19 @@ def home():
       <div class="tiles mini" data-group>{links}</div>
     </section>'''
 
+    # 제철 묶음(2026-12-07): 방문의 95%가 네이버 검색이고 1위 랜딩이 종부세 글이라 12월 15일 뒤 빠질 것에 대비해, 그때그때 찾는 쪽을 첫 화면에 둔다.
+    # 묶음은 모두 HTML에 넣어 두고 오늘(월-일)이 기간 안인 것만 js/home.js가 보인다 — 빌드한 날에 따라 결과가 달라지지 않게 판단은 브라우저에서.
+    tool_map = {t[0]: t for t in TOOLS}; guide_map = {g[0]: g for g in GUIDES}
+    def stile(f):
+        if f in tool_map: return tile(f, tool_map[f][1], tool_map[f][5], show_desc=False)
+        assert f in guide_map, "SEASONS에 없는 쪽: " + f
+        return gtile(guide_map[f])
+    season_html = "".join(f'''
+    <section class="sec season-sec" data-from="{a_}" data-to="{b_}" hidden>
+      <div class="sec-head"><h2>{title}</h2><span class="n">이맘때</span></div>
+      <div class="tiles mini">{"".join(stile(f + ".html") for f in files.split())}</div>
+    </section>''' for a_, b_, title, files in SEASONS)
+
     # 지금 적용 중인 기준(2026-11): 사이트가 숫자 기준을 공개하고 제때 고친다는 것을 첫 화면에서 보여 준다.
     # 값은 계산기와 같은 곳에서 읽는다(기준금리는 RATE_HISTORY, 나머지는 계산기 js 상수). 손으로 적지 말 것
     fmt_rate = lambda x: (f"{x:.2f}".rstrip("0").rstrip(".") if x != int(x) else str(int(x)))
@@ -465,6 +488,7 @@ def home():
       <div class="sec-head"><h2 id="facts-title">지금 적용 중인 기준</h2><span class="n">바뀌면 계산기와 함께 고칩니다</span></div>
       <div class="facts">{facts_html}</div>
     </section>
+{season_html}
     <section class="sec fav-sec" id="fav-sec" hidden>
       <div class="sec-head"><h2>즐겨찾기</h2><span class="n">이 기기에만 저장</span></div>
       <div class="tiles mini" id="fav-tiles"></div>

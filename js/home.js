@@ -12,6 +12,14 @@
     if (age >= 0 && age <= 14) { var b = document.createElement('span'); b.className = 'badge-new'; b.textContent = 'NEW'; t.appendChild(b); }
   });
 
+  // 제철 묶음: 오늘(월-일)이 data-from~data-to 안인 것만 보인다(끝이 시작보다 앞이면 해를 넘기는 기간). 판단을 브라우저에서 해 빌드 결과가 날짜에 따라 달라지지 않는다
+  var md = ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+  var seasons = [].slice.call(document.querySelectorAll('.season-sec')).filter(function (s) {
+    var a = s.getAttribute('data-from'), b = s.getAttribute('data-to');
+    var on = a <= b ? (md >= a && md <= b) : (md >= a || md <= b);
+    s.hidden = !on; return on;
+  });
+
   // 즐겨찾기: 계산기 화면에서 ☆를 누른 것. 아래 묶음의 타일을 복사해 맨 위에 둔다
   var favSec = document.getElementById('fav-sec'), favTiles = document.getElementById('fav-tiles');
   if (favSec && favTiles && window.Site) {
@@ -56,6 +64,7 @@
       more.classList.toggle('searching', !!v);
     }
     if (empty) empty.hidden = any;
+    seasons.forEach(function (s) { s.hidden = !!v; });   // 검색 중에는 제철 묶음도 숨긴다
     if (favSec) favSec.hidden = !!v || !hasFav;   // 검색 중에는 즐겨찾기 묶음을 숨겨 결과만 보이게
   }
 
@@ -63,7 +72,7 @@
   // 검색창에서 엔터를 치면 첫 결과로 이동
   q.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
-    var first = document.querySelector('.tile:not([hidden])');
+    var first = document.querySelector('.sec:not([hidden]) .tile:not([hidden])');   // 숨긴 묶음(즐겨찾기·제철) 안의 타일은 건너뛴다
     if (first) { e.preventDefault(); location.href = first.getAttribute('href'); }
   });
 })();

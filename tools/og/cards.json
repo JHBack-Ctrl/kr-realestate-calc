@@ -1531,7 +1531,7 @@
  "og/guide-officetel.jpg": {
   "chip": "안내 글 · 집 살 때·팔 때",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
-  "hash": "db8db0461c7b",
+  "hash": "86d8e5b12dda",
   "keys": [
    [
     "6,720만원",
@@ -1548,7 +1548,7 @@
   ],
   "kind": "guide",
   "page": "guide-officetel.html",
-  "title": "오피스텔은 주택인가"
+  "title": "오피스텔은 주택인가, 1가구 2주택이 되는 경우"
  },
  "og/guide-one-home-rental-tax.jpg": {
   "chip": "안내 글 · 보유세·상속·증여",
@@ -1839,7 +1839,7 @@
  "og/guide-renewal-rent-increase.jpg": {
   "chip": "안내 글 · 전세·월세",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
-  "hash": "73cb0c0a707a",
+  "hash": "3c2e04f59302",
   "keys": [
    [
     "3억 1,500만원",
@@ -1856,7 +1856,7 @@
   ],
   "kind": "guide",
   "page": "guide-renewal-rent-increase.html",
-  "title": "갱신 때 월세로 올리자고 하면, 5% 상한 계산법"
+  "title": "갱신 때 반전세·월세로 올리자고 하면, 5% 상한 계산법"
  },
  "og/guide-rent-credit-refund.jpg": {
   "chip": "안내 글 · 월급·연말정산",
