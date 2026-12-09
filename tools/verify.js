@@ -1891,6 +1891,17 @@ function near(label, got, want, tol) {
     console.log('--- 스크린샷: ' + shots + ' ---');
   }
 
+  // ------------------------------------------------------------ 통계는 우리 주소에서만 (2026-12)
+  // 사이트를 통째로 복제한 곳의 방문이 우리 통계에 섞이지 않게. 다른 주소로 열어 통계 스크립트를 부르지 않는지 본다
+  console.log('--- 통계는 우리 주소에서만 ---');
+  await ctx.route('http://copy-test.example/**', r => {
+    const p = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));
+    return fs.existsSync(p) && fs.statSync(p).isFile() ? r.fulfill({ path: p }) : r.fulfill({ status: 404, body: '' });
+  });
+  await ctx.route('**googletagmanager.com/**', r => r.abort()); await ctx.route('**wcs.pstatic.net/**', r => r.abort());
+  await page.goto('http://copy-test.example/salary.html');
+  expect('다른 주소: 통계 스크립트를 부르지 않음', await page.$$eval('script[src*="googletagmanager"], script[src*="wcs.pstatic"]', n => n.length), 0);
+
   console.log('JS 오류:', errors.length ? errors : '없음', '| 실패:', fails);
   await browser.close();
   process.exitCode = fails ? 1 : 0;
