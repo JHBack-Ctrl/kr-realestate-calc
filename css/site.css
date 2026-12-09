@@ -489,6 +489,10 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 .footer-links a:hover { color: var(--ink); }
 .disclaimer { margin: 0 0 4px; font-weight: 600; color: var(--ink-2); }
 .privacy { margin: 0; }
+.copyright { margin: 8px 0 0; }
+.copyright a { color: var(--ink-2); }
+.origin-note { background: var(--warn-soft); color: var(--ink); border-bottom: 1px solid var(--line); padding: 10px 16px; font-size: 14px; text-align: center; }
+.origin-note a { color: var(--accent); font-weight: 700; white-space: nowrap; }
 
 /* ---------- 토스트 ---------- */
 .toast {
