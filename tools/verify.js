@@ -1891,26 +1891,16 @@ function near(label, got, want, tol) {
     console.log('--- 스크린샷: ' + shots + ' ---');
   }
 
-  // ------------------------------------------------------------ 복제 대비 (2026-12)
-  // 푸터 저작권 문구는 모든 쪽에, 원본 안내는 다른 주소에서만, 통계는 우리 주소에서만
-  console.log('--- 복제 대비: 저작권 문구·원본 안내 ---');
-  const noCopyright = PAGES.filter(f => !fs.readFileSync(path.join(ROOT, f), 'utf8').includes('<p class="copyright">'));
-  expect('모든 쪽 푸터에 저작권 문구', noCopyright.length ? noCopyright.slice(0, 5).join(',') : '전부', '전부');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(BASE + 'salary.html'); expect('우리 화면에는 원본 안내 없음', await page.$$eval('#origin-note', n => n.length), 0);
+  // ------------------------------------------------------------ 통계는 우리 주소에서만 (2026-12)
+  // 사이트를 통째로 복제한 곳의 방문이 우리 통계에 섞이지 않게. 다른 주소로 열어 통계 스크립트를 부르지 않는지 본다
+  console.log('--- 통계는 우리 주소에서만 ---');
   await ctx.route('http://copy-test.example/**', r => {
     const p = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));
     return fs.existsSync(p) && fs.statSync(p).isFile() ? r.fulfill({ path: p }) : r.fulfill({ status: 404, body: '' });
   });
   await ctx.route('**googletagmanager.com/**', r => r.abort()); await ctx.route('**wcs.pstatic.net/**', r => r.abort());
   await page.goto('http://copy-test.example/salary.html');
-  expect('다른 주소: 원본 안내 링크', await page.getAttribute('#origin-note a', 'href'), 'https://xn--989anm2s84p8on6teba611m.com/salary.html');
   expect('다른 주소: 통계 스크립트를 부르지 않음', await page.$$eval('script[src*="googletagmanager"], script[src*="wcs.pstatic"]', n => n.length), 0);
-  await page.goto('http://copy-test.example/index.html');
-  expect('다른 주소 홈: 원본 링크는 첫 쪽', await page.getAttribute('#origin-note a', 'href'), 'https://xn--989anm2s84p8on6teba611m.com/');
-  await page.setViewportSize({ width: 320, height: 700 });
-  expect('다른 주소: 320px 가로 넘침 없음', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
-  await page.setViewportSize({ width: 390, height: 844 });
 
   console.log('JS 오류:', errors.length ? errors : '없음', '| 실패:', fails);
   await browser.close();

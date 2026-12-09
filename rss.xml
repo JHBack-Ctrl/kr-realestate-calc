@@ -5,8 +5,15 @@
   <link>https://xn--989anm2s84p8on6teba611m.com/</link>
   <description>월세 실부담부터 양도세, 연봉 실수령액까지 계산기와 안내 글</description>
   <language>ko</language>
-  <lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0900</lastBuildDate>
   <atom:link href="https://xn--989anm2s84p8on6teba611m.com/rss.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>이용약관 — 전국부동산계산기</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/terms.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/terms.html</guid>
+    <description>전국부동산계산기 이용약관. 계산 결과의 성격과 책임 범위, 저작권, 링크와 광고에 관한 사항을 안내합니다.</description>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
   <item>
     <title>종부세 얼마부터 나오나 — 1주택 12억·2주택 9억 공제, 공시가격 13억~40억 종부세 표, 2주택 합계별, 공동명의</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-jongbuse-threshold.html</link>
@@ -1378,13 +1385,6 @@
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/glossary.html</guid>
     <description>부동산 용어 사전. 근저당권, 확정일자, 대항력, 우선변제권, 전세가율, 조정대상지역, 장기보유특별공제, DSR, LTV 등 계약·등기·세금·대출 용어를 한 페이지에 하나씩 쉽게 설명하고 관련 계산기로 연결합니다.</description>
     <pubDate>Sun, 20 Sep 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>이용약관 — 전국부동산계산기</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/terms.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/terms.html</guid>
-    <description>전국부동산계산기 이용약관. 계산 결과의 성격과 책임 범위, 저작권, 링크와 광고에 관한 사항을 안내합니다.</description>
-    <pubDate>Thu, 17 Sep 2026 00:00:00 +0900</pubDate>
   </item>
 </channel>
 </rss>

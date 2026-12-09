@@ -543,26 +543,6 @@
       [].forEach.call(document.querySelectorAll('.table-wrap tbody'), function (b) { mo.observe(b, { childList: true }); });
     }
   }
-  // ---- 다른 주소에서 열리면 원본 안내 (2026-12) ----
-  // 사이트를 통째로 복제해 다른 주소에 올리면 그 화면 맨 위에 원본 주소를 띄운다. 지우려면 손이 가게 하는 장치일 뿐 복제를 막지는 못한다.
-  // 우리 주소, 내 컴퓨터(파일·localhost), 구글 번역·인터넷 보관소 화면에서는 띄우지 않는다.
-  var ORIGIN = 'https://xn--989anm2s84p8on6teba611m.com/';
-  function initOriginNote() {
-    var h = (location.hostname || '').toLowerCase();
-    if (!h || h === 'localhost' || h === '[::1]' || /^127\./.test(h)) return;
-    if (h.indexOf('xn--989anm2s84p8on6teba611m') !== -1 || h === 'jhback-ctrl.github.io') return;
-    if (/\.translate\.goog$|(^|\.)archive\.org$|\.googleusercontent\.com$/.test(h)) return;
-    if ($('origin-note')) return;
-    var file = location.pathname.split('/').pop() || '';
-    if (file === 'index.html' || !/^[\w.-]*$/.test(file)) file = '';
-    var box = document.createElement('div');
-    box.id = 'origin-note'; box.className = 'origin-note'; box.setAttribute('role', 'note');
-    box.appendChild(document.createTextNode('이 화면의 원본은 ' + SITE_HOST + '입니다. 세율·요율은 해마다 바뀌니 최신 기준은 원본에서 확인하세요. '));
-    var a = document.createElement('a'); a.href = ORIGIN + file; a.textContent = '원본에서 보기 →';
-    box.appendChild(a);
-    var head = document.querySelector('.site-header');
-    document.body.insertBefore(box, head && head.parentNode === document.body ? head : document.body.firstChild);
-  }
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
 
   // ---- 폼 직렬화: 계산기 입력을 {id: 값} 객체로 (공유 링크·기억 기능 공용) ----
@@ -662,6 +642,6 @@
     var t = document.getElementById(id); if (!t) return;
     var d = t.matches('details') ? t : t.querySelector('details.more-cards'); if (d) d.open = true;
   }
-  ready(function () { initTheme(); initMenu(); markCurrentNav(); initNavScroll(); initSoonLinks(); initServiceWorker(); initInstallPrompt(); initFavButton(); initTables(); openHashTarget(); initOriginNote(); });
+  ready(function () { initTheme(); initMenu(); markCurrentNav(); initNavScroll(); initSoonLinks(); initServiceWorker(); initInstallPrompt(); initFavButton(); initTables(); openHashTarget(); });
   window.addEventListener('hashchange', openHashTarget);
 })(window);

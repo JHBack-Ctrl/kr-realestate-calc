@@ -749,7 +749,6 @@ def footer(disclaimer="본 계산기는 참고용이며 금융·세무·법률 �
       <ul class="footer-links">{docs}</ul>
       <p class="disclaimer">{disclaimer}</p>
       <p class="privacy">{privacy}</p>
-      <p class="copyright">© 2026 전국부동산계산기. 글·표·계산기의 무단 복제와 상업적 재배포를 금지하며, 출처를 밝힌 인용은 허용합니다(<a href="terms.html">이용약관</a> 6·7항).</p>
     </div>
   </footer>'''
 
