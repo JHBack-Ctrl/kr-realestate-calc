@@ -94,7 +94,7 @@
       "name": "자녀세액공제 나이가 바뀌었나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "2026년 소득분부터 9세 이상 자녀가 대상입니다(2025년 소득분은 8세 이상). 아동수당 받는 나이가 늘어난 데 맞춘 것으로, 2017년생은 9세가 되어도 아동수당을 계속 받아 빠집니다. 20세 이하 기본공제와 함께 보면 2006~2016년생이 대상이고, 금액은 1명 25만원, 2명 55만원, 3명째부터 1명당 40만원으로 같습니다. 그 밖에 2026년 소득분에서 달라진 것은 2026년 소득 연말정산 달라지는 것에 모았습니다."
+        "text": "2026년 소득분부터 9세 이상 자녀가 대상입니다(2025년 소득분은 8세 이상). 아동수당 받는 나이가 늘어난 데 맞춘 것으로, 2017년생은 9세가 되어도 아동수당을 계속 받아 빠집니다. 20세 이하 기본공제와 함께 보면 2006~2016년생이 대상이고, 금액은 1명 25만원, 2명 55만원, 3명째부터 1명당 40만원으로 같습니다. 자녀 출생연도 칸에 「2014, 2017」처럼 넣으면 계산기가 기본공제 자녀와 자녀세액공제 대상을 가려서 두 칸을 채웁니다. 그 밖에 2026년 소득분에서 달라진 것은 2026년 소득 연말정산 달라지는 것에 모았습니다."
       }
     },
     {
@@ -180,6 +180,10 @@
                 <label for="family">기본공제 인원 (본인 포함)</label>
                 <div class="input-wrap"><input id="family" type="number" inputmode="decimal" step="1" min="1" value="1"><span class="suffix">명</span></div>
                 <p class="field-help">연 소득 100만원 이하 배우자·부모(60세 이상)·자녀(20세 이하)</p>
+              </div>              <div class="field">
+                <label for="kidYears">자녀 출생연도 (선택)</label>
+                <input id="kidYears" type="text" autocomplete="off" placeholder="예: 2014, 2017">
+                <p class="field-help" id="kid-years-out">넣으면 아래 두 칸(자녀 수, 자녀세액공제 대상)을 계산기가 가려서 채웁니다</p>
               </div>              <div class="field">
                 <label for="kids">그중 자녀 수 (20세 이하)</label>
                 <div class="input-wrap"><input id="kids" type="number" inputmode="decimal" step="1" min="0" value="0"><span class="suffix">명</span></div>
@@ -328,6 +332,7 @@
           <summary>자녀세액공제 나이가 바뀌었나요?</summary>
           <div class="a">
           <p>2026년 소득분부터 9세 이상 자녀가 대상입니다(2025년 소득분은 8세 이상). 아동수당 받는 나이가 늘어난 데 맞춘 것으로, 2017년생은 9세가 되어도 아동수당을 계속 받아 빠집니다. 20세 이하 기본공제와 함께 보면 2006~2016년생이 대상이고, 금액은 1명 25만원, 2명 55만원, 3명째부터 1명당 40만원으로 같습니다.</p>
+          <p>자녀 출생연도 칸에 「2014, 2017」처럼 넣으면 계산기가 기본공제 자녀와 자녀세액공제 대상을 가려서 두 칸을 채웁니다.</p>
           <p>그 밖에 2026년 소득분에서 달라진 것은 <a href='guide-year-end-2026-changes.html'>2026년 소득 연말정산 달라지는 것</a>에 모았습니다.</p>
           </div>
         </details>
@@ -364,6 +369,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="js/common.js?v=d4210088"></script>
   <script src="js/analytics.js?v=d1d1cecf"></script>
-  <script src="js/year-end-tax.js?v=e01e8c2e"></script>
+  <script src="js/year-end-tax.js?v=78ea2ae9"></script>
 </body>
 </html>

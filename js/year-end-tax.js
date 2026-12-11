@@ -17,6 +17,9 @@
     if (g <= 120000000) return Math.max(500000, 660000 - (g - 70000000) / 2);
     return Math.max(200000, 500000 - (g - 120000000) / 2);
   }
+  // 자녀 출생연도 칸(kidYears)으로 자녀 수를 가를 때 쓰는 기준. 나이는 귀속 연도 − 출생연도(그해 중 그 나이가 되는 날이 있으면 인정)
+  // 2026년 귀속: 기본공제 20세 이하, 자녀세액공제 9세 이상이되 2017년생 제외(아동수당을 계속 받음). 귀속 연도를 바꿀 때 같이 고칠 것
+  var TAX_YEAR = 2026, KID_BASIC_MAX_AGE = 20, KID_CREDIT_MIN_AGE = 9, KID_CREDIT_EXCLUDE = [2017], KID_MED_MAX_AGE = 6;
   var CHILD_CREDIT = [0, 250000, 550000], CHILD_CREDIT_EXTRA = 400000;   // 2026년 귀속은 9세 이상 자녀(2017년생 제외, 입력칸 kids8): 1명 25만, 2명 55만, 3명째부터 40만씩
   var STANDARD_CREDIT = 130000;                         // 표준세액공제 (보험·의료·교육·기부·월세·주택자금을 안 받을 때)
   var MARRIAGE_CREDIT = 500000;                         // 혼인세액공제 (2024~2026년 혼인신고, 1회)
@@ -108,6 +111,42 @@
       subscription: m('subscription'), lease: m('lease'), insurance: m('insurance'), medSelf: m('medSelf'), medOther: m('medOther'), edu: m('edu'), donation: m('donation'),
       rent: m('rent'), saving: m('saving'), irp: m('irp'), marriage: $('marriage').checked };
   }
+  // ---- 자녀 출생연도 → 기본공제 자녀 수·자녀세액공제 대상 수 ----
+  function parseKidYears(text) {
+    var res = { basic: 0, credit: 0, parts: [], bad: [] };
+    (String(text || '').match(/\d+/g) || []).forEach(function (s) {
+      var y = +s;
+      if (s.length !== 4 || y < 1900 || y > TAX_YEAR) { res.bad.push(s); return; }
+      var age = TAX_YEAR - y;
+      if (age > KID_BASIC_MAX_AGE) { res.parts.push(y + '년생 ' + KID_BASIC_MAX_AGE + '세 초과라 빠짐(장애인이면 따로)'); return; }
+      res.basic++;
+      var med = age <= KID_MED_MAX_AGE ? ', 의료비는 「본인·6세 이하」 칸' : '';
+      if (KID_CREDIT_EXCLUDE.indexOf(y) >= 0) res.parts.push(y + '년생 기본공제만(아동수당이라 자녀세액공제 제외' + med + ')');
+      else if (age < KID_CREDIT_MIN_AGE) res.parts.push(y + '년생 기본공제만(' + KID_CREDIT_MIN_AGE + '세 미만' + med + ')');
+      else { res.credit++; res.parts.push(y + '년생 기본공제·자녀세액공제'); }
+    });
+    return res;
+  }
+  function kidYearsNote() {   // 칸 아래 설명: 출생연도별 판정. 아래 두 칸을 직접 바꿨으면 그것도 알린다
+    var t = $('kidYears').value, out = $('kid-years-out');
+    if (!/\d/.test(t)) { out.textContent = '넣으면 아래 두 칸(자녀 수, 자녀세액공제 대상)을 계산기가 가려서 채웁니다'; return; }
+    var k = parseKidYears(t), i = readInput(), msg = '자녀 ' + k.basic + '명, 자녀세액공제 대상 ' + k.credit + '명 · ' + k.parts.join(' · ');
+    if (k.bad.length) msg += ' · 알아보지 못한 값: ' + k.bad.join(', ');
+    if (i.kids !== k.basic || i.kids8 !== k.credit) msg += ' · 아래 칸을 직접 바꿔 그 값으로 계산 중';
+    out.textContent = msg;
+  }
+  // 기본공제 인원에는 본인과 자녀가 들어 있어야 해서 모자라면 올린다. 계산기가 올린 값이면 출생연도를 지울 때 원래 값으로 되돌린다
+  var famAuto = null;
+  function applyKidYears() {  // 출생연도를 넣을 때만 아래 칸을 채운다(공유·저장 값을 불러올 때는 그대로 둔다)
+    var t = $('kidYears').value, k = parseKidYears(t);
+    var cur = Math.max(1, Math.floor(S.parseNonNegative($('family').value)) || 1), base = famAuto && cur === famAuto.to ? famAuto.from : cur;
+    if (!/\d/.test(t)) { $('kids').value = '0'; $('kids8').value = '0'; $('family').value = String(base); famAuto = null; return; }
+    if (!k.basic && !k.parts.length) return;   // 아직 입력하는 중(예: 201)
+    $('kids').value = String(k.basic); $('kids8').value = String(k.credit);
+    var need = 1 + k.basic;
+    if (base < need) { famAuto = { from: base, to: need }; $('family').value = String(need); }
+    else { $('family').value = String(base); famAuto = null; }
+  }
   var last = null;
   function openFilled() {   // 예시 버튼·공유 링크로 값이 들어간 묶음은 펼쳐서 보이게
     S.$$('#calc-form details').forEach(function (d) { if (S.$$('input', d).some(function (x) { return S.parseMoney(x.value) > 0; })) d.open = true; });
@@ -130,21 +169,23 @@
       '결정세액 ' + S.fmtKorean(r.tax) + '에서 ' + (r.estimated ? '회사가 뗐을 것으로 추정한 ' : '이미 낸 ') + S.fmtKorean(r.withheld) + '을 비교했습니다(지방소득세 10% 포함). ' +
       (r.itemized ? '보험·의료·교육·기부·월세 공제를 받는 쪽이 세금이 적어 그쪽으로 계산했습니다. ' : '표준세액공제 13만원이 항목별 공제보다 커서 표준세액공제로 계산했습니다. ') +
       (r.estimated ? '기납부세액은 급여명세서나 원천징수영수증의 금액을 넣으면 더 정확합니다. ' : '') + '참고용 추정입니다.');
+    kidYearsNote();
     last = { i: i, r: r };
   }
   S.ready(function () {
     $('family').value = '1'; $('kids').value = '0'; $('kids8').value = '0';
+    $('kidYears').addEventListener('input', applyKidYears);   // wireCalc의 재계산보다 먼저 돌도록 먼저 붙인다
     S.wireCalc({
       key: 'year-end-tax',
       recalc: function () { render(readInput()); },
       preset: function (name) {
         var all = ['salary', 'withheld', 'credit', 'debit', 'market', 'subscription', 'lease', 'insurance', 'medSelf', 'medOther', 'edu', 'donation', 'rent', 'saving', 'irp'];
-        all.forEach(function (k) { $(k).value = ''; }); $('marriage').checked = false; $('family').value = '1'; $('kids').value = '0'; $('kids8').value = '0';
+        all.forEach(function (k) { $(k).value = ''; }); $('marriage').checked = false; $('family').value = '1'; $('kids').value = '0'; $('kids8').value = '0'; $('kidYears').value = '';
         if (name === 'clear') return;
         var p = { single: { salary: 40000000, credit: 15000000, debit: 5000000, rent: 7200000 }, family: { salary: 60000000, credit: 20000000, debit: 5000000, insurance: 1000000, medOther: 3000000, edu: 3000000, saving: 6000000 },
                   high: { salary: 80000000, credit: 25000000, saving: 6000000, irp: 3000000 } }[name]; if (!p) return;
         Object.keys(p).forEach(function (k) { S.setMoney(k, p[k]); });
-        if (name === 'family') { $('family').value = '4'; $('kids').value = '2'; $('kids8').value = '2'; }
+        if (name === 'family') { $('family').value = '4'; $('kidYears').value = '2012, 2015'; applyKidYears(); }
       },
       share: function () { var r = last.r; return { title: '연말정산 환급액 계산 결과', text: '[연말정산 추정] 총급여 ' + S.fmtKorean(last.i.salary) + '\n' + (r.total >= 0 ? '환급 ' : '추가 납부 ') + S.fmtWon(Math.abs(r.total)) + '원 (결정세액 ' + S.fmtWon(r.tax) + '원, 참고용)' }; },
       card: function () {
