@@ -319,7 +319,7 @@ def refs_index():
 # 홈 제철 묶음: (시작 월-일, 끝 월-일, 제목, 쪽들). 끝이 시작보다 앞이면 해를 넘기는 기간. 기간이 겹치면 둘 다 보인다
 SEASONS = [
     ("11-20", "12-15", "종합부동산세 · 12월 15일까지", "comprehensive-property-tax guide-jongbuse-threshold guide-jongbuse-payment property-tax"),
-    ("12-10", "02-28", "연말정산 · 월세 세액공제", "year-end-tax rent-tax-credit pension-tax-credit guide-rent-tax-credit-who guide-rent-credit-refund guide-year-end-december guide-card-deduction guide-year-end-dual-income"),
+    ("12-10", "02-28", "연말정산 · 월세 세액공제", "year-end-tax rent-tax-credit pension-tax-credit guide-rent-tax-credit-who guide-year-end-2026-changes guide-year-end-december guide-card-deduction guide-year-end-dual-income"),
     ("02-15", "04-30", "봄 이사철", "moving jeonse-fraud-check jeonse-insurance fee guide-jeonse-fraud-signs guide-moving-14days"),
     ("05-01", "05-31", "종합소득세 · 5월 신고", "income-tax rental-income-tax guide-freelancer-refund guide-rental-income-two-homes"),
     ("06-01", "07-31", "재산세 · 7월 납부", "property-tax tax-calendar guide-property-tax guide-property-tax-table"),
@@ -421,7 +421,7 @@ def home():
                    "guide-brokerage-table.html": "복비 표", "guide-presale-right-cgt.html": "분양권 양도세", "guide-inherited-home-cgt.html": "상속받은 집 양도세",
                    "guide-gifted-home-cgt.html": "증여받은 집 양도세", "guide-registration-cost-table.html": "등기비용 표", "guide-down-payment.html": "아파트 계약금",
                    "guide-jeonse-fraud-signs.html": "전세 사기 신호", "guide-joint-ownership-cgt.html": "공동명의 양도세", "guide-selling-costs.html": "집 팔 때 드는 돈",
-                   "guide-parental-leave-vs-salary.html": "육아휴직 vs 월급", "guide-2027-real-estate-tax.html": "2027 부동산 세금"}
+                   "guide-parental-leave-vs-salary.html": "육아휴직 vs 월급", "guide-2027-real-estate-tax.html": "2027 부동산 세금", "guide-year-end-2026-changes.html": "2026 연말정산 달라진 점"}
     gtile = lambda g: (f'<a class="tile" href="{g[0]}" data-k="{g[1]}" data-pub="{PAGE_DATES.get(g[0], {}).get("published", "")}">'
                        f'{tile_icon(g[0])}<span class="t">{GUIDE_SHORT.get(g[0], g[1])}</span></a>')
     # 안내 글은 새 글 몇 편만 먼저 보이고 나머지는 접어 둔다(2026-11: 타일 78개가 폰에서 화면 4개 분량이었다).

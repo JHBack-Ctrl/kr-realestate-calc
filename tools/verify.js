@@ -1155,6 +1155,27 @@ function near(label, got, want, tol) {
     expect(`맞벌이 글 ${label} 결정세액`, await get('out-tax'), tax); expect(`맞벌이 글 ${label} 지방소득세`, await get('out-local'), local);
   }
 
+  // ------------------------------------------------------------ guide-year-end-2026-changes.html (2026-12) — 2026년 귀속 자녀세액공제 9세 이상·카드 자녀 한도
+  // kids8 = 자녀세액공제 대상(2006~2016년생) 수. 카드 예시는 자녀세액공제 대상 0명으로 카드 한도만 비교
+  for (const [label, f, tax, local, id, want] of [
+      ['자녀 2명 대상', { salary: '50000000', family: '4', kids: '2', kids8: '2' }, '1,433,716', '143,370'],
+      ['자녀 1명 대상', { salary: '50000000', family: '4', kids: '2', kids8: '1' }, '1,733,716', '173,370'],
+      ['자녀 0명 대상', { salary: '50000000', family: '4', kids: '2', kids8: '0' }, '1,983,716', '198,370'],
+      ['자녀 1명뿐, 대상', { salary: '50000000', family: '2', kids: '1', kids8: '1' }, '2,183,716', '218,370'],
+      ['자녀 1명뿐, 2017년생', { salary: '50000000', family: '2', kids: '1', kids8: '0' }, '2,433,716', '243,370'],
+      ['카드 자녀 없음', { salary: '50000000', family: '4', kids: '0', credit: '25000000', debit: '15000000' }, '1,533,716', '153,370', 'out-card', '3,000,000'],
+      ['카드 자녀 1명', { salary: '50000000', family: '4', kids: '1', credit: '25000000', debit: '15000000' }, '1,458,716', '145,870', 'out-card', '3,500,000'],
+      ['카드 자녀 2명', { salary: '50000000', family: '4', kids: '2', credit: '25000000', debit: '15000000' }, '1,383,716', '138,370', 'out-card', '4,000,000'],
+      ['교육비 300만', { salary: '50000000', edu: '3000000' }, '2,338,716', '233,870', 'out-c-edu', '450,000']]) {
+    await fresh('year-end-tax.html'); await openGroups();
+    for (const [k, v] of Object.entries(f)) if (k !== 'salary') await type(k, v);
+    await type('salary', f.salary);
+    expect(`2026 연말정산 글 ${label} 결정세액`, await get('out-tax'), tax); expect(`2026 연말정산 글 ${label} 지방소득세`, await get('out-local'), local);
+    if (id) expect(`2026 연말정산 글 ${label} ${id}`, await get(id), want);
+  }
+  await fresh('year-end-tax.html');
+  expect('연말정산 계산기 자녀세액공제 칸 = 2006~2016년생', (await page.textContent('label[for="kids8"]')).includes('2006~2016년생'), true);
+
   // ------------------------------------------------------------ 네이버 애널리틱스 분석 반영 (2026-12-07): 다음 계산·값 채운 링크·제철 묶음·제목
   {
     // 계산기마다 결과 아래 「다음 계산」 3개(site_core.TOOL_FLOW). 자기 자신이나 없는 쪽을 가리키면 안 된다
@@ -1165,7 +1186,8 @@ function near(label, got, want, tol) {
     const tryLinks = {};
     for (const f of PAGES.filter(f => f.startsWith('guide-'))) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<p class="try"><a href='([^']+)'/g)) (tryLinks[f] = tryLinks[f] || []).push(m[1].replace(/&amp;/g, '&'));
     const TRY = [['guide-jongbuse-threshold.html', 0, 'out-total', '691,200'], ['guide-officetel.html', 0, 'out-total', '67,200,000'], ['guide-renewal-rent-increase.html', 0, 'out-dep-cap', '315,000,000'],
-                 ['guide-renewal-rent-increase.html', 1, 'out-equiv-cap', '336,000,000'], ['guide-mortgage-limit.html', 0, 'out-dsr', '238,362,712'], ['guide-cgt-high-price.html', 0, 'out-total', '4,801,500']];
+                 ['guide-renewal-rent-increase.html', 1, 'out-equiv-cap', '336,000,000'], ['guide-mortgage-limit.html', 0, 'out-dsr', '238,362,712'], ['guide-cgt-high-price.html', 0, 'out-total', '4,801,500'],
+                 ['guide-year-end-2026-changes.html', 0, 'out-tax', '1,733,716']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';

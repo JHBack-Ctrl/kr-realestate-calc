@@ -61,6 +61,7 @@
 | | 3 전세대출 끼고 전세 vs 월세 | `guide-jeonse-loan-vs-rent` (`guide-jeonse-loan-interest`) |
 | | 4 월세 세액공제, 누가 얼마 받나 | `guide-rent-tax-credit-who` |
 | | 5 놓친 월세 공제 5년 안에 돌려받기 | `guide-rent-credit-refund` |
+| | 6 2026년 소득 연말정산 달라지는 것 (자녀세액공제 9세·카드 한도) | `guide-year-end-2026-changes` |
 | C. 전세 안전 | 1 계약 전 등기부에서 볼 세 가지 | `guide-jeonse-registry` |
 | | 2 전세가율 몇 %부터 위험한가 | `guide-jeonse-ratio` |
 | | 3 전세보증보험 가입이 안 되는 집 | `guide-jeonse-insurance-fail` |
@@ -101,7 +102,7 @@
 | | 2 경기도 시·군별 아파트값 | `guide-gyeonggi-apartment` |
 | | 3 물가를 빼면 집값은 올랐나 | `guide-real-price-multiple` |
 
-**올리는 순서**(시즌 우선): A1·A2(종부세 12월 15일 마감) → D1·E1(금리 인상) → B4·B5(연말정산) → A3·A4 →
+**올리는 순서**(시즌 우선): A1·A2(종부세 12월 15일 마감) → D1·E1(금리 인상) → B4·B5·B6(연말정산, 1월 15일 간소화 전) → A3·A4 →
 B1~B3 → F → G → C → D2~D4 → E2~E5 → H → I → J. 주 3편이면 석 달 남짓.
 
 - 1월에 요율·최저임금이 바뀌면 사이트 글을 먼저 고치고, 이미 올린 블로그 글은 숫자가 달라진 편만 「○년 ○월 기준」을 덧붙이거나 고친다

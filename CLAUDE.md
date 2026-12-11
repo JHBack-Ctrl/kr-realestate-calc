@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 210쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 211쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -23,10 +23,10 @@ python3 tools/build/build.py
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 38개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
-- `pages_guides2.py` — 안내 글 109편
+- `pages_guides2.py` — 안내 글 110편
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-05 기준 197쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-11 기준 198쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -49,8 +49,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-210쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 197쪽입니다(2026-12-05). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+211쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 198쪽입니다(2026-12-11). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 404
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -154,7 +154,7 @@ node tools/verify.js
 
 ```
 python3 tools/build/build.py          # 카드 숫자 확인 + tools/og/cards.json
-python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이면 전부). 152장이 5초
+python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이면 전부). 153장이 5초
 ```
 
 - 계산기: `tools/build/og_cards.py`의 `OG_TOOLS`에 (칩, 머리말, 큰 숫자 앞말, 큰 숫자, 아래 줄[, 숫자가 있는 안내 글]).
@@ -268,6 +268,14 @@ https://전국부동산계산기.com/guide-prepayment.html
   `guide-year-end-medical.html`(의료비 금액별·총급여별 표)·`guide-year-end-job-change.html`(퇴사 2,500만원·이직 합산 표)·
   `guide-year-end-education.html`(교육비별 줄어드는 세금, 한도 300만·900만원, 표준세액공제 13만원)·`guide-rent-tax-credit-who.html`(「실제로 줄어드는 세금」 표, 표준세액공제와 결정세액 한도)·`guide-year-end-dual-income.html`(총급여 8,000만·4,000만원 부부의 자녀·카드·의료비 배치별 세금 합계)도 다시 뽑을 것.
   자녀세액공제가 바뀌면 `js/income-tax.js`의 `CHILD_CREDIT`도 같이(같은 값이 복사돼 있음).
+  **자녀세액공제 대상 나이**(2026-12-11 반영): 개정 소득세법 부칙으로 2026년 귀속 9세 이상, 2027년 10세, 2028년 11세, 2029년 12세, 2030년부터 13세 이상이고
+  2017년생은 아동수당을 계속 받아 2029년 귀속까지 빠집니다(검색 자료 여럿 대조, 법령 원문은 못 봄). 계산기 입력칸 `kids8`은 이름만 옛것이고 화면에는
+  「자녀세액공제 대상 (2006~2016년생)」입니다. 귀속 연도를 바꿀 때 이 출생연도(2027년 귀속이면 2007~2016년생)와 `pages_tools4.py`의 FAQ, 안내 글
+  `guide-year-end-dependents.html`(「9세 이상」 문단)·`guide-year-end-2026-changes.html`(출생연도 표)을 고칠 것.
+  `guide-year-end-2026-changes.html`(2026년 소득 연말정산 달라지는 것)은 자녀세액공제·카드 자녀 한도·예체능 학원비·고향사랑기부금 40%·보육수당 비과세·주말부부 월세를
+  검색 자료로 정리한 글이라, 1월 중순 국세청 2026년 귀속 연말정산 안내가 나오면 대조할 것. 카드 자녀 한도의 자녀 나이(18세 미만이라는 자료가 있음)는 확인하지 못해
+  계산기는 「자녀 수 (20세 이하)」로 한도를 늘림
+  `js/salary.js`(간이세액표)의 「8세 이상 20세 이하 자녀」는 원천징수 간이세액표 기준이라 그대로 둠. 시행령 별표가 9세로 바뀌었는지는 확인하지 못함
   청약통장 소득공제(`SUBSCRIPTION_*`, 연 300만원 × 40%, 총급여 7천만원)는 2028년까지 기한이 있고 2026년 개편안의 상시화는 **국회 통과 전**.
   바뀌면 `guide-subscription-deduction.html`(납입액별·전세대출 합산 표)도 다시 뽑을 것
 - 주택임대소득세: `js/rental-income-tax.js`의 `DEEMED_RATE`(간주임대료 이자율, 매년 3월 시행규칙. 2026년 귀속 3.1%)와 소형주택 주택 수 제외(2026년까지).
@@ -365,7 +373,7 @@ https://전국부동산계산기.com/guide-prepayment.html
 국세청이 매년 3월 말 전년도 귀속 경비율을 고시합니다(2025년 귀속은 고시 제2026-14호, 2026-03-30).
 `js/income-tax.js`의 `SIMPLE_RATE_DEFAULT`·`SIMPLE_OVER_DEFAULT`는 940909(기타자영업) 값이고 지금은 2025년 귀속 고시값
 64.1%·49.7%입니다(2024년 귀속과 같음. 2026-11에 세무 자료 여럿으로 확인, 고시 첨부 원문 표는 보지 못함). 2027년 3월 2026년 귀속 고시가 나오면
-이 두 값과 계산기 문구(`pages_tools4.income_tax_page`, 「2025년 귀속 고시값」), 안내 글 `guide-freelancer-refund.html`의 수입별 표와
+이 두 값과 계산기 문구(`pages_tools4.income_tax_page`, 「2025년 귀속 고시값」), 자녀세액공제 대상 칸(지금 「8세 이상」, 2026년 귀속은 9세 이상·2017년생 제외), 안내 글 `guide-freelancer-refund.html`의 수입별 표와
 끝 문장(「2025년 귀속 경비율 고시값」), verify 기대값을 다시 뽑을 것. 값이 같아도 연도 표기는 고칠 것.
 인적용역 단순경비율 기준(직전 해 3,600만원 미만, 신규는 7,500만원 미만)이 바뀌면 같은 글과 FAQ도 고칠 것
 
