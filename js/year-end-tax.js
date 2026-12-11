@@ -180,7 +180,7 @@
       recalc: function () { render(readInput()); },
       preset: function (name) {
         var all = ['salary', 'withheld', 'credit', 'debit', 'market', 'subscription', 'lease', 'insurance', 'medSelf', 'medOther', 'edu', 'donation', 'rent', 'saving', 'irp'];
-        all.forEach(function (k) { $(k).value = ''; }); $('marriage').checked = false; $('family').value = '1'; $('kids').value = '0'; $('kids8').value = '0'; $('kidYears').value = '';
+        all.forEach(function (k) { $(k).value = ''; }); $('marriage').checked = false; $('family').value = '1'; $('kids').value = '0'; $('kids8').value = '0'; $('kidYears').value = ''; famAuto = null;   // 예시를 고르면 출생연도로 올렸던 인원 기록도 지운다
         if (name === 'clear') return;
         var p = { single: { salary: 40000000, credit: 15000000, debit: 5000000, rent: 7200000 }, family: { salary: 60000000, credit: 20000000, debit: 5000000, insurance: 1000000, medOther: 3000000, edu: 3000000, saving: 6000000 },
                   high: { salary: 80000000, credit: 25000000, saving: 6000000, irp: 3000000 } }[name]; if (!p) return;
