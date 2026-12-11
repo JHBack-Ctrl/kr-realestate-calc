@@ -1175,6 +1175,23 @@ function near(label, got, want, tol) {
   }
   await fresh('year-end-tax.html');
   expect('연말정산 계산기 자녀세액공제 칸 = 2006~2016년생', (await page.textContent('label[for="kids8"]')).includes('2006~2016년생'), true);
+  // 자녀 출생연도 칸(2026-12): 출생연도로 자녀 수·자녀세액공제 대상·기본공제 인원을 채운다(2026년 귀속: 20세 이하, 9세 이상, 2017년생 제외)
+  {
+    const kidState = async () => page.evaluate(() => ['family', 'kids', 'kids8'].map(id => document.getElementById(id).value).join('/'));
+    await type('salary', '50000000'); await type('kidYears', '2014, 2017, 2020');
+    expect('출생연도 2014·2017·2020 → 인원/자녀/대상', await kidState(), '4/3/1'); expect('출생연도 2014·2017·2020 결정세액', await get('out-tax'), '1,733,716');
+    expect('출생연도 설명에 2017년생 제외', (await page.textContent('#kid-years-out')).includes('2017년생 기본공제만'), true);
+    await type('kidYears', '2004, 2016'); expect('출생연도 2004·2016 → 인원/자녀/대상 (20세 초과 빠짐)', await kidState(), '2/1/1');
+    await page.fill('#kidYears', ''); await page.dispatchEvent('#kidYears', 'input'); expect('출생연도를 지우면 원래대로', await kidState(), '1/0/0');
+    await page.fill('#family', '4'); await page.dispatchEvent('#family', 'input'); await type('kidYears', '2012');
+    expect('기본공제 인원이 넉넉하면 그대로', await kidState(), '4/1/1');
+    // 출생연도로 인원을 올린 뒤 4인 가족 예시를 누르면 4명 그대로여야 한다(PR #101 Codex 리뷰: 자동 인원 기록이 남아 3명으로 줄던 버그)
+    await page.fill('#family', '1'); await page.dispatchEvent('#family', 'input'); await page.fill('#kidYears', ''); await page.dispatchEvent('#kidYears', 'input');
+    await type('kidYears', '2014, 2017, 2020'); expect('예시 전 자동 인원', await kidState(), '4/3/1');
+    await page.click('.chip[data-preset="family"]'); expect('그 뒤 4인 가족 예시 → 인원/자녀/대상', await kidState(), '4/2/2');
+    await page.goto('about:blank'); await page.goto(BASE + 'year-end-tax.html#v=salary=50000000&family=4&kids=2&kids8=1&kidYears=2015,2017');
+    expect('공유 링크의 출생연도는 칸 값을 덮지 않음', await kidState(), '4/2/1');
+  }
 
   // ------------------------------------------------------------ 네이버 애널리틱스 분석 반영 (2026-12-07): 다음 계산·값 채운 링크·제철 묶음·제목
   {
