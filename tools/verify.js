@@ -1198,7 +1198,8 @@ function near(label, got, want, tol) {
     const fam = { salary: '60000000', family: '4', kidYears: '2012, 2018', insurance: '1000000', medOther: '2000000', edu: '1000000', credit: '20000000', debit: '5000000' };
     for (const [label, f, tax, total, id, want] of [
         ['4천 월세 60만', { salary: '40000000', rent: '7200000' }, '336,480', '1,203,400', 'out-c-rent', '1,224,000'],
-        ['4천 월세 없음', { salary: '40000000' }, '1,430,480', '0'],
+        ['4천 월세 없음 (표준세액공제 13만원)', { salary: '40000000' }, '1,430,480', '0', 'out-c-standard', '130,000'],
+        ['4천 월세 60만 (표준세액공제 없음)', { salary: '40000000', rent: '7200000' }, '336,480', '1,203,400', 'out-c-standard', '0'],
         ['3천 월세 50만', { salary: '30000000', rent: '6000000' }, '0', '409,040', 'out-c-rent', '1,020,000'],
         ['4인 간소화만', fam, '2,505,452', '558,250', 'out-c-medical', '30,000'],
         ['4인 안경만', Object.assign({}, fam, { medSelf: '250000', medOther: '2250000' }), '2,430,452', '640,750', 'out-c-medical', '105,000'],
