@@ -1193,6 +1193,25 @@ function near(label, got, want, tol) {
     expect('공유 링크의 출생연도는 칸 값을 덮지 않음', await kidState(), '4/2/1');
   }
 
+  // ------------------------------------------------------------ guide-year-end-missing-items.html (2026-12) — 간소화에 없는 월세·안경·교복·학원비
+  {
+    const fam = { salary: '60000000', family: '4', kidYears: '2012, 2018', insurance: '1000000', medOther: '2000000', edu: '1000000', credit: '20000000', debit: '5000000' };
+    for (const [label, f, tax, total, id, want] of [
+        ['4천 월세 60만', { salary: '40000000', rent: '7200000' }, '336,480', '1,203,400', 'out-c-rent', '1,224,000'],
+        ['4천 월세 없음', { salary: '40000000' }, '1,430,480', '0'],
+        ['3천 월세 50만', { salary: '30000000', rent: '6000000' }, '0', '409,040', 'out-c-rent', '1,020,000'],
+        ['4인 간소화만', fam, '2,505,452', '558,250', 'out-c-medical', '30,000'],
+        ['4인 안경만', Object.assign({}, fam, { medSelf: '250000', medOther: '2250000' }), '2,430,452', '640,750', 'out-c-medical', '105,000'],
+        ['4인 교복·학원비만', Object.assign({}, fam, { edu: '2700000' }), '2,250,452', '838,750', 'out-c-edu', '405,000'],
+        ['4인 셋 다', Object.assign({}, fam, { medSelf: '250000', medOther: '2250000', edu: '2700000' }), '2,175,452', '921,250']]) {
+      await fresh('year-end-tax.html'); await openGroups();
+      for (const [k, v] of Object.entries(f)) if (k !== 'salary') await type(k, v);
+      await type('salary', f.salary);
+      expect(`간소화 글 ${label} 결정세액`, await get('out-tax'), tax); expect(`간소화 글 ${label} 환급액`, await get('out-total'), total);
+      if (id) expect(`간소화 글 ${label} ${id}`, await get(id), want);
+    }
+  }
+
   // ------------------------------------------------------------ 네이버 애널리틱스 분석 반영 (2026-12-07): 다음 계산·값 채운 링크·제철 묶음·제목
   {
     // 계산기마다 결과 아래 「다음 계산」 3개(site_core.TOOL_FLOW). 자기 자신이나 없는 쪽을 가리키면 안 된다
@@ -1204,7 +1223,7 @@ function near(label, got, want, tol) {
     for (const f of PAGES.filter(f => f.startsWith('guide-'))) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<p class="try"><a href='([^']+)'/g)) (tryLinks[f] = tryLinks[f] || []).push(m[1].replace(/&amp;/g, '&'));
     const TRY = [['guide-jongbuse-threshold.html', 0, 'out-total', '691,200'], ['guide-officetel.html', 0, 'out-total', '67,200,000'], ['guide-renewal-rent-increase.html', 0, 'out-dep-cap', '315,000,000'],
                  ['guide-renewal-rent-increase.html', 1, 'out-equiv-cap', '336,000,000'], ['guide-mortgage-limit.html', 0, 'out-dsr', '238,362,712'], ['guide-cgt-high-price.html', 0, 'out-total', '4,801,500'],
-                 ['guide-year-end-2026-changes.html', 0, 'out-tax', '1,733,716']];
+                 ['guide-year-end-2026-changes.html', 0, 'out-tax', '1,733,716'], ['guide-year-end-missing-items.html', 0, 'out-total', '1,203,400']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';
