@@ -525,11 +525,16 @@ TOOL_GUIDES = {
 # 「이 계산기는」 칸 끝에 붙는 문장형 링크(2026-11, 서치콘솔 색인 개선).
 # 이미 색인된 계산기에서 아직 색인되지 않은 계산기·안내 글로 바로 이어지게 한다. 카드(TOOL_GUIDES)와 겹쳐도 된다.
 TOOL_NEXT = {
-    "dsr.html": "연봉 3,000만원부터 1억 5,000만원까지의 한도를 수도권·지방으로 나눈 표와, 자기 돈 3억원으로 살 수 있는 집값은 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 정리했습니다. 신용대출이나 마이너스통장이 한도를 얼마나 줄이는지는 <a href='guide-credit-loan-mortgage-limit.html'>신용대출과 주택담보대출 한도</a>에서 볼 수 있습니다.",
-    "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 3,000만원부터 1억 5,000만원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 수도권·지방으로 나눠 정리했습니다.",
+    "conversion.html": "갱신 때 집주인이 실거주를 이유로 거절한다면 누가 들어와야 인정되는지는 <a href='guide-renewal-family.html'>실거주 갱신 거절</a>에 있습니다.",
+    "jeonse-insurance.html": "보증보험과 별개로 이사 뒤 전입신고·확정일자를 늦추면 생기는 일은 <a href='guide-moving-14days.html'>이사 후 14일, 늦으면 순위가 밀린다</a>에 있습니다.",
+    "jeonse-fraud-check.html": "계약하고 이사한 뒤 14일 안에 할 일은 <a href='guide-moving-14days.html'>이사 후 14일, 늦으면 순위가 밀린다</a>에 있습니다.",
+    "inheritance-tax.html": "살아 있을 때 세금 없이 줄 수 있는 돈은 <a href='guide-gift-tax-free.html'>자녀 증여, 세금 없이 줄 수 있는 돈</a>에, 주는 대신 빌려줄 때의 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
+    "apartment-multiple.html": "같은 지역 땅값과 비교한 결과는 <a href='guide-apartment-vs-land.html'>같은 동네 아파트값과 땅값</a>에, 물가 상승률을 뺀 실제 배수는 <a href='guide-real-price-multiple.html'>물가를 빼면 아파트값·땅값은 올랐을까</a>에 있습니다.",
+    "dsr.html": "연봉 3,000만원부터 1억 5,000만원까지의 한도를 수도권·지방으로 나눈 표와, 자기 돈 3억원으로 살 수 있는 집값은 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 정리했습니다. 신용대출이나 마이너스통장이 한도를 얼마나 줄이는지는 <a href='guide-credit-loan-mortgage-limit.html'>신용대출과 주택담보대출 한도</a>에서 볼 수 있습니다. 만기를 40년으로 늘리면 한도가 얼마나 느는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에, 모자란 돈을 부모님께 빌릴 때 증여로 보지 않는 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
+    "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 3,000만원부터 1억 5,000만원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 수도권·지방으로 나눠 정리했습니다. 만기를 30년과 40년 중 고를 때 이자와 한도가 얼마나 달라지는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에 있습니다.",
     "year-end-tax.html": "간소화 자료에 없는 월세·안경·교복·예체능 학원비는 <a href='guide-year-end-missing-items.html'>연말정산 간소화에 안 나오는 것</a>에서 받을 서류를 볼 수 있습니다. 병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 학원비·대학 등록금은 <a href='guide-year-end-education.html'>연말정산 교육비 공제</a>에서 1명당 한도를 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다. 카드를 얼마나 써야 공제 한도에 닿는지는 <a href='guide-card-deduction.html'>신용카드 소득공제</a>에 총급여별로 있습니다.",
     "salary.html": "연봉 2,400만원부터 1억원까지의 월 실수령액은 <a href='guide-salary-table.html'>연봉별 실수령액 표</a>에 한 번에 정리했습니다.",
-    "land-multiple.html": "전국과 17개 시·도의 땅값이 연평균 몇 %씩 올랐는지는 <a href='guide-land-index-sido.html'>시·도별 땅값 상승률</a>에, 내 땅의 개별공시지가를 연도별로 찾는 순서는 <a href='guide-land-price-lookup.html'>공시지가 연도별 조회하는 법</a>에 정리했습니다.",
+    "land-multiple.html": "전국과 17개 시·도의 땅값이 연평균 몇 %씩 올랐는지는 <a href='guide-land-index-sido.html'>시·도별 땅값 상승률</a>에, 내 땅의 개별공시지가를 연도별로 찾는 순서는 <a href='guide-land-price-lookup.html'>공시지가 연도별 조회하는 법</a>에 정리했습니다. 물가 상승률을 뺀 실제 배수는 <a href='guide-real-price-multiple.html'>물가를 빼면 아파트값·땅값은 올랐을까</a>에, 같은 지역 아파트값과의 비교는 <a href='guide-apartment-vs-land.html'>같은 동네 아파트값과 땅값</a>에 있습니다.",
     "capital-gains-tax.html": "분양권을 팔 때의 70%·60% 세율은 <a href='guide-presale-right-cgt.html'>분양권 팔 때 양도세</a>에, 상속받은 집의 취득가액은 <a href='guide-inherited-home-cgt.html'>상속받은 집 팔 때 양도세</a>에, 증여받은 집을 10년 안에 팔 때의 이월과세는 <a href='guide-gifted-home-cgt.html'>증여받은 집 양도세</a>에 계산 예시로 정리했습니다. 부부 공동명의로 팔 때의 세금 차이는 <a href='guide-joint-ownership-cgt.html'>공동명의 양도세</a>에, 세금 말고 집을 팔 때 빠지는 돈은 <a href='guide-selling-costs.html'>집 팔 때 빠지는 돈</a>에, 2027년 양도분부터 낮아지는 중과는 <a href='guide-2027-real-estate-tax.html'>2027년부터 달라지는 부동산 세금</a>에 있습니다.",
 }
 DOCS = [
@@ -921,6 +926,46 @@ def with_crumbs(path, main):
     if c is None: return main
     return re.sub(r'<p class="eyebrow">.*?</p>|<div class="hero-top">.*?</div>', lambda m: c, main, count=1, flags=re.S)
 
+# 계산기 「이 계산기는」 칸 끝의 용어 링크(2026-12-14). 구글 서치콘솔에서 검색 대상 용어 19쪽이 한 달 가까이 「발견됨 - 색인 안 됨」으로
+# 크롤링조차 되지 않았고, 용어 쪽이 받는 링크가 대부분 안내 글에서 오고 자주 크롤링되는 계산기에서는 0~2개뿐이었다.
+# 검색 대상 용어(TERMS_INDEXED)만 적는다. 그 쪽 본문에 이미 용어 링크를 거는 것(TERM_LINKS)은 본문 쪽에 맡기고 여기서는 뺀다.
+TOOL_TERMS = {
+    "rent.html": ["jeonwolse-jeonhwanyul", "gwallibi", "hwakjeongilja"],
+    "conversion.html": ["jeonwolse-jeonhwanyul", "gaesinyogugwon", "jeonsegayul"],
+    "rent-tax-credit.html": ["jeonyongmyeonjeok", "gwallibi"],
+    "fee.html": ["junggaebosu", "jangam-jungdogeum"],
+    "loan.html": ["wonrigeum-gyundeung", "geochigigan", "jungdosanghwan"],
+    "dsr.html": ["dsr", "ltv", "stress-dsr"],
+    "prepayment.html": ["jungdosanghwan", "wonrigeum-gyundeung"],
+    "acquisition-tax.html": ["chwideukse", "jojeongdaesangjiyeok", "ilsijeok-2jutaek"],
+    "capital-gains-tax.html": ["yangdose", "jangteukgongje", "ilsegae-iljutaek", "iwolgwase"],
+    "yield.html": ["chwideukse", "junggaebosu"],
+    "subscription.html": ["cheongyak-gajeom", "ipjugwon-bunyanggwon"],
+    "area.html": ["jeonyongmyeonjeok"],
+    "renewal.html": ["gaesinyogugwon", "muksijeokgaesin", "jeonwolse-jeonhwanyul"],
+    "jeonse-insurance.html": ["jeonsegayul", "kkangtongjeonse", "geunjeodanggwon"],
+    "jeonse-fraud-check.html": ["kkangtongjeonse", "geunjeodanggwon", "daehangryeok", "useonbyeonjegwon"],
+    "moving.html": ["daehangryeok", "hwakjeongilja", "jangam-jungdogeum"],
+    "rate-compare.html": ["wonrigeum-gyundeung", "stress-dsr"],
+    "buy-vs-rent.html": ["chwideukse", "ltv", "jeonsegayul"],
+    "tax-calendar.html": ["jaesanse", "yangdose"],
+    "property-tax.html": ["jaesanse", "ilsegae-iljutaek"],
+    "comprehensive-property-tax.html": ["jaesanse", "ilsegae-iljutaek"],
+    "gift-tax.html": ["budambujeungyeo", "iwolgwase"],
+    "jeonse-loan.html": ["dsr", "jeonsegayul"],
+    "registration-cost.html": ["chwideukse", "jangam-jungdogeum", "geunjeodanggwon"],
+    "apartment-multiple.html": ["jeonyongmyeonjeok"],
+}
+
+def term_row(path):
+    from pages_glossary import TERMS   # pages_glossary가 site_core를 불러오므로 여기서 늦게 불러온다
+    names = {t[0]: re.sub(r"\s*\(.*?\)", "", t[1]).replace(" · ", "·") for t in TERMS}
+    slugs = [t for t in TOOL_TERMS.get(path, []) if t not in TERM_LINKS.get(path, [])]
+    for t in slugs: assert t in TERMS_INDEXED and t in names, f"{path}: TOOL_TERMS의 {t}는 검색 대상 용어가 아닙니다"
+    if not slugs: return ""
+    links = " · ".join(f"<a href='term-{t}.html'>{names[t]}</a>" for t in slugs)
+    return f"\n      <p class=\"calc-terms\">이 계산기에 나오는 용어: {links}</p>"
+
 def calc_head(main, path=""):
     if 'id="calc-form"' not in main: return main
     about = None
@@ -938,7 +983,7 @@ def calc_head(main, path=""):
     block = f'''
     <section class="calc-about" aria-labelledby="about-title">
       <h2 id="about-title">이 계산기는</h2>
-      <p>{about}</p>{nxt}
+      <p>{about}</p>{nxt}{term_row(path)}
     </section>'''
     return main[:j] + block + main[j:]
 
