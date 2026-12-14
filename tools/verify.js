@@ -1213,6 +1213,22 @@ function near(label, got, want, tol) {
     }
   }
 
+  // ------------------------------------------------------------ 색인 보강 (2026-12-14): 계산기 → 용어·안내 글 링크
+  // 구글 서치콘솔: 검색 대상 용어 19쪽이 「발견됨」에 머물고 안내 글 6편은 구글이 몰랐다. 자주 크롤링되는 계산기에서 바로 잇는다
+  {
+    const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+    const mainOf = f => (fs.readFileSync(path.join(ROOT, f), 'utf8').match(/<main[\s\S]*?<\/main>/) || [''])[0];
+    const rows = PAGES.map(f => [f, (mainOf(f).match(/<p class="calc-terms">([\s\S]*?)<\/p>/) || [])[1]]).filter(([, r]) => r);
+    expect('계산기 용어 줄이 있는 계산기 수(20개 이상)', rows.length >= 20, true);
+    const badTerm = rows.flatMap(([f, r]) => [...r.matchAll(/href='(term-[a-z0-9-]+\.html)'/g)].map(m => m[1]).filter(h => !sitemap.includes('/' + h)).map(h => f + '→' + h));
+    expect('계산기 용어 줄은 검색 대상 용어만', badTerm.join(',') || '전부', '전부');
+    const tools = PAGES.filter(f => mainOf(f).includes('id="calc-form"'));
+    for (const g of ['guide-loan-30-vs-40.html', 'guide-family-loan.html', 'guide-renewal-family.html', 'guide-moving-14days.html', 'guide-apartment-vs-land.html', 'guide-real-price-multiple.html', 'guide-gift-tax-free.html']) {
+      const n = tools.filter(f => mainOf(f).includes(`href='${g}'`) || mainOf(f).includes(`href="${g}"`)).length;
+      expect(`${g}로 가는 계산기 2곳 이상`, n >= 2, true);
+    }
+  }
+
   // ------------------------------------------------------------ 네이버 애널리틱스 분석 반영 (2026-12-07): 다음 계산·값 채운 링크·제철 묶음·제목
   {
     // 계산기마다 결과 아래 「다음 계산」 3개(site_core.TOOL_FLOW). 자기 자신이나 없는 쪽을 가리키면 안 된다
