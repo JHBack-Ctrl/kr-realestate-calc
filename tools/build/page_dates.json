@@ -40,8 +40,8 @@
   "published": "2026-09-17"
  },
  "capital-gains-tax.html": {
-  "hash": "ce66b17d6e7e",
-  "modified": "2026-12-07",
+  "hash": "7e0784b5fc95",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "checklist.html": {
@@ -60,8 +60,8 @@
   "published": "2026-09-17"
  },
  "dsr.html": {
-  "hash": "745aee10d2e1",
-  "modified": "2026-12-07",
+  "hash": "f1290aaba41f",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "fee.html": {
@@ -100,8 +100,8 @@
   "published": "2026-09-17"
  },
  "guide-2027-real-estate-tax.html": {
-  "hash": "2f7fa3f1646b",
-  "modified": "2026-12-07",
+  "hash": "9b4969948b93",
+  "modified": "2026-12-16",
   "published": "2026-12-05"
  },
  "guide-acquisition-6-9.html": {
@@ -190,8 +190,8 @@
   "published": "2026-10-16"
  },
  "guide-cgt-high-price.html": {
-  "hash": "8353b55d923d",
-  "modified": "2026-12-08",
+  "hash": "9001162d148a",
+  "modified": "2026-12-16",
   "published": "2026-10-21"
  },
  "guide-conversion.html": {
@@ -230,8 +230,8 @@
   "published": "2026-12-04"
  },
  "guide-dsr-ltv.html": {
-  "hash": "6acfbbd7e342",
-  "modified": "2026-12-07",
+  "hash": "9673d0b89ab9",
+  "modified": "2026-12-16",
   "published": "2026-09-20"
  },
  "guide-family-loan.html": {
@@ -240,8 +240,8 @@
   "published": "2026-11-20"
  },
  "guide-first-home-acquisition.html": {
-  "hash": "47db3b5b3ae1",
-  "modified": "2026-12-07",
+  "hash": "7f9f3922cd46",
+  "modified": "2026-12-16",
   "published": "2026-11-10"
  },
  "guide-fixed-vs-variable.html": {
@@ -310,8 +310,8 @@
   "published": "2026-12-05"
  },
  "guide-jeonse-insurance-fail.html": {
-  "hash": "b17624efd531",
-  "modified": "2026-09-20",
+  "hash": "39275113cc1a",
+  "modified": "2026-12-16",
   "published": "2026-09-20"
  },
  "guide-jeonse-loan-interest.html": {
@@ -325,13 +325,13 @@
   "published": "2026-10-30"
  },
  "guide-jeonse-ratio.html": {
-  "hash": "fcea2264c001",
-  "modified": "2026-12-07",
+  "hash": "906c4ff7c972",
+  "modified": "2026-12-16",
   "published": "2026-10-23"
  },
  "guide-jeonse-registry.html": {
-  "hash": "b3321ec417c0",
-  "modified": "2026-12-07",
+  "hash": "cf7c7e8fabc8",
+  "modified": "2026-12-16",
   "published": "2026-09-20"
  },
  "guide-jeonse-vs-monthly.html": {
@@ -385,8 +385,8 @@
   "published": "2026-09-21"
  },
  "guide-long-term-deduction.html": {
-  "hash": "1b2e38017a66",
-  "modified": "2026-12-07",
+  "hash": "f78dc9c84e2f",
+  "modified": "2026-12-16",
   "published": "2026-11-25"
  },
  "guide-minimum-wage-2027.html": {
@@ -545,8 +545,8 @@
   "published": "2026-10-27"
  },
  "guide-second-home-acquisition.html": {
-  "hash": "921d933d4451",
-  "modified": "2026-12-07",
+  "hash": "77ce489b217b",
+  "modified": "2026-12-16",
   "published": "2026-11-25"
  },
  "guide-self-registration.html": {
@@ -605,8 +605,8 @@
   "published": "2026-09-20"
  },
  "guide-temporary-two-homes.html": {
-  "hash": "f30785f7362f",
-  "modified": "2026-12-07",
+  "hash": "1e990deec499",
+  "modified": "2026-12-16",
   "published": "2026-10-23"
  },
  "guide-unemployment-days.html": {
@@ -680,8 +680,8 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "4bc1a36f3799",
-  "modified": "2026-12-15",
+  "hash": "e2c72e5b8c56",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "hourly-wage.html": {
@@ -695,8 +695,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "f531fb46f7e3",
-  "modified": "2026-12-15",
+  "hash": "5a9367088f50",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -710,8 +710,8 @@
   "published": "2026-09-17"
  },
  "jeonse-insurance.html": {
-  "hash": "343fd30402d2",
-  "modified": "2026-11-03",
+  "hash": "ef3612fd367e",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "jeonse-loan.html": {
@@ -830,8 +830,8 @@
   "published": "2026-09-17"
  },
  "table-capital-gains-tax.html": {
-  "hash": "852ee0fc34cf",
-  "modified": "2026-12-03",
+  "hash": "c47f7fdd225b",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "table-subscription-points.html": {
@@ -875,13 +875,13 @@
   "published": "2026-09-17"
  },
  "term-deunggibu.html": {
-  "hash": "1136ae2a9ae3",
-  "modified": "2026-09-20",
+  "hash": "98d2331efd48",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "term-dsr.html": {
-  "hash": "ec96733f021e",
-  "modified": "2026-12-05",
+  "hash": "63ca39d9ae08",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "term-dti.html": {
@@ -925,8 +925,8 @@
   "published": "2026-09-17"
  },
  "term-ilsijeok-2jutaek.html": {
-  "hash": "29416e9bc788",
-  "modified": "2026-10-20",
+  "hash": "c8bfd6533c82",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "term-imchagwondeunggi.html": {
@@ -950,8 +950,8 @@
   "published": "2026-09-17"
  },
  "term-jangam-jungdogeum.html": {
-  "hash": "a1140c87cb36",
-  "modified": "2026-10-21",
+  "hash": "666f6e54252d",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "term-jangteukgongje.html": {
@@ -1005,8 +1005,8 @@
   "published": "2026-09-17"
  },
  "term-ltv.html": {
-  "hash": "5f9226f07a9a",
-  "modified": "2026-11-19",
+  "hash": "4c45f2fb0d46",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "term-muksijeokgaesin.html": {
@@ -1020,8 +1020,8 @@
   "published": "2026-09-17"
  },
  "term-stress-dsr.html": {
-  "hash": "1b05f8a6d1f4",
-  "modified": "2026-12-05",
+  "hash": "b58417c66b58",
+  "modified": "2026-12-16",
   "published": "2026-09-17"
  },
  "term-teugyak.html": {

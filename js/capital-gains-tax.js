@@ -23,6 +23,9 @@
   var HEAVY_RELIEF_MIN_HOLD = 2;                  // 완화 대상 최소 보유기간(년)
   var LTD_ONEHOME_REFORM_FROM = 2028;             // 이 해 양도분부터 1세대 1주택 장기보유특별공제가 거주 중심으로 바뀜(국회 통과, 시행령 확정 뒤 반영)
   var BASIC_DEDUCTION = 2500000;                  // 양도소득 기본공제 (연 1회)
+  // 2027년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제 2,500만원 — 2026-12-02 국회 통과 소득세법(공포 전, 보도 기준).
+  // 특수관계인에게 판 경우와 같은 해 다른 자산을 함께 판 경우는 제외, 공동명의는 지분대로 나눔(계산기는 이 둘을 따로 묻지 않고 안내만 함)
+  var BASIC_LONG_RES = 25000000, BASIC_LONG_RES_FROM = 2027, BASIC_LONG_RES_MONTHS = 120, BASIC_LONG_RES_PRICE_CAP = 3000000000;
   var HIGH_PRICE_CAP = 1200000000;                // 1세대 1주택 비과세 한도 (양도가액 12억)
   var LTD_GENERAL = { minYears: 3, perYear: 2, max: 30 };                       // 장기보유특별공제 표1
   var LTD_ONEHOME = { minHold: 3, minRes: 2, holdPerYear: 4, holdMax: 40, resPerYear: 4, resMax: 40, res2to3: 8 }; // 표2
@@ -32,6 +35,9 @@
   var CARRYOVER_YEARS_NEW = 10, CARRYOVER_YEARS_OLD = 5, CARRYOVER_CUTOFF = '2023-01-01'; // 배우자·직계존비속 이월과세
   var ADJ_RESIDENCE_FROM = '2017-08-03';          // 이후 조정대상지역 취득 주택은 2년 거주 요건
   var TEMP_TWO_YEARS = 3;                         // 일시적 2주택: 신주택 취득 후 종전주택 처분 기한(년)
+  // 종전·신규 주택이 모두 조정대상지역이면 2년 — 소득세법 시행령 개정(2026-10-01 시행). 2026-08-04 이후 신주택을 취득하고 2026-10-01 이후 양도한 경우.
+  // 2026-08-03 이전에 계약하고 계약금을 낸 증빙이 있으면 종전대로 3년(계산기는 신주택 취득일로만 가르고 안내함)
+  var TEMP_TWO_YEARS_ADJ = 2, TEMP_TWO_ADJ_NEW_FROM = '2026-08-04', TEMP_TWO_ADJ_SALE_FROM = '2026-10-01';
   var TEMP_TWO_GAP_YEARS = 1;                     // 종전주택 취득 후 1년 이상 지나 신주택 취득
   var ESTIMATED_EXPENSE_RATE = 3;                 // 환산취득가액 적용 시 필요경비 개산공제 (취득당시 기준시가의 %)
   var REDUCTIONS = {                               // 감면: [율%, 농특세 과세 여부]
@@ -66,7 +72,7 @@
       giftValue: S.parseMoney(val('giftValue')), debt: S.parseMoney(val('debt')),
       acqCost: S.parseMoney(val('acqCost')), capex: S.parseMoney(val('capex')), saleCost: S.parseMoney(val('saleCost')),
       homes: val('homes'), adjArea: chk('adjArea'), adjAcquired: chk('adjAcquired'), resMonths: Math.floor(S.parseNonNegative(val('resMonths'))),
-      special: val('special'), newHomeDate: S.parseDate(val('newHomeDate')), heavyExcluded: chk('heavyExcluded'), heavySuspended: chk('heavySuspended'),
+      special: val('special'), newHomeDate: S.parseDate(val('newHomeDate')), newAdj: chk('newAdj'), heavyExcluded: chk('heavyExcluded'), heavySuspended: chk('heavySuspended'),
       mpDate: S.parseDate(val('mpDate')), mpValue: S.parseMoney(val('mpValue')),
       basicUsed: chk('basicUsed'), reduction: val('reduction'), reductionPct: S.parseNonNegative(val('reductionPct'))
     };
@@ -121,8 +127,13 @@
     var effHomes = homes;
     if (isHouse && !isOverseas) {
       if (i.special === 'temp2') {
-        if (i.newHomeDate && i.newHomeDate >= addYears(i.acqDate, TEMP_TWO_GAP_YEARS) && i.saleDate <= addYears(i.newHomeDate, TEMP_TWO_YEARS)) { effHomes = 1; notes.push('일시적 2주택: 종전주택 취득 ' + TEMP_TWO_GAP_YEARS + '년 후 신주택을 취득했고 신주택 취득 후 ' + TEMP_TWO_YEARS + '년 안에 양도해 1주택으로 봅니다.'); }
-        else warns.push('일시적 2주택 요건(종전주택 취득 후 ' + TEMP_TWO_GAP_YEARS + '년 경과, 신주택 취득 후 ' + TEMP_TWO_YEARS + '년 내 양도)이 확인되지 않아 2주택으로 계산했습니다.');
+        var tempYears = TEMP_TWO_YEARS, tempNote = '';
+        if (i.newAdj && i.adjArea && i.newHomeDate && i.newHomeDate >= S.parseDate(TEMP_TWO_ADJ_NEW_FROM) && i.saleDate >= S.parseDate(TEMP_TWO_ADJ_SALE_FROM)) {
+          tempYears = TEMP_TWO_YEARS_ADJ;
+          tempNote = ' 두 집 모두 조정대상지역이라 처분 기한은 ' + TEMP_TWO_YEARS_ADJ + '년입니다(2026년 10월 1일 시행). 2026년 8월 3일 이전에 신주택을 계약하고 계약금을 낸 증빙이 있으면 ' + TEMP_TWO_YEARS + '년입니다.';
+        }
+        if (i.newHomeDate && i.newHomeDate >= addYears(i.acqDate, TEMP_TWO_GAP_YEARS) && i.saleDate <= addYears(i.newHomeDate, tempYears)) { effHomes = 1; notes.push('일시적 2주택: 종전주택 취득 ' + TEMP_TWO_GAP_YEARS + '년 후 신주택을 취득했고 신주택 취득 후 ' + tempYears + '년 안에 양도해 1주택으로 보고 계산했습니다.' + tempNote); }
+        else warns.push('일시적 2주택 요건(종전주택 취득 후 ' + TEMP_TWO_GAP_YEARS + '년 경과, 신주택 취득 후 ' + tempYears + '년 내 양도)이 확인되지 않아 2주택으로 계산했습니다.' + tempNote);
       } else if (i.special !== 'none') { effHomes = 1; notes.push('특례(' + ({ inherit: '상속주택', marriage: '혼인 합가', care: '동거봉양 합가', rental: '거주주택 특례' })[i.special] + ') 요건을 충족한다고 보고 1주택으로 계산했습니다. 요건 충족 여부는 반드시 확인하세요.'); }
       oneHome = effHomes === 1;
       if (oneHome && !i.unregistered && !i.nonresident) {
@@ -192,7 +203,9 @@
 
     // ---- 과세표준 ----
     var income = Math.max(0, taxableGain - ltdAmount);
-    var basic = (income > 0 && !i.basicUsed) ? Math.min(BASIC_DEDUCTION, income) : 0;
+    var longRes = isHouse && oneHome && !isOverseas && i.saleDate.getFullYear() >= BASIC_LONG_RES_FROM && i.resMonths >= BASIC_LONG_RES_MONTHS && salePrice <= BASIC_LONG_RES_PRICE_CAP;
+    var basic = (income > 0 && !i.basicUsed) ? Math.min(longRes ? BASIC_LONG_RES : BASIC_DEDUCTION, income) : 0;
+    if (longRes && income > 0 && !i.basicUsed) notes.push(BASIC_LONG_RES_FROM + '년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제가 ' + S.fmtKorean(BASIC_LONG_RES) + '입니다(2026년 12월 국회 통과, 공포 전). 같은 해 다른 부동산을 함께 팔았거나 특수관계인에게 팔았다면 ' + S.fmtKorean(BASIC_DEDUCTION) + '이고, 공동명의는 지분대로 나눕니다.');
     var base = Math.max(0, income - basic);
     out.income = income; out.basic = basic; out.base = base;
 

@@ -96,7 +96,7 @@ def cgt_table():
     sec("공제·비과세 기준", '''<ul class="ref-list">
         <li><p class="t">양도소득 기본공제</p><p class="d">연 250만원 (부동산·주식 각각).</p></li>
         <li><p class="t">1세대 1주택 비과세</p><p class="d">2년 이상 보유(2017.8.3 이후 조정대상지역 취득은 2년 거주). 양도가액 12억 초과분은 과세.</p></li>
-        <li><p class="t">일시적 2주택</p><p class="d">종전주택 취득 1년 이후 신주택 취득, 신주택 취득 후 3년 내 종전주택 양도.</p></li>
+        <li><p class="t">일시적 2주택</p><p class="d">종전주택 취득 1년 이후 신주택 취득, 신주택 취득 후 3년 내 종전주택 양도. 두 집 모두 조정대상지역이면 2년(2026년 10월 1일 양도분부터, 8월 4일 이후 신주택 취득분).</p></li>
         <li><p class="t">이월과세</p><p class="d">배우자·직계존비속에게 증여받은 부동산을 10년(2022년 이전 증여는 5년) 안에 양도하면 증여자 취득가액으로 계산.</p></li>
       </ul>''', "2026년 1월 기준 소득세법·조세특례제한법. <code>js/capital-gains-tax.js</code> 상수와 같습니다.")
     return table_page(1, "Table · Capital Gains Tax", "누진세율 · 단기 · 중과 · 장기보유특별공제 (2026년 기준)", body, ["capital-gains-tax.html", "tax-calendar.html", "acquisition-tax.html", "buy-vs-rent.html"])
