@@ -11,6 +11,10 @@
   var HEALTH_RATE = 3.595;                      // 건강보험 근로자 부담 % (2026년 요율 7.19%의 절반)
   var LTC_RATE = 13.14;                         // 장기요양보험: 건강보험료의 % (2026년, 소득 대비 0.9448%)
   var EMPLOY_RATE = 0.9;                        // 고용보험 근로자 부담 %
+  // 2027년 1월 요율 미리 보기(2026-12). 결과 아래 「2027년 1월부터」 표가 이 값으로 다시 계산한다. 화면 설명 문구는 빌더가 이 값을 읽는다(pages_tools2.salary_page).
+  // 국민연금 9.5→10%(근로자 5.0%), 건강보험 7.19% 동결, 장기요양 건보료의 13.90%, 고용보험 1.0%는 정부안(시행령 개정 전, 확정되면 NEXT_EMPLOY_DRAFT를 0으로).
+  // 1월에 위 상수를 이 값으로 바꾸면 NEXT_ON을 0으로 해서 표를 뺄 것(빌더가 상수를 읽으므로 주석에 「이름 = 숫자」를 쓰지 말 것)
+  var NEXT_ON = 1, NEXT_PENSION_RATE = 5.0, NEXT_HEALTH_RATE = 3.595, NEXT_LTC_RATE = 13.90, NEXT_EMPLOY_RATE = 1.0, NEXT_EMPLOY_DRAFT = 1;
   var MEAL_EXEMPT_DEFAULT = 200000;             // 비과세 식대 월 한도
   var BRACKETS = [[14000000, 6, 0], [50000000, 15, 1260000], [88000000, 24, 5760000], [150000000, 35, 15440000], [300000000, 38, 19940000], [500000000, 40, 25940000], [1000000000, 42, 35940000], [Infinity, 45, 65940000]];
   var EARNED_DEDUCTION = [[5000000, 70, 0], [15000000, 40, 3500000], [45000000, 15, 7500000], [100000000, 5, 12000000], [Infinity, 2, 14750000]]; // 근로소득공제 [상한, 율, 기본액]
@@ -36,16 +40,19 @@
   }
 
   // 연 단위 계산 → 월로 나눔. 간이세액표(원천징수)와는 차이가 있을 수 있음
-  function calc(salary, exempt, family, children, includeSeverance) {
+  var CUR = { pension: PENSION_RATE, health: HEALTH_RATE, ltc: LTC_RATE, employ: EMPLOY_RATE };
+  var NEXT = NEXT_ON ? { pension: NEXT_PENSION_RATE, health: NEXT_HEALTH_RATE, ltc: NEXT_LTC_RATE, employ: NEXT_EMPLOY_RATE } : null;
+  function calc(salary, exempt, family, children, includeSeverance, rates) {
+    rates = rates || CUR;
     var annualPay = includeSeverance ? salary * 12 / 13 : salary;  // 퇴직금 포함 연봉이면 13분의 1은 퇴직금
     var gross = Math.max(0, annualPay - exempt * 12);              // 과세 급여
     var monthlyTaxable = gross / 12;
     // 하한은 소득이 있을 때만. 연봉을 비워 둔 상태에서 하한 보험료가 빠져 실수령액이 음수로 보이던 것(2026-10 수정)
     var pensionBase = monthlyTaxable > 0 ? Math.min(PENSION_BASE_MAX, Math.max(PENSION_BASE_MIN, monthlyTaxable)) : 0;
-    var pension = Math.floor(pensionBase * PENSION_RATE / 100 / 10) * 10;
-    var health = Math.floor(monthlyTaxable * HEALTH_RATE / 100 / 10) * 10;
-    var ltc = Math.floor(health * LTC_RATE / 100 / 10) * 10;
-    var employ = Math.floor(monthlyTaxable * EMPLOY_RATE / 100 / 10) * 10;
+    var pension = Math.floor(pensionBase * rates.pension / 100 / 10) * 10;
+    var health = Math.floor(monthlyTaxable * rates.health / 100 / 10) * 10;
+    var ltc = Math.floor(health * rates.ltc / 100 / 10) * 10;
+    var employ = Math.floor(monthlyTaxable * rates.employ / 100 / 10) * 10;
     var insuranceYear = (pension + health + ltc + employ) * 12;
     var earnedIncome = gross - earnedDeduction(gross);
     var taxBase = Math.max(0, earnedIncome - PERSONAL_DEDUCTION * Math.max(1, family) - pension * 12 - (health + ltc + employ) * 12);
@@ -75,6 +82,17 @@
     S.setText('out-taxbase', S.fmtWon(r.taxBase)); S.setText('out-computed', S.fmtWon(r.computed)); S.setText('out-credit', S.fmtWon(r.earnedCredit + r.childCredit + STANDARD_CREDIT)); S.setText('out-income-tax', S.fmtWon(r.incomeTax));
     S.setText('out-note', i.salary > 0 ? '연 단위로 계산한 결정세액을 12로 나눈 값입니다. 회사가 매달 떼는 간이세액표 원천징수액과는 다를 수 있고 차이는 연말정산에서 정산됩니다.' : '연봉을 입력하세요.');
     S.setText('rules-date', RULES_DATE);
+    if (NEXT && $('next-body')) {   // 2027년 1월 요율로 다시 계산해 지금과 나란히
+      var n = calc(i.salary, i.exempt, i.family, i.children, i.includeSeverance, NEXT), has = i.salary > 0;
+      [['pension', r.pension, n.pension], ['health', r.health, n.health], ['ltc', r.ltc, n.ltc], ['employ', r.employ, n.employ],
+       ['tax', r.taxMonth + r.localMonth, n.taxMonth + n.localMonth], ['deduct', r.deductMonth, n.deductMonth], ['net', r.netMonth, n.netMonth]].forEach(function (x) {
+        S.setText('nx-' + x[0] + '-a', S.fmtWon(x[1])); S.setText('nx-' + x[0] + '-b', S.fmtWon(x[2]));
+      });
+      var d = r.netMonth - n.netMonth;
+      S.setText('out-next-note', !has ? '연봉을 넣으면 2027년 1월부터 달라지는 금액을 보여 줍니다.' :
+        '2027년 1월부터 월 실수령액이 ' + S.fmtWon(d) + '원 줄어 ' + S.fmtWon(n.netMonth) + '원이 됩니다(1년이면 ' + S.fmtWon(d * 12) + '원).' +
+        (NEXT_EMPLOY_DRAFT ? ' 고용보험 ' + NEXT_EMPLOY_RATE + '%는 정부안이라 확정되면 고칩니다.' : ''));
+    }
     // 연봉별 표 (부양가족·비과세는 입력값 기준)
     var tb = $('table-body'); if (tb) {
       tb.innerHTML = '';
