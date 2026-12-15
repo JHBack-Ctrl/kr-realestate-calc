@@ -478,13 +478,13 @@ function near(label, got, want, tol) {
   await type('senior', '0'); await page.fill('#ltv', '50'); expect('LTV 50%', await get('out-limit'), '300,000,000');
 
   // guide-cgt-heavy.html 본문 숫자 — 2016-06-01 취득 5억, 2026-11-02 양도. 중과 가산·유예 종료일이 바뀌면 여기와 글을 같이 고칠 것
-  const cgt = async (label, { homes, adj, salePrice = '900000000', acq = '2016-06-01', res = '0', adjAcq = false, special = 'none', newHome = '', sale = '2026-11-02', newAdj = false }, want) => {
+  const cgt = async (label, { homes, adj, salePrice = '900000000', acq = '2016-06-01', res = '0', adjAcq = false, special = 'none', newHome = '', sale = '2026-11-02', newAdj = false, newPre = false }, want) => {
     await fresh('capital-gains-tax.html');
     await page.selectOption('#kind', 'house'); await page.selectOption('#dealType', 'sale'); await page.selectOption('#acqCause', 'buy');
     await page.fill('#acqDate', acq); await type('acqPrice', '500000000'); await page.fill('#saleDate', sale); await type('salePrice', salePrice);
     await page.selectOption('#homes', homes); await page.fill('#resMonths', res);
     await page.selectOption('#special', special); if (newHome) await page.fill('#newHomeDate', newHome);
-    if ((await page.isChecked('#newAdj')) !== newAdj) await page.evaluate(() => { const e = document.getElementById('newAdj'); e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); });
+    for (const [id, on] of [['newAdj', newAdj], ['newPreContract', newPre]]) if ((await page.isChecked('#' + id)) !== on) await page.evaluate(i => { const e = document.getElementById(i); e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); }, id);
     if ((await page.isChecked('#adjAcquired')) !== adjAcq) await page.evaluate(() => { const e = document.getElementById('adjAcquired'); e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); });
     if ((await page.isChecked('#adjArea')) !== adj) await page.evaluate(() => { const e = document.getElementById('adjArea'); e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(label, await get('out-total'), want);
@@ -545,6 +545,8 @@ function near(label, got, want, tol) {
   await cgt('일시적2 조정 두 집 2년 넘김', { ...t2, adj: true, newAdj: true, newHome: '2026-09-01', sale: '2028-11-02' }, '190,091,000');
   expect('일시적2 조정 두 집 2년 안내', (await page.textContent('#judge-list')).includes('처분 기한은 2년'), true);
   await cgt('일시적2 신주택 비조정 3년 안', { ...t2, adj: true, newAdj: false, newHome: '2026-09-01', sale: '2028-11-02' }, '0');
+  await cgt('일시적2 조정 두 집 8/3 이전 계약(취득은 9월)', { ...t2, adj: true, newAdj: true, newPre: true, newHome: '2026-09-01', sale: '2028-11-02' }, '0');
+  expect('일시적2 8/3 이전 계약 3년 안내', (await page.textContent('#judge-list')).includes('처분 기한 3년을 적용'), true);
   await cgt('일시적2 조정 두 집 8/3 이전 취득', { ...t2, adj: true, newAdj: true, newHome: '2026-07-01', sale: '2028-11-02' }, '0');
   await cgt('일시적2 조정 두 집 2년 안', { ...t2, adj: true, newAdj: true, newHome: '2026-09-01', sale: '2028-08-01' }, '0');
 

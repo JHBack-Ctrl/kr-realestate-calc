@@ -72,7 +72,7 @@
       giftValue: S.parseMoney(val('giftValue')), debt: S.parseMoney(val('debt')),
       acqCost: S.parseMoney(val('acqCost')), capex: S.parseMoney(val('capex')), saleCost: S.parseMoney(val('saleCost')),
       homes: val('homes'), adjArea: chk('adjArea'), adjAcquired: chk('adjAcquired'), resMonths: Math.floor(S.parseNonNegative(val('resMonths'))),
-      special: val('special'), newHomeDate: S.parseDate(val('newHomeDate')), newAdj: chk('newAdj'), heavyExcluded: chk('heavyExcluded'), heavySuspended: chk('heavySuspended'),
+      special: val('special'), newHomeDate: S.parseDate(val('newHomeDate')), newAdj: chk('newAdj'), newPreContract: chk('newPreContract'), heavyExcluded: chk('heavyExcluded'), heavySuspended: chk('heavySuspended'),
       mpDate: S.parseDate(val('mpDate')), mpValue: S.parseMoney(val('mpValue')),
       basicUsed: chk('basicUsed'), reduction: val('reduction'), reductionPct: S.parseNonNegative(val('reductionPct'))
     };
@@ -129,8 +129,11 @@
       if (i.special === 'temp2') {
         var tempYears = TEMP_TWO_YEARS, tempNote = '';
         if (i.newAdj && i.adjArea && i.newHomeDate && i.newHomeDate >= S.parseDate(TEMP_TWO_ADJ_NEW_FROM) && i.saleDate >= S.parseDate(TEMP_TWO_ADJ_SALE_FROM)) {
-          tempYears = TEMP_TWO_YEARS_ADJ;
-          tempNote = ' 두 집 모두 조정대상지역이라 처분 기한은 ' + TEMP_TWO_YEARS_ADJ + '년입니다(2026년 10월 1일 시행). 2026년 8월 3일 이전에 신주택을 계약하고 계약금을 낸 증빙이 있으면 ' + TEMP_TWO_YEARS + '년입니다.';
+          if (i.newPreContract) tempNote = ' 두 집 모두 조정대상지역이지만 2026년 8월 3일 이전에 신주택을 계약하고 계약금을 냈다고 보고 처분 기한 ' + TEMP_TWO_YEARS + '년을 적용했습니다(계약서·계약금 이체 증빙 필요).';
+          else {
+            tempYears = TEMP_TWO_YEARS_ADJ;
+            tempNote = ' 두 집 모두 조정대상지역이라 처분 기한은 ' + TEMP_TWO_YEARS_ADJ + '년입니다(2026년 10월 1일 시행). 2026년 8월 3일 이전에 신주택을 계약하고 계약금을 낸 증빙이 있으면 ' + TEMP_TWO_YEARS + '년이니 「8월 3일 이전 계약」 칸을 켜세요.';
+          }
         }
         if (i.newHomeDate && i.newHomeDate >= addYears(i.acqDate, TEMP_TWO_GAP_YEARS) && i.saleDate <= addYears(i.newHomeDate, tempYears)) { effHomes = 1; notes.push('일시적 2주택: 종전주택 취득 ' + TEMP_TWO_GAP_YEARS + '년 후 신주택을 취득했고 신주택 취득 후 ' + tempYears + '년 안에 양도해 1주택으로 보고 계산했습니다.' + tempNote); }
         else warns.push('일시적 2주택 요건(종전주택 취득 후 ' + TEMP_TWO_GAP_YEARS + '년 경과, 신주택 취득 후 ' + tempYears + '년 내 양도)이 확인되지 않아 2주택으로 계산했습니다.' + tempNote);
