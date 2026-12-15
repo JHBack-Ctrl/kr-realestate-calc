@@ -387,7 +387,7 @@ def home():
                    "guide-base-rate-change.html": "기준금리와 내 대출", "guide-deposit-return.html": "보증금 못 받을 때",
                    "guide-renewal-rent-increase.html": "갱신 5% 상한 계산", "guide-rent-credit-refund.html": "월세 공제 돌려받기",
                    "guide-acquisition-6-9.html": "6억~9억 취득세", "guide-salary-raise.html": "연봉 인상과 실수령",
-                   "guide-refinance.html": "대출 갈아타기 손익분기", "guide-temporary-two-homes.html": "일시적 2주택 3년",
+                   "guide-refinance.html": "대출 갈아타기 손익분기", "guide-temporary-two-homes.html": "일시적 2주택 처분 기한",
                    "guide-jeonse-ratio.html": "전세가율과 집값 하락", "guide-cgt-filing.html": "양도세 신고 기한",
                    "guide-jongbuse-threshold.html": "종부세 얼마부터", "guide-year-end-december.html": "12월 연말정산 준비",
                    "guide-gift-vs-inheritance.html": "증여 vs 상속 세금", "guide-savings-real-rate.html": "적금 실제 이자",

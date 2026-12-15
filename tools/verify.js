@@ -439,7 +439,7 @@ function near(label, got, want, tol) {
   await type('price', '300000000'); await type('deposit', '210000000'); expect('전세가율 70% 점수', await get('out-score'), '15');
   await type('senior', '30000000'); expect('2.1억+근저당 3천', await get('out-ratio'), '80.00'); expect('전세가율 80% 점수', await get('out-score'), '35');
   await type('senior', '60000000'); expect('2.1억+근저당 6천', await get('out-ratio'), '90.00');
-  await type('senior', '0'); await type('price', '252000000'); expect('공시 2억 빌라 2.1억', await get('out-ratio'), '83.33');
+  await type('senior', '0'); await type('price', '280000000'); expect('공시 2억 빌라 2.1억', await get('out-ratio'), '75.00'); await type('deposit', '260000000'); expect('공시 2억 빌라 2.6억', await get('out-ratio'), '92.86');
   await fresh('jeonse-insurance.html');
   await page.selectOption('#region', 'metro'); await type('price', '500000000'); await type('multi', '0'); await page.fill('#term', '24'); await page.fill('#elapsed', '0');
   for (const id of ['registered', 'broker']) if (!(await page.isChecked('#' + id))) await toggle(id);
@@ -449,15 +449,18 @@ function near(label, got, want, tol) {
   await ins('보험 근저당3.2억', '200000000', '320000000', '가입 어려움', '130,000,000');
   await ins('보험 4.5억', '450000000', '0', '가입 가능성 높음', '450,000,000');
   await ins('보험 4.6억', '460000000', '0', '가입 어려움');
-  // guide-jeonse-ratio.html — 주택가격 3억 기준 상한, 집값 하락, 빌라 공시가격 2억 × 126%
+  // guide-jeonse-ratio.html — 주택가격 3억 기준 상한, 집값 하락, 빌라 공시가격 2억 × 140%(상한은 그 90%)
   await type('price', '300000000');
   await ins('보험 3억 근저당0', '210000000', '0', '가입 가능성 높음', '270,000,000');
   await ins('보험 3억 2.8억', '280000000', '0', '가입 어려움');
   await ins('보험 3억 근저당3천', '240000000', '30000000', '가입 가능성 높음', '240,000,000');
   await ins('보험 3억 근저당6천', '210000000', '60000000', '가입 가능성 높음', '210,000,000');
   await ins('보험 3억 근저당1.9억', '100000000', '190000000', '가입 어려움'); expect('근저당1.9억 미충족 2', await get('out-fail'), '2');
-  for (const [pr, max] of [['270000000', '243,000,000'], ['240000000', '216,000,000'], ['252000000', '226,800,000']]) { await type('price', pr); await ins(`보험 ${pr} 상한`, '210000000', '0', '가입 가능성 높음', max); }
-  await ins('보험 빌라 2.3억', '230000000', '0', '가입 어려움');
+  for (const [pr, max] of [['270000000', '243,000,000'], ['240000000', '216,000,000'], ['280000000', '252,000,000']]) { await type('price', pr); await ins(`보험 ${pr} 상한`, '210000000', '0', '가입 가능성 높음', max); }
+  await ins('보험 빌라 2.3억', '230000000', '0', '가입 가능성 높음');
+  await ins('보험 빌라 2.6억', '260000000', '0', '가입 어려움');
+  // guide-jeonse-insurance-fail.html — 공시가격 3억 빌라 × 140% = 4억 2,000만원, 상한 3억 7,800만원
+  await type('price', '420000000'); await ins('보험 공시 3억 빌라', '300000000', '0', '가입 가능성 높음', '378,000,000');
 
   // term-dsr.html · term-ltv.html 숫자 — 연소득 5천, 시세 6억, LTV 70%, 4.5%, 30년, DSR 40%
   await fresh('dsr.html');
@@ -475,12 +478,13 @@ function near(label, got, want, tol) {
   await type('senior', '0'); await page.fill('#ltv', '50'); expect('LTV 50%', await get('out-limit'), '300,000,000');
 
   // guide-cgt-heavy.html 본문 숫자 — 2016-06-01 취득 5억, 2026-11-02 양도. 중과 가산·유예 종료일이 바뀌면 여기와 글을 같이 고칠 것
-  const cgt = async (label, { homes, adj, salePrice = '900000000', acq = '2016-06-01', res = '0', adjAcq = false, special = 'none', newHome = '' }, want) => {
+  const cgt = async (label, { homes, adj, salePrice = '900000000', acq = '2016-06-01', res = '0', adjAcq = false, special = 'none', newHome = '', sale = '2026-11-02', newAdj = false, newPre = false }, want) => {
     await fresh('capital-gains-tax.html');
     await page.selectOption('#kind', 'house'); await page.selectOption('#dealType', 'sale'); await page.selectOption('#acqCause', 'buy');
-    await page.fill('#acqDate', acq); await type('acqPrice', '500000000'); await page.fill('#saleDate', '2026-11-02'); await type('salePrice', salePrice);
+    await page.fill('#acqDate', acq); await type('acqPrice', '500000000'); await page.fill('#saleDate', sale); await type('salePrice', salePrice);
     await page.selectOption('#homes', homes); await page.fill('#resMonths', res);
     await page.selectOption('#special', special); if (newHome) await page.fill('#newHomeDate', newHome);
+    for (const [id, on] of [['newAdj', newAdj], ['newPreContract', newPre]]) if ((await page.isChecked('#' + id)) !== on) await page.evaluate(i => { const e = document.getElementById(i); e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); }, id);
     if ((await page.isChecked('#adjAcquired')) !== adjAcq) await page.evaluate(() => { const e = document.getElementById('adjAcquired'); e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); });
     if ((await page.isChecked('#adjArea')) !== adj) await page.evaluate(() => { const e = document.getElementById('adjArea'); e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(label, await get('out-total'), want);
@@ -537,6 +541,14 @@ function near(label, got, want, tol) {
   await cgt('일시적2 조정취득 거주0', { ...t2, adj: true, adjAcq: true, acq: '2018-06-01', newHome: '2024-06-01' }, '118,206,000');
   await cgt('일시적2 조정취득 거주2년', { ...t2, adj: true, adjAcq: true, acq: '2018-06-01', newHome: '2024-06-01', res: '24' }, '0');
   await cgt('일시적2 종전 1.5년 보유', { ...t2, adj: false, acq: '2025-05-01', newHome: '2026-06-01' }, '262,350,000');
+  // 두 집 모두 조정대상지역이면 처분 기한 2년(2026-10-01 양도분부터, 2026-08-04 이후 신주택 취득분)
+  await cgt('일시적2 조정 두 집 2년 넘김', { ...t2, adj: true, newAdj: true, newHome: '2026-09-01', sale: '2028-11-02' }, '190,091,000');
+  expect('일시적2 조정 두 집 2년 안내', (await page.textContent('#judge-list')).includes('처분 기한은 2년'), true);
+  await cgt('일시적2 신주택 비조정 3년 안', { ...t2, adj: true, newAdj: false, newHome: '2026-09-01', sale: '2028-11-02' }, '0');
+  await cgt('일시적2 조정 두 집 8/3 이전 계약(취득은 9월)', { ...t2, adj: true, newAdj: true, newPre: true, newHome: '2026-09-01', sale: '2028-11-02' }, '0');
+  expect('일시적2 8/3 이전 계약 3년 안내', (await page.textContent('#judge-list')).includes('처분 기한 3년을 적용'), true);
+  await cgt('일시적2 조정 두 집 8/3 이전 취득', { ...t2, adj: true, newAdj: true, newHome: '2026-07-01', sale: '2028-11-02' }, '0');
+  await cgt('일시적2 조정 두 집 2년 안', { ...t2, adj: true, newAdj: true, newHome: '2026-09-01', sale: '2028-08-01' }, '0');
 
   // term-budambujeungyeo · term-iwolgwase · term-ipjugwon-bunyanggwon — 부담부증여·증여 취득·분양권
   const cgt2 = async (label, o, want) => {
@@ -625,10 +637,10 @@ function near(label, got, want, tol) {
   for (const [br, want] of [['2.75', '791,667'], ['3.25', '875,000']]) { await page.fill('#baseRate', br); expect(`전환 기준 ${br}%`, await get('out-big'), want); }
 
   // guide-cgt-high-price.html — 1주택 고가 양도, 거주 기간별
-  const cgt3 = async (label, { sale, res, acq = '2016-06-01', acqPrice = '500000000', adj = false }, want) => {
+  const cgt3 = async (label, { sale, res, acq = '2016-06-01', acqPrice = '500000000', adj = false, saleDate = '2026-11-02' }, want) => {
     await fresh('capital-gains-tax.html');
     await page.selectOption('#kind', 'house'); await page.selectOption('#acqCause', 'buy');
-    await page.fill('#acqDate', acq); await type('acqPrice', acqPrice); await page.fill('#saleDate', '2026-11-02'); await type('salePrice', sale);
+    await page.fill('#acqDate', acq); await type('acqPrice', acqPrice); await page.fill('#saleDate', saleDate); await type('salePrice', sale);
     await page.selectOption('#homes', '1'); await page.fill('#resMonths', res);
     for (const id of ['adjArea', 'adjAcquired']) if ((await page.isChecked('#' + id)) !== adj) await page.evaluate(i => { const e = document.getElementById(i); e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); }, id);
     expect(label, await get('out-total'), want);
@@ -636,6 +648,11 @@ function near(label, got, want, tol) {
   for (const [sale, rows] of [['1500000000', [['0', '43,901,000'], ['24', '22,093,500'], ['60', '14,124,000'], ['120', '4,801,500']]], ['2000000000', [['0', '181,566,000'], ['24', '107,646,000'], ['60', '77,341,000'], ['120', '28,253,500']]]]) {
     for (const [res, want] of rows) await cgt3(`고가 ${sale} 거주${res}`, { sale, res }, want);
   }
+  // 2027년 양도분부터 10년 거주 1주택(30억 이하) 기본공제 2,500만원 — guide-cgt-high-price 「2027년에 팔면」, guide-2027-real-estate-tax
+  for (const [sale, res, want] of [['1500000000', '120', '1,089,000'], ['1500000000', '108', '6,121,500'], ['2000000000', '120', '19,591,000']]) await cgt3(`고가 2027 ${sale} 거주${res}`, { sale, res, saleDate: '2027-11-02' }, want);
+  expect('2027 기본공제 2,500만원 안내 (20억 10년 거주)', (await page.textContent('#judge-list')).includes('기본공제가 2,500만원'), true);
+  await cgt3('고가 2027 31억 거주10년(30억 초과)', { sale: '3100000000', res: '120', saleDate: '2027-11-02' }, '110,598,258');
+  expect('30억 초과는 2,500만원 공제 없음', (await page.textContent('#judge-list')).includes('기본공제가 2,500만원'), false);
   await cgt3('고가 2021취득 5년', { sale: '1500000000', res: '60', acq: '2021-06-01', acqPrice: '1000000000' }, '8,844,000');
   await cgt3('고가 12억1천', { sale: '1210000000', res: '120' }, '0');
   await cgt3('고가 조정취득 거주0', { sale: '1500000000', res: '0', acq: '2018-06-01', adj: true }, '347,391,000');
