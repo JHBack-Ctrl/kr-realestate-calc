@@ -287,10 +287,37 @@ def jeonse_fraud_check_page():
     return main, head_for("jeonse-fraud-check.html", faq)
 
 # ============================================================ 연봉 실수령액
+def _rate(v):
+    return f"{v:.3f}".rstrip("0").rstrip(".")
+
+def salary_next_card():
+    """2027년 1월 요율 미리 보기(2026-12). 요율은 js/salary.js의 NEXT_* 상수에서 읽는다. NEXT_ON = 0이면 뺀다."""
+    J = "js/salary.js"
+    if not js_const(J, "NEXT_ON"): return "", ""
+    cur = {k: js_const(J, k) for k in ("PENSION_RATE", "HEALTH_RATE", "LTC_RATE", "EMPLOY_RATE")}
+    nxt = {k: js_const(J, "NEXT_" + k) for k in cur}
+    draft = "(정부안)" if js_const(J, "NEXT_EMPLOY_DRAFT") else ""
+    hint = (f"국민연금 {_rate(cur['PENSION_RATE'])}% → {_rate(nxt['PENSION_RATE'])}%, 장기요양 건강보험료의 {_rate(cur['LTC_RATE'])}% → {_rate(nxt['LTC_RATE'])}%, "
+            f"고용보험 {_rate(cur['EMPLOY_RATE'])}% → {_rate(nxt['EMPLOY_RATE'])}%{draft}로 계산했습니다. 건강보험 {_rate(nxt['HEALTH_RATE'])}%와 국민연금 기준소득월액 상한(월 659만원)은 그대로입니다.")
+    rows = [("국민연금", "pension"), ("건강보험", "health"), ("장기요양", "ltc"), ("고용보험", "employ"), ("소득세·지방소득세", "tax"), ("월 공제 합계", "deduct"), ("월 실수령액", "net")]
+    tot = ' class="total"'
+    body = "".join(f'<tr{tot if k == "net" else ""}><th scope="row">{n}</th><td><span id="nx-{k}-a">0</span>원</td><td><span id="nx-{k}-b">0</span>원</td></tr>' for n, k in rows)
+    card = f'''
+        <section class="card" id="next-rates">
+          <h2>2027년 1월부터 달라지는 공제 (미리 보기)</h2>
+          <p class="hint">{hint}</p>
+          <div class="table-wrap"><table class="tbl nowrap-head"><thead><tr><th scope="col">월 금액</th><th scope="col">지금</th><th scope="col">2027년 1월부터</th></tr></thead><tbody id="next-body">{body}</tbody></table></div>
+          <p class="result-note" id="out-next-note">연봉을 넣으면 2027년 1월부터 달라지는 금액을 보여 줍니다.</p>
+        </section>'''
+    faq = (f"2027년 1월부터 국민연금 근로자 부담이 {_rate(nxt['PENSION_RATE'])}%, 장기요양이 건강보험료의 {_rate(nxt['LTC_RATE'])}%로 오르고, "
+           f"고용보험은 {_rate(nxt['EMPLOY_RATE'])}%{draft}입니다. 결과 아래 「2027년 1월부터」 표에서 내 연봉 기준으로 얼마나 달라지는지 볼 수 있습니다.")
+    return card, faq
+
 def salary_page():
+    next_card, next_faq = salary_next_card()
     faq = [
         ("실수령액이 회사 급여명세서와 다른데요?", ["회사는 매달 '간이세액표'로 소득세를 떼고 연말정산에서 정산합니다. 이 계산기는 연 단위 결정세액을 12로 나눈 값이라 매달 원천징수액과 조금 다를 수 있습니다. 연말정산 후 1년 합계는 비슷해집니다.", "비과세 항목(식대, 자가운전보조금, 육아수당 등)과 부양가족 수에 따라서도 달라집니다."]),
-        ("4대보험은 얼마나 떼나요?", ["2026년 기준 국민연금 4.75%(기준소득월액 상한 월 659만원), 건강보험 3.595%, 장기요양보험은 건강보험료의 13.14%, 고용보험 0.9%입니다. 회사가 같은 금액을 더 부담합니다. 요율은 매년 바뀌므로 기준일을 확인하세요."]),
+        ("4대보험은 얼마나 떼나요?", ["2026년 기준 국민연금 4.75%(기준소득월액 상한 월 659만원), 건강보험 3.595%, 장기요양보험은 건강보험료의 13.14%, 고용보험 0.9%입니다. 회사가 같은 금액을 더 부담합니다. 요율은 매년 바뀌므로 기준일을 확인하세요." + (" " + next_faq if next_faq else "") + ""]),
         ("퇴직금 포함 연봉이면?", ["'퇴직금 포함'을 켜면 연봉의 13분의 1을 퇴직금으로 보고 12분의 13만큼만 급여로 계산합니다. 퇴직금 자체는 <a href='severance.html'>퇴직금 계산기</a>에서 확인하세요."]),
         ("부양가족 수는 어떻게 세나요?", ["본인을 포함해 기본공제 대상자 수입니다. 배우자와 부모는 연 소득 100만원 이하, 자녀는 만 20세 이하 등 요건이 있습니다. 8세 이상 20세 이하 자녀는 자녀세액공제도 별도로 받습니다."]),
     ]
@@ -318,7 +345,7 @@ def salary_page():
               <tr><th scope="row">결정세액 (연)</th><td><span id="out-income-tax">0</span>원</td></tr>
             </tbody></table></details>
           <p class="result-note"><span id="rules-date"></span>. 참고용 추정입니다.</p>
-        </section>
+        </section>''' + next_card + '''
         <section class="card">
           <h2>연봉별 실수령액 표</h2>
           <p class="hint">위에 입력한 부양가족·비과세 기준으로 계산합니다.</p>

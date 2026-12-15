@@ -70,7 +70,7 @@
       "name": "4대보험은 얼마나 떼나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "2026년 기준 국민연금 4.75%(기준소득월액 상한 월 659만원), 건강보험 3.595%, 장기요양보험은 건강보험료의 13.14%, 고용보험 0.9%입니다. 회사가 같은 금액을 더 부담합니다. 요율은 매년 바뀌므로 기준일을 확인하세요."
+        "text": "2026년 기준 국민연금 4.75%(기준소득월액 상한 월 659만원), 건강보험 3.595%, 장기요양보험은 건강보험료의 13.14%, 고용보험 0.9%입니다. 회사가 같은 금액을 더 부담합니다. 요율은 매년 바뀌므로 기준일을 확인하세요. 2027년 1월부터 국민연금 근로자 부담이 5%, 장기요양이 건강보험료의 13.9%로 오르고, 고용보험은 1%(정부안)입니다. 결과 아래 「2027년 1월부터」 표에서 내 연봉 기준으로 얼마나 달라지는지 볼 수 있습니다."
       }
     },
     {
@@ -213,6 +213,12 @@
             </tbody></table></details>
           <p class="result-note"><span id="rules-date"></span>. 참고용 추정입니다.</p>
         </section>
+        <section class="card" id="next-rates">
+          <h2>2027년 1월부터 달라지는 공제 (미리 보기)</h2>
+          <p class="hint">국민연금 4.75% → 5%, 장기요양 건강보험료의 13.14% → 13.9%, 고용보험 0.9% → 1%(정부안)로 계산했습니다. 건강보험 3.595%와 국민연금 기준소득월액 상한(월 659만원)은 그대로입니다.</p>
+          <div class="table-wrap"><table class="tbl nowrap-head"><thead><tr><th scope="col">월 금액</th><th scope="col">지금</th><th scope="col">2027년 1월부터</th></tr></thead><tbody id="next-body"><tr><th scope="row">국민연금</th><td><span id="nx-pension-a">0</span>원</td><td><span id="nx-pension-b">0</span>원</td></tr><tr><th scope="row">건강보험</th><td><span id="nx-health-a">0</span>원</td><td><span id="nx-health-b">0</span>원</td></tr><tr><th scope="row">장기요양</th><td><span id="nx-ltc-a">0</span>원</td><td><span id="nx-ltc-b">0</span>원</td></tr><tr><th scope="row">고용보험</th><td><span id="nx-employ-a">0</span>원</td><td><span id="nx-employ-b">0</span>원</td></tr><tr><th scope="row">소득세·지방소득세</th><td><span id="nx-tax-a">0</span>원</td><td><span id="nx-tax-b">0</span>원</td></tr><tr><th scope="row">월 공제 합계</th><td><span id="nx-deduct-a">0</span>원</td><td><span id="nx-deduct-b">0</span>원</td></tr><tr class="total"><th scope="row">월 실수령액</th><td><span id="nx-net-a">0</span>원</td><td><span id="nx-net-b">0</span>원</td></tr></tbody></table></div>
+          <p class="result-note" id="out-next-note">연봉을 넣으면 2027년 1월부터 달라지는 금액을 보여 줍니다.</p>
+        </section>
         <section class="card">
           <h2>연봉별 실수령액 표</h2>
           <p class="hint">위에 입력한 부양가족·비과세 기준으로 계산합니다.</p>
@@ -252,7 +258,7 @@
         <details>
           <summary>4대보험은 얼마나 떼나요?</summary>
           <div class="a">
-          <p>2026년 기준 국민연금 4.75%(기준소득월액 상한 월 659만원), 건강보험 3.595%, 장기요양보험은 건강보험료의 13.14%, 고용보험 0.9%입니다. 회사가 같은 금액을 더 부담합니다. 요율은 매년 바뀌므로 기준일을 확인하세요.</p>
+          <p>2026년 기준 국민연금 4.75%(기준소득월액 상한 월 659만원), 건강보험 3.595%, 장기요양보험은 건강보험료의 13.14%, 고용보험 0.9%입니다. 회사가 같은 금액을 더 부담합니다. 요율은 매년 바뀌므로 기준일을 확인하세요. 2027년 1월부터 국민연금 근로자 부담이 5%, 장기요양이 건강보험료의 13.9%로 오르고, 고용보험은 1%(정부안)입니다. 결과 아래 「2027년 1월부터」 표에서 내 연봉 기준으로 얼마나 달라지는지 볼 수 있습니다.</p>
           </div>
         </details>
         <details>
@@ -294,6 +300,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="js/common.js?v=d4210088"></script>
   <script src="js/analytics.js?v=d1d1cecf"></script>
-  <script src="js/salary.js?v=9aae0658"></script>
+  <script src="js/salary.js?v=ece034c4"></script>
 </body>
 </html>

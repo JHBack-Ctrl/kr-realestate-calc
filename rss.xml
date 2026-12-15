@@ -5,8 +5,15 @@
   <link>https://xn--989anm2s84p8on6teba611m.com/</link>
   <description>월세 실부담부터 양도세, 연봉 실수령액까지 계산기와 안내 글</description>
   <language>ko</language>
-  <lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0900</lastBuildDate>
   <atom:link href="https://xn--989anm2s84p8on6teba611m.com/rss.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>연봉 실수령액 계산기 — 4대보험·소득세 뺀 월 실수령액과 연봉별 표</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/salary.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/salary.html</guid>
+    <description>연봉 실수령액 계산기. 연봉과 부양가족, 비과세 수당을 넣으면 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 뺀 월 실수령액을 추정하고 연봉 2,400만~2억 실수령액 표를 보여줍니다. 요율은 기준일과 함께 상수로 관리합니다.</description>
+    <pubDate>Tue, 15 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
   <item>
     <title>연말정산 간소화 누락 항목 — 월세·안경·교복·예체능 학원비·기부금, 따로 낼 서류와 환급액</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-year-end-missing-items.html</link>
@@ -670,13 +677,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-severance.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-severance.html</guid>
     <description>퇴직금은 1년 이상 계속 근무하고 주 15시간 이상 일했을 때 생깁니다. 평균임금 계산법, 상여금과 연차수당이 들어가는 방식, 퇴직소득세와 IRP 지급까지 예시 숫자로 설명합니다.</description>
-    <pubDate>Mon, 30 Nov 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>연봉 실수령액 계산기 — 4대보험·소득세 뺀 월 실수령액과 연봉별 표</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/salary.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/salary.html</guid>
-    <description>연봉 실수령액 계산기. 연봉과 부양가족, 비과세 수당을 넣으면 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 뺀 월 실수령액을 추정하고 연봉 2,400만~2억 실수령액 표를 보여줍니다. 요율은 기준일과 함께 상수로 관리합니다.</description>
     <pubDate>Mon, 30 Nov 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
