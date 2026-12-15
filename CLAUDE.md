@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 212쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 213쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -23,10 +23,10 @@ python3 tools/build/build.py
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 38개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
-- `pages_guides2.py` — 안내 글 111편
+- `pages_guides2.py` — 안내 글 112편
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-13 기준 199쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-15 기준 200쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -49,8 +49,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-212쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 199쪽입니다(2026-12-13). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+213쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 200쪽입니다(2026-12-15). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 404
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -158,7 +158,7 @@ node tools/verify.js
 
 ```
 python3 tools/build/build.py          # 카드 숫자 확인 + tools/og/cards.json
-python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이면 전부). 154장이 5초
+python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이면 전부). 155장이 5초
 ```
 
 - 계산기: `tools/build/og_cards.py`의 `OG_TOOLS`에 (칩, 머리말, 큰 숫자 앞말, 큰 숫자, 아래 줄[, 숫자가 있는 안내 글]).
@@ -370,7 +370,9 @@ https://전국부동산계산기.com/guide-prepayment.html
 바꾸면 연봉 글 3편·시급 표 글·카드 공제 글·연말정산 글의 숫자와 verify 기대값이 함께 바뀝니다(아래 문단).
 **연봉 계산기의 「2027년 1월부터」 미리 보기**(2026-12-15): `js/salary.js`의 `NEXT_*` 상수(위 표의 2027년 값)로 다시 계산해 지금 요율과 나란히 보여 줍니다.
 화면 설명·FAQ 문장은 빌더(`pages_tools2.salary_next_card`)가 이 상수를 읽어 만듭니다. 1월에 위 상수를 2027년 값으로 바꿀 때 `NEXT_ON`을 0으로 해서 표를 빼고,
-verify의 「연봉 계산기 2027년 1월 요율 미리 보기」 블록도 지울 것. 고용보험이 정부안대로 확정되면 `NEXT_EMPLOY_DRAFT`를 0으로(「정부안」 표시가 빠짐).
+verify의 「연봉 계산기 2027년 1월 요율 미리 보기」 블록도 지울 것.
+안내 글 `guide-salary-2027.html`(2027년 1월부터 월급에서 더 빠지는 돈, 연봉별 표·5천만원 항목별 표)은 이 미리 보기 값으로 쓴 글이라, 미리 보기를 끄면 「지금」 열을 2026년 값으로 적은 비교로 고쳐 쓰고
+verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 고용보험이 0.9%로 남으면 표 숫자를 다시 뽑을 것. 고용보험이 정부안대로 확정되면 `NEXT_EMPLOY_DRAFT`를 0으로(「정부안」 표시가 빠짐).
 `js_const`가 상수를 정규식으로 읽으므로 그 js 주석에 「상수 이름 = 숫자」를 쓰면 주석 값을 읽습니다(2026-12-15 겪음)
 `guide-minimum-wage-2027.html`에 「장기요양 13.90%, 고용보험 1.0% 정부안」 문장이 있으니 1월에 「오릅니다」로 고치거나 지울 것
 

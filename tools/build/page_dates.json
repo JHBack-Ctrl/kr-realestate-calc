@@ -390,8 +390,8 @@
   "published": "2026-11-25"
  },
  "guide-minimum-wage-2027.html": {
-  "hash": "72457a39ada4",
-  "modified": "2026-11-24",
+  "hash": "38a7fa0386cf",
+  "modified": "2026-12-15",
   "published": "2026-10-30"
  },
  "guide-mixed-use-acquisition.html": {
@@ -513,6 +513,11 @@
   "hash": "aec76df1893c",
   "modified": "2026-12-07",
   "published": "2026-09-17"
+ },
+ "guide-salary-2027.html": {
+  "hash": "43b215f5642b",
+  "modified": "2026-12-15",
+  "published": "2026-12-15"
  },
  "guide-salary-net.html": {
   "hash": "2703d8c35227",
@@ -675,8 +680,8 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "3eb981a600d0",
-  "modified": "2026-12-13",
+  "hash": "4bc1a36f3799",
+  "modified": "2026-12-15",
   "published": "2026-09-17"
  },
  "hourly-wage.html": {
@@ -690,8 +695,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "d91d7209e806",
-  "modified": "2026-12-13",
+  "hash": "f531fb46f7e3",
+  "modified": "2026-12-15",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -765,8 +770,8 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "07335feec4a7",
-  "modified": "2026-12-13",
+  "hash": "3f8342adf31f",
+  "modified": "2026-12-15",
   "published": "2026-09-20"
  },
  "registration-cost.html": {
@@ -795,7 +800,7 @@
   "published": "2026-10-27"
  },
  "salary.html": {
-  "hash": "761ed8995f04",
+  "hash": "8a3ff1012242",
   "modified": "2026-12-15",
   "published": "2026-09-17"
  },
