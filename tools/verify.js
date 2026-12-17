@@ -663,11 +663,11 @@ function near(label, got, want, tol) {
   await page.fill('#start', '2024-11-15'); await page.fill('#months', '24'); await type('deposit', '200000000'); await type('rent', '0');
   expect('만기 지난 계약 상태', await get('out-status'), '지남'); expect('묵시적 갱신 해지일', await get('out-terminate'), '2026-12-21');
   await fresh('moving.html'); await page.fill('#moveDate', '2027-03-01'); expect('2027-03-01 이사 전입기한', await get('out-report'), '2027-03-15');
-  // guide-renewal-family.html — 2025-05-20 시작 2년의 거절 기간, 손해배상 예시(기준금리 3% → 전환율 5%), 전세 2.4억 중개보수
+  // guide-renewal-family.html — 2025-05-20 시작 2년의 거절 기간, 손해배상 예시(기준금리 3.25% → 전환율 5.25%), 전세 2.4억 중개보수
   await fresh('renewal.html'); await page.fill('#start', '2025-05-20'); await page.fill('#months', '24');
   expect('실거주 거절 만기', await get('out-end'), '2027-05-20'); expect('실거주 거절 시작', await get('out-wstart'), '2026-11-20'); expect('실거주 거절 마감', await get('out-wend'), '2027-03-19');
-  await fresh('conversion.html'); await page.fill('#baseRate', '3'); await type('deposit', '0');
-  for (const [j, want] of [['240000000', '1,000,000'], ['300000000', '1,250,000']]) { await type('jeonse', j); expect(`환산월차임 전세 ${j}`, await get('out-big'), want); }
+  await fresh('conversion.html'); await page.fill('#baseRate', '3.25'); await type('deposit', '0');
+  for (const [j, want] of [['240000000', '1,050,000'], ['300000000', '1,312,500']]) { await type('jeonse', j); expect(`환산월차임 전세 ${j}`, await get('out-big'), want); }
   await fresh('fee.html'); await radio('deal', 'jeonse'); await type('price', '240000000'); expect('복비 전세 2.4억', await get('out-fee'), '720,000');
 
   // 요율 의존 — 1월에 요율을 바꾸면 아래 기대값도 바꿀 것

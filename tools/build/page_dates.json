@@ -215,8 +215,8 @@
   "published": "2026-11-25"
  },
  "guide-deposit-return.html": {
-  "hash": "1374db7a255f",
-  "modified": "2026-10-21",
+  "hash": "9f1afdcf0040",
+  "modified": "2026-12-18",
   "published": "2026-10-21"
  },
  "guide-deposit-vs-rent.html": {
@@ -230,8 +230,8 @@
   "published": "2026-12-04"
  },
  "guide-dsr-ltv.html": {
-  "hash": "9673d0b89ab9",
-  "modified": "2026-12-16",
+  "hash": "268909c97016",
+  "modified": "2026-12-18",
   "published": "2026-09-20"
  },
  "guide-family-loan.html": {
@@ -410,8 +410,8 @@
   "published": "2026-10-21"
  },
  "guide-moving-14days.html": {
-  "hash": "2a04e46024df",
-  "modified": "2026-12-07",
+  "hash": "2b18898f964b",
+  "modified": "2026-12-18",
   "published": "2026-09-22"
  },
  "guide-officetel.html": {
@@ -440,8 +440,8 @@
   "published": "2026-11-10"
  },
  "guide-prepayment.html": {
-  "hash": "8a70e3adae6f",
-  "modified": "2026-12-07",
+  "hash": "1aba84c455fb",
+  "modified": "2026-12-18",
   "published": "2026-09-21"
  },
  "guide-presale-right-cgt.html": {
@@ -465,8 +465,8 @@
   "published": "2026-11-05"
  },
  "guide-refinance.html": {
-  "hash": "c5e5c75fdf3f",
-  "modified": "2026-12-07",
+  "hash": "5aa43a2d4c60",
+  "modified": "2026-12-18",
   "published": "2026-10-23"
  },
  "guide-registration-cost-table.html": {
@@ -475,18 +475,18 @@
   "published": "2026-12-04"
  },
  "guide-renewal-family.html": {
-  "hash": "68ae9022aa0b",
-  "modified": "2026-12-07",
+  "hash": "248cf7ec04cf",
+  "modified": "2026-12-18",
   "published": "2026-10-30"
  },
  "guide-renewal-refusal.html": {
-  "hash": "4b4401e798b6",
-  "modified": "2026-12-07",
+  "hash": "74d45edbe842",
+  "modified": "2026-12-18",
   "published": "2026-09-20"
  },
  "guide-renewal-rent-increase.html": {
-  "hash": "868c77d3e675",
-  "modified": "2026-12-08",
+  "hash": "e490c2896672",
+  "modified": "2026-12-18",
   "published": "2026-10-21"
  },
  "guide-rent-credit-refund.html": {
@@ -740,8 +740,8 @@
   "published": "2026-09-17"
  },
  "moving.html": {
-  "hash": "389a5b43b7d1",
-  "modified": "2026-12-07",
+  "hash": "bac7e41865df",
+  "modified": "2026-12-18",
   "published": "2026-09-17"
  },
  "parental-leave.html": {
