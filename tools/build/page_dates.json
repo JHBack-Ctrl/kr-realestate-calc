@@ -490,8 +490,8 @@
   "published": "2026-10-21"
  },
  "guide-rent-credit-refund.html": {
-  "hash": "3eb1bc05dc32",
-  "modified": "2026-10-21",
+  "hash": "f1f783ee4c0d",
+  "modified": "2026-12-17",
   "published": "2026-10-21"
  },
  "guide-rent-report.html": {
@@ -629,6 +629,11 @@
   "modified": "2026-12-12",
   "published": "2026-12-11"
  },
+ "guide-year-end-correction.html": {
+  "hash": "cc9ebb5ad13e",
+  "modified": "2026-12-17",
+  "published": "2026-12-17"
+ },
  "guide-year-end-december.html": {
   "hash": "21967aead29d",
   "modified": "2026-12-03",
@@ -669,6 +674,11 @@
   "modified": "2026-11-30",
   "published": "2026-10-31"
  },
+ "guide-year-end-schedule.html": {
+  "hash": "f9ac5c63057a",
+  "modified": "2026-12-17",
+  "published": "2026-12-17"
+ },
  "guide-yield-leverage.html": {
   "hash": "b882bc990168",
   "modified": "2026-11-25",
@@ -680,7 +690,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "95db92d0946e",
+  "hash": "38c7490a87d9",
   "modified": "2026-12-17",
   "published": "2026-09-17"
  },
@@ -695,8 +705,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "5a9367088f50",
-  "modified": "2026-12-16",
+  "hash": "01e3bab16274",
+  "modified": "2026-12-17",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -770,8 +780,8 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "3f8342adf31f",
-  "modified": "2026-12-15",
+  "hash": "8ecc6f78be3a",
+  "modified": "2026-12-17",
   "published": "2026-09-20"
  },
  "registration-cost.html": {
@@ -1055,8 +1065,8 @@
   "published": "2026-10-26"
  },
  "year-end-tax.html": {
-  "hash": "e007a7e81222",
-  "modified": "2026-12-13",
+  "hash": "b6db13f46136",
+  "modified": "2026-12-17",
   "published": "2026-10-27"
  },
  "yield.html": {

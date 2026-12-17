@@ -1209,6 +1209,26 @@ function near(label, got, want, tol) {
     }
   }
 
+  // ------------------------------------------------------------ guide-year-end-schedule.html · guide-year-end-correction.html (2026-12)
+  // 총급여 5,000만원 1인 기준. 일정 글: 기납부세액별 정산 결과. 경정청구 글: 빠뜨린 부모 기본공제·의료비·기부금
+  for (const [label, f, tax, local, total] of [
+      ['일정 글 뗀 세금 300만', { salary: '50000000', withheld: '3000000' }, '2,658,716', '265,870', '375,400'],
+      ['일정 글 뗀 세금 200만', { salary: '50000000', withheld: '2000000' }, '2,658,716', '265,870', '724,580'],
+      ['일정 글 뗀 세금 150만', { salary: '50000000', withheld: '1500000' }, '2,658,716', '265,870', '1,274,580'],
+      ['경정청구 글 5천 공제 없음', { salary: '50000000' }, '2,658,716', '265,870', null],
+      ['경정청구 글 5천 부모 1명', { salary: '50000000', family: '2' }, '2,433,716', '243,370', null],
+      ['경정청구 글 5천 부모 의료비 300만', { salary: '50000000', medSelf: '3000000' }, '2,563,716', '256,370', null],
+      ['경정청구 글 5천 부모+의료비', { salary: '50000000', family: '2', medSelf: '3000000' }, '2,338,716', '233,870', null],
+      ['경정청구 글 5천 기부금 50만', { salary: '50000000', donation: '500000' }, '2,658,716', '265,870', null],
+      ['경정청구 글 4천 공제 없음', { salary: '40000000' }, '1,430,480', null, null], ['경정청구 글 4천 부모 1명', { salary: '40000000', family: '2' }, '1,205,480', null, null],
+      ['경정청구 글 7천 공제 없음', { salary: '70000000' }, '5,217,206', null, null], ['경정청구 글 7천 부모 1명', { salary: '70000000', family: '2' }, '4,992,206', null, null]]) {
+    await fresh('year-end-tax.html'); await openGroups();
+    for (const [k, v] of Object.entries(f)) if (k !== 'salary') await type(k, v);
+    await type('salary', f.salary);
+    expect(`${label} 결정세액`, await get('out-tax'), tax); if (local) expect(`${label} 지방소득세`, await get('out-local'), local); if (total) expect(`${label} 정산액`, await get('out-total'), total);
+  }
+  expect('경정청구 글 의료비 넣으면 표준세액공제 0', await (async () => { await fresh('year-end-tax.html'); await openGroups(); await type('medSelf', '3000000'); await type('salary', '50000000'); return get('out-c-standard'); })(), '0');
+
   // ------------------------------------------------------------ 색인 보강 (2026-12-14): 계산기 → 용어·안내 글 링크
   // 구글 서치콘솔: 검색 대상 용어 19쪽이 「발견됨」에 머물고 안내 글 6편은 구글이 몰랐다. 자주 크롤링되는 계산기에서 바로 잇는다
   {
@@ -1263,7 +1283,8 @@ function near(label, got, want, tol) {
     for (const f of PAGES.filter(f => f.startsWith('guide-'))) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<p class="try"><a href='([^']+)'/g)) (tryLinks[f] = tryLinks[f] || []).push(m[1].replace(/&amp;/g, '&'));
     const TRY = [['guide-jongbuse-threshold.html', 0, 'out-total', '691,200'], ['guide-officetel.html', 0, 'out-total', '67,200,000'], ['guide-renewal-rent-increase.html', 0, 'out-dep-cap', '315,000,000'],
                  ['guide-renewal-rent-increase.html', 1, 'out-equiv-cap', '336,000,000'], ['guide-mortgage-limit.html', 0, 'out-dsr', '238,362,712'], ['guide-cgt-high-price.html', 0, 'out-total', '4,801,500'],
-                 ['guide-year-end-2026-changes.html', 0, 'out-tax', '1,733,716'], ['guide-year-end-missing-items.html', 0, 'out-total', '1,203,400']];
+                 ['guide-year-end-2026-changes.html', 0, 'out-tax', '1,733,716'], ['guide-year-end-missing-items.html', 0, 'out-total', '1,203,400'],
+                 ['guide-year-end-schedule.html', 0, 'out-total', '375,400'], ['guide-year-end-correction.html', 0, 'out-tax', '2,433,716']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';
