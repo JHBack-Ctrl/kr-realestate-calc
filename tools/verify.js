@@ -1931,12 +1931,25 @@ function near(label, got, want, tol) {
   expect('데스크톱: 결과 쪽이 길면 입력 카드가 따라옴', await page.evaluate(() => document.querySelector('main .layout').classList.contains('stick-left')), true);
   await page.setViewportSize({ width: 390, height: 844 });
   // 홈 「지금 적용 중인 기준」은 계산기와 같은 값
-  await page.goto(BASE + 'index.html'); const facts = await page.$$eval('.fact', a => a.map(x => [x.getAttribute('href'), x.querySelector('.v').textContent, x.querySelector('.s').textContent]));
+  await page.goto(BASE + 'index.html'); const facts = await page.$$eval('.fact', a => a.map(x => [x.getAttribute('href'), x.querySelector('.v').textContent, x.querySelector('.s').textContent, [...x.querySelectorAll('.s')].slice(1).map(s => s.textContent).join('')]));
   expect('홈 기준 띠 4칸', facts.length, 4);
+  // 홈 첫 화면(2026-12-20): 「많이 찾는 계산기」가 검색창 바로 아래(즐겨찾기·제철 묶음·기준 띠보다 위), 검색하면 결과 수를 알리고 기준·원칙 묶음을 숨긴다
+  expect('홈 많이 찾는 계산기가 검색창 바로 아래', await page.evaluate(() => { const hot = document.querySelector('.tiles.hot').closest('.sec'); let e = document.querySelector('.tool-search-wrap').nextElementSibling;
+    while (e && e !== hot && (e.id === 'tile-count' || e.id === 'fav-sec')) e = e.nextElementSibling; return e === hot; }), true);
+  expect('홈 많이 찾는 계산기가 폰 첫 화면 안', await page.evaluate(() => document.querySelector('.tiles.hot').getBoundingClientRect().top < 500), true);
+  expect('홈 제철 묶음은 4개만 보이고 나머지는 접힘', await page.$$eval('.season-sec', s => s.every(x => x.querySelector(':scope > .tiles').children.length <= 4)), true);
+  await page.fill('#q', '양도');
+  expect('홈 검색 결과 수', /^검색 결과 \d+개$/.test(await page.textContent('#tile-count')), true);
+  expect('홈 검색 중 기준 띠·원칙 숨김', await page.evaluate(() => [document.getElementById('facts-sec'), document.getElementById('principles')].every(e => e.hidden && !e.offsetParent)), true);
+  await page.fill('#q', 'ㅋㅋㅋ'); expect('홈 검색 결과 없음 안내', (await page.textContent('#tile-count')).startsWith('찾는 계산기가 없습니다'), true);
+  await page.fill('#q', ''); expect('홈 검색 지우면 결과 수·기준 띠 되돌림', await page.evaluate(() => document.getElementById('tile-count').textContent === '' && !document.getElementById('facts-sec').hidden), true);
+  expect('홈 공공 사이트 주소 표시', await page.$$eval('#c-links .tile .dom', d => d.length === 13 && d.every(x => /^[a-z0-9.-]+\.kr$/.test(x.textContent))), true);
   expect('홈 분류 목록은 설명 없는 촘촘한 타일', await page.$$eval('.sec[id^="c-"] .tile', t => t.length > 30 && t.every(x => !x.querySelector('.d'))), true);
   await page.goto(BASE + 'base-rate-history.html'); expect('홈 기준금리 = 기준금리 이력', (await page.innerText('main')).includes(facts[0][1]), true);
   await fresh('hourly-wage.html'); expect('홈 최저임금 = 시급 계산기', (await get('out-min')) + '원', facts[2][1]);
   await page.goto(BASE + 'salary.html'); expect('홈 국민연금 = 연봉 계산기', (await page.innerText('main')).includes('국민연금 (' + facts[3][2].replace('근로자 부담 ', '') + ')'), true);
+  { const m = /^(\d{4})년 ([\d.]+)%$/.exec(facts[3][3]);   // 연봉 계산기 「2027년 1월부터」 미리 보기가 켜져 있을 때만 홈 국민연금 칸에 내년 값이 붙는다
+    expect('홈 국민연금 내년 값 = 연봉 계산기 미리 보기', facts[3][3] === '' ? (await page.$('#next-body')) === null : !!m && (await page.textContent('main')).includes(m[1] + '년 1월부터 국민연금 근로자 부담이 ' + String(+m[2] / 2) + '%'), true); }
   // 안내 글: 핵심 숫자 상자(값은 본문에 그대로), 계산기 버튼, 차례
   { const bad = [];
     for (const f of PAGES.filter(x => x.startsWith('guide-'))) {

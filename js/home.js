@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   var q = document.getElementById('q');
-  var empty = document.getElementById('tile-empty');
+  var count = document.getElementById('tile-count');   // 검색 결과 수(aria-live). 결과가 없을 때 안내도 여기에
+  // 검색 중에는 타일이 아닌 묶음(지금 적용 중인 기준, 이 사이트의 원칙)을 숨겨 결과만 보이게 한다(2026-12-20)
+  var extras = [document.getElementById('facts-sec'), document.getElementById('principles')].filter(Boolean);
   if (!q) return;
 
   // NEW: 처음 게시한 지 14일 안 된 쪽(data-pub는 빌드가 page_dates.json에서 넣는다). 2026-11에 30일 → 14일: 계산기 38개 중 14개에 붙어 뜻이 흐려졌다
@@ -45,13 +47,13 @@
 
   function apply() {
     var v = q.value.trim().toLowerCase();
-    var any = false, i, secs = [], counts = [];
+    var any = false, i, secs = [], counts = [], found = {};
     for (i = 0; i < groups.length; i++) {
       var g = groups[i], shown = 0;
       for (var j = 0; j < g.tiles.length; j++) {
         var hit = !v || g.tiles[j].key.indexOf(v) !== -1;
         g.tiles[j].el.hidden = !hit;
-        if (hit) shown++;
+        if (hit) { shown++; found[g.tiles[j].el.getAttribute('href')] = 1; }   // 많이 찾는 계산기와 분류에 같은 쪽이 있어 주소로 센다
       }
       var k = secs.indexOf(g.sec); if (k < 0) { k = secs.push(g.sec) - 1; counts[k] = 0; }   // 한 묶음에 타일 상자가 둘일 수 있다(안내 글: 새 글 + 접힌 글)
       counts[k] += shown;
@@ -63,7 +65,12 @@
       if (!v && more.hasAttribute('data-was')) { more.open = more.getAttribute('data-was') === '1'; more.removeAttribute('data-was'); }
       more.classList.toggle('searching', !!v);
     }
-    if (empty) empty.hidden = any;
+    if (count) {
+      var n = Object.keys(found).length;
+      count.textContent = !v ? '' : any ? '검색 결과 ' + n + '개' : '찾는 계산기가 없습니다. 다른 말로 검색해 보세요.';
+      count.classList.toggle('none', !!v && !any);
+    }
+    extras.forEach(function (e) { e.hidden = !!v; });
     seasons.forEach(function (s) { s.hidden = !!v; });   // 검색 중에는 제철 묶음도 숨긴다
     if (favSec) favSec.hidden = !!v || !hasFav;   // 검색 중에는 즐겨찾기 묶음을 숨겨 결과만 보이게
   }
