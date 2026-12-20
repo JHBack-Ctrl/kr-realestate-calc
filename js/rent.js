@@ -142,6 +142,8 @@
           note: '보증금 ' + S.fmtKorean(i.deposit) + ' 기준. 보증금 기회비용 = 보증금 × 연금리 ÷ 12.' };
       }
     });
+    // 두 매물 비교 칸은 계산 폼 밖이라 wireCalc가 켜기 스위치를 듣지 않아, 켜도 다른 칸을 고칠 때까지 B 입력칸이 안 열렸다(2026-12-20 발견)
+    $('ab-toggle').addEventListener('change', recalc);
     S.$$('input[name="mode"]').forEach(function (el) {
       el.addEventListener('change', function () { $('rate').value = (el.value === 'loan' ? DEFAULT_LOAN_RATE : DEFAULT_DEPOSIT_RATE).toFixed(1); recalc(); });
     });

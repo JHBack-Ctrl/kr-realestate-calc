@@ -72,13 +72,22 @@
   }
   function setMoney(id, n) { var el = $(id); if (el) el.value = n ? Number(n).toLocaleString('ko-KR') : (n === 0 ? '0' : ''); }
   // 금액 칸 아래에 「3억 2,000만원」처럼 읽기 쉬운 단위를 붙인다. 계산기 폼 안의 금액 칸만, 1만원 이상일 때만
+  // 금액 읽기(「3억 5,000만원」)는 라벨 줄 오른쪽에 둔다(2026-12-20). 입력칸 아래에 줄로 붙이면 첫 숫자를 넣는 순간 아래 칸이 밀렸다.
+  // 라벨과 같은 줄에 자리가 없으면(긴 라벨) 라벨 아래로 내려간다. 라벨이 칸 바로 아래에 없는 칸은 예전처럼 입력칸 아래에 붙인다
   function updateMoneyHints() {
     $$('#calc-form input[data-money]').forEach(function (el) {
       var hint = el._hint;
       if (!hint) {
-        var wrap = el.closest('.input-wrap') || el;
-        hint = document.createElement('p'); hint.className = 'money-hint'; hint.setAttribute('aria-hidden', 'true');
-        wrap.parentNode.insertBefore(hint, wrap.nextSibling); el._hint = hint;
+        var field = el.closest('.field'), label = field && el.id ? field.querySelector('label[for="' + el.id + '"]') : null;
+        hint = document.createElement('span'); hint.className = 'money-hint'; hint.setAttribute('aria-hidden', 'true');
+        if (label && label.parentNode === field) {
+          var row = document.createElement('div'); row.className = 'label-row';
+          field.insertBefore(row, label); row.appendChild(label); row.appendChild(hint);
+        } else {
+          var wrap = el.closest('.input-wrap') || el;
+          hint.className = 'money-hint below'; wrap.parentNode.insertBefore(hint, wrap.nextSibling);
+        }
+        el._hint = hint;
       }
       var n = parseMoney(el.value);
       hint.textContent = n >= 10000 ? fmtKorean(n) : '';
@@ -413,7 +422,7 @@
     var hint = r.querySelector('.empty-hint');
     if (empty && !hint) {
       hint = document.createElement('p'); hint.className = 'empty-hint';
-      hint.textContent = ($$('#calc-form input[placeholder]').length ? '입력칸의 회색 숫자는 예시입니다. ' : '') + '값을 넣으면 바로 계산됩니다.' +
+      hint.textContent = ($$('#calc-form input[placeholder^="예"]').length ? '입력칸의 「예:」 숫자는 예시입니다. ' : '') + '값을 넣으면 바로 계산됩니다.' +
         ($$('.chip[data-preset]').length ? ' 위의 예시 버튼을 누르면 예시 값이 채워집니다.' : '');
       r.insertBefore(hint, r.firstChild);
     }
@@ -433,6 +442,7 @@
     if (!lay || !$('calc-form') || !window.matchMedia) return;
     var left = lay.firstElementChild, right = lay.querySelector(':scope > .col-sticky');
     if (!left || !right || left === right) return;
+    if (lay.classList.contains('has-aside')) return;   // 왼쪽 아래에 칸이 하나 더 있는 배치(월세)는 입력 카드가 자기 줄 안에서만 움직일 수 있어 따라오기를 쓰지 않는다
     stickLeft = function () {
       var on = window.matchMedia('(min-width: 900px)').matches && right.offsetHeight > left.offsetHeight + 160;
       lay.classList.toggle('stick-left', on);

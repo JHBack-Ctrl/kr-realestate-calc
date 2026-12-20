@@ -260,6 +260,11 @@ button { font: inherit; }
 @media (min-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
   .layout > .col-sticky { position: sticky; top: 84px; }
+  /* 결과 뒤에 덧붙는 칸(월세 「두 매물 비교」, 2026-12-20): 폰에서는 입력 → 결과 → 이 칸 순서, 넓은 화면에서는 왼쪽 입력 아래 */
+  .layout.has-aside { grid-template-rows: auto 1fr; }
+  .layout.has-aside > :first-child { grid-column: 1; grid-row: 1; }
+  .layout.has-aside > .col-sticky { grid-column: 2; grid-row: 1 / span 2; }
+  .layout.has-aside > .layout-aside { grid-column: 1; grid-row: 2; }
 }
 
 /* ---------- 카드 ---------- */
@@ -290,6 +295,9 @@ button { font: inherit; }
 fieldset { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
 legend { font-weight: 700; padding: 0; margin: 0 0 10px; font-size: 14px; color: var(--ink-2); letter-spacing: .02em; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* 금액 칸이 든 두 칸 줄은 칸이 좁아지는 폭에서 한 칸씩 쌓는다(2026-12-20). 폰에서 칸이 63~98px, 데스크톱 2단 배치의 왼쪽 입력 카드에서 113px라
+   9자리 금액이 넣은 값도 「예: 」 예시도 잘렸다. 560~899px(한 단 배치)는 칸이 넉넉해 두 칸 그대로 */
+@media (max-width: 559px), (min-width: 900px) { .grid-2:has(> .field input[data-money]) { grid-template-columns: minmax(0, 1fr); } }
 .field { margin-bottom: 12px; min-width: 0; }
 .field label, .label-text { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
 .input-wrap { position: relative; }
@@ -868,8 +876,14 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 /* 작은 타일의 NEW는 아이콘 왼쪽 위에 글자로 얹는다. 제목 옆에 두면 제목 자리가 두 글자만 남았고(2026-11), 녹색 점은 뜻이 안 읽혔다(2026-12-20) */
 .tiles.mini .tile .badge-new { top: 5px; left: 6px; right: auto; font-size: 9px; line-height: 1.4; letter-spacing: .03em; padding: 0 5px; box-shadow: 0 0 0 2px var(--surface); }
 .tiles.mini .tile .t { overflow-wrap: anywhere; }
-.money-hint { margin: 5px 2px 0; text-align: right; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.money-hint { font-size: 12.5px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .money-hint:empty { display: none; }
+/* 라벨 줄 오른쪽(common.js updateMoneyHints). 같은 줄에 자리가 없으면 라벨 아래로 내려간다 */
+.label-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; margin-bottom: 6px; }
+.label-row > label { margin-bottom: 0; min-width: 0; }
+.label-row .money-hint { margin-left: auto; }
+.money-hint.below { display: block; margin: 5px 2px 0; text-align: right; }
+.money-hint.below:empty { display: none; }
 
 /* ---------- 쪽 머리 경로 · 계산기 첫 화면 · 빈 결과 (2026-11) ---------- */
 /* 영어 머리말 대신 「홈 › 분류」(site_core.crumbs). 계산기는 오른쪽에 즐겨찾기 단추(common.js initFavButton) */
