@@ -442,7 +442,11 @@ def home():
 
     # 자주 쓰는 공공 사이트(2026-11-26): 참고 자료 쪽에만 넣었더니 홈에서 보이지 않는다는 말이 있어 홈에도 둔다. 새 창으로 열린다
     ext_icon = '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>'
-    links = "".join(f'<a class="tile" href="{f}" target="_blank" rel="noopener" data-k="{n} {d} {sn}">{ext_icon}<span class="t">{sn}</span></a>' for (f, n, d, sn) in PUBLIC_LINKS)
+    # 2026-12-20: 어느 사이트로 나가는지 보이게 이름 아래 주소(도메인)를 적고, 새 창으로 열린다는 것을 화면낭독기에도 알린다.
+    # 바깥 링크 표시는 아이콘(네모에서 나가는 화살표)이 한다. 주소 뒤에 ↗를 붙였더니 좁은 칸에서 화살표만 다음 줄로 떨어졌다
+    dom = lambda u: u.split("//", 1)[1].split("/", 1)[0].removeprefix("www.")
+    links = "".join(f'<a class="tile ext" href="{f}" target="_blank" rel="noopener" data-k="{n} {d} {sn}">{ext_icon}'
+                    f'<span class="tx"><span class="t">{sn}</span><span class="dom">{dom(f)}</span></span><span class="sr-only">(새 창)</span></a>' for (f, n, d, sn) in PUBLIC_LINKS)
     links_sec = f'''
     <section class="sec" id="c-links" data-sec>
       <div class="sec-head"><h2>자주 쓰는 공공 사이트</h2><a class="n" href="refs.html">설명 보기</a></div>
@@ -456,11 +460,22 @@ def home():
         if f in tool_map: return tile(f, tool_map[f][1], tool_map[f][5], show_desc=False)
         assert f in guide_map, "SEASONS에 없는 쪽: " + f
         return gtile(guide_map[f])
-    season_html = "".join(f'''
+    # 2026-12-20: 「많이 찾는 계산기」를 검색창 바로 아래로 올리면서, 제철 묶음은 앞 4개만 보이고 나머지는 접는다(연말정산 11개가 폰에서 460px였다)
+    SEASON_SHOW = 4
+    def season_sec(a_, b_, title, files):
+        fs = [f + ".html" for f in files.split()]
+        rest = fs[SEASON_SHOW:]
+        more_ = (f'''
+      <details class="more-tiles">
+        <summary>{len(rest)}개 더 보기</summary>
+        <div class="tiles mini">{"".join(stile(f) for f in rest)}</div>
+      </details>''' if rest else "")
+        return f'''
     <section class="sec season-sec" data-from="{a_}" data-to="{b_}" hidden>
       <div class="sec-head"><h2>{title}</h2><span class="n">이맘때</span></div>
-      <div class="tiles mini">{"".join(stile(f + ".html") for f in files.split())}</div>
-    </section>''' for a_, b_, title, files in SEASONS)
+      <div class="tiles mini">{"".join(stile(f) for f in fs[:SEASON_SHOW])}</div>{more_}
+    </section>'''
+    season_html = "".join(season_sec(*s_) for s_ in SEASONS)
 
     # 지금 적용 중인 기준(2026-11): 사이트가 숫자 기준을 공개하고 제때 고친다는 것을 첫 화면에서 보여 준다.
     # 값은 계산기와 같은 곳에서 읽는다(기준금리는 RATE_HISTORY, 나머지는 계산기 js 상수). 손으로 적지 말 것
@@ -468,11 +483,14 @@ def home():
     mw, mw_y = js_const("js/hourly-wage.js", "MIN_WAGE"), js_const("js/hourly-wage.js", "MIN_WAGE_YEAR")
     nmw, nmw_y = js_const("js/hourly-wage.js", "NEXT_MIN_WAGE"), js_const("js/hourly-wage.js", "NEXT_YEAR")
     pen = js_const("js/salary.js", "PENSION_RATE")
+    # 연봉 계산기의 「2027년 1월부터」 미리 보기(NEXT_ON)가 켜져 있으면 국민연금 칸에 내년 보험료율도 적는다. 1월에 NEXT_ON을 0으로 하면 빠진다
+    pen_next = f"{mw_y + 1}년 {fmt_rate(js_const('js/salary.js', 'NEXT_PENSION_RATE') * 2)}%" if js_const("js/salary.js", "NEXT_ON") else ""
     facts = [("base-rate-history.html", "기준금리", f"{BASE_RATE:.2f}%", BASE_RATE_LABEL),
              ("conversion.html", "전월세 전환율 상한", f"{fmt_rate(min(BASE_RATE + 2, 10))}%", "기준금리 + 2%p"),
              ("hourly-wage.html", f"{mw_y}년 최저임금", f"{mw:,}원", f"{nmw_y}년 {nmw:,}원"),
-             ("salary.html", "국민연금 보험료율", f"{fmt_rate(pen * 2)}%", f"근로자 부담 {fmt_rate(pen)}%")]
-    facts_html = "".join(f'<a class="fact" href="{f}"><span class="k">{k}</span><span class="v">{v}</span><span class="s">{s_}</span></a>' for f, k, v, s_ in facts)
+             ("salary.html", "국민연금 보험료율", f"{fmt_rate(pen * 2)}%", f"근로자 부담 {fmt_rate(pen)}%", pen_next)]
+    facts_html = "".join(f'<a class="fact" href="{x[0]}"><span class="k">{x[1]}</span><span class="v">{x[2]}</span><span class="s">{x[3]}</span>'
+                         + (f'<span class="s">{x[4]}</span>' if len(x) > 4 and x[4] else "") + '</a>' for x in facts)
     n_tools = len(TOOLS)
     main = f'''    <section class="hero tile-hero">
       <p class="kicker">부동산·생활 계산기</p>
@@ -484,17 +502,17 @@ def home():
       <label class="sr-only" for="q">계산기 검색</label>
       <input class="tool-search" id="q" type="search" placeholder="무엇을 계산하시나요?  예: 취득세, 연봉, 전세" autocomplete="off">
     </div>
-    <section class="facts-sec" aria-labelledby="facts-title">
-      <div class="sec-head"><h2 id="facts-title">지금 적용 중인 기준</h2><span class="n">바뀌면 계산기와 함께 고칩니다</span></div>
-      <div class="facts">{facts_html}</div>
-    </section>
-{season_html}
+    <p class="tile-count" id="tile-count" aria-live="polite"></p>
     <section class="sec fav-sec" id="fav-sec" hidden>
       <div class="sec-head"><h2>즐겨찾기</h2><span class="n">이 기기에만 저장</span></div>
       <div class="tiles mini" id="fav-tiles"></div>
-    </section>{section("많이 찾는 계산기", pop, 0, cls=" hot")}{cats_html}{mini_sec}{ref_sec}{links_sec}
-    <p class="tile-empty" id="tile-empty" hidden>찾는 계산기가 없습니다. 다른 말로 검색해 보세요.</p>
-    <section class="card" style="margin-top:28px">
+    </section>{section("많이 찾는 계산기", pop, 0, cls=" hot")}
+{season_html}
+    <section class="facts-sec" id="facts-sec" aria-labelledby="facts-title">
+      <div class="sec-head"><h2 id="facts-title">지금 적용 중인 기준</h2><span class="n">바뀌면 계산기와 함께 고칩니다</span></div>
+      <div class="facts">{facts_html}</div>
+    </section>{cats_html}{mini_sec}{ref_sec}{links_sec}
+    <section class="card" id="principles" style="margin-top:28px">
       <h2>이 사이트의 원칙</h2>
       <div class="prose">
         <ul>
