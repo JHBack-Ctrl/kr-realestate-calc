@@ -459,7 +459,7 @@ def term_page(t):
         <p class="eyebrow">Glossary</p>
         <div class="term-head"><h1>{name}</h1><span class="term-cat">{cat}</span></div>
         <p class="lead">{one}</p>
-        <p class="meta"><a href="glossary.html">부동산 용어 사전</a> · {DATE_LINE} · 참고용 설명이며 법률·세무 자문이 아닙니다</p>
+        <p class="meta"><a href="glossary.html">부동산 용어 사전</a> · <a href="about.html#how">100lab 작성</a> · {DATE_LINE} · 참고용 설명이며 법률·세무 자문이 아닙니다</p>
       </section>
       <section class="card">
         <div class="prose">

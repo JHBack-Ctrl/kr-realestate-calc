@@ -42,7 +42,7 @@ def article(path, h1, lead, blocks, cta, related_tools):
         <p class="eyebrow">Guide</p>
         <h1>{h1}</h1>
         <p class="lead">{lead}</p>
-        <p class="meta">전국부동산계산기 · {DATE_LINE} · 참고용 설명이며 금융·세무·법률 자문이 아닙니다</p>
+        <p class="meta"><a href="about.html#how">100lab 작성</a> · {DATE_LINE} · 참고용 설명이며 금융·세무·법률 자문이 아닙니다</p>
       </section>{keynums(path, lead, body, cta)}{toc_html}
       <section class="card">
         <div class="prose">
@@ -500,7 +500,7 @@ def home():
         <ul>
           <li><strong>판단하지 않고 숫자만 보여줍니다.</strong> 어느 쪽이 이득이라고 단정하지 않습니다.</li>
           <li><strong>계산 기준을 숨기지 않습니다.</strong> 공식과 반영하지 않는 항목을 각 페이지에 적어두었습니다.</li>
-          <li><strong>세율표에는 기준일을 붙입니다.</strong> 바뀔 수 있는 값은 상수로 분리해 두었습니다.</li>
+          <li><strong>세율표에는 기준일을 붙입니다.</strong> 법이 바뀌면 그 값과 기준일을 함께 고칩니다.</li>
           <li><strong>입력값을 수집하지 않습니다.</strong> 최근 계산 기억 기능을 켜도 이 기기 브라우저에만 저장됩니다.</li>
         </ul>
         <p>자세한 내용은 <a href="about.html">사이트 소개</a>에 있습니다.</p>
