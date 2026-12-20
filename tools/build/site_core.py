@@ -711,12 +711,12 @@ def menu_panel():
     groups = []
     for cat in CATS:
         items = "".join(f'<li><a href="{f}">{name}<small>{desc}</small></a></li>' for (f, name, _t, _d, _c, desc) in tools_by_cat(cat))
-        groups.append(f'<div class="menu-group"><h3>{cat}</h3><ul>{items}</ul></div>')
+        groups.append(f'<div class="menu-group"><p class="menu-h">{cat}</p><ul>{items}</ul></div>')
     for cat, lst in extra_groups():
         items = "".join(f'<li><a href="{f}">{name}<small>{desc}</small></a></li>' for (f, name, _t, _d, _c, desc) in lst)
-        groups.append(f'<div class="menu-group"><h3>{cat}</h3><ul>{items}</ul></div>')
+        groups.append(f'<div class="menu-group"><p class="menu-h">{cat}</p><ul>{items}</ul></div>')
     docs = "".join(f'<li><a href="{f}">{n}</a></li>' for f, n in DOCS)
-    return f'''      <div id="menu-panel" class="menu-panel" hidden>
+    return f'''      <div id="menu-panel" class="menu-panel" hidden data-nosnippet>
         <div class="container">
           <div class="menu-groups">
             {"".join(groups)}
@@ -728,7 +728,7 @@ def menu_panel():
 def header():
     quick = "".join(f'<li><a href="{f}">{n}</a></li>' for f, n in QUICK_NAV)
     return f'''  <header class="site-header">
-    <div class="container">
+    <div class="container" data-nosnippet>
       <div class="header-row">
         <a class="brand" href="./" aria-label="전국부동산계산기 홈"><span class="brand-mark" aria-hidden="true"></span>전국부동산계산기</a>
         <div class="header-actions">
@@ -752,13 +752,13 @@ def footer(disclaimer="본 계산기는 참고용이며 금융·세무·법률 �
     cols = []
     for cat in CATS[:4]:  # 계산기 카테고리만 열로
         items = "".join(f'<li><a href="{f}">{n}</a></li>' for (f, n, *_r) in tools_by_cat(cat))
-        cols.append(f'<div class="menu-group"><h3>{cat}</h3><ul>{items}</ul></div>')
+        cols.append(f'<div class="menu-group"><p class="menu-h">{cat}</p><ul>{items}</ul></div>')
     # 표·서식·용어·참고는 한 줄 링크로
     extra = [("glossary.html", "용어 사전"), ("guides.html", "안내 글"), ("checklist.html", "체크리스트"), ("policy.html", "세제·정책")] + [(f, n) for (f, n, *_r) in TABLES] + [(f, n) for (f, n, *_r) in FORMS]
     extra_html = "".join(f'<li><a href="{f}">{n}</a></li>' for f, n in extra)
     docs = "".join(f'<li><a href="{f}">{n}</a></li>' for f, n in DOCS) + '<li><a href="about.html#contact">문의·오류 신고</a></li>'
     return f'''  <footer class="site-footer">
-    <div class="container">
+    <div class="container" data-nosnippet>
       <div class="menu-groups" style="margin-bottom:14px">{"".join(cols)}</div>
       <ul class="footer-links footer-extra">{extra_html}</ul>
       <ul class="footer-links">{docs}</ul>
