@@ -234,7 +234,7 @@ def jeonse_insurance_page():
         "<p>위험 신호를 종합적으로 보려면 <a href='jeonse-fraud-check.html'>전세 사기 위험 신호 체크</a>를 이용하세요.</p>",
     ])
     main = hero("Deposit Guarantee", "전세보증보험 가입 가능 여부 자가진단", "보증금 한도, 담보인정비율 90%, 선순위채권, 신청 시기를 한 번에",
-                "HUG 전세보증금반환보증의 주요 요건을 상수로 두고 입력값과 비교합니다. 가능 보증금 상한이 얼마인지, 어떤 요건이 걸리는지 계약 전에 확인하세요.") + \
+                "HUG 전세보증금반환보증의 주요 요건을 입력값과 비교합니다. 가능 보증금 상한이 얼마인지, 어떤 요건이 걸리는지 계약 전에 확인하세요.") + \
         layout(left, right) + INLINE_AD + guide + faq_section(faq) + related("jeonse-insurance.html")
     return main, head_for("jeonse-insurance.html", faq)
 
@@ -357,7 +357,7 @@ def salary_page():
         "<p>월 실수령액이 나왔으면 <a href='rent.html'>월세 실부담 계산기</a>와 <a href='dsr.html'>DSR 계산기</a>에서 주거비와 대출 한도를 이어서 확인할 수 있습니다.</p>",
     ])
     main = hero("Net Salary", "연봉 실수령액 계산기", "4대보험과 소득세를 뺀 월 실수령액, 연봉별 표까지",
-                "연봉과 부양가족, 비과세 수당을 넣으면 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 뺀 월 실수령액을 추정합니다. 요율과 공제 기준은 상수로 두고 기준일을 표시합니다.") + \
+                "연봉과 부양가족, 비과세 수당을 넣으면 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 뺀 월 실수령액을 추정합니다. 요율과 공제 기준은 기준일과 함께 표시합니다.") + \
         layout(left, right) + INLINE_AD + guide + faq_section(faq) + related("salary.html")
     return main, head_for("salary.html", faq)
 

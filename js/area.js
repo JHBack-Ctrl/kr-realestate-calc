@@ -33,10 +33,7 @@
     last = { i: i, perP: perP, perS: perS };
   }
   S.ready(function () {
-    // 참고표 10~60평
-    var rows = [];
-    for (var p = 10; p <= 60; p += 5) rows.push('<tr><td>' + p + '평</td><td>' + S.fmtNum(p * PYEONG, 2) + '㎡</td><td>' + S.fmtNum(p * PYEONG * 0.75, 1) + '~' + S.fmtNum(p * PYEONG * 0.85, 1) + '㎡</td></tr>');
-    $('ref-body').innerHTML = rows.join('');
+    // 참고표 10~60평은 빌드가 HTML에 그려 둔다(pages_new.pyeong_rows)
     S.wireCalc({
       key: 'area',
       recalc: function () { render(readInput()); },

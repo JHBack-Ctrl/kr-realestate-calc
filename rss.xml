@@ -5,8 +5,113 @@
   <link>https://xn--989anm2s84p8on6teba611m.com/</link>
   <description>월세 실부담부터 양도세, 연봉 실수령액까지 계산기와 안내 글</description>
   <language>ko</language>
-  <lastBuildDate>Fri, 18 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Sun, 20 Dec 2026 00:00:00 +0900</lastBuildDate>
   <atom:link href="https://xn--989anm2s84p8on6teba611m.com/rss.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>사이트 소개 — 전국부동산계산기</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/about.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/about.html</guid>
+    <description>전국부동산계산기는 부동산 관련 숫자를 브라우저에서만 계산하는 무료 계산기 모음입니다. 계산 기준과 운영 원칙, 문의 방법을 안내합니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>취득세 계산기 — 주택 취득세·상가 취득세·상가주택, 지방교육세·농특세 포함</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/acquisition-tax.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/acquisition-tax.html</guid>
+    <description>취득세 계산기. 주택 취득세는 취득가액·주택 수·조정대상지역·전용면적으로, 상가 취득세는 4.6%로 계산해 지방교육세·농어촌특별세를 합한 예상 세금을 참고용으로 추정합니다. 상가주택은 주택·상가 부분을 나눠 계산합니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>양도소득세 계산기 — 1세대 1주택 비과세·장기보유특별공제·다주택 중과</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/capital-gains-tax.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/capital-gains-tax.html</guid>
+    <description>양도소득세 계산기. 주택·입주권·분양권·토지·상가·국외 부동산의 양도차익에 1세대 1주택 비과세, 고가주택 안분, 장기보유특별공제, 단기·다주택 중과, 이월과세, 부담부증여, 감면까지 반영해 양도세와 지방소득세를 참고용으로 추정합니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>전월세 전환율 계산기 — 법정 전환율로 전세·월세 환산</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/conversion.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/conversion.html</guid>
+    <description>전월세 전환율 계산기. 한국은행 기준금리에 2%p를 더한 법정 전환율로 전세를 월세로, 월세를 전세로 환산합니다. 시장 전환율과 나란히 비교하고 계약 갱신 시 상한을 확인하세요.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>중개보수(복비) 계산기 — 법정 상한 기준</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/fee.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/fee.html</guid>
+    <description>부동산 중개보수(복비) 계산기. 주택·오피스텔·상가의 매매, 전세, 월세 거래금액을 넣으면 법정 상한 요율 기준 예상 최대 중개보수와 부가세를 계산합니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>월세 영수증 양식 — 브라우저에서 작성하고 인쇄</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/form-rent-receipt.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/form-rent-receipt.html</guid>
+    <description>월세 영수증 양식. 임대인·임차인·주소·금액·해당 월을 입력하면 영수증이 완성되고 바로 인쇄할 수 있습니다. 월세 세액공제와 현금영수증 안내 포함. 입력값은 저장하지 않습니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>전국부동산계산기 — 월세 실부담부터 양도세, 연봉 실수령액까지 계산기 모음</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/</guid>
+    <description>월세 실부담, 계약 갱신 청구권, 대출이자, DSR·LTV 한도, 취득세, 양도소득세, 청약 가점, 연봉 실수령액, 퇴직금 등 계산기 38개와 세율표, 부동산 용어 사전, 계약 서식. 회원가입 없이 브라우저에서만 계산하며 입력값을 저장하지 않습니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>전세보증보험 가입 가능 여부 자가진단 — 보증금 한도·담보인정비율 90%</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/jeonse-insurance.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/jeonse-insurance.html</guid>
+    <description>전세보증금 반환보증 가입 자가진단. 지역별 보증금 한도, 담보인정비율 90%, 선순위채권 60%, 계약기간과 신청 시기, 전입신고·확정일자 등 HUG 요건을 입력값과 비교해 가능 보증금 상한과 미충족 항목을 보여줍니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>월세 세액공제 계산기 — 연말정산 환급액 추정</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/rent-tax-credit.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/rent-tax-credit.html</guid>
+    <description>월세 세액공제 계산기. 총급여와 월세를 넣으면 공제율 15% 또는 17%와 연 1,000만원 한도를 적용해 연말정산에서 돌려받을 수 있는 세액공제액을 추정합니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>연봉 실수령액 계산기 — 4대보험·소득세 뺀 월 실수령액과 연봉별 표</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/salary.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/salary.html</guid>
+    <description>연봉 실수령액 계산기. 연봉과 부양가족, 비과세 수당을 넣으면 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 뺀 월 실수령액을 추정하고 연봉 2,400만~2억 실수령액 표를 보여줍니다. 요율은 기준일과 함께 상수로 관리합니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>청약 가점 계산기 — 무주택기간·부양가족·통장기간 84점</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/subscription.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/subscription.html</guid>
+    <description>청약 가점 계산기. 생년월일, 혼인일, 부양가족 수, 청약통장 가입일을 넣으면 무주택기간 32점, 부양가족 35점, 가입기간 17점을 합한 청약 가점을 계산합니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>취득세율표 2026 — 주택 수·조정대상지역·면적별 취득세, 지방교육세, 농특세</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/table-acquisition-tax.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/table-acquisition-tax.html</guid>
+    <description>2026년 기준 취득세율표. 1주택 1~3%, 조정대상지역 2주택 8%, 3주택 이상 12%, 주택 외 4%, 상속·증여·원시취득 세율과 지방교육세·농어촌특별세, 생애최초 감면을 한 표로 정리했습니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>부동산 중개보수 요율표 — 주택 매매·임대차, 오피스텔, 상가 상한 요율과 한도액</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/table-brokerage-fee.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/table-brokerage-fee.html</guid>
+    <description>부동산 중개보수(복비) 요율표. 주택 매매와 임대차의 거래금액 구간별 상한 요율과 한도액, 주거용 오피스텔, 상가·토지 협의 상한, 월세 거래금액 환산 방법을 정리했습니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>양도소득세율표 2026 — 누진세율, 단기 보유, 다주택 중과, 장기보유특별공제</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/table-capital-gains-tax.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/table-capital-gains-tax.html</guid>
+    <description>2026년 기준 양도소득세율표. 과세표준 8구간 누진세율과 누진공제, 주택·분양권·토지 단기 보유 세율, 조정대상지역 다주택 중과와 유예, 장기보유특별공제 표1·표2, 기본공제와 비과세 기준을 정리했습니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>청약 가점표 — 무주택기간 32점, 부양가족 35점, 청약통장 가입기간 17점</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/table-subscription-points.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/table-subscription-points.html</guid>
+    <description>주택청약 가점표. 무주택기간 1년 미만 2점부터 15년 이상 32점, 부양가족 0명 5점부터 6명 이상 35점, 청약통장 가입기간 6개월 미만 1점부터 15년 이상 17점까지 84점 만점 배점표입니다.</description>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
   <item>
     <title>실거주 갱신 거절 가족 범위 — 집주인 부모·자녀는 되고 배우자 혼자·형제는? 거절 기한과 손해배상</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-renewal-family.html</link>
@@ -176,13 +281,6 @@
     <pubDate>Thu, 17 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
-    <title>전국부동산계산기 — 월세 실부담부터 양도세, 연봉 실수령액까지 계산기 모음</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/</guid>
-    <description>월세 실부담, 계약 갱신 청구권, 대출이자, DSR·LTV 한도, 취득세, 양도소득세, 청약 가점, 연봉 실수령액, 퇴직금 등 계산기 38개와 세율표, 부동산 용어 사전, 계약 서식. 회원가입 없이 브라우저에서만 계산하며 입력값을 저장하지 않습니다.</description>
-    <pubDate>Thu, 17 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
     <title>2027년 달라지는 부동산 세금 — 양도세 중과 완화·종부세 공제 14억·월세 공제 1,400만원</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-2027-real-estate-tax.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-2027-real-estate-tax.html</guid>
@@ -246,31 +344,10 @@
     <pubDate>Wed, 16 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
-    <title>양도소득세 계산기 — 1세대 1주택 비과세·장기보유특별공제·다주택 중과</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/capital-gains-tax.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/capital-gains-tax.html</guid>
-    <description>양도소득세 계산기. 주택·입주권·분양권·토지·상가·국외 부동산의 양도차익에 1세대 1주택 비과세, 고가주택 안분, 장기보유특별공제, 단기·다주택 중과, 이월과세, 부담부증여, 감면까지 반영해 양도세와 지방소득세를 참고용으로 추정합니다.</description>
-    <pubDate>Wed, 16 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
     <title>DSR·LTV 대출 한도 계산기 — 주택담보대출 가능 금액</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/dsr.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/dsr.html</guid>
     <description>DSR·LTV 대출 한도 계산기. 연소득, 담보 시세, 기존 대출 상환액, 스트레스 금리를 넣으면 LTV 한도와 DSR 한도 중 낮은 값으로 주택담보대출 가능 금액을 추정합니다.</description>
-    <pubDate>Wed, 16 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>전세보증보험 가입 가능 여부 자가진단 — 보증금 한도·담보인정비율 90%</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/jeonse-insurance.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/jeonse-insurance.html</guid>
-    <description>전세보증금 반환보증 가입 자가진단. 지역별 보증금 한도, 담보인정비율 90%, 선순위채권 60%, 계약기간과 신청 시기, 전입신고·확정일자 등 HUG 요건을 입력값과 비교해 가능 보증금 상한과 미충족 항목을 보여줍니다.</description>
-    <pubDate>Wed, 16 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>양도소득세율표 2026 — 누진세율, 단기 보유, 다주택 중과, 장기보유특별공제</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/table-capital-gains-tax.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/table-capital-gains-tax.html</guid>
-    <description>2026년 기준 양도소득세율표. 과세표준 8구간 누진세율과 누진공제, 주택·분양권·토지 단기 보유 세율, 조정대상지역 다주택 중과와 유예, 장기보유특별공제 표1·표2, 기본공제와 비과세 기준을 정리했습니다.</description>
     <pubDate>Wed, 16 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -320,13 +397,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-minimum-wage-2027.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-minimum-wage-2027.html</guid>
     <description>2027년 최저임금 10,700원이면 주 40시간 월 223만 6,300원입니다. 주 30·20·15·14시간 월급, 주 15시간 경계에서 달라지는 18만 1,900원, 3.3%와 수습 90%를 계산기로 정리했습니다.</description>
-    <pubDate>Tue, 15 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>연봉 실수령액 계산기 — 4대보험·소득세 뺀 월 실수령액과 연봉별 표</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/salary.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/salary.html</guid>
-    <description>연봉 실수령액 계산기. 연봉과 부양가족, 비과세 수당을 넣으면 국민연금·건강보험·장기요양·고용보험과 소득세·지방소득세를 뺀 월 실수령액을 추정하고 연봉 2,400만~2억 실수령액 표를 보여줍니다. 요율은 기준일과 함께 상수로 관리합니다.</description>
     <pubDate>Tue, 15 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -390,13 +460,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/area.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/area.html</guid>
     <description>평수 변환기. 평을 제곱미터로, 제곱미터를 평으로 바꾸고 총액과 면적으로 평당·㎡당 가격을 계산합니다. 전용면적과 공급면적 차이도 설명합니다.</description>
-    <pubDate>Tue, 08 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>전월세 전환율 계산기 — 법정 전환율로 전세·월세 환산</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/conversion.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/conversion.html</guid>
-    <description>전월세 전환율 계산기. 한국은행 기준금리에 2%p를 더한 법정 전환율로 전세를 월세로, 월세를 전세로 환산합니다. 시장 전환율과 나란히 비교하고 계약 갱신 시 상한을 확인하세요.</description>
     <pubDate>Tue, 08 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -589,20 +652,6 @@
     <pubDate>Mon, 07 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
-    <title>취득세 계산기 — 주택 취득세·상가 취득세·상가주택, 지방교육세·농특세 포함</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/acquisition-tax.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/acquisition-tax.html</guid>
-    <description>취득세 계산기. 주택 취득세는 취득가액·주택 수·조정대상지역·전용면적으로, 상가 취득세는 4.6%로 계산해 지방교육세·농어촌특별세를 합한 예상 세금을 참고용으로 추정합니다. 상가주택은 주택·상가 부분을 나눠 계산합니다.</description>
-    <pubDate>Mon, 07 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>중개보수(복비) 계산기 — 법정 상한 기준</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/fee.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/fee.html</guid>
-    <description>부동산 중개보수(복비) 계산기. 주택·오피스텔·상가의 매매, 전세, 월세 거래금액을 넣으면 법정 상한 요율 기준 예상 최대 중개보수와 부가세를 계산합니다.</description>
-    <pubDate>Mon, 07 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
     <title>전월세 전환율이란 — 법정 전환율과 시장 전환율의 차이</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-conversion.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-conversion.html</guid>
@@ -649,13 +698,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/rent.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/rent.html</guid>
     <description>월세 실부담 계산기. 월세·관리비·기타 고정비에 보증금 기회비용까지 더해 진짜 매달 나가는 돈을 계산하고, 전세 월세 환산 비교표와 두 매물 비교를 확인하세요. 모든 계산은 브라우저에서만 처리되며 저장되지 않습니다.</description>
-    <pubDate>Mon, 07 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>청약 가점 계산기 — 무주택기간·부양가족·통장기간 84점</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/subscription.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/subscription.html</guid>
-    <description>청약 가점 계산기. 생년월일, 혼인일, 부양가족 수, 청약통장 가입일을 넣으면 무주택기간 32점, 부양가족 35점, 가입기간 17점을 합한 청약 가점을 계산합니다.</description>
     <pubDate>Mon, 07 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -1072,13 +1114,6 @@
     <pubDate>Tue, 03 Nov 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
-    <title>월세 세액공제 계산기 — 연말정산 환급액 추정</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/rent-tax-credit.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/rent-tax-credit.html</guid>
-    <description>월세 세액공제 계산기. 총급여와 월세를 넣으면 공제율 15% 또는 17%와 연 1,000만원 한도를 적용해 연말정산에서 돌려받을 수 있는 세액공제액을 추정합니다.</description>
-    <pubDate>Tue, 03 Nov 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
     <title>중도 퇴사자·이직자 연말정산 — 전 직장 소득 합산, 5월 종합소득세, 퇴사 후 카드·연금저축 공제</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-year-end-job-change.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-year-end-job-change.html</guid>
@@ -1247,27 +1282,6 @@
     <pubDate>Tue, 20 Oct 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
-    <title>취득세율표 2026 — 주택 수·조정대상지역·면적별 취득세, 지방교육세, 농특세</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/table-acquisition-tax.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/table-acquisition-tax.html</guid>
-    <description>2026년 기준 취득세율표. 1주택 1~3%, 조정대상지역 2주택 8%, 3주택 이상 12%, 주택 외 4%, 상속·증여·원시취득 세율과 지방교육세·농어촌특별세, 생애최초 감면을 한 표로 정리했습니다.</description>
-    <pubDate>Fri, 16 Oct 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>부동산 중개보수 요율표 — 주택 매매·임대차, 오피스텔, 상가 상한 요율과 한도액</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/table-brokerage-fee.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/table-brokerage-fee.html</guid>
-    <description>부동산 중개보수(복비) 요율표. 주택 매매와 임대차의 거래금액 구간별 상한 요율과 한도액, 주거용 오피스텔, 상가·토지 협의 상한, 월세 거래금액 환산 방법을 정리했습니다.</description>
-    <pubDate>Fri, 16 Oct 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>청약 가점표 — 무주택기간 32점, 부양가족 35점, 청약통장 가입기간 17점</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/table-subscription-points.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/table-subscription-points.html</guid>
-    <description>주택청약 가점표. 무주택기간 1년 미만 2점부터 15년 이상 32점, 부양가족 0명 5점부터 6명 이상 35점, 청약통장 가입기간 6개월 미만 1점부터 15년 이상 17점까지 84점 만점 배점표입니다.</description>
-    <pubDate>Fri, 16 Oct 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
     <title>취득세란 — 뜻과 확인 방법 | 부동산 용어 사전</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/term-chwideukse.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/term-chwideukse.html</guid>
@@ -1380,13 +1394,6 @@
     <pubDate>Mon, 21 Sep 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
-    <title>사이트 소개 — 전국부동산계산기</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/about.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/about.html</guid>
-    <description>전국부동산계산기는 부동산 관련 숫자를 브라우저에서만 계산하는 무료 계산기 모음입니다. 계산 기준과 운영 원칙, 문의 방법을 안내합니다.</description>
-    <pubDate>Sun, 20 Sep 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
     <title>양도·취득 체크리스트 — 확인 항목과 서류</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/checklist.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/checklist.html</guid>
@@ -1398,13 +1405,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/form-notice.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/form-notice.html</guid>
     <description>임대차 계약 갱신 요구, 계약 종료(갱신 거절) 통지, 보증금 반환 요청 내용증명 문구 예시. 복사해서 문자나 내용증명에 쓸 수 있고 보내는 시점과 방법을 설명합니다.</description>
-    <pubDate>Sun, 20 Sep 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>월세 영수증 양식 — 브라우저에서 작성하고 인쇄</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/form-rent-receipt.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/form-rent-receipt.html</guid>
-    <description>월세 영수증 양식. 임대인·임차인·주소·금액·해당 월을 입력하면 영수증이 완성되고 바로 인쇄할 수 있습니다. 월세 세액공제와 현금영수증 안내 포함. 입력값은 저장하지 않습니다.</description>
     <pubDate>Sun, 20 Sep 2026 00:00:00 +0900</pubDate>
   </item>
   <item>

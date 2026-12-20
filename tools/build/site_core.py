@@ -756,7 +756,7 @@ def footer(disclaimer="본 계산기는 참고용이며 금융·세무·법률 �
     # 표·서식·용어·참고는 한 줄 링크로
     extra = [("glossary.html", "용어 사전"), ("guides.html", "안내 글"), ("checklist.html", "체크리스트"), ("policy.html", "세제·정책")] + [(f, n) for (f, n, *_r) in TABLES] + [(f, n) for (f, n, *_r) in FORMS]
     extra_html = "".join(f'<li><a href="{f}">{n}</a></li>' for f, n in extra)
-    docs = "".join(f'<li><a href="{f}">{n}</a></li>' for f, n in DOCS)
+    docs = "".join(f'<li><a href="{f}">{n}</a></li>' for f, n in DOCS) + '<li><a href="about.html#contact">문의·오류 신고</a></li>'
     return f'''  <footer class="site-footer">
     <div class="container">
       <div class="menu-groups" style="margin-bottom:14px">{"".join(cols)}</div>
@@ -990,6 +990,7 @@ def calc_head(main, path=""):
     <section class="calc-about" aria-labelledby="about-title">
       <h2 id="about-title">이 계산기는</h2>
       <p>{about}</p>{nxt}{term_row(path)}
+      <p class="calc-date"><a href="about.html#how">100lab 작성</a> · {DATE_LINE}</p>
     </section>'''
     return main[:j] + block + main[j:]
 
@@ -1096,8 +1097,21 @@ def link_terms(path, main):
         main = main[:i] + f'<a href="{href}">{ph}</a>' + main[i + len(ph):]
     return main
 
+def fill_rules_date(main, scripts):
+    """결과 아래 기준일 칸(rules-date)은 계산기 스크립트가 RULES_DATE로 채운다. 스크립트가 돌기 전에도, 검색 로봇에게도
+    기준일이 보이게 빌드 때 같은 문장을 미리 넣는다(2026-12-20). 기준일을 바꿀 때는 지금처럼 js의 RULES_DATE만 고치면 된다.
+    땅값·아파트값 계산기는 고른 지역·연도로 문장을 만들어 RULES_DATE가 없으니 빈 칸 그대로 둔다."""
+    empty = '<span id="rules-date"></span>'
+    if empty not in main: return main
+    for s in scripts:
+        fp = os.path.join(ROOT, s)
+        if not s.endswith(".js") or not os.path.exists(fp): continue
+        m = re.search(r"var RULES_DATE = '([^'\\]*)';", open(fp, encoding="utf-8").read())
+        if m: return main.replace(empty, '<span id="rules-date">' + html_mod.escape(m.group(1), quote=False) + '</span>', 1)
+    return main
+
 def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False, sticky=None, with_rails=True, disclaimer=None, og_type="website"):
-    main_html = link_terms(path, calc_button(calc_head(with_crumbs(path, main_html), path)))
+    main_html = link_terms(path, calc_button(calc_head(with_crumbs(path, fill_rules_date(main_html, scripts)), path)))
     main_html = fit_tables(fit_suffixes(main_html))
     sc = "".join(f'\n  <script src="{asset(s)}"></script>' for s in scripts)
     sticky_html = f'''
@@ -1135,18 +1149,18 @@ def faq_ld(items):
 def article_ld(title, desc, path):
     return jsonld({"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "url": BASE + path,
                    "datePublished": DATE_PUB, "dateModified": DATE_MOD, "inLanguage": "ko-KR",
-                   "author": {"@type": "Organization", "name": "전국부동산계산기"}, "publisher": {"@type": "Organization", "name": "전국부동산계산기", "url": BASE}})
+                   "author": {"@type": "Organization", "name": "100lab", "url": BASE + "about.html"}, "publisher": {"@type": "Organization", "name": "전국부동산계산기", "url": BASE}})
 
 def breadcrumb_ld(name, path):
     return jsonld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "전국부동산계산기", "item": BASE},
         {"@type": "ListItem", "position": 2, "name": name, "item": BASE + path}]})
 
-def faq_section(items, intro="자주 나오는 질문을 모았습니다."):
+def faq_section(items, intro=""):
     parts = [f'''
     <section class="card" aria-labelledby="faq-title">
-      <h2 id="faq-title">자주 묻는 질문</h2>
-      <p class="hint">{intro}</p>
+      <h2 id="faq-title">자주 묻는 질문</h2>{f'''
+      <p class="hint">{intro}</p>''' if intro else ""}
       <div class="faq">''']
     for q, answers in items:
         body = "\n".join(f"          <p>{a}</p>" for a in answers)
