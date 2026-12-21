@@ -106,6 +106,9 @@
 | | 5 증여받은 집, 10년 안에 팔면 | `guide-gifted-home-cgt` |
 | I. 청약 | 1 청약 가점 예시 | `guide-subscription-points-examples` (`guide-subscription-points`) |
 | | 2 청약 1순위 조건 | `guide-subscription-first-rank` (`guide-subscription-deduction`) |
+| | 3 청약 일정 순서 (청약 달력) | `guide-subscription-schedule` (`subscription-schedule`) |
+| | 4 당첨자 발표일이 같은 단지, 두 곳에 넣으면 | `guide-subscription-same-day` |
+| | 5 무순위 청약 누가 넣나 | `guide-subscription-unranked` |
 | J. 집값 흐름 | 1 서울 25개 구 아파트값 | `guide-seoul-apartment-gu` |
 | | 2 경기도 시·군별 아파트값 | `guide-gyeonggi-apartment` |
 | | 3 물가를 빼면 집값은 올랐나 | `guide-real-price-multiple` |

@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # 청약 달력 자료를 새로 받으려고 날마다 두 번 다시 배포한다(한국 시간 오전 6시 17분, 오후 6시 17분. 깃허브 사정에 따라 늦어질 수 있음)
+  schedule:
+    - cron: "17 21 * * *"
+    - cron: "17 9 * * *"
 
 permissions:
   contents: read
@@ -24,6 +28,29 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # 청약 달력(subscription-schedule.html, 홈의 「다가오는 청약 일정」)을 새 자료로 다시 그린다. 저장소에는 커밋하지 않는다.
+      # 못 받으면 지난번에 받아 둔 자료(캐시)로, 그것도 없으면 저장소에 있는 그대로 배포한다. 이 단계 때문에 배포가 멈추지 않게 했다.
+      - name: Restore last subscription data
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/applyhome.json
+          key: applyhome-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: applyhome-
+
+      - name: Refresh subscription schedule
+        id: schedule
+        env:
+          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
+        run: bash tools/data/refresh_schedule.sh
+
+      - name: Save subscription data
+        if: steps.schedule.outputs.fetched == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: tools/data/applyhome.json
+          key: applyhome-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

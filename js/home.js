@@ -5,6 +5,18 @@
   var count = document.getElementById('tile-count');   // 검색 결과 수(aria-live). 결과가 없을 때 안내도 여기에
   // 검색 중에는 타일이 아닌 묶음(지금 적용 중인 기준, 이 사이트의 원칙)을 숨겨 결과만 보이게 한다(2026-12-20)
   var extras = [document.getElementById('facts-sec'), document.getElementById('principles')].filter(Boolean);
+  // 다가오는 청약 일정: 빌드가 넣은 공고 가운데 오늘 이후 시작하는 5곳만 보인다. 자료를 며칠 못 받아도 지난 날짜가 남지 않게 여기서 고른다
+  var up = document.getElementById('sch-home');
+  if (up) {
+    var t0 = new Date(), t0s = t0.getFullYear() + '-' + ('0' + (t0.getMonth() + 1)).slice(-2) + '-' + ('0' + t0.getDate()).slice(-2), shown5 = 0;
+    [].forEach.call(up.querySelectorAll('li'), function (li) {
+      var d = li.getAttribute('data-start'), n = Math.round((new Date(d + 'T00:00:00') - new Date(t0s + 'T00:00:00')) / 86400000);
+      li.hidden = n < 0 || shown5 >= 5;
+      if (!li.hidden) { shown5++; li.querySelector('.r').textContent = n === 0 ? '오늘' : n === 1 ? '내일' : 'D-' + n; }
+    });
+    if (!shown5) { up.hidden = true; up.setAttribute('data-off', ''); }
+    extras.push(up);
+  }
   if (!q) return;
 
   // NEW: 처음 게시한 지 14일 안 된 쪽(data-pub는 빌드가 page_dates.json에서 넣는다). 2026-11에 30일 → 14일: 계산기 38개 중 14개에 붙어 뜻이 흐려졌다

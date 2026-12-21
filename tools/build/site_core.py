@@ -161,6 +161,8 @@ TABLES = [
      "주택청약 가점표. 무주택기간 1년 미만 2점부터 15년 이상 32점, 부양가족 0명 5점부터 6명 이상 35점, 청약통장 가입기간 6개월 미만 1점부터 15년 이상 17점까지 84점 만점 배점표입니다.", "84점 만점 배점표"),
     ("base-rate-history.html", "기준금리 변동 이력", "한국은행 기준금리 변동 이력 — 2008년부터 현재까지 결정일과 금리",
      "한국은행 기준금리 변동 이력표. 2008년 금융위기 이후 인하, 2021~2023년 인상, 2024~2025년 인하, 2026년 인상까지 결정일별 금리와 변동폭을 정리하고 전월세 전환율과의 관계를 설명합니다.", "결정일별 금리와 변동폭"),
+    ("subscription-schedule.html", "청약 달력", "청약 달력 — 이번 달 아파트 청약 일정을 날짜별·지역별로",
+     "이번 달 아파트 청약 일정을 달력으로 정리했습니다. 날짜를 누르면 그날 접수하는 단지와 특별공급·1순위·2순위·무순위 구분이 나오고, 서울·경기·인천·그 외 지역별 당첨자 발표일과 계약 기간도 볼 수 있습니다.", "날짜별·지역별 아파트 청약 일정"),
 ]
 # 서식 페이지
 FORMS = [
@@ -334,7 +336,7 @@ GUIDES = [
      "주택청약종합저축에 1년 300만원을 넣으면 120만원을 소득에서 빼 줍니다. 총급여 4,000만~7,000만원이면 세금이 19만 8,000원 줄고 7,000만원을 넘으면 0원입니다. 조건, 무주택확인서, 해지 추징을 정리했습니다."),
     ("guide-first-home-acquisition.html", "생애최초 취득세 감면, 집값별로 얼마 줄어드나", "생애최초 취득세 감면 — 200만원 한도, 1억~12억 집값별 취득세, 12억 경계와 3년 추징",
      "생애최초 감면은 취득세에서 최대 200만원을 빼 줍니다. 2억원 이하 집은 지방교육세만 남고, 3억원이면 330만원이 130만원이 됩니다. 집값별 감면 전후 금액, 12억원 경계, 요건과 3년 추징을 정리했습니다."),
-    ("guide-subscription-first-rank.html", "청약 1순위 조건, 가입 기간과 지역별 예치금", "청약 1순위 조건 — 투기과열 2년·수도권 1년·지방 6개월, 민영주택 지역별 예치금 표, 세대주 요건",
+    ("guide-subscription-first-rank.html", "청약 1순위 조건, 가입 기간과 지역별 예치금", "청약 1순위 조건 — 투기과열 2년·수도권 1년·그 외 지역 6개월, 민영주택 지역별 예치금 표, 세대주 요건",
      "청약 1순위는 통장 가입 기간과 국민주택 납입 횟수 또는 민영주택 예치금으로 정해집니다. 서울 거주자가 85㎡ 이하 민영주택에 넣으려면 300만원. 지역별 예치금 표와 규제지역 세대주 요건을 정리했습니다."),
     ("guide-rent-report.html", "전월세 신고, 누가 언제까지 해야 하나", "전월세 신고제 — 보증금 6천만원·월세 30만원 초과, 계약 30일 안, 과태료와 확정일자",
      "보증금 6,000만원 또는 월세 30만원을 넘는 임대차 계약은 계약일부터 30일 안에 신고해야 합니다. 2025년 6월부터 과태료가 붙고, 신고하면 확정일자가 자동으로 붙습니다. 대상·방법·갱신 계약을 정리했습니다."),
@@ -440,6 +442,12 @@ GUIDES = [
      "한국부동산원 아파트 매매가격지수로 2025년 12월부터 2026년 11월까지 전국 3.45%, 서울 9.15%, 경기 7.12% 올랐습니다. 17개 시·도 중 10곳이 오르고 7곳이 내렸습니다. 서울 구별 표와 평균가."),
     ("guide-mortgage-interest-deduction.html", "주택담보대출 이자 연말정산, 얼마나 돌려받나", "주택담보대출 이자 연말정산 — 장기주택저당차입금 소득공제 요건·한도·이자별 환급액",
      "주담대 이자는 연말정산에서 소득공제됩니다. 총급여 5,000만원이 이자 500만원을 냈다면 68만 2,000원을 돌려받습니다. 세대주·기준시가 6억원 요건과 한도 600만~2,000만원, 이자별 표."),
+    ("guide-subscription-schedule.html", "청약 일정, 모집공고부터 계약까지 언제 무엇을 하나", "청약 일정 순서 — 모집공고·특별공급·1순위·2순위·당첨자 발표·계약, 날짜별 할 일",
+     "아파트 청약은 특별공급, 1순위 해당지역, 1순위 기타지역, 2순위 순서로 하루씩 접수합니다. 공고일부터 당첨자 발표, 계약까지 날짜 예시와 그날 할 일, 계약금·중도금·잔금을 정리했습니다."),
+    ("guide-subscription-same-day.html", "당첨자 발표일이 같은 아파트, 두 곳에 넣으면", "청약 중복 신청 — 당첨자 발표일이 같으면 무효, 다르면 먼저 발표된 당첨",
+     "당첨자 발표일이 같은 아파트에 한 사람이 두 건 넣으면 모두 무효입니다. 발표일이 다른 경우, 특별공급과 일반공급, 부부 중복 청약, 당첨 포기와 재당첨 제한을 표와 예시로 정리했습니다."),
+    ("guide-subscription-unranked.html", "무순위 청약(줍줍), 누가 넣을 수 있고 얼마가 필요한가", "무순위 청약 조건 — 무주택 요건, 임의공급·계약취소 재공급 차이, 필요한 돈",
+     "무순위 청약(줍줍)은 2025년 6월부터 무주택자만 넣을 수 있습니다. 임의공급·계약취소 재공급과의 차이, 거주 지역 조건, 접수에서 계약까지 일정, 8억원 단지에 필요한 돈을 정리했습니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
@@ -450,7 +458,7 @@ GUIDE_TOPICS = [
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
                            "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition area-84 yield-vacancy yield-leverage"),
     ("hold", "보유세·상속·증여", "property-tax property-tax-table jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance inheritance-threshold inheritance-spouse"),
-    ("sub", "청약", "subscription-points subscription-points-examples subscription-notice-date subscription-first-rank subscription-deduction"),
+    ("sub", "청약", "subscription-schedule subscription-same-day subscription-unranked subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
     ("pay", "월급·연말정산", "salary-net salary-raise salary-table salary-2027 year-end-2026-changes year-end-missing-items year-end-schedule year-end-correction year-end-december card-deduction mortgage-interest-deduction year-end-dependents year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
                           "rent-tax-credit-who rent-credit-refund pension-tax-credit freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
@@ -548,6 +556,7 @@ TOOL_NEXT = {
     "jeonse-fraud-check.html": "계약하고 이사한 뒤 14일 안에 할 일은 <a href='guide-moving-14days.html'>이사 후 14일, 늦으면 순위가 밀린다</a>에 있습니다.",
     "inheritance-tax.html": "살아 있을 때 세금 없이 줄 수 있는 돈은 <a href='guide-gift-tax-free.html'>자녀 증여, 세금 없이 줄 수 있는 돈</a>에, 주는 대신 빌려줄 때의 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
     "apartment-multiple.html": "2025년 12월부터 2026년 11월까지 시·도와 서울 25개 구 아파트값이 몇 % 움직였는지는 <a href='guide-apartment-2026.html'>2026년 아파트값 변동률</a>에 있습니다. 같은 지역 땅값과 비교한 결과는 <a href='guide-apartment-vs-land.html'>같은 동네 아파트값과 땅값</a>에, 물가 상승률을 뺀 실제 배수는 <a href='guide-real-price-multiple.html'>물가를 빼면 아파트값·땅값은 올랐을까</a>에 있습니다.",
+    "subscription.html": "이번 달 접수하는 단지와 당첨자 발표일은 <a href='subscription-schedule.html'>청약 달력</a>에서, 접수부터 계약까지의 순서는 <a href='guide-subscription-schedule.html'>청약 일정 순서</a>에서 볼 수 있습니다.",
     "dsr.html": "연봉 3,000만원부터 1억 5,000만원까지의 한도를 수도권·지방으로 나눈 표와, 자기 돈 3억원으로 살 수 있는 집값은 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 정리했습니다. 신용대출이나 마이너스통장이 한도를 얼마나 줄이는지는 <a href='guide-credit-loan-mortgage-limit.html'>신용대출과 주택담보대출 한도</a>에서 볼 수 있습니다. 만기를 40년으로 늘리면 한도가 얼마나 느는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에, 모자란 돈을 부모님께 빌릴 때 증여로 보지 않는 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
     "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 3,000만원부터 1억 5,000만원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 수도권·지방으로 나눠 정리했습니다. 만기를 30년과 40년 중 고를 때 이자와 한도가 얼마나 달라지는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에 있습니다. 집을 사며 받은 대출이라면 1년 이자를 연말정산에서 소득공제받을 수 있고, 얼마나 돌려받는지는 <a href='guide-mortgage-interest-deduction.html'>주택담보대출 이자 연말정산</a>에 있습니다.",
     "year-end-tax.html": "간소화 자료에 없는 월세·안경·교복·예체능 학원비는 <a href='guide-year-end-missing-items.html'>연말정산 간소화에 안 나오는 것</a>에서 받을 서류를 볼 수 있습니다. 병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 학원비·대학 등록금은 <a href='guide-year-end-education.html'>연말정산 교육비 공제</a>에서 1명당 한도를 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다. 카드를 얼마나 써야 공제 한도에 닿는지는 <a href='guide-card-deduction.html'>신용카드 소득공제</a>에 총급여별로 있습니다. 간소화 서비스 여는 날과 환급이 들어오는 달은 <a href='guide-year-end-schedule.html'>연말정산 일정과 환급 받는 달</a>에, 지난해 빠뜨린 부양가족·의료비를 돌려받는 법은 <a href='guide-year-end-correction.html'>연말정산에서 놓친 공제</a>에 있습니다. 주택담보대출 이자로 줄어드는 세금과 받을 수 있는 요건은 <a href='guide-mortgage-interest-deduction.html'>주택담보대출 이자 연말정산</a>에 총급여·이자별로 정리했습니다.",
@@ -604,7 +613,9 @@ ICON_SUN = '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="
 ICON_MOON = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
 ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 
-QUICK_NAV = [("./", "홈"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료"), ("guides.html", "안내 글")]
+SCHEDULE_PAGE = "subscription-schedule.html"
+SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
+QUICK_NAV = [("./", "홈"), (SCHEDULE_PAGE, "청약 달력"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료"), ("guides.html", "안내 글")]
 
 # 홈 타일 아이콘. 24×24 stroke 방식, 색은 CSS가 정한다.
 _P = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg>'
@@ -655,6 +666,7 @@ TILE_ICONS = {
     "table-brokerage-fee.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "table-subscription-points.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "base-rate-history.html": '<path d="M3 18c4-2 5-9 9-9s6 5 9 3"/>',
+    "subscription-schedule.html": _CAL + '<path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/>',
     "form-rent-receipt.html": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 9h5M9.5 13h5"/>',
     "form-notice.html": '<path d="M3.5 7h17v12h-17z"/><path d="m3.5 7 8.5 6 8.5-6"/>',
     "form-special-terms.html": '<path d="M5 4h10l4 4v12H5z"/><path d="M8.5 12h7M8.5 16h5"/>',
@@ -717,6 +729,7 @@ TILE_KEYS = {
     "apartment-multiple.html": "아파트값 아파트 시세 집값 몇배 상승률 매매가격지수 그때 그 아파트",
     "glossary.html": "용어 사전 대항력 확정일자 근저당 우선변제권",
     "base-rate-history.html": "기준금리 한국은행 금리 이력",
+    "subscription-schedule.html": "청약 달력 청약 일정 분양 일정 청약홈 모집공고 특별공급 1순위 2순위 무순위 줍줍 당첨자 발표 아파트",
 }
 
 def menu_panel():
@@ -784,6 +797,9 @@ def footer(disclaimer="본 계산기는 참고용이며 금융·세무·법률 �
 # 콘텐츠"로 거절했을 때, 105쪽 중 39쪽이 400~700자짜리 용어 쪽이었다.
 # 쪽과 주소는 그대로이고 방문자는 메뉴·링크로 계속 볼 수 있다. noindex 쪽은 사이트맵에서도 빠진다.
 # 용어 쪽은 본문을 1,000자 이상으로 늘리면 그 slug를 TERMS_INDEXED에 넣어 검색에 되돌린다.
+# 청약 달력(2026-12-22). 자료는 배포할 때마다 tools/data/fetch_applyhome.py가 받아 넣는다. 저장소에는 빈 자료를 두고, 받은 공고가 없으면 검색에서 뺀다.
+APPLYHOME_FILE = os.environ.get("APPLYHOME_FILE") or os.path.join(ROOT, "tools", "data", "applyhome.json")
+APPLYHOME = json.load(open(APPLYHOME_FILE, encoding="utf-8"))
 NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html"}   # 카드 목록만 있는 허브와 404
 TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "gaesinyogugwon", "jeonwolse-jeonhwanyul", "junggaebosu", "jungdosanghwan", "chwideukse",
@@ -793,7 +809,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES: return True
+    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):
@@ -1036,6 +1052,7 @@ TERM_PHRASES = {
     "muksijeokgaesin": ["묵시적 갱신"], "useonbyeonjegwon": ["우선변제권"], "wonrigeum-gyundeung": ["원리금균등"], "yangdose": ["양도소득세", "양도세"],
 }
 TERM_LINKS = {   # 쪽 → 그 쪽에서 링크할 용어
+    "guide-subscription-schedule.html": ["cheongyak-gajeom", "jangam-jungdogeum"], "guide-subscription-same-day.html": ["jojeongdaesangjiyeok", "cheongyak-gajeom"], "guide-subscription-unranked.html": ["ltv", "dsr", "ipjugwon-bunyanggwon"],
     "guide-implied-renewal.html": ["muksijeokgaesin", "gaesinyogugwon", "junggaebosu"], "guide-conversion-table.html": ["jeonwolse-jeonhwanyul"],
     "guide-officetel-acquisition.html": ["chwideukse", "jojeongdaesangjiyeok"], "guide-mortgage-interest-deduction.html": ["geochigigan", "wonrigeum-gyundeung"],
     "subscription.html": ["cheongyak-gajeom"], "guide-subscription-points.html": ["cheongyak-gajeom"], "guide-subscription-first-rank.html": ["cheongyak-gajeom"],
@@ -1315,6 +1332,7 @@ def today_kst():
 def page_dates(path, s):
     m = re.search(r"<main[^>]*>(.*)</main>", s, re.S)
     body = re.sub(re.escape(TOPIC_OPEN) + ".*?" + re.escape(TOPIC_CLOSE), "", m.group(1) if m else s, flags=re.S)   # 자동으로 붙는 「같은 주제의 안내 글」은 수정으로 치지 않는다
+    body = re.sub(SCHEDULE_HOME_RE, "", body, flags=re.S)   # 홈 「다가오는 청약 일정」은 날마다 바뀌는 자료라 홈의 수정으로 치지 않는다(2026-12-22)
     body = re.sub(PROMO_RE, "", body, flags=re.S)   # 광고 배너를 넣고 빼는 것도 수정으로 치지 않는다(2026-12-22)
     h = hashlib.sha1(body.encode("utf-8")).hexdigest()[:12]
     d = PAGE_DATES.get(path)

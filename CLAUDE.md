@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 220쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 224쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -23,10 +23,11 @@ python3 tools/build/build.py
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 38개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
-- `pages_guides2.py` — 안내 글 119편
+- `pages_guides2.py` — 안내 글 122편
+- `pages_schedule.py` — 청약 달력(`subscription-schedule.html`)과 홈의 「다가오는 청약 일정」(아래 「청약 달력」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-22 기준 207쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-22 기준 210쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -49,10 +50,10 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-220쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 207쪽입니다(2026-12-22). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 224쪽 중 14쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 210쪽이고, 청약 자료를 받은 배포본에서는 청약 달력이 더해져 211쪽입니다(2026-12-22). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
-- 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 404
+- 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 404, 자료가 비어 있을 때의 청약 달력
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
   계약갱신요구권·전월세 전환율·중개보수·중도상환수수료·취득세,
   깡통전세·근저당권·장기보유특별공제·스트레스 DSR·원리금균등,
@@ -158,7 +159,7 @@ node tools/verify.js
 
 ```
 python3 tools/build/build.py          # 카드 숫자 확인 + tools/og/cards.json
-python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이면 전부). 157장이 5초
+python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이면 전부). 161장이 5초
 ```
 
 - 계산기: `tools/build/og_cards.py`의 `OG_TOOLS`에 (칩, 머리말, 큰 숫자 앞말, 큰 숫자, 아래 줄[, 숫자가 있는 안내 글]).
@@ -551,6 +552,28 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 고용보
   - **차례**: 소제목이 넷 이상인 글은 「이 글의 차례」를 접어 둡니다. 소제목에 `s-1`… id가 붙습니다(`pages_guides.toc`)
   - **안내 글 목록**: 주제마다 4편만 보이고 나머지는 「n편 더 보기」로 접습니다(링크는 HTML에 그대로). `guides.html#t-주제`로 들어오면 펼칩니다(`common.js` `openHashTarget`)
   - 이 정리를 넣을 때 바뀐 것은 화면 틀뿐이라 쪽 수정일은 원래 날짜로 되돌렸습니다(page_dates의 `modified`, 해시는 새 값)
+
+## 청약 달력 (2026-12-22)
+
+`subscription-schedule.html`과 홈 「다가오는 청약 일정」 5곳. 단지별 접수일·발표일·계약일을 달력과 목록(날짜별·지역별)으로 보여 줍니다.
+서버 없이 하려고 **배포할 때 러너가 자료를 받아 그 자리에서 빌드**합니다.
+
+- **자료**: 공공데이터포털 「한국부동산원_청약홈 분양정보 조회 서비스」(APT 분양, 무순위·잔여세대, 임의공급). `tools/data/fetch_applyhome.py`가 받습니다.
+  열쇠는 저장소 Settings → Secrets and variables → Actions의 **`APPLYHOME_API_KEY`**에만 둡니다. 코드·문서·대화에 적지 말 것. 받는 스크립트는 열쇠를 찍지 않습니다
+- **시각**: `.github/workflows/pages.yml`이 날마다 오전 6시 17분·오후 6시 17분(한국 시간)에 다시 배포합니다(머지할 때도). 깃허브 사정으로 늦어질 수 있습니다.
+  공개 저장소는 60일 동안 커밋이 없으면 깃허브가 예약 실행을 끕니다. Actions 화면에서 다시 켤 것
+- **못 받으면**: 지난번에 받은 자료(Actions 캐시)로 그리고, 그것도 없으면 저장소에 있는 그대로 배포합니다(`tools/data/refresh_schedule.sh`, 언제나 0으로 끝남). 사흘 넘게 묵은 자료면 화면에 안내가 뜹니다(`STALE_DAYS`)
+- **저장소의 `tools/data/applyhome.json`은 빈 자료로 둡니다**(받은 자료를 커밋하지 않음). 그래서 저장소의 달력은 「자료를 아직 받지 못했습니다」이고 검색 제외입니다.
+  러너에서 자료가 들어오면 검색 대상이 되고 사이트맵에 들어갑니다
+- 자료로 바뀌어도 되는 파일은 6개(`ALLOWED`)뿐입니다. 그 밖의 파일이 바뀌면 **빌드 결과를 커밋하지 않고 머지한 것**으로 보고 자료 없이 배포하니, 달력이 갑자기 비면 Actions 기록의 경고를 볼 것
+- 빌드 결과는 자료에만 달려 있고 오늘 날짜와는 무관합니다(멱등). 오늘·지난 일정·D-day는 `js/subscription-schedule.js`와 `js/home.js`가 정합니다.
+  이 쪽과 홈의 청약 묶음은 `sw.js` 버전과 홈 수정일 해시에서 뺐습니다. 날마다 방문자 저장본이 버려지지 않게
+- 지역은 서울·경기·인천·그 외 지역으로 나눕니다. **「지방」이라고 쓰지 않습니다**(운영자 요청)
+- 특정 단지를 추천하거나 경쟁률·당첨 가능성을 말하지 않습니다. 공고 링크는 청약홈만 겁니다
+- 시안은 `APPLYHOME_FILE=tools/data/sample/applyhome_sample.json python3 tools/build/build.py`로 보고 그 뒤 반드시 그냥 다시 빌드할 것. verify는 이 가짜 자료로 그린 쪽을 끼워 넣어 시험합니다
+- **달마다 일정 글**: 받은 단지 목록은 배포 실행 기록에 `APPLYHOME {…}` 줄로 남습니다(`gh api repos/…/actions/jobs/<id>/logs`). 글에는 그 기록을 받은 날짜를 적고, 일정은 바뀔 수 있으니 달력으로 잇습니다
+- 안내 글 `guide-subscription-schedule.html`(순서·날짜 예시)·`guide-subscription-same-day.html`(발표일이 같은 단지, 부부 특례, 재당첨 제한)·`guide-subscription-unranked.html`(무순위 무주택 요건, 8억원 단지에 필요한 돈)은
+  검색 자료와 모집공고문으로 확인했고 주택공급 규칙 원문은 보지 못했습니다. 규칙이 바뀌면 세 편과 달력 쪽 「접수 전에 볼 것」을 같이 고칠 것. 취득세율이나 LTV가 바뀌면 무순위 글의 표도
 
 ## 원칙
 

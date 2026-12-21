@@ -629,6 +629,21 @@
   "modified": "2026-12-21",
   "published": "2026-09-20"
  },
+ "guide-subscription-same-day.html": {
+  "hash": "b4a61fa0620e",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
+ "guide-subscription-schedule.html": {
+  "hash": "f443f9855bda",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
+ "guide-subscription-unranked.html": {
+  "hash": "33d5aa64afea",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
  "guide-temporary-two-homes.html": {
   "hash": "cdd33026bcd0",
   "modified": "2026-12-16",
@@ -715,7 +730,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "b2b0fbd761ff",
+  "hash": "ee2fb2edfbad",
   "modified": "2026-12-22",
   "published": "2026-09-17"
  },
@@ -730,7 +745,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "c94b2e3c5b34",
+  "hash": "c4405394dd5b",
   "modified": "2026-12-22",
   "published": "2026-09-17"
  },
@@ -805,7 +820,7 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "1ddb8b6c4cfe",
+  "hash": "0cf8770734fb",
   "modified": "2026-12-22",
   "published": "2026-09-20"
  },
@@ -849,8 +864,13 @@
   "modified": "2026-11-20",
   "published": "2026-09-17"
  },
+ "subscription-schedule.html": {
+  "hash": "2f3a1f0374f4",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
  "subscription.html": {
-  "hash": "ab141c5fa459",
+  "hash": "953923bc55ff",
   "modified": "2026-12-21",
   "published": "2026-09-17"
  },
@@ -875,8 +895,8 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "c77ab49fde64",
-  "modified": "2026-09-20",
+  "hash": "d8a2f1c192bd",
+  "modified": "2026-12-22",
   "published": "2026-09-20"
  },
  "tax-calendar.html": {
