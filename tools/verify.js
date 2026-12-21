@@ -2021,10 +2021,13 @@ function near(label, got, want, tol) {
   // 홈 「지금 적용 중인 기준」은 계산기와 같은 값
   await page.goto(BASE + 'index.html'); const facts = await page.$$eval('.fact', a => a.map(x => [x.getAttribute('href'), x.querySelector('.v').textContent, x.querySelector('.s').textContent, [...x.querySelectorAll('.s')].slice(1).map(s => s.textContent).join('')]));
   expect('홈 기준 띠 4칸', facts.length, 4);
-  // 홈 첫 화면(2026-12-20): 「많이 찾는 계산기」가 검색창 바로 아래(즐겨찾기·제철 묶음·기준 띠보다 위), 검색하면 결과 수를 알리고 기준·원칙 묶음을 숨긴다
-  expect('홈 많이 찾는 계산기가 검색창 바로 아래', await page.evaluate(() => { const hot = document.querySelector('.tiles.hot').closest('.sec'); let e = document.querySelector('.tool-search-wrap').nextElementSibling;
-    while (e && e !== hot && (e.id === 'tile-count' || e.id === 'fav-sec')) e = e.nextElementSibling; return e === hot; }), true);
-  expect('홈 많이 찾는 계산기가 폰 첫 화면 안', await page.evaluate(() => document.querySelector('.tiles.hot').getBoundingClientRect().top < 500), true);
+  // 홈 첫 화면: 검색창 → 지금 적용 중인 기준 → (즐겨찾기) → 「많이 찾는 계산기」 → 제철 묶음(2026-12-21 운영자 결정. 12-20에는 기준이 제철 묶음 아래였음).
+  // 검색하면 결과 수를 알리고 기준·원칙 묶음을 숨긴다
+  expect('홈 기준 띠가 검색창 바로 아래', await page.evaluate(() => { let e = document.querySelector('.tool-search-wrap').nextElementSibling;
+    while (e && e.id === 'tile-count') e = e.nextElementSibling; return !!e && e.id === 'facts-sec'; }), true);
+  expect('홈 많이 찾는 계산기가 기준 띠 바로 다음', await page.evaluate(() => { const hot = document.querySelector('.tiles.hot').closest('.sec'); let e = document.getElementById('facts-sec').nextElementSibling;
+    while (e && e !== hot && e.id === 'fav-sec') e = e.nextElementSibling; return e === hot; }), true);
+  expect('홈 많이 찾는 계산기가 폰 첫 화면 안', await page.evaluate(() => document.querySelector('.tiles.hot').getBoundingClientRect().top < 760), true);
   expect('홈 제철 묶음은 4개만 보이고 나머지는 접힘', await page.$$eval('.season-sec', s => s.every(x => x.querySelector(':scope > .tiles').children.length <= 4)), true);
   await page.fill('#q', '양도');
   expect('홈 검색 결과 수', /^검색 결과 \d+개$/.test(await page.textContent('#tile-count')), true);

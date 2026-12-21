@@ -920,8 +920,8 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 }
 /* ---------- 홈 「지금 적용 중인 기준」 (2026-11, pages_guides.home) ---------- */
 .tile-hero .kicker { margin: 0; font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: -.005em; }
-/* 2026-12-20: 「많이 찾는 계산기」·제철 묶음 아래로 내리고 칸을 줄였다(폰에서 246px → 약 190px) */
-.facts-sec { margin: 30px 0 0; }
+/* 2026-12-20: 칸을 줄였다(폰에서 246px → 약 220px). 2026-12-21: 다시 검색창 바로 아래로 올려 위 여백은 검색창 아래 여백(26px)만 쓴다 */
+.facts-sec { margin: 0; }
 .facts-sec[hidden], #principles[hidden] { display: none; }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 620px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }

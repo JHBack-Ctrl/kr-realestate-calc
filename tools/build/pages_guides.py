@@ -460,7 +460,7 @@ def home():
         if f in tool_map: return tile(f, tool_map[f][1], tool_map[f][5], show_desc=False)
         assert f in guide_map, "SEASONS에 없는 쪽: " + f
         return gtile(guide_map[f])
-    # 2026-12-20: 「많이 찾는 계산기」를 검색창 바로 아래로 올리면서, 제철 묶음은 앞 4개만 보이고 나머지는 접는다(연말정산 11개가 폰에서 460px였다)
+    # 2026-12-20: 「많이 찾는 계산기」를 제철 묶음보다 위로 올리면서, 제철 묶음은 앞 4개만 보이고 나머지는 접는다(연말정산 11개가 폰에서 460px였다)
     SEASON_SHOW = 4
     def season_sec(a_, b_, title, files):
         fs = [f + ".html" for f in files.split()]
@@ -478,6 +478,7 @@ def home():
     season_html = "".join(season_sec(*s_) for s_ in SEASONS)
 
     # 지금 적용 중인 기준(2026-11): 사이트가 숫자 기준을 공개하고 제때 고친다는 것을 첫 화면에서 보여 준다.
+    # 2026-12-21: 운영자 결정으로 다시 검색창 바로 아래(즐겨찾기·「많이 찾는 계산기」보다 위)에 둔다. 12-20에는 제철 묶음 아래로 내렸었다
     # 값은 계산기와 같은 곳에서 읽는다(기준금리는 RATE_HISTORY, 나머지는 계산기 js 상수). 손으로 적지 말 것
     fmt_rate = lambda x: (f"{x:.2f}".rstrip("0").rstrip(".") if x != int(x) else str(int(x)))
     mw, mw_y = js_const("js/hourly-wage.js", "MIN_WAGE"), js_const("js/hourly-wage.js", "MIN_WAGE_YEAR")
@@ -503,15 +504,15 @@ def home():
       <input class="tool-search" id="q" type="search" placeholder="무엇을 계산하시나요?  예: 취득세, 연봉, 전세" autocomplete="off">
     </div>
     <p class="tile-count" id="tile-count" aria-live="polite"></p>
+    <section class="facts-sec" id="facts-sec" aria-labelledby="facts-title">
+      <div class="sec-head"><h2 id="facts-title">지금 적용 중인 기준</h2><span class="n">바뀌면 계산기와 함께 고칩니다</span></div>
+      <div class="facts">{facts_html}</div>
+    </section>
     <section class="sec fav-sec" id="fav-sec" hidden>
       <div class="sec-head"><h2>즐겨찾기</h2><span class="n">이 기기에만 저장</span></div>
       <div class="tiles mini" id="fav-tiles"></div>
     </section>{section("많이 찾는 계산기", pop, 0, cls=" hot")}
-{season_html}
-    <section class="facts-sec" id="facts-sec" aria-labelledby="facts-title">
-      <div class="sec-head"><h2 id="facts-title">지금 적용 중인 기준</h2><span class="n">바뀌면 계산기와 함께 고칩니다</span></div>
-      <div class="facts">{facts_html}</div>
-    </section>{cats_html}{mini_sec}{ref_sec}{links_sec}
+{season_html}{cats_html}{mini_sec}{ref_sec}{links_sec}
     <section class="card" id="principles" style="margin-top:28px">
       <h2>이 사이트의 원칙</h2>
       <div class="prose">
