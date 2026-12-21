@@ -2148,6 +2148,16 @@ function near(label, got, want, tol) {
   console.log('--- 서식·이미지 ---');
   await page.goto(BASE + 'form-rent-receipt.html'); await page.fill('#payee', '홍길동'); await type('amount', '600000');
   expect('영수증 금액', await page.textContent('#receipt [data-from="amount"]'), '600,000원'); expect('영수증 한글', await get('amount-korean'), '(60만원)');
+  // 관리비 칸(2026-12-22): 월세·관리비를 나눠 적고 합계, 세액공제 대상은 월세뿐이라는 문장이 영수증 안에
+  expect('영수증 관리비 없음', await get('receipt-fee'), '0원'); expect('영수증 합계(관리비 없음)', await get('receipt-total'), '600,000원'); expect('영수증 문장(관리비 없음)', await get('receipt-line'), '위 금액을 월세로 정히 영수합니다.');
+  await type('fee', '100000');
+  expect('영수증 월세', await page.textContent('#receipt [data-from="amount"]'), '600,000원'); expect('영수증 관리비', await get('receipt-fee'), '100,000원');
+  expect('영수증 합계', await get('receipt-total'), '700,000원'); expect('영수증 합계 한글', await get('amount-korean'), '(70만원)');
+  expect('영수증 내역', await get('receipt-kind'), '월세·관리비'); expect('영수증 문장', await get('receipt-line'), '위 금액을 월세와 관리비로 정히 영수합니다.');
+  expect('영수증 세액공제 안내', await get('receipt-note'), '※ 월세 세액공제 대상은 월세 600,000원뿐이며 관리비는 포함되지 않습니다.');
+  await page.emulateMedia({ media: 'print' });
+  expect('인쇄: 영수증 세액공제 안내 보임', await page.isVisible('#receipt-note'), true); expect('인쇄: 입력칸 숨김', await page.isVisible('#form-inputs'), false);
+  await page.emulateMedia({ media: 'screen' });
   await page.goto(BASE + 'form-special-terms.html'); expect('특약 복사 버튼', await page.$$eval('[data-copy]', b => b.length) > 15, true);
   await page.goto(BASE + 'salary.html?salary=60000000');
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('#image-btn')]);

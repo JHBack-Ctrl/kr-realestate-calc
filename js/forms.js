@@ -9,8 +9,17 @@
       if (src.hasAttribute('data-money')) v = S.parseMoney(v) > 0 ? S.fmtWon(S.parseMoney(v)) + '원' : '';
       el.textContent = v || el.getAttribute('data-blank') || '______';
     });
+    // 월세 영수증: 월세·관리비를 나눠 적고 맨 위에 합계. 세액공제 대상은 월세뿐이라는 문장도 영수증 안에 찍는다
     var amt = $('amount'), kor = $('amount-korean');
-    if (amt && kor) { var n = S.parseMoney(amt.value); kor.textContent = n > 0 ? '(' + S.fmtKorean(n) + ')' : ''; }
+    if (amt && kor) {
+      var fee = $('fee'), rent = S.parseMoney(amt.value), f = fee ? S.parseMoney(fee.value) : 0, sum = rent + f;
+      kor.textContent = sum > 0 ? '(' + S.fmtKorean(sum) + ')' : '';
+      S.setText('receipt-total', sum > 0 ? S.fmtWon(sum) + '원' : '________원');
+      S.setText('receipt-fee', f > 0 ? S.fmtWon(f) + '원' : rent > 0 ? '0원' : '________원');
+      S.setText('receipt-kind', f > 0 ? '월세·관리비' : '월세');
+      S.setText('receipt-line', f > 0 ? '위 금액을 월세와 관리비로 정히 영수합니다.' : '위 금액을 월세로 정히 영수합니다.');
+      S.setText('receipt-note', '※ 월세 세액공제 대상은 ' + (rent > 0 ? '월세 ' + S.fmtWon(rent) + '원' : '월세') + '뿐이며 관리비는 포함되지 않습니다.');
+    }
   }
   S.ready(function () {
     if ($('form-inputs')) {

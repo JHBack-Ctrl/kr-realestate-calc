@@ -708,6 +708,7 @@ details[open] .details-summary::after { content: "접기"; }
 .receipt-line { margin: 18px 0 6px; text-align: center; }
 .receipt-date { text-align: center; color: var(--ink-2); margin: 0 0 18px; }
 .receipt-sign { text-align: right; margin: 0; font-weight: 600; }
+.receipt-note { margin: 16px 0 0; padding-top: 10px; border-top: 1px dashed var(--line-2); font-size: 13px; color: var(--ink-2); }
 .doc-text { white-space: pre-wrap; font-size: 14.5px; line-height: 1.75; background: var(--bg-deep); padding: 14px 16px; border-radius: var(--radius-sm); margin: 0; }
 .term-list li .card-head { margin-bottom: 6px; }
 .term-list li .t { margin: 0; }
@@ -723,6 +724,7 @@ details[open] .details-summary::after { content: "접기"; }
   #form-inputs, .related, .card-head .btn { display: none !important; }
   .receipt { border: 1px solid #000; }
   .receipt th, .receipt td { border-color: #000; }
+  .receipt-note { color: #000; border-top-color: #000; }
 }
 
 /* 홈 접이식 카테고리, 푸터 보조 링크 */
