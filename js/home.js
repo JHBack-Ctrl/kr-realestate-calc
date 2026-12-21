@@ -28,6 +28,9 @@
   [].forEach.call(document.querySelectorAll('.promo[data-until]'), function (promo) {
     promo.hidden = now.getFullYear() + '-' + md > promo.getAttribute('data-until');
     if (!promo.hidden) extras.push(promo);
+    // 그림을 못 불러오면(오프라인·차단) 깨진 그림 대신 배너째 숨긴다. 광고라 오프라인에서는 눌러도 갈 곳이 없어 서비스 워커에 미리 담지 않는다
+    var img = promo.querySelector('img');
+    if (img) img.addEventListener('error', function () { promo.hidden = true; var k = extras.indexOf(promo); if (k >= 0) extras.splice(k, 1); });
   });
 
   // 즐겨찾기: 계산기 화면에서 ☆를 누른 것. 아래 묶음의 타일을 복사해 맨 위에 둔다

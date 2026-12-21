@@ -2105,6 +2105,11 @@ function near(label, got, want, tol) {
     expect('폰: 배너가 제철 묶음 다음·분류별 계산기 앞', await page.evaluate(() => { const p = document.getElementById('promo'), s = [...document.querySelectorAll('.season-sec')].pop(), c = document.querySelector('.sec[id^="c-"]');
       return !!(s.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(p.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }), true);
     await page.fill('#q', '양도'); expect('홈 검색 중 배너 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true); await page.fill('#q', ''); expect('홈 검색 지우면 배너 되돌림', await page.isVisible('#promo'), true);
+    const promoImg = await page.getAttribute('#promo img', 'src');
+    await page.route('**/' + promoImg, r => r.abort()); await page.goto(BASE + 'index.html'); await page.evaluate(() => document.getElementById('promo').scrollIntoView());
+    expect('홈 배너 그림을 못 불러오면 배너째 숨김', await page.waitForFunction(() => document.getElementById('promo').hidden, null, { timeout: 5000 }).then(() => true, () => false), true);
+    await page.fill('#q', '양도'); await page.fill('#q', ''); expect('홈 배너 그림 실패 뒤 검색을 지워도 숨김', await page.isVisible('#promo'), false);
+    await page.unroute('**/' + promoImg);
     await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(BASE + 'index.html');
     expect('넓은 화면: 머리 배너 보임·아래 배너 숨김', [await page.isVisible('#promo-top'), await page.isVisible('#promo')].join(' '), 'true false');
     expect('넓은 화면: 머리 배너가 제목 오른쪽·검색창 위', await page.evaluate(() => { const b = document.getElementById('promo-top').getBoundingClientRect(), h = document.querySelector('.tile-hero h1').getBoundingClientRect(), q = document.querySelector('.tool-search-wrap').getBoundingClientRect();
