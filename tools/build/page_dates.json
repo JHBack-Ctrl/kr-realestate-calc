@@ -20,8 +20,8 @@
   "published": "2026-10-27"
  },
  "apartment-multiple.html": {
-  "hash": "289aa0204574",
-  "modified": "2026-12-17",
+  "hash": "5e45d1ae1827",
+  "modified": "2026-12-21",
   "published": "2026-11-03"
  },
  "area.html": {
@@ -30,8 +30,8 @@
   "published": "2026-09-17"
  },
  "base-rate-history.html": {
-  "hash": "768c83ac93ad",
-  "modified": "2026-11-28",
+  "hash": "459b66db7ed1",
+  "modified": "2026-12-21",
   "published": "2026-09-17"
  },
  "buy-vs-rent.html": {
@@ -260,8 +260,8 @@
   "published": "2026-11-03"
  },
  "guide-gift-vs-inheritance.html": {
-  "hash": "17f895deb64c",
-  "modified": "2026-10-27",
+  "hash": "227546d414ce",
+  "modified": "2026-12-21",
   "published": "2026-10-27"
  },
  "guide-gifted-home-cgt.html": {
@@ -290,8 +290,8 @@
   "published": "2026-11-28"
  },
  "guide-inheritance-threshold.html": {
-  "hash": "9a225cbd6b12",
-  "modified": "2026-12-17",
+  "hash": "c7d3771d6521",
+  "modified": "2026-12-21",
   "published": "2026-11-03"
  },
  "guide-inherited-home-cgt.html": {
@@ -360,8 +360,8 @@
   "published": "2026-11-05"
  },
  "guide-land-price-lookup.html": {
-  "hash": "4d4327b7d2e0",
-  "modified": "2026-12-17",
+  "hash": "bd0314b542ce",
+  "modified": "2026-12-21",
   "published": "2026-11-03"
  },
  "guide-loan-100m-interest.html": {
@@ -460,8 +460,8 @@
   "published": "2026-09-21"
  },
  "guide-real-price-multiple.html": {
-  "hash": "4ef95bcb2d6e",
-  "modified": "2026-12-17",
+  "hash": "6c9650965866",
+  "modified": "2026-12-21",
   "published": "2026-11-05"
  },
  "guide-refinance.html": {
@@ -595,13 +595,13 @@
   "published": "2026-10-01"
  },
  "guide-subscription-points-examples.html": {
-  "hash": "ecf9222a894b",
-  "modified": "2026-12-07",
+  "hash": "e90e77d40c5d",
+  "modified": "2026-12-21",
   "published": "2026-11-28"
  },
  "guide-subscription-points.html": {
-  "hash": "2e87989fffe7",
-  "modified": "2026-12-07",
+  "hash": "eab54e40b087",
+  "modified": "2026-12-21",
   "published": "2026-09-20"
  },
  "guide-temporary-two-homes.html": {
@@ -710,8 +710,8 @@
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
-  "hash": "3352a7d52638",
-  "modified": "2026-11-28",
+  "hash": "10704094b674",
+  "modified": "2026-12-21",
   "published": "2026-10-26"
  },
  "jeonse-fraud-check.html": {
@@ -730,8 +730,8 @@
   "published": "2026-10-26"
  },
  "land-multiple.html": {
-  "hash": "7c5896a45359",
-  "modified": "2026-12-17",
+  "hash": "28367d9173fc",
+  "modified": "2026-12-21",
   "published": "2026-11-02"
  },
  "loan.html": {
@@ -825,8 +825,8 @@
   "published": "2026-09-17"
  },
  "subscription.html": {
-  "hash": "8ae1081c2d1e",
-  "modified": "2026-12-20",
+  "hash": "a926b6fb7574",
+  "modified": "2026-12-21",
   "published": "2026-09-17"
  },
  "table-acquisition-tax.html": {
@@ -845,8 +845,8 @@
   "published": "2026-09-17"
  },
  "table-subscription-points.html": {
-  "hash": "a3142900fc5c",
-  "modified": "2026-12-20",
+  "hash": "24f866e7763b",
+  "modified": "2026-12-21",
   "published": "2026-09-17"
  },
  "tables.html": {
@@ -865,8 +865,8 @@
   "published": "2026-09-17"
  },
  "term-cheongyak-gajeom.html": {
-  "hash": "db552abc0068",
-  "modified": "2026-10-20",
+  "hash": "34dc0aca2c0e",
+  "modified": "2026-12-21",
   "published": "2026-09-17"
  },
  "term-choeuseonbyeonje.html": {
