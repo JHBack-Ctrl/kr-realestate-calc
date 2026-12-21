@@ -317,6 +317,13 @@ def refs_index():
                  ("안내 글", f"부동산 숫자를 읽는 법 {len(GUIDES)}편.", [(f, n, "") for (f, n, _t, _d) in GUIDES] + [("guides.html", "안내 글 목록 전체 보기", "")])])
 
 # 홈 제철 묶음: (시작 월-일, 끝 월-일, 제목, 쪽들). 끝이 시작보다 앞이면 해를 넘기는 기간. 기간이 겹치면 둘 다 보인다
+# 홈 광고 배너(2026-12-22, 운영자 요청: 쿠팡 파트너스 「2026 크리스마스 선물마켓」 기획전). 넓은 화면(900px 이상)은 머리 오른쪽(운영자가 고른 자리),
+# 폰은 오른쪽 자리가 없고 머리에 넣으면 검색창·「많이 찾는 계산기」가 한 화면 넘게 밀려서 제철 묶음 아래에 둔다. 같은 배너를 두 곳에 두고 CSS가 화면 폭으로 하나만 보인다.
+# 배너 바로 위에 「광고」, 아래에 대가성 문구를 글자로 둔다. 그림은 이 사이트에 올려 둔 파일이라 화면을 여는 것만으로는 쿠팡에 아무것도 가지 않는다.
+# until(그날까지)이 지나면 브라우저가 숨긴다(js/home.js). 기획전이 끝나면 None으로 바꾸고 img 파일을 지우고, 개인정보처리방침 6항을 확인할 것
+PROMO = {"href": "https://link.coupang.com/re/AFPROMO11?lptag=AF6591570", "img": "img/xmas-2026.jpg", "w": 720, "h": 380,
+         "alt": "쿠팡 크리스마스 선물마켓 기획전, 최대 50%", "until": "2026-12-25"}
+
 SEASONS = [
     ("11-20", "12-15", "종합부동산세 · 12월 15일까지", "comprehensive-property-tax guide-jongbuse-threshold guide-jongbuse-payment property-tax"),
     ("12-10", "02-28", "연말정산 · 월세 세액공제", "year-end-tax rent-tax-credit pension-tax-credit guide-year-end-schedule guide-rent-tax-credit-who guide-year-end-2026-changes guide-year-end-missing-items guide-year-end-result guide-year-end-december guide-card-deduction guide-year-end-dual-income"),
@@ -476,6 +483,15 @@ def home():
       <div class="tiles mini">{"".join(stile(f) for f in fs[:SEASON_SHOW])}</div>{more_}
     </section>'''
     season_html = "".join(season_sec(*s_) for s_ in SEASONS)
+    def promo_block(id_, cls, ind):
+        if not PROMO: return ""
+        return f'''
+{ind}<aside class="promo {cls}" id="{id_}" data-until="{PROMO["until"]}" aria-label="광고" hidden>
+{ind}  <p class="promo-label">광고</p>
+{ind}  <a class="promo-link" href="{PROMO["href"]}" target="_blank" rel="sponsored noopener"><img src="{PROMO["img"]}" width="{PROMO["w"]}" height="{PROMO["h"]}" alt="{PROMO["alt"]}" loading="lazy" decoding="async"></a>
+{ind}  <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+{ind}</aside>'''
+    promo_html, promo_top = promo_block("promo", "promo-low", "    "), promo_block("promo-top", "promo-top", "      ")
 
     # 지금 적용 중인 기준(2026-11): 사이트가 숫자 기준을 공개하고 제때 고친다는 것을 첫 화면에서 보여 준다.
     # 2026-12-21: 운영자 결정으로 다시 검색창 바로 아래(즐겨찾기·「많이 찾는 계산기」보다 위)에 둔다. 12-20에는 제철 묶음 아래로 내렸었다
@@ -494,9 +510,11 @@ def home():
                          + (f'<span class="s">{x[4]}</span>' if len(x) > 4 and x[4] else "") + '</a>' for x in facts)
     n_tools = len(TOOLS)
     main = f'''    <section class="hero tile-hero">
-      <p class="kicker">부동산·생활 계산기</p>
-      <h1>전국부동산계산기</h1>
-      <p class="hero-sub">계산기 {n_tools}개와 세율표·서식·용어 사전. 회원가입 없이 브라우저에서만 계산합니다.</p>
+      <div class="hero-text">
+        <p class="kicker">부동산·생활 계산기</p>
+        <h1>전국부동산계산기</h1>
+        <p class="hero-sub">계산기 {n_tools}개와 세율표·서식·용어 사전. 회원가입 없이 브라우저에서만 계산합니다.</p>
+      </div>{promo_top}
     </section>
     <div class="tool-search-wrap">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -512,7 +530,7 @@ def home():
       <div class="sec-head"><h2>즐겨찾기</h2><span class="n">이 기기에만 저장</span></div>
       <div class="tiles mini" id="fav-tiles"></div>
     </section>{section("많이 찾는 계산기", pop, 0, cls=" hot")}
-{season_html}{cats_html}{mini_sec}{ref_sec}{links_sec}
+{season_html}{promo_html}{cats_html}{mini_sec}{ref_sec}{links_sec}
     <section class="card" id="principles" style="margin-top:28px">
       <h2>이 사이트의 원칙</h2>
       <div class="prose">

@@ -925,6 +925,22 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 /* 2026-12-20: 칸을 줄였다(폰에서 246px → 약 220px). 2026-12-21: 다시 검색창 바로 아래로 올려 위 여백은 검색창 아래 여백(26px)만 쓴다 */
 .facts-sec { margin: 0; }
 .facts-sec[hidden], #principles[hidden] { display: none; }
+/* 홈 광고 배너(쿠팡 파트너스, 2026-12-22): 위에 「광고」, 아래에 대가성 문구 */
+.promo { margin-top: 30px; max-width: 720px; }
+.promo[hidden] { display: none; }
+.promo-label { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.promo-link { display: block; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); }
+.promo-link img { display: block; width: 100%; height: auto; }
+.promo-note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+@media (max-width: 899px) { .promo-top { display: none !important; } }
+@media (min-width: 900px) {
+  .promo-low { display: none !important; }
+  .tile-hero:has(> .promo-top:not([hidden])) { display: flex; align-items: center; gap: 32px; }
+  .tile-hero > .hero-text { flex: 1 1 auto; min-width: 0; }
+  .tile-hero > .promo-top { flex: 0 0 300px; margin: 0; position: relative; }
+  .promo-top .promo-label { position: absolute; top: 6px; left: 6px; z-index: 1; margin: 0; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, .92); color: #333; font-size: 11px; }
+  .promo-top .promo-note { font-size: 12px; }
+}
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 620px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
 .fact { display: flex; flex-direction: column; gap: 1px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); text-decoration: none; min-width: 0; }
