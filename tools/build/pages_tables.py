@@ -156,19 +156,39 @@ def subscription_table():
     sec("자주 틀리는 것", '''<ul class="ref-list">
         <li><p class="t">30세 전 기간을 무주택기간에 넣는 것</p><p class="d">미혼이면 만 30세부터입니다.</p></li>
         <li><p class="t">함께 산 지 3년이 안 된 부모님을 넣는 것</p><p class="d">직계존속은 3년 이상 같은 주민등록에 있어야 하고, 부모님도 무주택이어야 합니다.</p></li>
-        <li><p class="t">30세 이상 미혼 자녀를 그냥 넣는 것</p><p class="d">1년 이상 같은 주민등록에 있어야 인정됩니다.</p></li>
+        <li><p class="t">30세 이상 미혼 자녀를 그냥 넣는 것</p><p class="d">1년 이상 같은 주민등록에 있어야 인정됩니다. 2026년 11월 주택공급 규칙 개정으로 2027년 11월 25일부터는 3년입니다.</p></li>
         <li><p class="t">계산기 점수를 그대로 쓰는 것</p><p class="d">잘못 계산해 당첨되면 부적격으로 취소될 수 있습니다. 넣기 전에 청약홈에서 산정한 점수를 확인하세요. 점수가 왜 잘 오르지 않는지는 <a href="guide-subscription-points.html">청약 가점 안내 글</a>에 정리했습니다.</p></li>
       </ul>''')
     return table_page(3, "Table · Subscription Points", "무주택기간 32점 · 부양가족 35점 · 통장기간 17점 = 84점", body, ["subscription.html", "dsr.html", "acquisition-tax.html", "loan.html"])
 
 # ---------------- 기준금리 이력 ----------------
+LEGAL_CONV_PLUS2_FROM = "2020-09-29"   # 주택임대차보호법 시행령 개정(기준금리 + 2%p)
+
+
+def legal_conv_at(d, r):
+    """그날 기준 법정 전월세 전환율 상한(주택임대차보호법 시행령 9조).
+    2013년까지 연 14%, 2013년 12월 개정 뒤 기준금리 × 4, 2016년 11월 개정 뒤 기준금리 + 3.5%p,
+    2020-09-29부터 기준금리 + 2%p. 14% 뒤로는 모두 연 10%와 비교해 낮은 쪽.
+    2014·2016년 개정의 정확한 시행일은 확인하지 못했지만 그 사이 결정일(2013-05-09, 2014-08-14, 2016-06-09, 2017-11-30)
+    어느 쪽에도 걸리지 않아 값은 같다."""
+    if d < "2014-01-01":
+        return 14.0
+    if d < "2016-11-29":
+        return min(10, r * 4)
+    if d < LEGAL_CONV_PLUS2_FROM:
+        return min(10, r + 3.5)
+    return min(10, r + 2)
+
+
 def base_rate_page():
     rows = []
     hist = list(RATE_HISTORY)
     for i, (d, r) in enumerate(hist):
         p = hist[i - 1][1] if i > 0 else 5.25
+        if i > 0 and p and hist[i - 1][0] < LEGAL_CONV_PLUS2_FROM <= d:
+            rows.append([LEGAL_CONV_PLUS2_FROM, f"{p:.2f}%", "산정 방식 변경", f"{legal_conv_at(LEGAL_CONV_PLUS2_FROM, p):.2f}%"])
         diff = r - p
-        rows.append([d, f"{r:.2f}%", ("+" if diff > 0 else "") + f"{diff:.2f}%p", f"{min(10, r + 2):.2f}%"])
+        rows.append([d, f"{r:.2f}%", ("+" if diff > 0 else "") + f"{diff:.2f}%p", f"{legal_conv_at(d, r):.2f}%"])
     rows.reverse()
     cur = RATE_HISTORY[-1][1]
     body = f'''
@@ -177,10 +197,10 @@ def base_rate_page():
       <p class="result-big"><span>{cur:.2f}</span><span class="won">%</span></p>
       <div class="stat-row"><div class="stat"><p class="k">마지막 변동</p><p class="v"><span>{RATE_HISTORY[-1][0]}</span></p></div><div class="stat"><p class="k">법정 전월세 전환율</p><p class="v"><span>{min(10, cur + 2):.2f}</span><small>%</small></p></div></div>
       <p class="result-note">{RATE_HISTORY_CHECKED} 이후의 금융통화위원회 결정은 <a href="https://www.bok.or.kr" target="_blank" rel="noopener">한국은행</a>에서 확인하세요. 이 표는 확인 시점 이후 자동으로 갱신되지 않습니다.</p>
-    </section>''' + sec("변동 이력 (최근순)", tbl(["결정일", "기준금리", "변동", "법정 전환율 (기준금리+2%p)"], rows), "2008년 3월 기준금리 제도 개편 이후. 동결 결정은 표시하지 않았습니다.") + \
+    </section>''' + sec("변동 이력 (최근순)", tbl(["결정일", "기준금리", "변동", "법정 전환율 상한 (그때 기준)"], rows), "2008년 3월 기준금리 제도 개편 이후. 동결 결정은 표시하지 않았습니다. 법정 전환율 상한은 주택임대차보호법 시행령으로 정하고 그때 기준으로 적었습니다: 2013년까지 연 14%, 2013년 12월 개정 뒤 기준금리 × 4, 2016년 11월 개정 뒤 기준금리 + 3.5%p, 2020년 9월 29일부터 기준금리 + 2%p(14% 뒤로는 모두 연 10%와 비교해 낮은 쪽). 2020년 9월 29일 줄은 금리 결정이 아니라 산정 방식이 바뀐 날입니다.") + \
     sec("기준금리가 내 돈에 미치는 것", '''<div class="prose">
         <ul>
-          <li><strong>전월세 전환율</strong> — 법정 전환율은 기준금리 + 2%p (상한 10%). 기준금리가 내리면 보증금을 월세로 돌릴 때 상한이 낮아집니다. <a href="conversion.html">전월세 전환율 계산기</a></li>
+          <li><strong>전월세 전환율</strong> — 법정 전환율은 기준금리 + 2%p (상한 10%, 2020년 9월 29일부터). 기준금리가 내리면 보증금을 월세로 돌릴 때 상한이 낮아집니다. <a href="conversion.html">전월세 전환율 계산기</a></li>
           <li><strong>변동금리 대출</strong> — 코픽스 등 대출 기준금리가 뒤따라 움직입니다. <a href="rate-compare.html">고정 vs 변동 비교</a></li>
           <li><strong>보증금 기회비용</strong> — 예금 금리가 같이 움직여 전세와 월세의 비교 기준이 바뀝니다. <a href="rent.html">월세 실부담 계산기</a></li>
         </ul>

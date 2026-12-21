@@ -852,8 +852,9 @@ function near(label, got, want, tol) {
   await type('saving', '3000000'); expect('연말정산 글 3천 연금 300만', await get('out-total'), '409,040'); await type('saving', '6000000'); await type('irp', '3000000'); expect('연말정산 글 3천 연금 900만', await get('out-total'), '409,040');
   // guide-gift-vs-inheritance.html
   await fresh('gift-tax.html'); await type('amount', '1000000000'); expect('증여 글 10억 성년', await get('out-tax'), '218,250,000');
+  await page.goto(BASE + 'guide-gift-vs-inheritance.html'); expect('증여 글 10년 안 상속 합계 = 증여 안 함', await page.$$eval('main tr', t => t.some(r => r.textContent.includes('1억 3,434만 5,000원') && r.textContent.includes('1억 7,314만 5,000원'))), true);
   await fresh('inheritance-tax.html');
-  for (const [est, spouse, kids, prior, priorTax, want] of [['1300000000', false, '2', '', '', '173,145,000'], ['1000000000', false, '2', '300000000', '38800000', '135,509,000'], ['1000000000', false, '1', '', '', '86,330,000'], ['1300000000', true, '2', '', '', '36,860,000']]) {
+  for (const [est, spouse, kids, prior, priorTax, want] of [['1300000000', false, '2', '', '', '173,145,000'], ['1000000000', false, '2', '300000000', '40000000', '134,345,000'], ['1000000000', false, '1', '', '', '86,330,000'], ['1300000000', true, '2', '', '', '36,860,000']]) {
     await setChk('spouse', spouse); await type('kids', kids); await page.fill('#prior', ''); await page.fill('#priorTax', ''); if (prior) { await type('prior', prior); await type('priorTax', priorTax); }
     await type('estate', est); expect(`상속 글 ${est} ${spouse ? '배우자' : ''} 자녀${kids}${prior ? ' 증여' + prior : ''}`, await get('out-tax'), want);
   }
@@ -1970,6 +1971,8 @@ function near(label, got, want, tol) {
   expect('홈 공공 사이트 주소 표시', await page.$$eval('#c-links .tile .dom', d => d.length === 13 && d.every(x => /^[a-z0-9.-]+\.kr$/.test(x.textContent))), true);
   expect('홈 분류 목록은 설명 없는 촘촘한 타일', await page.$$eval('.sec[id^="c-"] .tile', t => t.length > 30 && t.every(x => !x.querySelector('.d'))), true);
   await page.goto(BASE + 'base-rate-history.html'); expect('홈 기준금리 = 기준금리 이력', (await page.innerText('main')).includes(facts[0][1]), true);
+  { const rows = await page.$$eval('main tbody tr', t => t.map(r => [...r.cells].map(c => c.textContent.trim()).join(' ')));   // 법정 전환율은 그때 산정 방식(2020-09-29부터 +2%p)
+    expect('기준금리 이력 법정 전환율 그때 기준', ['2020-09-29 0.50% 산정 방식 변경 2.50%', '2020-05-28 0.50% -0.25%p 4.00%', '2017-11-30 1.50% +0.25%p 5.00%', '2014-08-14 2.25% -0.25%p 9.00%', '2013-05-09 2.50% -0.25%p 14.00%'].every(x => rows.includes(x)), true); }
   await fresh('hourly-wage.html'); expect('홈 최저임금 = 시급 계산기', (await get('out-min')) + '원', facts[2][1]);
   await page.goto(BASE + 'salary.html'); expect('홈 국민연금 = 연봉 계산기', (await page.innerText('main')).includes('국민연금 (' + facts[3][2].replace('근로자 부담 ', '') + ')'), true);
   { const m = /^(\d{4})년 ([\d.]+)%$/.exec(facts[3][3]);   // 연봉 계산기 「2027년 1월부터」 미리 보기가 켜져 있을 때만 홈 국민연금 칸에 내년 값이 붙는다
