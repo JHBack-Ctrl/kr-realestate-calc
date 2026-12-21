@@ -12,7 +12,9 @@
 
   var now = S.today(), today = iso(now);
   var MAIN = ['서울', '경기', '인천'];   // 나머지 시·도는 「그 외 지역」(etc)으로 묶는다
-  var state = { region: '', sido: '', kind: '', what: 'r', view: 'day', all: false, ym: today.slice(0, 7), day: '' };
+  // 종류 탭마다 다른 말. LH 공고(상가·토지·LH 임대)는 접수 시작일 대신 공고 마감일에 놓여 있다
+  var DAY_WORD = { rent: ['접수일·공고 마감일', ' 접수·마감'], land: ['공고 마감일', ' 공고 마감'] }, DAY_BASE = ['청약 접수일', ' 청약 접수'];
+  var state = { cat: '', region: '', sido: '', kind: '', what: 'r', view: 'day', all: false, ym: today.slice(0, 7), day: '' };
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function until(day) { return S.daysBetween(now, S.parseDate(day)); }
   function shift(ym, n) { return iso(new Date(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1)).slice(0, 7); }
@@ -23,6 +25,7 @@
 
   // 공고 하나의 오늘 상태. 날짜는 모두 YYYY-MM-DD라 글자 그대로 견준다
   function status(c) {
+    if (c.close && today <= c.start) { var k = until(c.start); return { box: 'open', text: k === 0 ? '오늘 마감' : k === 1 ? '내일 마감' : '마감 D-' + k, on: k === 0 }; }
     if (today < c.start) { var n = until(c.start); return { box: 'open', text: n === 1 ? '내일 접수' : 'D-' + n, on: false }; }
     if (today <= c.rend) {
       var t = on(c, today);
@@ -40,7 +43,7 @@
 
   var cards = [].map.call(document.querySelectorAll('.sch'), function (e) {
     var a = function (k) { return e.getAttribute('data-' + k); };
-    var c = { el: e, region: a('region'), kind: a('kind'), start: a('start'), rend: a('rend'), win: a('win'), end: a('end'), name: e.querySelector('h4').textContent,
+    var c = { el: e, cat: a('cat'), close: e.hasAttribute('data-close'), region: a('region'), kind: a('kind'), start: a('start'), rend: a('rend'), win: a('win'), end: a('end'), name: e.querySelector('h4').textContent,
       meta: e.querySelector('.sch-meta').textContent, url: e.querySelector('.sch-foot a').href,
       rows: [].map.call(e.querySelectorAll('.sch-dates li'), function (r) { return { el: r, name: r.firstChild.textContent, b: r.getAttribute('data-b'), e: r.getAttribute('data-e'), rc: r.hasAttribute('data-r') }; }) };
     c.st = status(c);
@@ -51,12 +54,35 @@
   });
   var dayTitle = {};   // 빌드가 적은 날짜 제목(「2026년 12월 22일 (화)」)을 그대로 쓴다
   [].forEach.call(document.querySelectorAll('.sch-group'), function (g) { dayTitle[g.getAttribute('data-g')] = g.querySelector('h3').textContent; });
-  var regionOrder = MAIN.concat([].map.call($('f-sido').options, function (o) { return o.value; }).filter(Boolean));
+  function values(id) { return [].map.call($(id).options, function (o) { return o.value; }).filter(Boolean); }
+  var sidoAll = values('f-sido'), kindAll = values('f-kind'), regionOrder = MAIN.concat(sidoAll);
+  var tabs = [].slice.call($('f-cat').children);
+  function tabOf(cat) { return tabs.filter(function (b) { return b.getAttribute('data-v') === cat; })[0]; }
+  // 고른 종류에 있는 것만 고르기 칸에 남긴다
+  function refill(id, all, has) {
+    var s = $(id); while (s.options.length > 1) s.remove(1);
+    all.filter(has).forEach(function (v) { s.appendChild(el('option', '', v)).value = v; });
+    s.value = ''; return s.options.length - 1;
+  }
+  function pickCat(cat) {
+    var b = tabOf(cat); if (!b || cat === state.cat) return;
+    state.cat = cat; state.kind = ''; state.sido = ''; state.what = 'r'; state.all = false; state.day = ''; state.ym = firstYm;
+    tabs.forEach(function (o) { o.classList.toggle('active', o === b); o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    var mine = cards.filter(function (c) { return c.cat === cat; });
+    refill('f-sido', sidoAll, function (v) { return mine.some(function (c) { return c.region === v; }); });
+    $('kind-field').hidden = refill('f-kind', kindAll, function (v) { return mine.some(function (c) { return c.kind === v; }); }) < 2;
+    $('what-field').hidden = !mine.some(function (c) { return c.win; });
+    $('f-what').value = 'r'; $('f-what').options[0].textContent = (DAY_WORD[cat] || DAY_BASE)[0];
+    lastYm = mine.reduce(function (m, c) { var x = (c.win || c.rend).slice(0, 7); return x > m ? x : m; }, firstYm);
+    $('cal-key').hidden = cat !== 'apt';
+    $('cal-hint').textContent = b.getAttribute('data-hint');
+    $('open-h').textContent = cat === 'land' ? '마감 전 공고' : '접수 중 · 접수 예정';
+    $('sch-stale').hidden = S.daysBetween(S.parseDate(b.getAttribute('data-at')), now) <= STALE_DAYS;
+  }
 
   // ---------------- 달력 ----------------
   // 이번 달부터 공고가 있는 마지막 달까지. 지난달은 계약이 끝난 공고가 빠져 있어 보이지 않는다
-  var firstYm = today.slice(0, 7);
-  var lastYm = cards.reduce(function (m, c) { var x = (c.win || c.rend).slice(0, 7); return x > m ? x : m; }, firstYm);
+  var firstYm = today.slice(0, 7), lastYm = firstYm;
 
   function eventsOf(day, list) {
     if (state.what === 'w') return list.filter(function (c) { return c.win === day; }).map(function (c) { return { c: c, names: ['당첨자 발표'] }; });
@@ -64,7 +90,7 @@
   }
   function drawCal(list) {
     var y = +state.ym.slice(0, 4), m = +state.ym.slice(5), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate();
-    $('cal-title').textContent = y + '년 ' + m + '월 청약';
+    $('cal-title').textContent = y + '년 ' + m + '월 '; $('cal-title').appendChild(el('span', '', tabOf(state.cat).getAttribute('data-t')));
     $('cal-prev').disabled = state.ym <= firstYm; $('cal-next').disabled = state.ym >= lastYm;
     var ev = {}, d, day;
     for (d = 1; d <= n; d++) { day = state.ym + '-' + ('0' + d).slice(-2); ev[day] = eventsOf(day, list); }
@@ -98,7 +124,7 @@
       var cnt = {}, rs = [], regs = el('span', 'cal-regions');
       evs.forEach(function (x) { if (!cnt[x.c.region]) { cnt[x.c.region] = 0; rs.push(x.c.region); } cnt[x.c.region]++; });
       rs.sort(function (a, b) { return cnt[b] - cnt[a] || regionOrder.indexOf(a) - regionOrder.indexOf(b); });
-      rs.slice(0, CELL_MAX).forEach(function (r) { regs.appendChild(el('span', '', r + ' ' + cnt[r])); });
+      rs.slice(0, CELL_MAX).forEach(function (r) { regs.appendChild(el('span', r.indexOf('·') > 0 ? 'two' : '', r.replace('·', '·\u200b') + ' ' + cnt[r])); });   // 「광주·전남」은 폰 칸보다 길어 가운뎃점 뒤에서 줄을 바꾼다
       if (rs.length > CELL_MAX) regs.appendChild(el('span', 'more', '+' + rs.slice(CELL_MAX).reduce(function (s, r) { return s + cnt[r]; }, 0)));
       box.appendChild(regs);
     }
@@ -108,7 +134,7 @@
   function drawDay(evs) {
     var box = $('cal-day'); box.textContent = '';
     if (!state.day) { box.appendChild(el('p', 'sch-none', '이 달에는 고른 조건에 맞는 일정이 없습니다.')); return; }
-    var h = el('h3', '', md(state.day) + (state.what === 'w' ? ' 당첨자 발표' : ' 청약 접수')); h.appendChild(el('span', 'sch-n', evs.length + '곳')); box.appendChild(h);
+    var h = el('h3', '', md(state.day) + (state.what === 'w' ? ' 당첨자 발표' : (DAY_WORD[state.cat] || DAY_BASE)[1])); h.appendChild(el('span', 'sch-n', evs.length + '곳')); box.appendChild(h);
     var ul = el('ul');
     evs.forEach(function (x) {
       var li = el('li'), a = el('a', '', x.c.name), tags = el('span', 'cal-tags');
@@ -145,8 +171,8 @@
       if (state.region !== 'etc') return !state.region || c.region === state.region;
       return MAIN.indexOf(c.region) < 0 && (!state.sido || c.region === state.sido);
     };
-    var ok = cards.filter(function (c) { return inRegion(c) && (!state.kind || c.kind === state.kind); });
-    $('sido-field').hidden = state.region !== 'etc';
+    var ok = cards.filter(function (c) { return c.cat === state.cat && inRegion(c) && (!state.kind || c.kind === state.kind); });
+    $('sido-field').hidden = state.region !== 'etc' || $('f-sido').options.length < 3;
     var pick = function (b) { return ok.filter(function (c) { return c.st.box === b; }); };
     var open = pick('open'), wait = pick('wait').sort(by('win')), done = pick('done').sort(by('end')).reverse();
     drawCal(ok);
@@ -172,6 +198,7 @@
       paint();
     });
   });
+  $('f-cat').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b) { pickCat(b.getAttribute('data-v')); paint(); } });
   $('open-all').addEventListener('click', function () { state.all = true; paint(); });
   $('cal-prev').addEventListener('click', function () { state.ym = shift(state.ym, -1); paint(); });
   $('cal-next').addEventListener('click', function () { state.ym = shift(state.ym, 1); paint(); });
@@ -180,14 +207,16 @@
     state.day = b.getAttribute('data-day'); paint();
     var again = $('cal-body').querySelector('[data-day="' + state.day + '"]'); if (again) again.focus({ preventScroll: true });   // 다시 그린 칸으로 초점을 돌려준다
   });
-  // 홈 「다가오는 청약 일정」에서 넘어온 날짜(#2026-12-22)
+  // 홈 「다가오는 분양·청약 일정」에서 넘어온 종류와 날짜(#land/2026-12-22). 종류만 적어도(#land) 그 탭을 연다
   function fromHash() {
-    var h = location.hash.slice(1);
+    var p = location.hash.slice(1).split('/'), h = p[p.length - 1];
+    if (tabOf(p[0])) pickCat(p[0]);
     if (/^\d{4}-\d{2}-\d{2}$/.test(h) && h.slice(0, 7) >= firstYm && h.slice(0, 7) <= lastYm) { state.day = h; state.ym = h.slice(0, 7); }
   }
   window.addEventListener('hashchange', function () { fromHash(); paint(); });
 
-  $('sch-stale').hidden = S.daysBetween(S.parseDate(calCard.getAttribute('data-fetched')), now) <= STALE_DAYS;
+  tabs.forEach(function (b) { b.lastChild.textContent = cards.filter(function (c) { return c.cat === b.getAttribute('data-v') && c.st.box === 'open'; }).length; });
+  pickCat(tabs[0].getAttribute('data-v'));
   fromHash();
   paint();
 })();

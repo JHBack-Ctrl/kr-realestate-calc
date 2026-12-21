@@ -29,7 +29,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 청약 달력(subscription-schedule.html, 홈의 「다가오는 청약 일정」)을 새 자료로 다시 그린다. 저장소에는 커밋하지 않는다.
+      # 청약 달력(subscription-schedule.html, 홈의 「다가오는 분양·청약 일정」)을 새 자료로 다시 그린다. 저장소에는 커밋하지 않는다.
       # 못 받으면 지난번에 받아 둔 자료(캐시)로, 그것도 없으면 저장소에 있는 그대로 배포한다. 이 단계 때문에 배포가 멈추지 않게 했다.
       - name: Restore last subscription data
         uses: actions/cache/restore@v4

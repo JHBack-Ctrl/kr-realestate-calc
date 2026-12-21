@@ -1,55 +1,97 @@
 #!/usr/bin/env python3
-"""청약 일정 자료 받기 (2026-12-22).
+"""분양·청약 일정 자료 받기 (2026-12-22).
 
-공공데이터포털 「한국부동산원_청약홈 분양정보 조회 서비스」(api.odcloud.kr)에서 최근 모집공고를 받아
-tools/data/applyhome.json으로 정리한다. 빌드(pages_tables.schedule_page)가 이 파일로 subscription-schedule.html을 그린다.
+공공데이터포털의 두 서비스에서 최근 공고를 받아 tools/data/applyhome.json으로 정리한다.
+빌드(pages_schedule.py)가 이 파일로 subscription-schedule.html과 홈의 「다가오는 분양·청약 일정」을 그린다.
+  1. 「한국부동산원_청약홈 분양정보 조회 서비스」(api.odcloud.kr) — APT, 무순위·잔여세대, 임의공급, 오피스텔·도시형·민간임대, 공공지원 민간임대
+  2. 「한국토지주택공사_분양임대공고문 조회 서비스」(apis.data.go.kr) — LH 토지(01)·상가(22)·임대주택(06)
 
 - 매일 배포 워크플로(.github/workflows/pages.yml)가 돌린다. 인증키는 환경변수 APPLYHOME_API_KEY(저장소 Secrets).
-  키는 저장소·로그·결과 파일 어디에도 남기지 않는다. 키가 없거나 받기에 실패하면 파일을 건드리지 않고 0이 아닌 값으로 끝난다.
-- 받는 것: APT 분양정보(민영·국민·신혼희망타운·민간사전청약)와 APT 무순위·잔여세대, 임의공급. 오피스텔·도시형·민간임대는 받지 않는다.
-- 받은 값은 바깥 자료라 그대로 믿지 않는다. 쓰는 칸만 골라 담고, 날짜는 YYYY-MM-DD 꼴만, 링크는 청약홈(applyhome.co.kr) 주소만 남긴다.
+  포털 계정의 키 하나로 둘 다 되지만 활용신청은 서비스마다 따로 해야 한다.
+  키는 저장소·로그·결과 파일 어디에도 남기지 않는다(LH는 키가 주소에 실리므로 예외 원문도 찍지 않는다).
+- APT와 무순위(REQUIRED)를 못 받으면 파일을 건드리지 않고 0이 아닌 값으로 끝난다. 나머지는 못 받아도 지난번에 받은 것을 그대로 둔다.
+  종류마다 받은 시각을 got에 적어 화면이 오래된 자료를 알릴 수 있게 한다.
+- 받은 값은 바깥 자료라 그대로 믿지 않는다. 쓰는 칸만 골라 담고, 날짜는 YYYY-MM-DD 꼴만, 링크는 청약홈·LH 주소만 남긴다.
   화면에 넣을 때는 빌드가 모두 이스케이프한다.
 - 표준 라이브러리만 쓴다(배포 러너에서 따로 설치할 것이 없게).
 """
-import datetime, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+import datetime, json, os, re, time, urllib.error, urllib.parse, urllib.request
 
-API = "https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1/"
-OPS = {"apt": "getAPTLttotPblancDetail", "remndr": "getRemndrLttotPblancDetail", "opt": "getOPTLttotPblancDetail"}
-OPTIONAL = {"opt"}    # 임의공급은 못 받아도 나머지로 간다. 모집공고일이 YYYYMMDD 꼴이라 날짜 조건 없이 받아 여기서 거른다
+APPLYHOME_API = "https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1/"
+LH_API = "https://apis.data.go.kr/B552555/lhLeaseNoticeInfo1/lhLeaseNoticeInfo1"
+# 자료 이름 → (오퍼레이션, 모집공고일 조건 형식). 민간임대·임의공급만 YYYYMMDD를 받고, 형식이 틀리면 오류 없이 0건이 온다
+APPLYHOME_OPS = {"apt": ("getAPTLttotPblancDetail", "%Y-%m-%d"), "remndr": ("getRemndrLttotPblancDetail", "%Y-%m-%d"),
+                 "opt": ("getOPTLttotPblancDetail", "%Y%m%d"), "ofc": ("getUrbtyOfctlLttotPblancDetail", "%Y-%m-%d"),
+                 "pvt": ("getPblPvtRentLttotPblancDetail", "%Y%m%d")}
+LH_TYPES = {"lh01": ("01", "토지"), "lh22": ("22", "상가"), "lh06": ("06", "LH 임대")}   # LH 분양주택(05)·신혼희망타운(39)은 청약홈 공고와 겹쳐 받지 않는다
+REQUIRED = ("apt", "remndr")   # 두 달 넘게 0건일 수 없는 표. 청약홈은 가끔 표 하나를 통째로 비워 보내므로 0건도 실패로 본다
 WINDOW_DAYS = 75      # 모집공고일이 이 날수 안인 공고만 받는다
 KEEP_AFTER_DAYS = 14  # 계약까지 끝난 지 이 날수가 지난 공고는 뺀다(쪽이 길어지지 않게). 이번 달에 걸친 공고는 달력 때문에 남긴다
-PER_PAGE = 500
+APPLYHOME_PAGE, LH_PAGE, MAX_PAGES = 500, 100, 20
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "applyhome.json")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-DAY = re.compile(r"^(\d{4})-?(\d{2})-?(\d{2})(?!\d)")
+DAY = re.compile(r"^(\d{4})[-.]?(\d{2})[-.]?(\d{2})(?!\d)")
+HOSTS = ("applyhome.co.kr", "lh.or.kr")
+SIDO = {"서울": "서울", "부산": "부산", "대구": "대구", "인천": "인천", "대전": "대전", "울산": "울산", "세종": "세종", "경기": "경기", "강원": "강원", "제주": "제주",
+        "충청북": "충북", "충북": "충북", "충청남": "충남", "충남": "충남", "전라북": "전북", "전북": "전북", "전라남": "전남", "전남": "전남",
+        "경상북": "경북", "경북": "경북", "경상남": "경남", "경남": "경남", "광주": "광주", "전국": "전국"}
 
 
-def fetch(op, since, key, src=""):
-    """한 오퍼레이션의 공고를 모두 받는다. 헤더 인증(Infuser)이 거절되면 serviceKey 쿼리로 한 번 더 시도한다."""
-    raw = urllib.parse.unquote(key.strip())   # 인코딩 키를 넣었어도 디코딩 키로 맞춘다
+class Failed(Exception):
+    """받기 실패. 문구에는 주소나 키를 넣지 않는다"""
+
+
+def get(url, headers=None):
+    req = urllib.request.Request(url, headers={"Accept": "application/json", **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as r: raw = r.read()
+    except urllib.error.HTTPError as e:
+        raise Failed(f"HTTP {e.code}") from None
+    except (OSError, ValueError) as e:   # 주소에 키가 들어 있을 수 있어 예외 원문은 찍지 않는다
+        raise Failed(type(e).__name__) from None
+    try: return json.loads(raw)
+    except ValueError:   # LH 관문은 오류를 XML로 준다(SERVICE_KEY_IS_NOT_REGISTERED_ERROR 등). 오류 이름만 꺼낸다
+        m = re.search(rb"\b[A-Z]+(?:_[A-Z]+)+\b", raw)
+        raise Failed(m.group(0).decode() if m else "JSON이 아닌 응답") from None
+
+
+def fetch_applyhome(src, since, key):
+    """청약홈 표 하나를 모두 받는다. 헤더 인증(Infuser)이 거절되면 serviceKey 쿼리로 한 번 더 시도한다."""
+    op, fmt = APPLYHOME_OPS[src]
     out, page, mode = [], 1, "header"
     while True:
-        q = {"page": page, "perPage": PER_PAGE, "returnType": "JSON"}
-        if src not in OPTIONAL: q["cond[RCRIT_PBLANC_DE::GTE]"] = since
-        headers = {"Accept": "application/json"}
-        if mode == "header": headers["Authorization"] = "Infuser " + raw
-        else: q["serviceKey"] = raw
-        req = urllib.request.Request(API + op + "?" + urllib.parse.urlencode(q), headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=40) as r: d = json.load(r)
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403) and mode == "header" and page == 1:
-                mode = "query"; continue
-            raise SystemExit(f"{op}: HTTP {e.code}")   # 주소에 키가 들어 있을 수 있어 예외 원문은 찍지 않는다
-        data = d.get("data")
-        if not isinstance(data, list): raise SystemExit(f"{op}: 응답에 data 목록이 없음")
-        out += data
-        total = int(d.get("matchCount") or d.get("totalCount") or 0)
-        if len(data) < PER_PAGE or page * PER_PAGE >= total: break
+        q = {"page": page, "perPage": APPLYHOME_PAGE, "returnType": "JSON", "cond[RCRIT_PBLANC_DE::GTE]": since.strftime(fmt)}
+        if mode == "query": q["serviceKey"] = key
+        try: d = get(APPLYHOME_API + op + "?" + urllib.parse.urlencode(q), {"Authorization": "Infuser " + key} if mode == "header" else None)
+        except Failed as e:
+            if str(e) in ("HTTP 401", "HTTP 403") and mode == "header" and page == 1: mode = "query"; continue
+            raise
+        data = d.get("data") if isinstance(d, dict) else None
+        if not isinstance(data, list): raise Failed("응답에 data 목록이 없음")
+        out += [x for x in data if isinstance(x, dict)]
+        total = num(d.get("matchCount") or d.get("totalCount"))
+        if len(data) < APPLYHOME_PAGE or page * APPLYHOME_PAGE >= total: return out
         page += 1
-        if page > 20: raise SystemExit(f"{op}: 쪽 수가 너무 많음")
-    print(f"{op}: {len(out)}건 (인증 방식 {mode})")
-    return out
+        if page > MAX_PAGES: raise Failed("쪽 수가 너무 많음")
+
+
+def fetch_lh(src, since, today, key):
+    """LH 공고 목록. 포털 설명표의 날짜 이름(PAN_NT_ST_DT·CLSG_DT)과 달리 실제로 걸리는 이름은 PAN_ST_DT·PAN_ED_DT이고,
+    조건이 안 걸리면 오류 없이 최근 두 달이 온다. 두 달 치라도 쓸 수 있어 막지는 않고 아래에서 게시일로 거른다."""
+    out = []
+    for page in range(1, MAX_PAGES + 1):
+        q = {"ServiceKey": key, "PG_SZ": LH_PAGE, "PAGE": page, "UPP_AIS_TP_CD": LH_TYPES[src][0],
+             "PAN_ST_DT": since.strftime("%Y%m%d"), "PAN_ED_DT": today.strftime("%Y%m%d")}
+        d, box = get(LH_API + "?" + urllib.parse.urlencode(q)), {}
+        for part in d if isinstance(d, list) else [d]:   # 응답은 [{"dsSch": …}, {"resHeader": …, "dsList": …}] 꼴의 배열
+            if isinstance(part, dict): box.update(part)
+        head = box.get("resHeader") or [{}]
+        code = str((head[0] if isinstance(head, list) else head).get("SS_CODE"))
+        if code != "Y": raise Failed("SS_CODE " + re.sub(r"\W", "", code)[:10])
+        rows = [x for x in box.get("dsList") or [] if isinstance(x, dict)]
+        out += [x for x in rows if text(x.get("UPP_AIS_TP_CD"), 4) in ("", LH_TYPES[src][0])]
+        if len(rows) < LH_PAGE or page * LH_PAGE >= num(rows[0].get("ALL_CNT")): return out
+    raise Failed("쪽 수가 너무 많음")
 
 
 def day(v):
@@ -70,14 +112,21 @@ def text(v, n=80):
 
 def link(v):
     u = str(v or "").strip()
-    p = urllib.parse.urlparse(u)
-    host = (p.hostname or "").lower()
-    return u if p.scheme in ("http", "https") and (host == "applyhome.co.kr" or host.endswith(".applyhome.co.kr")) else ""
+    try: p = urllib.parse.urlparse(u); host = (p.hostname or "").lower()
+    except ValueError: return ""
+    return u if p.scheme in ("http", "https") and any(host == h or host.endswith("." + h) for h in HOSTS) else ""
 
 
 def num(v):
-    try: return max(0, int(v))
+    try: return max(0, int(str(v).replace(",", "")))
     except (TypeError, ValueError): return 0
+
+
+def sido(v):
+    """시·도 짧은 이름. LH는 광주·전남을 「전남광주통합특별시」 하나로 준다"""
+    s = text(v, 20)
+    if "광주" in s and "전남" in s: return "광주·전남"
+    return next((short for name, short in SIDO.items() if s.startswith(name)), "")
 
 
 def norm_apt(x):
@@ -86,66 +135,100 @@ def norm_apt(x):
     flags = [n for k, n in (("SPECLT_RDN_EARTH_AT", "투기과열지구"), ("MDAT_TRGET_AREA_SECD", "조정대상지역"), ("PARCPRC_ULS_AT", "분양가상한제")) if text(x.get(k), 2) == "Y"]
     rank = lambda r: {k: span(x.get(f"GNRL_RNK{r}_{c}_RCPTDE"), x.get(f"GNRL_RNK{r}_{c}_ENDDE"))
                       for k, c in (("local", "CRSPAREA"), ("gg", "ETC_GG"), ("etc", "ETC_AREA"))}
-    return {"src": "apt", "kind": kind, "sub": text(x.get("HOUSE_SECD_NM"), 20), "flags": flags,
+    return {"kind": kind, "sub": text(x.get("HOUSE_SECD_NM"), 20), "flags": flags,
             "rcpt": span(x.get("RCEPT_BGNDE"), x.get("RCEPT_ENDDE")), "special": span(x.get("SPSPLY_RCEPT_BGNDE"), x.get("SPSPLY_RCEPT_ENDDE")),
             "r1": {k: v for k, v in rank(1).items() if v}, "r2": {k: v for k, v in rank(2).items() if v}, "general": []}
 
 
-def norm_remndr(x, src):
-    return {"src": src, "kind": "임의공급" if src == "opt" else "무순위·잔여", "sub": text(x.get("HOUSE_SECD_NM"), 20), "flags": [],
+OFC_KINDS = {"01": "도시형생활주택", "02": "오피스텔", "03": "민간임대", "04": "생활숙박시설"}
+def norm_etc(x, src):
+    """순위가 없는 청약홈 공고: 무순위·계약취소 재공급, 임의공급, 오피스텔·도시형·생활숙박시설·민간임대, 공공지원 민간임대"""
+    if src == "remndr": kind = "계약취소 재공급" if text(x.get("HOUSE_SECD"), 4) == "06" else "무순위·잔여"
+    elif src == "ofc": kind = OFC_KINDS.get(text(x.get("HOUSE_DTL_SECD"), 4), "오피스텔")
+    else: kind = {"opt": "임의공급", "pvt": "공공지원 민간임대"}[src]
+    return {"kind": kind, "sub": text(x.get("HOUSE_SECD_NM"), 20), "flags": [],
             "rcpt": span(x.get("SUBSCRPT_RCEPT_BGNDE"), x.get("SUBSCRPT_RCEPT_ENDDE")), "special": span(x.get("SPSPLY_RCEPT_BGNDE"), x.get("SPSPLY_RCEPT_ENDDE")),
             "r1": {}, "r2": {}, "general": span(x.get("GNRL_RCEPT_BGNDE"), x.get("GNRL_RCEPT_ENDDE"))}
 
 
 def item(x, src):
-    it = norm_apt(x) if src == "apt" else norm_remndr(x, src)
-    it.update({"id": text(x.get("HOUSE_MANAGE_NO"), 20) + "-" + text(x.get("PBLANC_NO"), 20), "name": text(x.get("HOUSE_NM"), 60),
-               "region": text(x.get("SUBSCRPT_AREA_CODE_NM"), 10), "addr": text(x.get("HSSPLY_ADRES"), 100), "units": num(x.get("TOT_SUPLY_HSHLDCO")),
-               "notice": day(x.get("RCRIT_PBLANC_DE")), "winner": day(x.get("PRZWNER_PRESNATN_DE")),
+    if src in LH_TYPES:   # LH 목록에는 접수 시작일이 없고 공고 게시일과 마감일만 있다
+        return {"src": src, "kind": LH_TYPES[src][1], "sub": text(x.get("AIS_TP_CD_NM"), 20), "flags": [], "rcpt": [], "special": [], "r1": {}, "r2": {}, "general": [],
+                "id": text(x.get("PAN_ID"), 30), "name": text(x.get("PAN_NM"), 100), "region": sido(x.get("CNP_CD_NM")), "addr": "", "units": 0,
+                "notice": day(x.get("PAN_NT_ST_DT")), "close": day(x.get("CLSG_DT")), "winner": "", "contract": [], "movein": "", "url": link(x.get("DTL_URL"))}
+    it = norm_apt(x) if src == "apt" else norm_etc(x, src)
+    it.update({"src": src, "id": text(x.get("HOUSE_MANAGE_NO"), 20) + "-" + text(x.get("PBLANC_NO"), 20), "name": text(x.get("HOUSE_NM"), 60),
+               "region": sido(x.get("SUBSCRPT_AREA_CODE_NM")), "addr": text(x.get("HSSPLY_ADRES"), 100), "units": num(x.get("TOT_SUPLY_HSHLDCO")),
+               "notice": day(x.get("RCRIT_PBLANC_DE")), "close": "", "winner": day(x.get("PRZWNER_PRESNATN_DE")),
                "contract": span(x.get("CNTRCT_CNCLS_BGNDE"), x.get("CNTRCT_CNCLS_ENDDE")),
                "movein": re.sub(r"\D", "", str(x.get("MVN_PREARNGE_YM") or ""))[:6], "url": link(x.get("PBLANC_URL"))})
     return it
 
 
 def dates(it):
-    ds = [it["notice"], it["winner"]] + it["rcpt"] + it["special"] + it["general"] + it["contract"]
+    ds = [it["notice"], it["winner"], it.get("close", "")] + it["rcpt"] + it["special"] + it["general"] + it["contract"]
     for r in (it["r1"], it["r2"]):
         for v in r.values(): ds += v
     return sorted(d for d in ds if d)
 
 
+def first_day(it):
+    return ((it["rcpt"] or it["special"] or it["general"] or [it.get("close") or it["notice"]])[0], it["name"], it["src"], it["id"])
+
+
+def load_old():
+    """지난번에 받은 자료. 못 받은 종류를 채우는 데 쓴다"""
+    try: d = json.load(open(OUT, encoding="utf-8"))
+    except (OSError, ValueError): return [], {}
+    got = d.get("got") or {}
+    return ([it for it in d.get("items") or [] if it.get("src") in got], got) if d.get("fetched") else ([], {})
+
+
 def main():
-    key = os.environ.get("APPLYHOME_API_KEY", "")
-    if not key.strip(): raise SystemExit("APPLYHOME_API_KEY가 없습니다(저장소 Settings → Secrets and variables → Actions)")
-    now = datetime.datetime.now(KST)
-    since = (now.date() - datetime.timedelta(days=WINDOW_DAYS)).isoformat()
-    cut = min(now.date() - datetime.timedelta(days=KEEP_AFTER_DAYS), now.date().replace(day=1)).isoformat()
-    items = []
-    for src, op in OPS.items():
-        try: rows = fetch(op, since, key, src)
-        except (SystemExit, OSError, ValueError) as e:
-            if src not in OPTIONAL: raise
-            print(f"{op}: 받지 못해 건너뜀 ({type(e).__name__})"); continue
-        for x in rows:
-            if not isinstance(x, dict): continue
-            it = item(x, src)
-            ds = dates(it)
-            if not it["name"] or not ds or ds[-1] < cut or (it["notice"] and it["notice"] < since): continue
-            items.append(it)
+    key = urllib.parse.unquote(os.environ.get("APPLYHOME_API_KEY", "").strip())   # 인코딩 키를 넣었어도 디코딩 키로 맞춘다
+    if not key: raise SystemExit("APPLYHOME_API_KEY가 없습니다(저장소 Settings → Secrets and variables → Actions)")
+    now = datetime.datetime.now(KST); today, stamp = now.date(), now.strftime("%Y-%m-%dT%H:%M+09:00")
+    since = today - datetime.timedelta(days=WINDOW_DAYS)
+    cut = min(today - datetime.timedelta(days=KEEP_AFTER_DAYS), today.replace(day=1)).isoformat()
+    old, old_got = load_old()
+    items, got, lh_down = [], {}, False
+    for src in list(APPLYHOME_OPS) + list(LH_TYPES):
+        err = "앞에서 LH에 닿지 못해 건너뜀" if src in LH_TYPES and lh_down else ""
+        for attempt in range(0 if err else 2):
+            try:
+                rows = fetch_lh(src, since, today, key) if src in LH_TYPES else fetch_applyhome(src, since, key)
+                if not rows and src in REQUIRED: raise Failed("0건")
+                err = ""; break
+            except Failed as e:
+                err = str(e)
+                if attempt == 0: time.sleep(5)
+        if err:
+            if src in REQUIRED: raise SystemExit(f"{src}: 받지 못함 ({err}). 자료를 바꾸지 않습니다")
+            if src in LH_TYPES: lh_down = True
+            kept = [it for it in old if it["src"] == src]
+            if src in old_got: got[src] = old_got[src]
+            items += kept
+            print(f"{src}: 받지 못함 ({err}), 지난 자료 {len(kept)}건을 그대로 둠")
+        else:
+            got[src] = stamp
+            items += [item(x, src) for x in rows]
+            print(f"{src}: {len(rows)}건")
     seen, uniq = set(), []
     for it in items:
+        ds = dates(it)
+        if not it["name"] or not ds or ds[-1] < cut or (it["notice"] and it["notice"] < since.isoformat()): continue
         if (it["src"], it["id"]) in seen: continue
         seen.add((it["src"], it["id"])); uniq.append(it)
-    uniq.sort(key=lambda it: ((it["rcpt"] or it["special"] or it["general"] or [it["notice"]])[0], it["name"], it["id"]))
-    if not uniq: raise SystemExit("받은 공고가 한 건도 없음 — 자료를 바꾸지 않습니다")   # 두 달 넘게 공고가 없을 수는 없다. API가 바뀐 것
-    out = {"fetched": now.strftime("%Y-%m-%dT%H:%M+09:00"), "since": since, "items": uniq}
+    uniq.sort(key=first_day)
+    if not uniq: raise SystemExit("쓸 수 있는 공고가 한 건도 없음 — 자료를 바꾸지 않습니다")
+    out = {"fetched": stamp, "since": since.isoformat(), "got": got, "items": uniq}
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f: f.write(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     os.replace(tmp, OUT)
-    print(f"저장: {len(uniq)}건, 모집공고 {since} 이후, {out['fetched']} 기준")
+    print(f"저장: {len(uniq)}건, 모집공고 {since.isoformat()} 이후, {stamp} 기준")
     if os.environ.get("GITHUB_ACTIONS") == "true":   # 달마다 일정 글을 쓸 때 이 줄들을 실행 기록에서 읽는다(공개 자료, 키 없음). 저장소에는 남기지 않는다
-        print("::group::받은 청약 일정")
-        print("APPLYHOME-META " + json.dumps({"fetched": out["fetched"], "since": since}, ensure_ascii=False))
+        print("::group::받은 분양·청약 일정")
+        print("APPLYHOME-META " + json.dumps({k: out[k] for k in ("fetched", "since", "got")}, ensure_ascii=False))
         for it in uniq: print("APPLYHOME " + json.dumps(it, ensure_ascii=False, sort_keys=True))
         print("::endgroup::")
 

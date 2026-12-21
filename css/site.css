@@ -986,11 +986,18 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 .cal-nav:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .cal-nav:disabled { opacity: .35; cursor: default; }
 #cal-card .chips { margin-bottom: 12px; }
+/* 종류 탭: 지역 칩과 헷갈리지 않게 고른 것을 진하게 */
+#cal-card .sch-cats { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+#cal-card .sch-cats .chip { border-radius: 12px; }
+#cal-card .sch-cats .chip.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+#cal-card .sch-cats .sch-n { margin-left: 5px; font-size: 12px; color: inherit; opacity: .7; }
+.cal-head h2 { text-align: center; }
+@media (max-width: 559px) { .cal-head h2 span { display: block; font-size: 14px; color: var(--ink-3); font-weight: 600; } }
 #f-view { margin: 12px 0 18px; }
 #cal-card .chip, #f-view .chip { min-height: 44px; padding: 7px 14px; }
 @media (max-width: 430px) { #cal-card .chips { gap: 5px; } #cal-card .chip { padding: 7px 10px; } }
 .sch-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0 10px; }
-.sch-filter .field[hidden] { display: none; }
+.sch-filter .field[hidden], .cal-key[hidden] { display: none; }
 .sch-filter select { font-size: 15px; padding: 10px 30px 10px 12px; }
 .cal { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 4px 0 10px; }
 .cal th { font-size: 12.5px; font-weight: 600; color: var(--ink-3); padding: 6px 0; text-align: center; }
@@ -1007,6 +1014,7 @@ button.cal-d:focus-visible { outline: 2px solid var(--accent); outline-offset: -
 .cal-names { display: none; }
 .cal-regions { display: flex; flex-direction: column; font-size: 11px; line-height: 1.35; font-weight: 600; color: var(--accent-2); white-space: nowrap; }
 @media (max-width: 359px) { .cal-regions { font-size: 10px; letter-spacing: -.06em; } }
+.cal-regions .two { white-space: normal; }
 .cal-regions .more, .cal-names .more { color: var(--ink-3); font-weight: 500; }
 @media (min-width: 700px) {
   .cal td, .cal-d { height: 108px; min-height: 108px; }
@@ -1059,7 +1067,14 @@ button.cal-d:focus-visible { outline: 2px solid var(--accent); outline-offset: -
 .sch-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 10px 0 0; font-size: 13px; }
 .sch-foot a { padding: 6px 0; font-weight: 600; margin-left: auto; }
 .sch-flags { color: var(--ink-3); }
-/* 홈 「다가오는 청약 일정」 */
+/* 홈 「다가오는 분양·청약 일정」: 넓은 화면은 네 종류를 두 칸씩, 폰은 탭으로 하나씩 */
+#sch-home-tabs { margin-bottom: 12px; }
+#sch-home-tabs[hidden], #sch-home-tabs .chip[hidden], .sch-grp[hidden] { display: none; }
+#sch-home-tabs .chip { min-height: 44px; padding: 7px 14px; }
+@media (max-width: 430px) { #sch-home-tabs { gap: 5px; } #sch-home-tabs .chip { padding: 7px 11px; } }
+.sch-grp h3 { font-size: 14px; margin: 0 0 8px; color: var(--ink-2); }
+@media (max-width: 899px) { .sch-grp + .sch-grp { margin-top: 16px; } .sch-home.ready .sch-grp { margin: 0; } .sch-home.ready .sch-grp:not(.on) { display: none; } .sch-home.ready .sch-grp h3 { display: none; } }
+@media (min-width: 900px) { #sch-home-tabs { display: none; } .sch-grps { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; align-items: start; } .sch-grps.one { display: block; } .sch-grps > * { min-width: 0; } }
 .sch-up { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
 .sch-up li + li { border-top: 1px solid var(--line); }
 .sch-up a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; min-height: 58px; color: var(--ink); text-decoration: none; }

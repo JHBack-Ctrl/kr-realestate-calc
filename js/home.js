@@ -5,16 +5,31 @@
   var count = document.getElementById('tile-count');   // 검색 결과 수(aria-live). 결과가 없을 때 안내도 여기에
   // 검색 중에는 타일이 아닌 묶음(지금 적용 중인 기준, 이 사이트의 원칙)을 숨겨 결과만 보이게 한다(2026-12-20)
   var extras = [document.getElementById('facts-sec'), document.getElementById('principles')].filter(Boolean);
-  // 다가오는 청약 일정: 빌드가 넣은 공고 가운데 오늘 이후 시작하는 5곳만 보인다. 자료를 며칠 못 받아도 지난 날짜가 남지 않게 여기서 고른다
+  // 다가오는 분양·청약 일정: 종류마다 빌드가 넣은 공고 가운데 오늘 이후 것만 정해진 줄 수(data-show)만큼 보인다. 자료를 며칠 못 받아도 지난 날짜가 남지 않게 여기서 고른다
   var up = document.getElementById('sch-home');
   if (up) {
-    var t0 = new Date(), t0s = t0.getFullYear() + '-' + ('0' + (t0.getMonth() + 1)).slice(-2) + '-' + ('0' + t0.getDate()).slice(-2), shown5 = 0;
-    [].forEach.call(up.querySelectorAll('li'), function (li) {
-      var d = li.getAttribute('data-start'), n = Math.round((new Date(d + 'T00:00:00') - new Date(t0s + 'T00:00:00')) / 86400000);
-      li.hidden = n < 0 || shown5 >= 5;
-      if (!li.hidden) { shown5++; li.querySelector('.r').textContent = n === 0 ? '오늘' : n === 1 ? '내일' : 'D-' + n; }
+    var t0 = new Date(), t0s = t0.getFullYear() + '-' + ('0' + (t0.getMonth() + 1)).slice(-2) + '-' + ('0' + t0.getDate()).slice(-2);
+    var grps = [].slice.call(up.querySelectorAll('.sch-grp')), tabBox = document.getElementById('sch-home-tabs');
+    grps.forEach(function (g) {
+      var shown = 0;
+      [].forEach.call(g.querySelectorAll('li'), function (li) {
+        var d = li.getAttribute('data-start'), n = Math.round((new Date(d + 'T00:00:00') - new Date(t0s + 'T00:00:00')) / 86400000);
+        li.hidden = n < 0 || shown >= +g.getAttribute('data-show');
+        if (!li.hidden) { shown++; li.querySelector('.r').textContent = n === 0 ? '오늘' : n === 1 ? '내일' : 'D-' + n; }
+      });
+      g.hidden = !shown;
     });
-    if (!shown5) { up.hidden = true; up.setAttribute('data-off', ''); }
+    var tabs = tabBox ? [].slice.call(tabBox.children) : [];
+    // 폰에서는 탭으로 한 종류씩(css가 .on만 보임), 넓은 화면에서는 탭 없이 모두
+    var openTab = function (k) {
+      grps.forEach(function (g, i) { g.classList.toggle('on', i === k); });
+      tabs.forEach(function (b, i) { b.classList.toggle('active', i === k); b.setAttribute('aria-pressed', i === k ? 'true' : 'false'); });
+    };
+    tabs.forEach(function (b, i) { b.hidden = grps[i].hidden; b.addEventListener('click', function () { openTab(i); }); });
+    var firstOn = grps.map(function (g) { return g.hidden; }).indexOf(false);
+    if (firstOn < 0) { up.hidden = true; up.setAttribute('data-off', ''); } else openTab(firstOn);
+    if (tabBox && grps.filter(function (g) { return !g.hidden; }).length < 2) tabBox.hidden = true;
+    up.classList.add('ready');
     extras.push(up);
   }
   if (!q) return;
