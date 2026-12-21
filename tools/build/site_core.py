@@ -1205,6 +1205,26 @@ def prose_section(title, blocks, sid="guide-title"):
 
 INLINE_AD = ''  # 본문 광고 자리. rail() 주석 참고
 
+# 광고 배너(쿠팡 파트너스, 2026-12-22 운영자 요청: 「2026 크리스마스 선물마켓」 기획전). 쪽마다 하나:
+# - 홈: 넓은 화면(900px 이상)은 머리 오른쪽(운영자가 고른 자리), 폰은 제철 묶음 아래(pages_guides.home). 같은 배너를 두 곳에 두고 CSS가 하나만 보인다
+# - 계산기: 「다음 계산·함께 읽는 안내 글」 상자 다음(with_related_guides). 입력·결과 칸 밖이라 계산 결과와 섞이지 않는다
+# - 안내 글: 본문 카드 다음, 「이 글과 함께 쓰는 계산기」 앞(pages_guides.article)
+# 배너 바로 위에 「광고」, 아래에 대가성 문구를 글자로 둔다. 그림은 이 사이트에 올려 둔 파일이라 화면을 여는 것만으로는 쿠팡에 아무것도 가지 않는다.
+# 처음에는 hidden이고 js/common.js가 until(그날까지) 안이면 보인다. 그림을 못 불러오면 배너째 숨긴다. 쪽 수정일(page_dates)에는 치지 않는다.
+# 기획전이 끝나면 None으로 바꾸고 img 파일을 지우고, 개인정보처리방침 6항을 확인할 것
+PROMO = {"href": "https://link.coupang.com/re/AFPROMO11?lptag=AF6591570", "img": "img/xmas-2026.jpg", "w": 720, "h": 380,
+         "alt": "쿠팡 크리스마스 선물마켓 기획전, 최대 50%", "until": "2026-12-25"}
+PROMO_RE = r'\n *<aside class="promo [^"]*".*?</aside>'   # 다시 읽는 계산기에서 빼고 넣을 때, 수정일 해시에서 뺄 때
+
+def promo_block(id_, cls, ind):
+    if not PROMO: return ""
+    return f'''
+{ind}<aside class="promo {cls}" id="{id_}" data-until="{PROMO["until"]}" aria-label="광고" hidden>
+{ind}  <p class="promo-label">광고</p>
+{ind}  <a class="promo-link" href="{PROMO["href"]}" target="_blank" rel="sponsored noopener"><img src="{PROMO["img"]}" width="{PROMO["w"]}" height="{PROMO["h"]}" alt="{PROMO["alt"]}" loading="lazy" decoding="async"></a>
+{ind}  <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+{ind}</aside>'''
+
 def action_buttons(extra=""):
     return f'''            <div class="btn-row">
               <button type="button" id="native-share-btn" class="btn btn-ghost btn-sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 16V3M7 8l5-5 5 5"/></svg>공유하기</button>
@@ -1278,13 +1298,15 @@ def _layout_at(main):
 
 def with_related_guides(cur, main):
     """계산기 입력·결과 바로 아래(<div class="layout"> 다음)에 안내 글 카드를 넣는다.
-    기존 계산기 4개는 쪽 본문이 곧 원본이라 이미 들어 있는 카드를 먼저 빼고 다시 넣는다(여러 번 빌드해도 하나만)."""
+    기존 계산기 4개는 쪽 본문이 곧 원본이라 이미 들어 있는 카드를 먼저 빼고 다시 넣는다(여러 번 빌드해도 하나만).
+    광고 배너(PROMO)도 그 카드 바로 다음에 같은 방식으로 넣는다."""
     main = re.sub(r'\n    <section class="card related related-guides".*?</section>', '', main, flags=re.S)
+    main = re.sub(PROMO_RE, '', main, flags=re.S)
     i = _layout_at(main)
     j = main.find('\n    </div>', i)
     assert i >= 0 and j >= 0, cur + ": 계산기 layout을 찾지 못했습니다"
     j += len('\n    </div>')
-    return main[:j] + related_guides(cur) + main[j:]
+    return main[:j] + related_guides(cur) + promo_block("promo", "promo-page", "    ") + main[j:]
 
 def read(path): return open(os.path.join(ROOT, path), encoding="utf-8").read()
 def today_kst():
@@ -1293,6 +1315,7 @@ def today_kst():
 def page_dates(path, s):
     m = re.search(r"<main[^>]*>(.*)</main>", s, re.S)
     body = re.sub(re.escape(TOPIC_OPEN) + ".*?" + re.escape(TOPIC_CLOSE), "", m.group(1) if m else s, flags=re.S)   # 자동으로 붙는 「같은 주제의 안내 글」은 수정으로 치지 않는다
+    body = re.sub(PROMO_RE, "", body, flags=re.S)   # 광고 배너를 넣고 빼는 것도 수정으로 치지 않는다(2026-12-22)
     h = hashlib.sha1(body.encode("utf-8")).hexdigest()[:12]
     d = PAGE_DATES.get(path)
     if d is None: d = PAGE_DATES[path] = {"published": today_kst(), "modified": today_kst(), "hash": h}   # 새 쪽

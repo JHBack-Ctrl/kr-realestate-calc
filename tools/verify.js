@@ -2122,8 +2122,41 @@ function near(label, got, want, tol) {
     await ctx.clock.setFixedTime(new Date(y, mo - 1, d + 1, 9, 0, 0)); await page.goto(BASE + 'index.html'); expect('홈 배너 기간 지나면 두 곳 다 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true);
     await page.fill('#q', '양도'); await page.fill('#q', ''); expect('홈 배너 기간 지나면 검색을 지워도 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true);
     await page.setViewportSize({ width: 1280, height: 900 }); expect('넓은 화면: 기간 지나면 머리가 원래 한 단', await page.evaluate(() => getComputedStyle(document.querySelector('.tile-hero')).display), 'block');
-    await page.setViewportSize({ width: 390, height: 844 }); await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0)); await page.goto(BASE + 'index.html');
+    await page.setViewportSize({ width: 390, height: 844 }); await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0));
+    // 계산기·안내 글 배너(2026-12-22): 폰에서 보이고 그림을 불러오며, 다음 카드 간격이 그대로(배너가 끼어 .card + .card가 끊기는 것을 css가 메움).
+    // 넓은 화면은 폭 480px. 그림을 못 불러오거나 기간이 지나면 숨김(js/common.js initPromo)
+    for (const f of ['year-end-tax.html', 'guide-mortgage-interest-deduction.html']) {
+      await page.goto(BASE + f); await page.locator('#promo img').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelector('#promo img').complete);
+      expect(f + ' 배너 보임·그림 불러옴', [await page.isVisible('#promo'), await page.$eval('#promo img', i => i.naturalWidth)].join(' '), 'true 720');
+      expect(f + ' 배너 다음 카드 간격', await page.$eval('#promo', a => getComputedStyle(a.nextElementSibling).marginTop), '16px');
+    }
+    await page.setViewportSize({ width: 1280, height: 900 }); expect('넓은 화면: 안내 글 배너 폭 480px', await page.$eval('#promo', a => Math.round(a.getBoundingClientRect().width)), 480);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route('**/' + promoImg, r => r.abort()); await page.goto(BASE + 'year-end-tax.html'); await page.evaluate(() => document.getElementById('promo').scrollIntoView());
+    expect('계산기 배너 그림을 못 불러오면 배너째 숨김', await page.waitForFunction(() => document.getElementById('promo').hidden, null, { timeout: 5000 }).then(() => true, () => false), true);
+    await page.unroute('**/' + promoImg);
+    await ctx.clock.setFixedTime(new Date(y, mo - 1, d + 1, 9, 0, 0)); await page.goto(BASE + 'guide-mortgage-interest-deduction.html'); expect('안내 글 배너 기간 지나면 숨김', await page.isHidden('#promo'), true);
+    await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0)); await page.goto(BASE + 'index.html');
   }
+  // 계산기·안내 글 광고 배너(쿠팡 파트너스, 2026-12-22): 쪽마다 하나, 홈과 같은 링크·「광고」·대가성 문구·기한.
+  // 계산기는 결과 칸 밖 「함께 읽는 안내 글」 다음, 안내 글은 본문 카드 다음·「이 글과 함께 쓰는 계산기」 앞. 그 밖의 쪽(표·서식·용어·문서)에는 없다
+  { const norm = s => s.replace(/ class="promo [^"]*" id="[^"]*"/, '').replace(/\s+/g, ' ').trim();
+    const ref = (/<aside class="promo promo-low"[\s\S]*?<\/aside>/.exec(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) || [''])[0];
+    const bad = []; let n = 0;
+    for (const f of PAGES.filter(f => f !== 'index.html')) {
+      const h = fs.readFileSync(path.join(ROOT, f), 'utf8'), ps = [...h.matchAll(/<aside class="promo [\s\S]*?<\/aside>/g)].map(m => m[0]);
+      const want = !!ref && (TOOL_PAGES.includes(f) || f.startsWith('guide-'));
+      if (ps.length !== (want ? 1 : 0)) { bad.push(f + ' 배너 ' + ps.length + '개'); continue; }
+      if (!want) continue;
+      n++;
+      if (norm(ps[0]) !== norm(ref)) bad.push(f + ' 내용 다름');
+      const at = h.indexOf(ps[0]);
+      const ok = TOOL_PAGES.includes(f) ? h.indexOf('id="result"') < h.indexOf('related-guides"') && h.indexOf('related-guides"') < at
+                                         : h.indexOf('<div class="prose">') < at && at < h.indexOf('aria-labelledby="rel-title"');
+      if (!ok) bad.push(f + ' 위치');
+    }
+    expect('계산기·안내 글 배너(쪽마다 하나, 홈과 같은 내용, 결과 칸 밖)', bad.slice(0, 5).join(', '), '');
+    expect('배너가 있는 계산기·안내 글 수', n, ref ? TOOL_PAGES.length + PAGES.filter(f => f.startsWith('guide-')).length : 0); }
   expect('홈 공공 사이트 주소 표시', await page.$$eval('#c-links .tile .dom', d => d.length === 13 && d.every(x => /^[a-z0-9.-]+\.kr$/.test(x.textContent))), true);
   expect('홈 분류 목록은 설명 없는 촘촘한 타일', await page.$$eval('.sec[id^="c-"] .tile', t => t.length > 30 && t.every(x => !x.querySelector('.d'))), true);
   await page.goto(BASE + 'base-rate-history.html'); expect('홈 기준금리 = 기준금리 이력', (await page.innerText('main')).includes(facts[0][1]), true);

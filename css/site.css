@@ -928,6 +928,8 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 /* 홈 광고 배너(쿠팡 파트너스, 2026-12-22): 위에 「광고」, 아래에 대가성 문구 */
 .promo { margin-top: 30px; max-width: 720px; }
 .promo[hidden] { display: none; }
+.promo-page { margin-top: 16px; max-width: 480px; }   /* 계산기·안내 글: 넓은 화면에서 720px면 본문보다 커 보여 줄인다(폰은 화면 폭) */
+.promo-page + .card { margin-top: 16px; }   /* 배너가 끼면(숨어 있어도) .card + .card 간격이 사라진다 */
 .promo-label { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
 .promo-link { display: block; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); }
 .promo-link img { display: block; width: 100%; height: auto; }
