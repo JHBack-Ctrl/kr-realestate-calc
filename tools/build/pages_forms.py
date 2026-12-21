@@ -37,6 +37,7 @@ def rent_receipt():
           <div class="field"><label for="payer">임차인 (내는 사람)</label><input id="payer" type="text" placeholder="김철수"></div>
           <div class="field"><label for="address">임차 주소</label><input id="address" type="text" placeholder="서울시 ○○구 ○○로 12, 101동 202호"></div>
           <div class="field"><label for="amount">월세 금액</label><div class="input-wrap"><input id="amount" type="text" inputmode="numeric" placeholder="600,000" data-money><span class="suffix">원</span></div></div>
+          <div class="field"><label for="fee">관리비 금액</label><div class="input-wrap"><input id="fee" type="text" inputmode="numeric" placeholder="0" data-money><span class="suffix">원</span></div><p class="field-help">관리비를 월세와 같이 받았을 때만 넣습니다. 영수증에 월세와 나눠 적히고 합계가 함께 나옵니다.</p></div>
           <div class="field"><label for="period">해당 기간</label><input id="period" type="text" placeholder="2026년 9월분 (9/1 ~ 9/30)"></div>
           <div class="field"><label for="date">영수일</label><input id="date" type="date"></div>
           <div class="field"><label for="method">지급 방법</label><select id="method"><option>계좌이체</option><option>현금</option><option>기타</option></select></div>
@@ -48,15 +49,18 @@ def rent_receipt():
           <div class="receipt" id="receipt">
             <h2>영 수 증</h2>
             <table>
-              <tr><th>금액</th><td><strong data-from="amount" data-blank="________원"></strong> <span id="amount-korean"></span></td></tr>
-              <tr><th>내역</th><td>월세 <span data-from="period" data-blank="____년 __월분"></span></td></tr>
+              <tr><th>합계 금액</th><td><strong id="receipt-total">________원</strong> <span id="amount-korean"></span></td></tr>
+              <tr><th>월세</th><td data-from="amount" data-blank="________원"></td></tr>
+              <tr><th>관리비</th><td id="receipt-fee">________원</td></tr>
+              <tr><th>내역</th><td><span id="receipt-kind">월세</span> <span data-from="period" data-blank="____년 __월분"></span></td></tr>
               <tr><th>임차 주소</th><td data-from="address"></td></tr>
               <tr><th>임차인</th><td data-from="payer"></td></tr>
               <tr><th>지급 방법</th><td data-from="method"></td></tr>
             </table>
-            <p class="receipt-line">위 금액을 월세로 정히 영수합니다.</p>
+            <p class="receipt-line" id="receipt-line">위 금액을 월세로 정히 영수합니다.</p>
             <p class="receipt-date" data-from="date"></p>
             <p class="receipt-sign">임대인 <span data-from="payee" data-blank="__________"></span> (인)</p>
+            <p class="receipt-note" id="receipt-note">※ 월세 세액공제 대상은 월세뿐이며 관리비는 포함되지 않습니다.</p>
           </div>
         </section>
       </div>
@@ -74,9 +78,9 @@ def rent_receipt():
       <div class="prose">
         <p>월세 영수증은 법으로 정한 양식이 없습니다. 아래 항목이 빠지지 않으면 어떤 종이에 써도 영수증으로 쓸 수 있고, 위 입력칸도 이 항목을 차례로 받습니다.</p>
         <ul>
-          <li><strong>금액</strong>: 손으로 쓸 때는 숫자 옆에 「금 육십만원정」처럼 한글로도 적어 두면 나중에 고쳐 쓰기 어렵습니다. 위 서식은 숫자를 넣으면 「600,000원 (60만원)」처럼 함께 적어 줍니다.</li>
+          <li><strong>금액</strong>: 손으로 쓸 때는 숫자 옆에 「금 육십만원정」처럼 한글로도 적어 두면 나중에 고쳐 쓰기 어렵습니다. 위 서식은 숫자를 넣으면 합계 금액을 「600,000원 (60만원)」처럼 함께 적어 줍니다.</li>
           <li><strong>몇 월분인지</strong>: 「2026년 9월분」처럼 어느 달 월세인지 적습니다. 석 달 치를 한 번에 냈다면 「2026년 9월~11월분(3개월)」처럼 기간과 개월 수를 함께 적습니다.</li>
-          <li><strong>관리비는 빼고</strong>: 월세 세액공제는 월세만 대상이고 관리비는 빠집니다. 위 서식도 월세만 적는 영수증이라, 관리비를 월세와 같이 받았다면 금액 칸에는 월세만 넣고 관리비는 영수증을 따로 쓰거나 서명 옆에 「관리비 ○○원 별도 수령」처럼 손으로 적어 두세요.</li>
+          <li><strong>관리비는 나눠서</strong>: 월세 세액공제는 월세만 대상이고 관리비는 빠집니다. 관리비를 월세와 같이 받았다면 위 서식의 관리비 칸에 따로 넣으세요. 영수증에 월세와 관리비가 한 줄씩 나뉘어 적히고 맨 위에 합계가 나오며, 아래에 「세액공제 대상은 월세뿐」이라는 문장이 함께 찍힙니다. 월세 600,000원과 관리비 100,000원을 같이 받았다면 합계는 700,000원이지만 세액공제에 넣는 금액은 600,000원입니다.</li>
           <li><strong>임차 주소</strong>: 동·호수까지 계약서와 똑같이 적습니다. 세액공제를 받을 때 계약서 주소와 주민등록 주소가 같은지 보기 때문입니다.</li>
           <li><strong>영수일과 지급 방법</strong>: 실제로 돈을 받은 날과 현금·계좌이체 중 어떻게 받았는지 적습니다.</li>
           <li><strong>임대인 서명이나 도장</strong>: 받은 사람이 누구인지 확인되는 부분이라 빠지면 영수증의 의미가 약해집니다.</li>

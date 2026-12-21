@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 219쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 220쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -23,10 +23,10 @@ python3 tools/build/build.py
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 38개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
-- `pages_guides2.py` — 안내 글 118편
+- `pages_guides2.py` — 안내 글 119편
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-21 기준 206쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-22 기준 207쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -49,8 +49,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-219쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 206쪽입니다(2026-12-21). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+220쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 207쪽입니다(2026-12-22). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 404
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -278,7 +278,10 @@ https://전국부동산계산기.com/guide-prepayment.html
   혼인세액공제는 2026년 혼인신고분까지라 연장 여부를 확인하고, 안내 글 `guide-year-end-december.html`(카드·연금·혼인 숫자)과
   `guide-year-end-dependents.html`(부양가족·자녀 결정세액 표)·`guide-year-end-result.html`(기납부세액별 환급 표)·
   `guide-year-end-medical.html`(의료비 금액별·총급여별 표)·`guide-year-end-job-change.html`(퇴사 2,500만원·이직 합산 표)·
-  `guide-year-end-education.html`(교육비별 줄어드는 세금, 한도 300만·900만원, 표준세액공제 13만원)·`guide-rent-tax-credit-who.html`(「실제로 줄어드는 세금」 표, 표준세액공제와 결정세액 한도)·`guide-year-end-dual-income.html`(총급여 8,000만·4,000만원 부부의 자녀·카드·의료비 배치별 세금 합계)·`guide-year-end-missing-items.html`(간소화에 없는 월세 환급 표, 4인 가족 안경·교복·학원비 표, 안경·교복 50만원·산후조리원 200만원 한도)·`guide-year-end-schedule.html`(총급여 5,000만원 뗀 세금별 정산 표)·`guide-year-end-correction.html`(부모 기본공제·의료비·기부금을 빠뜨렸을 때 줄어드는 세금 표)도 다시 뽑을 것.
+  `guide-year-end-education.html`(교육비별 줄어드는 세금, 한도 300만·900만원, 표준세액공제 13만원)·`guide-rent-tax-credit-who.html`(「실제로 줄어드는 세금」 표, 표준세액공제와 결정세액 한도)·`guide-year-end-dual-income.html`(총급여 8,000만·4,000만원 부부의 자녀·카드·의료비 배치별 세금 합계)·`guide-year-end-missing-items.html`(간소화에 없는 월세 환급 표, 4인 가족 안경·교복·학원비 표, 안경·교복 50만원·산후조리원 200만원 한도)·`guide-year-end-schedule.html`(총급여 5,000만원 뗀 세금별 정산 표)·`guide-year-end-correction.html`(부모 기본공제·의료비·기부금을 빠뜨렸을 때 줄어드는 세금 표)·`guide-mortgage-interest-deduction.html`(이자 100만~2,000만원 × 총급여 4천·6천·8천 표, 대출 3억·2억 첫해 이자 예시는 대출이자 계산기와 대조)도 다시 뽑을 것.
+  **주택담보대출 이자 공제**(장기주택저당차입금, 2026-12-22 계산기에 넣음): 입력칸 `mortgage`(1년 이자)와 `mortgageCap`(한도 선택지 2,000·1,800·800·600만원, 2015년 이후 차입분·2024년 이후 지급 이자). 한도 값은 js 상수가 아니라 `pages_tools4.year_end_tax_page`의 선택지에 있음.
+  특별소득공제라 항목별 공제 쪽에서만 계산하고(표준세액공제 13만원과 비교), 청약·전세대출 공제와 합친 금액에 선택한 한도를 씀. 세대주·주택 수·기준시가 6억원(2024년 이후 취득)·등기 3개월 안 차입 요건은 확인하지 않음.
+  2026년 8월 정부 개편안의 실거주 요건(2027년 이후 지급 이자, 기존 대출 2029년까지 종전)은 11월 조세소위 보류 보도까지만 확인했고 12-02 통과 여부는 모름. 공포 법률로 확인되면 계산기 FAQ와 글 「앞으로 바뀔 수 있는 것」을 고칠 것
   `guide-year-end-schedule.html`(연말정산 일정과 환급 받는 달, 2026-12-17)의 「1월 15일 전후」·「1월 20일 전후」는 예년 기준이라, 국세청이 1월 초 2026년 귀속 간소화 개통일을 발표하면 표와 핵심 숫자를 그 날짜로 고칠 것.
   **경정청구 기한**(2026-12-17 확인): 연말정산만 한 근로자는 연말정산세액 납부기한(다음 해 3월 10일)이 지난 뒤 5년(국세기본법 45조의2 5항, 국세청 질의회신), 5월에 종합소득세를 신고했다면 신고기한(5월 31일)이 지난 뒤 5년.
   예전 `guide-rent-credit-refund.html`이 5월 31일 기준으로만 적었던 것을 같은 날 고침. 기한 날짜를 쓰는 글은 이 기준을 따를 것
@@ -507,6 +510,7 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 고용보
   - 월세 계산기 「두 매물 비교」는 결과 뒤로 옮겼습니다(`rent.html`을 직접 고침, `layout has-aside` + `section.layout-aside`). 폰에서 입력 → 비교 → 결과 순이라 B 매물을 켜면 결과가 비교 칸 뒤로 밀렸습니다(390px에서 결과 위치 2,192px → 1,732px. B를 끈 기본 상태는 금액 줄 쌓기로 입력 카드가 길어져 1,665px → 1,732px). 데스크톱은 CSS 격자로 입력 카드 아래 같은 열에 두어 모습이 같고, `has-aside`면 입력 카드 따라오기(`initStickLeft`)는 끕니다.
     이 칸은 계산 폼 밖이라 `js/rent.js`가 「B 매물 켜기」 스위치를 직접 잇습니다(그 전에는 켜도 다른 칸을 고칠 때까지 안 열렸음)
   - verify가 예시 표기·단추 이름·금액 읽기 위치·월세 배치와 스위치를 확인합니다
+- **월세 영수증 서식**(2026-12-22): 관리비 칸(`fee`)을 따로 받아 영수증에 월세·관리비를 한 줄씩, 맨 위에 합계(한글 금액도 합계 기준)를 적고, 영수증 안 맨 아래에 「월세 세액공제 대상은 월세 ○원뿐이며 관리비는 포함되지 않습니다」를 찍습니다(`js/forms.js`, 인쇄에도 나옴). 관리비를 비우고 월세만 넣으면 관리비 줄은 「0원」. verify가 확인
 - **글자**(2026-11): 한글은 낱말 사이에서만 줄바꿈(`word-break: keep-all`)하고, 회색 글자 `--ink-3`은 대비 4.5:1 이상으로 맞췄습니다. verify가 둘 다 확인합니다.
   좁은 칸(2열 타일 등)에 빈칸 없는 긴 낱말을 넣으면 줄바꿈할 곳이 없어 잘리니 그 칸에는 `overflow-wrap: anywhere`를 주세요
 - **함께 읽는 안내 글**: 계산기 입력·결과 바로 아래에 관련 안내 글 1~3편 카드가 붙습니다(`site_core.TOOL_GUIDES`, `with_related_guides`).

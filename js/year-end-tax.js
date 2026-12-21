@@ -29,6 +29,8 @@
   var CARD_EXTRA = { low: 3000000, high: 2000000 }, CARD_SALARY_LINE = 70000000;
   var SUBSCRIPTION_RATE = 40, SUBSCRIPTION_CAP = 3000000, SUBSCRIPTION_SALARY = 70000000;   // 주택청약종합저축: 납입 300만까지 40% (총급여 7천만 이하 무주택 세대주)
   var LEASE_RATE = 40, HOUSING_CAP = 4000000;           // 전세대출 원리금 40%, 청약과 합쳐 400만
+  // 장기주택저당차입금 이자(소득세법 제52조 제5항): 이자 전액을 소득공제, 한도는 대출 조건별 600·800·1,800·2,000만원(2015년 이후 차입분, 2024년 이후 지급 이자).
+  // 청약·전세대출 공제와 합친 금액도 이 한도 안. 한도 값은 입력칸 mortgageCap의 선택지에 있음(pages_tools4.year_end_tax_page)
   var INSURANCE_RATE = 12, INSURANCE_CAP = 1000000;
   var MEDICAL_RATE = 15, MEDICAL_MIN = 3, MEDICAL_OTHER_CAP = 7000000;
   var EDU_RATE = 15, DONATION_RATE = 15, DONATION_HIGH = 30, DONATION_LINE = 10000000;
@@ -73,7 +75,9 @@
     var b = base(i), g = i.salary;
     var sub = g <= SUBSCRIPTION_SALARY ? Math.min(i.subscription, SUBSCRIPTION_CAP) * SUBSCRIPTION_RATE / 100 : 0;
     var lease = itemized ? i.lease * LEASE_RATE / 100 : 0;
+    var mortgage = itemized ? i.mortgage : 0;
     var housing = won(Math.min(HOUSING_CAP, sub + lease));
+    if (mortgage > 0) housing = won(Math.min(i.mortgageCap, housing + mortgage));
     var card = cardDeduction(i);
     var taxBase = Math.max(0, b.earned - b.deductCommon - housing - card);
     var computed = won(progressive(taxBase));
@@ -95,7 +99,7 @@
   function calc(i) {
     var a = decide(i, false), b = decide(i, true), r = b.tax <= a.tax ? b : a;
     r.itemized = r === b;
-    var est = decide({ salary: i.salary, family: i.family, kids: 0, kids8: i.kids8, credit: 0, debit: 0, market: 0, subscription: 0, lease: 0, saving: 0, irp: 0, marriage: false }, false).tax;
+    var est = decide({ salary: i.salary, family: i.family, kids: 0, kids8: i.kids8, credit: 0, debit: 0, market: 0, subscription: 0, lease: 0, mortgage: 0, mortgageCap: 0, saving: 0, irp: 0, marriage: false }, false).tax;
     r.estimated = !(i.withheld > 0);
     r.withheld = r.estimated ? est : i.withheld;
     r.local = floor10(r.tax * LOCAL_RATE / 100);
@@ -108,7 +112,7 @@
   function readInput() {
     return { salary: m('salary'), family: Math.max(1, Math.floor(S.parseNonNegative($('family').value)) || 1), kids: Math.floor(S.parseNonNegative($('kids').value)) || 0,
       kids8: Math.floor(S.parseNonNegative($('kids8').value)) || 0, withheld: m('withheld'), credit: m('credit'), debit: m('debit'), market: m('market'),
-      subscription: m('subscription'), lease: m('lease'), insurance: m('insurance'), medSelf: m('medSelf'), medOther: m('medOther'), edu: m('edu'), donation: m('donation'),
+      subscription: m('subscription'), lease: m('lease'), mortgage: m('mortgage'), mortgageCap: +$('mortgageCap').value || 0, insurance: m('insurance'), medSelf: m('medSelf'), medOther: m('medOther'), edu: m('edu'), donation: m('donation'),
       rent: m('rent'), saving: m('saving'), irp: m('irp'), marriage: $('marriage').checked };
   }
   // ---- 자녀 출생연도 → 기본공제 자녀 수·자녀세액공제 대상 수 ----
@@ -167,7 +171,7 @@
     S.setText('rules-date', RULES_DATE);
     S.setText('out-note', !has ? '총급여를 입력하면 바로 계산됩니다. 공제 항목은 아는 것만 넣으세요.' :
       '결정세액 ' + S.fmtKorean(r.tax) + '에서 ' + (r.estimated ? '회사가 뗐을 것으로 추정한 ' : '이미 낸 ') + S.fmtKorean(r.withheld) + '을 비교했습니다(지방소득세 10% 포함). ' +
-      (r.itemized ? '보험·의료·교육·기부·월세 공제를 받는 쪽이 세금이 적어 그쪽으로 계산했습니다. ' : '표준세액공제 13만원이 항목별 공제보다 커서 표준세액공제로 계산했습니다. ') +
+      (r.itemized ? '보험·의료·교육·기부·월세·주택자금 공제를 받는 쪽이 세금이 적어 그쪽으로 계산했습니다. ' : '표준세액공제 13만원이 항목별 공제보다 커서 표준세액공제로 계산했습니다. ') +
       (r.estimated ? '기납부세액은 급여명세서나 원천징수영수증의 금액을 넣으면 더 정확합니다. ' : '') + '참고용 추정입니다.');
     kidYearsNote();
     last = { i: i, r: r };
@@ -179,8 +183,8 @@
       key: 'year-end-tax',
       recalc: function () { render(readInput()); },
       preset: function (name) {
-        var all = ['salary', 'withheld', 'credit', 'debit', 'market', 'subscription', 'lease', 'insurance', 'medSelf', 'medOther', 'edu', 'donation', 'rent', 'saving', 'irp'];
-        all.forEach(function (k) { $(k).value = ''; }); $('marriage').checked = false; $('family').value = '1'; $('kids').value = '0'; $('kids8').value = '0'; $('kidYears').value = ''; famAuto = null;   // 예시를 고르면 출생연도로 올렸던 인원 기록도 지운다
+        var all = ['salary', 'withheld', 'credit', 'debit', 'market', 'subscription', 'lease', 'mortgage', 'insurance', 'medSelf', 'medOther', 'edu', 'donation', 'rent', 'saving', 'irp'];
+        all.forEach(function (k) { $(k).value = ''; }); $('mortgageCap').selectedIndex = 0; $('marriage').checked = false; $('family').value = '1'; $('kids').value = '0'; $('kids8').value = '0'; $('kidYears').value = ''; famAuto = null;   // 예시를 고르면 출생연도로 올렸던 인원 기록도 지운다
         if (name === 'clear') return;
         var p = { single: { salary: 40000000, credit: 15000000, debit: 5000000, rent: 7200000 }, family: { salary: 60000000, credit: 20000000, debit: 5000000, insurance: 1000000, medOther: 3000000, edu: 3000000, saving: 6000000 },
                   high: { salary: 80000000, credit: 25000000, saving: 6000000, irp: 3000000 } }[name]; if (!p) return;
