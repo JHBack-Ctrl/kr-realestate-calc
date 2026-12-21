@@ -211,8 +211,10 @@ def main():
             print(f"{src}: 받지 못함 ({err}), 지난 자료 {len(kept)}건을 그대로 둠")
         else:
             got[src] = stamp
-            items += [item(x, src) for x in rows]
-            print(f"{src}: {len(rows)}건")
+            new = [item(x, src) for x in rows]
+            items += new
+            print(f"{src}: {len(rows)}건" + (f", 1순위 접수일이 있는 공고 {sum(bool(it['r1']) for it in new)}건" if src == "apt" else ""))
+            if src == "apt" and not any(it["r1"] for it in new): print("::warning::APT 공고에 순위별 접수일이 하나도 없습니다. 응답 칸 이름(GNRL_RNK1_…_RCPTDE)이 바뀌었는지 보세요")
     seen, uniq = set(), []
     for it in items:
         ds = dates(it)
