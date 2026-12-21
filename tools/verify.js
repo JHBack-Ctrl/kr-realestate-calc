@@ -1285,7 +1285,8 @@ function near(label, got, want, tol) {
     const TRY = [['guide-jongbuse-threshold.html', 0, 'out-total', '691,200'], ['guide-officetel.html', 0, 'out-total', '67,200,000'], ['guide-renewal-rent-increase.html', 0, 'out-dep-cap', '315,000,000'],
                  ['guide-renewal-rent-increase.html', 1, 'out-equiv-cap', '336,000,000'], ['guide-mortgage-limit.html', 0, 'out-dsr', '238,362,712'], ['guide-cgt-high-price.html', 0, 'out-total', '4,801,500'],
                  ['guide-year-end-2026-changes.html', 0, 'out-tax', '1,733,716'], ['guide-year-end-missing-items.html', 0, 'out-total', '1,203,400'],
-                 ['guide-year-end-schedule.html', 0, 'out-total', '375,400'], ['guide-year-end-correction.html', 0, 'out-tax', '2,433,716']];
+                 ['guide-year-end-schedule.html', 0, 'out-total', '375,400'], ['guide-year-end-correction.html', 0, 'out-tax', '2,433,716'],
+                 ['guide-officetel-acquisition.html', 0, 'out-total', '13,800,000'], ['guide-conversion-table.html', 0, 'out-market', '1,000,000원 / 월'], ['guide-implied-renewal.html', 0, 'out-fee', '600,000']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';
@@ -1758,6 +1759,68 @@ function near(label, got, want, tol) {
   for (const [r, a06, a12, a20, a21, avg] of [['경기 전체', '1.46', '1.43', '1.13', '0.92', '613,000,000'], ['경기 과천시', '1.39', '1.88', '1.27', '1.16', '2,194,000,000'], ['경기 성남시', '1.57', '1.93', '1.41', '1.26', '1,447,000,000'], ['경기 하남시', '1.7', '1.83', '1.23', '1.12', '1,182,000,000'], ['경기 광명시', '2.37', '2.16', '1.25', '1.07', '909,000,000'], ['경기 안양시', '1.75', '1.93', '1.38', '1.05', '788,000,000'], ['경기 용인시', '1.31', '1.62', '1.23', '1.04', '762,000,000'], ['경기 의왕시', '1.58', '1.71', '1.26', '0.91', '765,000,000'], ['경기 구리시', '1.89', '1.84', '1.19', '1.04', '749,000,000'], ['경기 화성시', '1.47', '1.52', '1.21', '1', '667,000,000'], ['경기 수원시', '1.74', '1.75', '1.23', '1.01', '669,000,000'], ['경기 군포시', '1.49', '1.59', '1.22', '0.91', '544,000,000'], ['경기 남양주시', '1.54', '1.35', '1.1', '0.87', '523,000,000'], ['경기 고양시', '1.13', '1.26', '1', '0.81', '516,000,000'], ['경기 부천시', '1.58', '1.47', '1.14', '0.92', '516,000,000'], ['경기 김포시', '1.03', '1.2', '0.89', '0.82', '442,000,000'], ['경기 광주시', '1.03', '1.13', '1.02', '0.86', '450,000,000'], ['경기 안산시', '1.77', '1.41', '1.17', '0.85', '438,000,000'], ['경기 시흥시', '1.86', '1.33', '1.11', '0.81', '373,000,000'], ['경기 오산시', '1.48', '1.17', '1.1', '0.83', '356,000,000'], ['경기 파주시', '0.91', '1.06', '0.96', '0.82', '341,000,000'], ['경기 의정부시', '1.74', '1.11', '0.99', '0.81', '342,000,000'], ['경기 양주시', '1.44', '1.01', '0.97', '0.77', '283,000,000'], ['경기 평택시', '1.33', '0.98', '1.02', '0.79', '276,000,000'], ['경기 이천시', '1.4', '1.02', '0.96', '0.81', '208,000,000'], ['경기 여주시', '', '0.96', '1', '0.92', '179,000,000'], ['경기 안성시', '1.31', '1.05', '1.07', '0.83', '178,000,000'], ['경기 동두천시', '1.45', '0.87', '0.91', '0.76', '171,000,000'], ['경기 포천시', '', '1.01', '1.01', '0.87', '168,000,000'], ['경기 수원시 영통구', '1.97', '2.02', '1.34', '1.08', '921,000,000'], ['경기 수원시 팔달구', '1.79', '1.78', '1.19', '0.99', '583,000,000'], ['경기 수원시 권선구', '1.7', '1.69', '1.22', '0.99', '516,000,000'], ['경기 수원시 장안구', '1.46', '1.44', '1.11', '0.96', '554,000,000'], ['경기 성남시 분당구', '1.63', '2.1', '1.51', '1.37', '1,834,000,000'], ['경기 성남시 수정구', '1.55', '1.61', '1.21', '1.09', '1,120,000,000'], ['경기 성남시 중원구', '1.55', '1.57', '1.21', '1.03', '809,000,000'], ['경기 안양시 동안구', '1.84', '2.15', '1.5', '1.1', '927,000,000'], ['경기 안양시 만안구', '1.63', '1.55', '1.16', '0.96', '566,000,000'], ['경기 용인시 수지구', '1.34', '1.87', '1.28', '1.11', '1,041,000,000'], ['경기 용인시 기흥구', '1.33', '1.58', '1.21', '1.01', '701,000,000'], ['경기 용인시 처인구', '1.31', '1.2', '1.16', '0.99', '346,000,000'], ['경기 안산시 상록구', '1.75', '1.43', '1.19', '0.86', '410,000,000'], ['경기 안산시 단원구', '1.79', '1.39', '1.15', '0.84', '459,000,000'], ['경기 고양시 덕양구', '1.46', '1.42', '1.06', '0.84', '546,000,000'], ['경기 고양시 일산동구', '1.06', '1.22', '0.99', '0.82', '567,000,000'], ['경기 고양시 일산서구', '0.89', '1.11', '0.94', '0.78', '439,000,000']]) {
     for (const [y, want] of [[2006, a06], [2012, a12], [2020, a20], [2021, a21]]) { if (!want) continue; await pick(r, y, 2026); expect(`경기 글 ${r} ${y}→2026`, await get('out-big'), want); }
     await page.selectOption('#region', r); expect(`경기 글 ${r} 평균가`, await page.inputValue('#regionPrice'), avg);
+  }
+  // ------------------------------------------------------------ 안내 글 4편 (2026-12-21) 본문 숫자
+  {
+    const krw = n => { n = Number(String(n).replace(/[^0-9]/g, '')); const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4), w = n % 1e4; return [e ? e + '억' : '', m ? m.toLocaleString('en-US') + '만' : '', w ? w.toLocaleString('en-US') : ''].filter(Boolean).join(' ') + '원'; };
+    const gtext = async g => { await page.goto(BASE + g); return (await page.textContent('main')).replace(/\s+/g, ' '); };
+    const has = (txt, label, s) => expect(`${label} 「${s}」 본문에 있음`, txt.includes(s), true);
+    // guide-officetel-acquisition.html — 토지·상가 4.6%와 주택 1주택(85㎡ 이하) 가격별, 6억 주택 수별
+    let t = await gtext('guide-officetel-acquisition.html');
+    await fresh('acquisition-tax.html');
+    for (const [p, non, house] of [[1, '4,600,000', '1,100,000'], [2, '9,200,000', '2,200,000'], [3, '13,800,000', '3,300,000'], [5, '23,000,000', '5,500,000'], [7, '32,200,000', '12,859,000'], [10, '46,000,000', '33,000,000'], [15, '69,000,000', '49,500,000']]) {
+      await radio('kind', 'nonhouse'); await type('price', String(p * 1e8)); expect(`오피스텔 취득세 글 ${p}억 토지·상가`, await get('out-total'), non); has(t, '오피스텔 취득세 글', krw(non));
+      await radio('kind', 'house'); await page.selectOption('#situation', 'one'); expect(`오피스텔 취득세 글 ${p}억 1주택`, await get('out-total'), house); has(t, '오피스텔 취득세 글', krw(house));
+    }
+    await type('price', '600000000');
+    for (const [sit, want] of [['one', '6,600,000'], ['nonadj2', '6,600,000'], ['adj2', '50,400,000']]) { await page.selectOption('#situation', sit); expect(`오피스텔 취득세 글 6억 주택 ${sit}`, await get('out-total'), want); has(t, '오피스텔 취득세 글', krw(want)); }
+    await radio('kind', 'nonhouse'); expect('오피스텔 취득세 글 6억 토지·상가', await get('out-total'), '27,600,000'); has(t, '오피스텔 취득세 글', krw('27,600,000'));
+    // guide-conversion-table.html — 보증금 → 월세(시장 전환율 칸)와 법정 상한(기본 기준금리라 금리가 바뀌어도 글이 빌드로 따라감), 월세 → 보증금
+    t = await gtext('guide-conversion-table.html');
+    await fresh('conversion.html'); await type('deposit', '0');
+    for (const [a, r, want] of [[1e7, 3, '25,000'], [1e7, 3.5, '29,167'], [1e7, 4, '33,333'], [1e7, 4.5, '37,500'], [1e7, 5, '41,667'], [1e7, 5.5, '45,833'], [1e7, 6, '50,000'], [1e7, 7, '58,333'], [1e7, 8, '66,667'],
+        [1e8, 3, '250,000'], [1e8, 3.5, '291,667'], [1e8, 4, '333,333'], [1e8, 4.5, '375,000'], [1e8, 5, '416,667'], [1e8, 5.5, '458,333'], [1e8, 6, '500,000'], [1e8, 7, '583,333'], [1e8, 8, '666,667'],
+        [2e7, 6, '100,000'], [3e7, 6, '150,000'], [5e7, 6, '250,000'], [2e8, 6, '1,000,000']]) {
+      await type('jeonse', String(a)); await type('marketRate', String(r));
+      expect(`전환율 표 글 ${a / 1e4}만원 ${r}%`, await get('out-market'), want + '원 / 월'); has(t, '전환율 표 글', krw(want));
+    }
+    for (const a of [1e7, 2e7, 3e7, 5e7, 1e8, 2e8]) { await type('jeonse', String(a)); has(t, '전환율 표 글 법정 상한', krw(await get('out-legal'))); }
+    await type('jeonse', '100000000'); await type('deposit', '70000000'); await type('marketRate', '5'); expect('전환율 표 글 1억 → 7,000만원 5%', await get('out-market'), '125,000원 / 월'); has(t, '전환율 표 글', '12만 5,000원');
+    await type('jeonse', '300000000'); await type('deposit', '250000000'); has(t, '전환율 표 글 갱신 때 5,000만원', krw(await get('out-legal')));
+    await radio('mode', 'm2j'); await type('deposit', '0'); await type('marketRate', '6');
+    for (const [m, want] of [[100000, '20,000,000'], [300000, '60,000,000'], [500000, '100,000,000']]) {
+      await type('rent', String(m)); expect(`전환율 표 글 월세 ${m / 1e4}만원 → 보증금 6%`, await get('out-market'), want + '원'); has(t, '전환율 표 글', krw(want)); has(t, '전환율 표 글 월세 → 보증금 법정 상한', krw(await get('out-legal')));
+    }
+    // guide-implied-renewal.html — 새 세입자 계약 중개보수(주택, 부가세 별도)
+    t = await gtext('guide-implied-renewal.html');
+    await fresh('fee.html'); await radio('kind', 'house'); await radio('deal', 'jeonse');
+    for (const [p, want] of [[1e8, '300,000'], [2e8, '600,000'], [3e8, '900,000'], [5e8, '1,500,000']]) { await type('price', String(p)); expect(`묵시적 갱신 글 전세 ${p / 1e8}억 복비`, await get('out-fee'), want); has(t, '묵시적 갱신 글', krw(want)); }
+    await radio('deal', 'monthly');
+    for (const [d, r, want] of [[1e7, 6e5, '280,000'], [5e7, 1e6, '450,000']]) { await type('deposit', String(d)); await type('rent', String(r)); expect(`묵시적 갱신 글 월세 ${d / 1e4}/${r / 1e4} 복비`, await get('out-fee'), want); has(t, '묵시적 갱신 글', krw(want)); }
+    // guide-apartment-2026.html — 표 줄을 글에서 읽어 지역마다 2025 → 2026 지수 변동률(소수 둘째 자리)·평균가를 계산기와 대조.
+    // 1월에 12월 지수가 들어오면 글을 한 해 숫자로 고쳐 쓰고 이 블록도 바꿀 것
+    await page.goto(BASE + 'guide-apartment-2026.html');
+    const rows26 = await page.$$eval('main table tbody tr', trs => trs.map(tr => [tr.querySelector('th').textContent.trim(), ...[...tr.querySelectorAll('td')].map(td => td.textContent.trim())]));
+    t = (await page.textContent('main')).replace(/\s+/g, ' ');
+    expect('2026 아파트값 글 표 줄 수', rows26.length, 18 + 25 + 10);
+    await fresh('apartment-multiple.html');
+    const opts26 = await page.$$eval('#region option', o => o.map(x => x.value));
+    const SIDO26 = new Set(['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주']);
+    const pct26 = (a, b) => { const v = Math.round((b / a - 1) * 1e4 + 1e-6) / 100; return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%'; };
+    for (const [i, [name, ch, avg]] of rows26.entries()) {
+      const r = name === '전국' ? '전국' : SIDO26.has(name) ? name + ' 전체' : i < 18 + 25 ? '서울 ' + name : '경기 ' + name;
+      if (!opts26.includes(r)) { expect(`2026 아파트값 글 지역 ${name}`, '계산기에 없음', r); continue; }
+      await pick(r, 2025, 2026);
+      expect(`2026 아파트값 글 ${r} 변동률`, ch, pct26(Number(await get('out-idx-then')), Number(await get('out-idx-now'))));
+      expect(`2026 아파트값 글 ${r} 평균가`, avg, await get('out-rp-now'));
+    }
+    for (const [r, then, diff] of [['서울 전체', '12억 5,000만원', '1억 1,400만원'], ['경기 전체', null, '4,100만원'], ['전국', null, '1,800만원']]) {
+      await pick(r, 2025, 2026); if (then) { expect(`2026 아파트값 글 ${r} 그때 시세`, await get('out-rp-then'), then); has(t, '2026 아파트값 글', then); }
+      expect(`2026 아파트값 글 ${r} 차이`, await get('out-rp-diff'), diff); has(t, '2026 아파트값 글', diff);
+    }
+    for (const [r, want] of [['전국', '1.04%'], ['서울 전체', '8.99%'], ['경기 전체', '1.35%'], ['부산 전체', '−1.11%'], ['대구 전체', '−3.82%'], ['인천 전체', '−0.73%']]) {
+      await pick(r, 2024, 2025); expect(`2026 아파트값 글 ${r} 2025년 한 해`, pct26(Number(await get('out-idx-then')), Number(await get('out-idx-now'))).replace('+', ''), want); has(t, '2026 아파트값 글', want);
+    }
   }
   // guide-monthly-to-hourly.html — 「월급을 시급으로 보기」 칸 (2026-11 추가)
   for (const [pay, d, n, wage, hours, minPay] of [['2000000', '8', '5', '9,569', '209', '2,156,880'], ['2156880', '8', '5', '10,320', '209', null], ['2200000', '8', '5', '10,526', '209', null], ['2236300', '8', '5', '10,700', '209', null],

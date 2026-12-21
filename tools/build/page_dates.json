@@ -10,7 +10,7 @@
   "published": "2026-09-17"
  },
  "acquisition-tax.html": {
-  "hash": "48c7386b03dc",
+  "hash": "b9e1c40b31a7",
   "modified": "2026-12-20",
   "published": "2026-09-17"
  },
@@ -20,7 +20,7 @@
   "published": "2026-10-27"
  },
  "apartment-multiple.html": {
-  "hash": "5e45d1ae1827",
+  "hash": "0b5aba002bdf",
   "modified": "2026-12-21",
   "published": "2026-11-03"
  },
@@ -55,7 +55,7 @@
   "published": "2026-10-24"
  },
  "conversion.html": {
-  "hash": "16c2ec790c0e",
+  "hash": "cd70cf82d02f",
   "modified": "2026-12-20",
   "published": "2026-09-17"
  },
@@ -123,6 +123,11 @@
   "hash": "c396397205d5",
   "modified": "2026-10-30",
   "published": "2026-10-30"
+ },
+ "guide-apartment-2026.html": {
+  "hash": "2d0c2e1b9898",
+  "modified": "2026-12-21",
+  "published": "2026-12-21"
  },
  "guide-apartment-multiple.html": {
   "hash": "d7da97514a45",
@@ -193,6 +198,11 @@
   "hash": "8261dcc4c0a2",
   "modified": "2026-12-16",
   "published": "2026-10-21"
+ },
+ "guide-conversion-table.html": {
+  "hash": "779ad75f8ee4",
+  "modified": "2026-12-21",
+  "published": "2026-12-21"
  },
  "guide-conversion.html": {
   "hash": "e6adf0aa57d5",
@@ -278,6 +288,11 @@
   "hash": "b626a02e9a5c",
   "modified": "2026-11-24",
   "published": "2026-11-23"
+ },
+ "guide-implied-renewal.html": {
+  "hash": "7a266dc96bce",
+  "modified": "2026-12-21",
+  "published": "2026-12-21"
  },
  "guide-income-tax-brackets.html": {
   "hash": "fb27f84e209c",
@@ -413,6 +428,11 @@
   "hash": "52959bef89a6",
   "modified": "2026-12-18",
   "published": "2026-09-22"
+ },
+ "guide-officetel-acquisition.html": {
+  "hash": "113ce0b3e7e4",
+  "modified": "2026-12-21",
+  "published": "2026-12-21"
  },
  "guide-officetel.html": {
   "hash": "03b96b709073",
@@ -690,8 +710,8 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "38c7490a87d9",
-  "modified": "2026-12-17",
+  "hash": "d9a59f725daa",
+  "modified": "2026-12-21",
   "published": "2026-09-17"
  },
  "hourly-wage.html": {
@@ -705,8 +725,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "038776faf188",
-  "modified": "2026-12-20",
+  "hash": "e314d338824f",
+  "modified": "2026-12-21",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -780,8 +800,8 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "8ecc6f78be3a",
-  "modified": "2026-12-17",
+  "hash": "96c2ba52a95b",
+  "modified": "2026-12-21",
   "published": "2026-09-20"
  },
  "registration-cost.html": {
@@ -790,7 +810,7 @@
   "published": "2026-10-27"
  },
  "renewal.html": {
-  "hash": "d04c948b2c13",
+  "hash": "306266c36791",
   "modified": "2026-12-08",
   "published": "2026-09-17"
  },
