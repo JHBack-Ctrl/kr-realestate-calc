@@ -22,6 +22,17 @@
     s.hidden = !on; return on;
   });
 
+  // 광고 배너(쿠팡 파트너스, 2026-12-22): data-until(그날까지)이 지나면 숨긴다. 처음에는 hidden이라 스크립트가 없으면 안 보인다.
+  // 검색 중에는 기준 띠처럼 숨긴다(기간이 지난 배너는 검색을 지워도 다시 나오지 않게 기간 안일 때만 목록에 넣음)
+  // 넓은 화면은 머리 오른쪽(#promo-top), 폰은 제철 묶음 아래(#promo). 둘 중 하나만 CSS가 보인다
+  [].forEach.call(document.querySelectorAll('.promo[data-until]'), function (promo) {
+    promo.hidden = now.getFullYear() + '-' + md > promo.getAttribute('data-until');
+    if (!promo.hidden) extras.push(promo);
+    // 그림을 못 불러오면(오프라인·차단) 깨진 그림 대신 배너째 숨긴다. 광고라 오프라인에서는 눌러도 갈 곳이 없어 서비스 워커에 미리 담지 않는다
+    var img = promo.querySelector('img');
+    if (img) img.addEventListener('error', function () { promo.hidden = true; var k = extras.indexOf(promo); if (k >= 0) extras.splice(k, 1); });
+  });
+
   // 즐겨찾기: 계산기 화면에서 ☆를 누른 것. 아래 묶음의 타일을 복사해 맨 위에 둔다
   var favSec = document.getElementById('fav-sec'), favTiles = document.getElementById('fav-tiles');
   if (favSec && favTiles && window.Site) {
