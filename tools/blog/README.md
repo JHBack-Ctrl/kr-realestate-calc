@@ -76,6 +76,8 @@
 | | 2 갱신 때 월세로 올리자고 하면 | `guide-renewal-rent-increase` |
 | | 3 갱신 거절, 실거주는 누가 들어와야 하나 | `guide-renewal-refusal` (`guide-renewal-family`) |
 | | 4 전월세 신고, 누가 언제까지 | `guide-rent-report` |
+| | 5 보증금 1,000만원을 월세로 바꾸면 (전환율별 표) | `guide-conversion-table` |
+| | 6 묵시적 갱신 뒤 이사, 3개월 통보와 복비 | `guide-implied-renewal` |
 | E. 대출 | 1 기준금리 0.25%p, 내 대출 이자 | `guide-base-rate-change` |
 | | 2 2억·3억·5억 대출 이자 | `guide-loan-interest-by-amount` (`guide-loan-100m-interest`) |
 | | 3 연봉별 주택담보대출 한도 | `guide-mortgage-limit` (`guide-credit-loan-mortgage-limit`) |
@@ -86,6 +88,7 @@
 | | 3 생애최초 취득세 감면 | `guide-first-home-acquisition` |
 | | 4 두 번째 집 취득세 | `guide-second-home-acquisition` |
 | | 5 오피스텔은 주택인가 | `guide-officetel` |
+| | 5-1 오피스텔·상가·토지 취득세 4.6% | `guide-officetel-acquisition` |
 | | 6 아파트 계약금 몇 프로, 깨면 얼마 | `guide-down-payment` |
 | G. 집 팔 때 | 1 1세대 1주택 비과세 2년 | `guide-cgt-exemption` |
 | | 2 일시적 2주택 3년 | `guide-temporary-two-homes` |
@@ -105,6 +108,7 @@
 | J. 집값 흐름 | 1 서울 25개 구 아파트값 | `guide-seoul-apartment-gu` |
 | | 2 경기도 시·군별 아파트값 | `guide-gyeonggi-apartment` |
 | | 3 물가를 빼면 집값은 올랐나 | `guide-real-price-multiple` |
+| | 4 2026년 아파트값, 시·도별로 몇 % (1월에 12월 지수로 고침) | `guide-apartment-2026` |
 
 **올리는 순서**(시즌 우선): A1·A2(종부세 12월 15일 마감) → D1·E1(금리 인상) → B4~B7(연말정산, 1월 15일 간소화 전) → A3·A4 →
 B1~B3 → F → G → C → D2~D4 → E2~E5 → H → I → J. 주 3편이면 석 달 남짓.

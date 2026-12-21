@@ -430,22 +430,30 @@ GUIDES = [
      "2026년 소득 연말정산은 간소화 서비스가 1월 15일 전후에 열리고 보통 2월 급여에서 환급·추가 납부가 정산됩니다. 일정표, 뗀 세금별 환급 예시, 나눠 내기, 놓쳤을 때 할 일."),
     ("guide-year-end-correction.html", "연말정산에서 놓친 공제, 5년 안에 돌려받는 법", "연말정산 경정청구 — 부양가족·의료비를 놓쳤을 때 기한과 돌려받는 금액, 방법",
      "연말정산에서 빠뜨린 부모님 기본공제·의료비는 5월 신고나 경정청구로 돌려받습니다. 연말정산만 했다면 3월 10일이 지난 뒤 5년. 총급여 5,000만원·부모 1명이면 한 해 24만 7,500원."),
+    ("guide-officetel-acquisition.html", "오피스텔·상가·토지 취득세 4.6%, 주택과 얼마나 다른가", "오피스텔 취득세 4.6% — 1억~15억 가격별 금액, 주택과 비교, 분양 잔금·생애최초 감면",
+     "오피스텔·상가·토지는 사는 사람의 주택 수와 상관없이 취득세 4.6%입니다. 3억원이면 1,380만원으로 같은 값 1주택(330만원)보다 많고, 조정지역 2주택이면 반대가 됩니다. 가격별 표와 분양 잔금."),
+    ("guide-conversion-table.html", "보증금 1,000만원을 월세로 바꾸면 얼마, 전환율별 표", "전월세 전환 표 — 보증금 1,000만원·1억원을 월세로, 전환율 3~8%와 법정 상한",
+     "보증금 1,000만원을 연 6%로 월세로 바꾸면 월 5만원, 1억원이면 50만원입니다. 전환율 3~8%와 법정 상한별 월세, 바꾸는 보증금별 금액, 월세를 보증금으로 돌릴 때 표."),
+    ("guide-implied-renewal.html", "묵시적 갱신 뒤 이사 가려면, 3개월 통보와 복비는 누가 내나", "묵시적 갱신 중도 해지 — 3개월 뒤 효력, 통지 기한, 중개보수(복비) 부담, 보증금 반환",
+     "묵시적 갱신된 전월세는 세입자가 언제든 해지를 통지할 수 있고 집주인이 받은 날부터 3개월 뒤 끝납니다. 통지 기한, 갱신요구권과의 차이, 복비를 누가 내는지와 금액을 정리했습니다."),
+    ("guide-apartment-2026.html", "2026년 아파트값, 11월까지 시·도별로 몇 % 올랐나", "2026년 아파트값 변동률 — 시·도·서울 25개 구·경기, 한국부동산원 매매가격지수",
+     "한국부동산원 아파트 매매가격지수로 2025년 12월부터 2026년 11월까지 전국 3.45%, 서울 9.15%, 경기 7.12% 올랐습니다. 17개 시·도 중 10곳이 오르고 7곳이 내렸습니다. 서울 구별 표와 평균가."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
 GUIDE_TOPICS = [
-    ("rent", "전세·월세", "conversion jeonse-vs-monthly jeonse-registry jeonse-fraud-signs renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return "
-                         "renewal-rent-increase jeonse-ratio renewal-family rent-report jeonse-loan-vs-rent jeonse-loan-interest brokerage brokerage-table"),
+    ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return "
+                         "renewal-rent-increase jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest brokerage brokerage-table"),
     ("loan", "대출", "dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount fixed-vs-variable loan-rate-structure prepayment base-rate-change refinance loan-30-vs-40"),
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
-                           "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel area-84 yield-vacancy yield-leverage"),
+                           "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition area-84 yield-vacancy yield-leverage"),
     ("hold", "보유세·상속·증여", "property-tax property-tax-table jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance inheritance-threshold inheritance-spouse"),
     ("sub", "청약", "subscription-points subscription-points-examples subscription-notice-date subscription-first-rank subscription-deduction"),
     ("pay", "월급·연말정산", "salary-net salary-raise salary-table salary-2027 year-end-2026-changes year-end-missing-items year-end-schedule year-end-correction year-end-december card-deduction year-end-dependents year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
                           "rent-tax-credit-who rent-credit-refund pension-tax-credit freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
                             "savings-real-rate savings-monthly-table deposit-interest-table deposit-100m"),
-    ("price", "집값·땅값 흐름", "apartment-multiple seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
+    ("price", "집값·땅값 흐름", "apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
 ]
 GUIDE_NEW_COUNT = 6      # 「새로 올린 글」과 홈에 먼저 보이는 안내 글 수. 새 글은 GUIDES 맨 뒤에 붙이므로 뒤에서부터 센다
 
@@ -531,11 +539,13 @@ TOOL_GUIDES = {
 # 「이 계산기는」 칸 끝에 붙는 문장형 링크(2026-11, 서치콘솔 색인 개선).
 # 이미 색인된 계산기에서 아직 색인되지 않은 계산기·안내 글로 바로 이어지게 한다. 카드(TOOL_GUIDES)와 겹쳐도 된다.
 TOOL_NEXT = {
-    "conversion.html": "갱신 때 집주인이 실거주를 이유로 거절한다면 누가 들어와야 인정되는지는 <a href='guide-renewal-family.html'>실거주 갱신 거절</a>에 있습니다.",
+    "conversion.html": "보증금 1,000만원·1억원을 전환율별로 바꾼 월세는 <a href='guide-conversion-table.html'>전환율별 월세 표</a>에 정리했습니다. 갱신 때 집주인이 실거주를 이유로 거절한다면 누가 들어와야 인정되는지는 <a href='guide-renewal-family.html'>실거주 갱신 거절</a>에 있습니다.",
+    "renewal.html": "묵시적 갱신 뒤 이사 갈 때의 3개월 통지와 새 세입자 중개보수를 누가 내는지는 <a href='guide-implied-renewal.html'>묵시적 갱신 뒤 이사 가려면</a>에 정리했습니다.",
+    "acquisition-tax.html": "오피스텔·상가·토지의 4.6%를 가격별로 1주택 세율과 나란히 놓은 표는 <a href='guide-officetel-acquisition.html'>오피스텔·상가·토지 취득세 4.6%</a>에 있습니다.",
     "jeonse-insurance.html": "보증보험과 별개로 이사 뒤 전입신고·확정일자를 늦추면 생기는 일은 <a href='guide-moving-14days.html'>이사 후 14일, 늦으면 순위가 밀린다</a>에 있습니다.",
     "jeonse-fraud-check.html": "계약하고 이사한 뒤 14일 안에 할 일은 <a href='guide-moving-14days.html'>이사 후 14일, 늦으면 순위가 밀린다</a>에 있습니다.",
     "inheritance-tax.html": "살아 있을 때 세금 없이 줄 수 있는 돈은 <a href='guide-gift-tax-free.html'>자녀 증여, 세금 없이 줄 수 있는 돈</a>에, 주는 대신 빌려줄 때의 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
-    "apartment-multiple.html": "같은 지역 땅값과 비교한 결과는 <a href='guide-apartment-vs-land.html'>같은 동네 아파트값과 땅값</a>에, 물가 상승률을 뺀 실제 배수는 <a href='guide-real-price-multiple.html'>물가를 빼면 아파트값·땅값은 올랐을까</a>에 있습니다.",
+    "apartment-multiple.html": "2025년 12월부터 2026년 11월까지 시·도와 서울 25개 구 아파트값이 몇 % 움직였는지는 <a href='guide-apartment-2026.html'>2026년 아파트값 변동률</a>에 있습니다. 같은 지역 땅값과 비교한 결과는 <a href='guide-apartment-vs-land.html'>같은 동네 아파트값과 땅값</a>에, 물가 상승률을 뺀 실제 배수는 <a href='guide-real-price-multiple.html'>물가를 빼면 아파트값·땅값은 올랐을까</a>에 있습니다.",
     "dsr.html": "연봉 3,000만원부터 1억 5,000만원까지의 한도를 수도권·지방으로 나눈 표와, 자기 돈 3억원으로 살 수 있는 집값은 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 정리했습니다. 신용대출이나 마이너스통장이 한도를 얼마나 줄이는지는 <a href='guide-credit-loan-mortgage-limit.html'>신용대출과 주택담보대출 한도</a>에서 볼 수 있습니다. 만기를 40년으로 늘리면 한도가 얼마나 느는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에, 모자란 돈을 부모님께 빌릴 때 증여로 보지 않는 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
     "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 3,000만원부터 1억 5,000만원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 수도권·지방으로 나눠 정리했습니다. 만기를 30년과 40년 중 고를 때 이자와 한도가 얼마나 달라지는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에 있습니다.",
     "year-end-tax.html": "간소화 자료에 없는 월세·안경·교복·예체능 학원비는 <a href='guide-year-end-missing-items.html'>연말정산 간소화에 안 나오는 것</a>에서 받을 서류를 볼 수 있습니다. 병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 학원비·대학 등록금은 <a href='guide-year-end-education.html'>연말정산 교육비 공제</a>에서 1명당 한도를 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다. 카드를 얼마나 써야 공제 한도에 닿는지는 <a href='guide-card-deduction.html'>신용카드 소득공제</a>에 총급여별로 있습니다. 간소화 서비스 여는 날과 환급이 들어오는 달은 <a href='guide-year-end-schedule.html'>연말정산 일정과 환급 받는 달</a>에, 지난해 빠뜨린 부양가족·의료비를 돌려받는 법은 <a href='guide-year-end-correction.html'>연말정산에서 놓친 공제</a>에 있습니다.",
@@ -1024,6 +1034,8 @@ TERM_PHRASES = {
     "muksijeokgaesin": ["묵시적 갱신"], "useonbyeonjegwon": ["우선변제권"], "wonrigeum-gyundeung": ["원리금균등"], "yangdose": ["양도소득세", "양도세"],
 }
 TERM_LINKS = {   # 쪽 → 그 쪽에서 링크할 용어
+    "guide-implied-renewal.html": ["muksijeokgaesin", "gaesinyogugwon", "junggaebosu"], "guide-conversion-table.html": ["jeonwolse-jeonhwanyul"],
+    "guide-officetel-acquisition.html": ["chwideukse", "jojeongdaesangjiyeok"],
     "subscription.html": ["cheongyak-gajeom"], "guide-subscription-points.html": ["cheongyak-gajeom"], "guide-subscription-first-rank.html": ["cheongyak-gajeom"],
     "guide-subscription-points-examples.html": ["cheongyak-gajeom"],
     "acquisition-tax.html": ["chwideukse", "jojeongdaesangjiyeok"], "guide-acquisition-tax.html": ["chwideukse", "ipjugwon-bunyanggwon", "jojeongdaesangjiyeok"],

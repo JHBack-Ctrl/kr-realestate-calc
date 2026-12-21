@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 215쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 219쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -23,10 +23,10 @@ python3 tools/build/build.py
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 38개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
-- `pages_guides2.py` — 안내 글 114편
+- `pages_guides2.py` — 안내 글 118편
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-17 기준 202쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-21 기준 206쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -49,8 +49,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-215쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 202쪽입니다(2026-12-17). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+219쪽 중 13쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 206쪽입니다(2026-12-21). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 404
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -216,7 +216,8 @@ https://전국부동산계산기.com/guide-prepayment.html
 `guide-renewal-rent-increase.html`의 "지금 기준금리" 문장은 빌드가 주입합니다. 한 곳만 고치면 됩니다.
 (글 본문의 계산 예시는 기준금리를 적어 두고 그 금리로 뽑은 숫자라 금리가 바뀌어도 그대로 맞습니다)
 `guide-base-rate-change.html`의 전환율 표(지금 금리와 위아래 0.25%p)와 전월세 전환율 계산기 공유 카드(`og_cards.OG_TOOLS`의 conversion)도
-`site_core.conv_monthly`로 지금 금리에서 계산합니다. 금리가 바뀌면 빌드 뒤 `make_cards.py`로 카드를 다시 그릴 것(2026-11 인상 때 표·카드가 옛 금리 기준이라 고침)
+`site_core.conv_monthly`로 지금 금리에서 계산합니다. 금리가 바뀌면 빌드 뒤 `make_cards.py`로 카드를 다시 그릴 것(2026-11 인상 때 표·카드가 옛 금리 기준이라 고침).
+`guide-conversion-table.html`(전환율별 월세 표, 2026-12-21)의 법정 상한 열과 「갱신 때 5,000만원」 문장도 빌드가 `BASE_RATE`로 계산합니다(고정 전환율 3~8% 열은 금리와 무관)
 
 법정 전환율 = 기준금리 + 2%p (상한 10%)라서, 금리가 바뀌면 전월세 전환 상한도 바뀝니다.
 +2%p는 2020-09-29부터이고, 기준금리 이력 쪽의 법정 전환율 열은 결정일마다 그때 산정 방식으로 계산합니다(`pages_tables.legal_conv_at`: 2013년까지 14%, 기준금리 × 4, + 3.5%p, + 2%p. 2026-12-21, 블로그 세션 지적).
@@ -255,10 +256,10 @@ https://전국부동산계산기.com/guide-prepayment.html
   세율표·장특공·중과가 바뀌면 `guide-joint-ownership-cgt.html`(단독·공동명의 차익별 표, 중과 표, 1년 미만 비교)과 `guide-selling-costs.html`(집값별 양도세·합계 표, 중개보수 양도비 효과)도 다시 뽑을 것
 - 취득세: `js/acquisition-tax.js`. 바뀌면 `js/buy-vs-rent.js`의 `PRESET_ACQ_RATE`(8억 예시 버튼의
   취득세율, 현재 2.56%)도 취득세 계산기에 8억·1주택을 넣어 다시 뽑은 실효세율로 바꿀 것.
-  안내 글 `guide-acquisition-tax.html`·`guide-acquisition-6-9.html`·`guide-buying-costs.html`·`guide-mixed-use-acquisition.html`(상가주택)·`guide-second-home-acquisition.html`(2주택 8%, 집값별 표, 일시적 2주택 3년)의 숫자도 다시 뽑을 것.
+  안내 글 `guide-acquisition-tax.html`·`guide-acquisition-6-9.html`·`guide-buying-costs.html`·`guide-mixed-use-acquisition.html`(상가주택)·`guide-second-home-acquisition.html`(2주택 8%, 집값별 표, 일시적 2주택 3년)·`guide-officetel-acquisition.html`(오피스텔·상가·토지 4.6%와 1주택 가격별 표, 6억 주택 수별 표)의 숫자도 다시 뽑을 것.
   `guide-buy-vs-rent-by-price.html`은 취득세율(1.1·2.56·3.3%)과 중개보수 상한 요율을 가정으로 쓰니 둘 중 하나가 바뀌면 다시 뽑을 것.
   생애최초 감면(`FIRST_HOME_CAP` 200만원, 12억 이하)은 2028-12-31 취득분까지(2025년 말 연장). 소형·저가주택 300만원 한도는 계산기에 없고,
-  2026년 8월 개편안(청년 추가 감면 등)은 **국회 통과 전이라 미반영**. 바뀌면 `guide-first-home-acquisition.html`(집값별 표·요건·추징)을 다시 뽑을 것.
+  2026년 8월 개편안(청년 추가 감면, 주거용 오피스텔 감면 대상 포함 등)은 **국회 통과 전이라 미반영**(2026-12-21에도 통과 여부를 확인하지 못함. `guide-officetel-acquisition.html`에 그렇게 적어 둠). 바뀌면 `guide-first-home-acquisition.html`(집값별 표·요건·추징)을 다시 뽑을 것.
   3개월 내 전입 추징 사유는 2025년 말 지특법 개정으로 2026-01-01 취득분부터 빠지고 「본인 거주 목적」 요건으로 바뀜(2026-12-16 검색 자료 여럿으로 확인, 법률 원문은 못 봄). 글에는 그렇게 적고 「관할 시·군·구청 확인」을 붙여 둠
 - 종합부동산세: `js/comprehensive-property-tax.js`. **2026-12-02 국회 통과, 2027년분부터**: 실거주 1세대 1주택 기본공제 14억원·비거주 12억원
   (공시가격 14억원 이하면 비거주도 과세하지 않는다는 보도가 있음, 원문 확인), 공정시장가액비율 법정 하한 60→70%, 과세표준 6억원 초과 구간 세율 인상,
@@ -355,9 +356,10 @@ https://전국부동산계산기.com/guide-prepayment.html
   - 지역을 고르면 「지금 시세」 칸에 평균 매매가를 넣어 두되 사용자가 직접 넣은 값은 덮어쓰지 않는다. 공유 링크·저장된 값의 연도는
     `PriceIndex.adopt()`(wireCalc의 onApply)가 살린다 — 빼면 첫 계산에서 처음 값으로 덮인다(2026-11 버그).
     땅값 계산기는 지역 평균 땅값(원/㎡) 공식 자료가 없고 임야·논밭·대지가 섞여 의미도 약해 자동으로 넣지 않는다
+  - **2027년 1월에 2026년 12월 지수를 받으면** `guide-apartment-2026.html`을 「2026년 한 해」(2025년 12월 → 2026년 12월) 숫자로 고쳐 쓰고 제목·설명의 「11월까지」와 「11개월」을 바꿀 것(주소는 그대로). 표를 고치지 않으면 verify가 실패해서 알 수 있음
   - 2026-12-17에 월별 4개 파일을 다시 받아 지가지수 2026년 10월, 아파트 2026년 11월까지 반영함(R-ONE 파일 수집 세션, 겹치는 기간 값은 그대로였음)
   - 자료를 새로 받으면 안내 글을 다시 뽑을 것(숫자는 전부 verify에 있어 실패한 곳이 고칠 곳):
-    아파트 — `guide-apartment-multiple.html`(시·도 표), `guide-seoul-apartment-gu.html`(서울 25개 구 표·평균가), `guide-gyeonggi-apartment.html`(경기 시·구 표·평균가), `guide-inheritance-threshold.html`(서울 평균 아파트 예시)
+    아파트 — `guide-apartment-multiple.html`(시·도 표), `guide-apartment-2026.html`(2025년 12월 → 2026년 11월 시·도·서울 구·경기 변동률과 평균가, 2025년 한 해 비교. verify는 표 줄을 글에서 읽어 대조), `guide-seoul-apartment-gu.html`(서울 25개 구 표·평균가), `guide-gyeonggi-apartment.html`(경기 시·구 표·평균가), `guide-inheritance-threshold.html`(서울 평균 아파트 예시)
     땅값 — `guide-land-price-lookup.html`(전국 지가지수), `guide-land-index-sido.html`(시·도 연평균 상승률·배수 표, 1987·1990년부터)
     둘 다 — `guide-apartment-vs-land.html`(같은 지역 비교), `guide-real-price-multiple.html`(물가 뺀 배수. 물가 자료가 바뀌어도)
   - 자료 파일이 없으면 처음 화면이 매매가 직접 입력이고 지역 고르기는 「자료 준비 중」. 시안은 `APT_INDEX_FILE=<가짜 자료 경로>`로 빌드해 보고 그 뒤 그냥 다시 빌드할 것
@@ -447,7 +449,8 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 고용보
   `guide-registration-cost-table.html`(집값 3억~12억 표 두 개, 채권 매입률 표, 인지세)과 `guide-down-payment.html`(「잔금 때 따로 드는 돈」 열 = 등기비용 합계 + 중개보수 상한 × 1.1)은
   취득세·채권 매입률·인지세·수수료·중개보수 요율 중 하나만 바뀌어도 다시 뽑을 것.
   `guide-selling-costs.html`(매도인 중개보수·인지세 반, 중도상환수수료 3억원 예시)도 중개보수 요율·인지세가 바뀌면 다시 뽑을 것
-- 중개보수 요율 → 거의 안 바뀜. 바뀌면 `guide-buy-vs-rent-by-price.html`의 가정 표와 `guide-brokerage-table.html`(매매·전세·월세 금액별 표 전체)도
+- 중개보수 요율 → 거의 안 바뀜. 바뀌면 `guide-buy-vs-rent-by-price.html`의 가정 표와 `guide-brokerage-table.html`(매매·전세·월세 금액별 표 전체), `guide-implied-renewal.html`(새 세입자 중개보수 표)도
+- 묵시적 갱신 해지(주택임대차보호법 6조의2, 통지 도달 3개월 뒤)와 그때 중개보수 부담 → `guide-implied-renewal.html`. 세입자에게 물리는 특약을 무효로 본 하급심만 있고 대법원 판단은 확인하지 못해 그렇게 적어 둠(2026-12-21). 대법원 판결이 나오면 고칠 것
 - 청약 가점표(무주택 32·부양가족 35·통장 17) → 바뀌면 `guide-subscription-points-examples.html`(다섯 경우 점수, 공고일 2026-12-01 고정)도
   - **부양가족 기준 개정**(주택공급 규칙, 2026-11-24 공포, 2026-12-21 반영, 검색 자료로 확인·법령 원문은 못 봄): 건강보험 자격득실확인서 제출(제23조2항11호)은 공포일부터. 부칙 1조 단서로 공포 1년 뒤 **2027-11-25부터**인 것은 제23조2항10호 머리 문구(30세 이상 직계비속 요양급여 내역 조회 1년 → 3년),
     만 30세 이상 미혼 자녀의 같은 주민등록 기간 1년 → 3년(별표1 1호 나목3), 최근 3년 안 90일 넘게 계속 해외 체류한 직계존속·비속 제외(같은 목 4), 30세 미만 자녀는 공고일에 국내면 인정).

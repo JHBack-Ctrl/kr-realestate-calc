@@ -260,6 +260,28 @@
   "page": "guide-annual-leave-pay.html",
   "title": "연차가 남았을 때, 연말 연차수당 계산법"
  },
+ "og/guide-apartment-2026.jpg": {
+  "chip": "안내 글 · 집값·땅값 흐름",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "ed017763e9ad",
+  "keys": [
+   [
+    "9.15%",
+    "서울 아파트값, 2025년 12월~2026년 11월"
+   ],
+   [
+    "3.45%",
+    "전국, 같은 기간"
+   ],
+   [
+    "10곳",
+    "17개 시·도 가운데 오른 곳"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-apartment-2026.html",
+  "title": "2026년 아파트값, 11월까지 시·도별로 몇 % 올랐나"
+ },
  "og/guide-apartment-multiple.jpg": {
   "chip": "안내 글 · 집값·땅값 흐름",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -567,6 +589,28 @@
   "kind": "guide",
   "page": "guide-cgt-high-price.html",
   "title": "12억 넘는 집을 팔 때 세금, 거주 기간이 가른다"
+ },
+ "og/guide-conversion-table.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "1586e8d9b3c0",
+  "keys": [
+   [
+    "5만원",
+    "보증금 1,000만원을 연 6%로 바꾼 월세"
+   ],
+   [
+    "50만원",
+    "보증금 1억원을 연 6%로 바꾼 월세"
+   ],
+   [
+    "2,000만원",
+    "월세 10만원을 연 6%로 보증금으로 돌리면"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-conversion-table.html",
+  "title": "보증금 1,000만원을 월세로 바꾸면 얼마, 전환율별 표"
  },
  "og/guide-conversion.jpg": {
   "chip": "안내 글 · 전세·월세",
@@ -937,6 +981,28 @@
   "kind": "guide",
   "page": "guide-hourly-wage-table.html",
   "title": "시급별 월급 표, 최저임금부터 2만원까지"
+ },
+ "og/guide-implied-renewal.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "90c057bbc14c",
+  "keys": [
+   [
+    "3개월",
+    "집주인이 해지 통지를 받은 뒤 계약이 끝나기까지"
+   ],
+   [
+    "2개월 전",
+    "세입자가 끝내겠다고 알릴 기한(만기 기준)"
+   ],
+   [
+    "60만원",
+    "새 세입자 전세 2억원 계약의 중개보수 상한"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-implied-renewal.html",
+  "title": "묵시적 갱신 뒤 이사 가려면, 3개월 통보와 복비는 누가 내나"
  },
  "og/guide-income-tax-brackets.jpg": {
   "chip": "안내 글 · 월급·연말정산",
@@ -1527,6 +1593,28 @@
   "kind": "guide",
   "page": "guide-moving-14days.html",
   "title": "이사 후 14일, 늦으면 순위가 밀린다"
+ },
+ "og/guide-officetel-acquisition.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "2a0257c216e1",
+  "keys": [
+   [
+    "4.6%",
+    "오피스텔·상가·토지 취득세(교육세·농특세 포함)"
+   ],
+   [
+    "1,380만원",
+    "3억원 오피스텔 취득세"
+   ],
+   [
+    "330만원",
+    "같은 3억원, 1주택 주택"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-officetel-acquisition.html",
+  "title": "오피스텔·상가·토지 취득세 4.6%, 주택과 얼마나 다른가"
  },
  "og/guide-officetel.jpg": {
   "chip": "안내 글 · 집 살 때·팔 때",
