@@ -1910,6 +1910,26 @@ function near(label, got, want, tol) {
     const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const badHash = [...new Set(TOOL_PAGES.flatMap(f => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<nav class="crumbs".*?<\/nav>/g)].flatMap(m => [...m[0].matchAll(/href="\.\/#([^"]+)"/g)].map(x => x[1]))))].filter(id => !home.includes(`id="${id}"`));
     expect('계산기 경로의 분류가 홈에 있음', badHash.join(',') || '없음', '없음'); }
+  // 입력칸 정리 (2026-12-20): 입력칸 안 예시 숫자는 「예: 」(빈칸이 0이라는 뜻의 「0」은 그대로), 초기화 단추는 「지우기」,
+  // 금액 읽기는 라벨 줄 오른쪽(값을 넣어도 아래 칸이 밀리지 않게), 월세 「두 매물 비교」는 결과 뒤(폰에서 결과가 입력 바로 다음)
+  { const bare = [], clearName = new Set();
+    for (const t of TOOL_PAGES) {
+      const h = fs.readFileSync(path.join(ROOT, t), 'utf8');
+      for (const m of h.matchAll(/<input\b[^>]*\bplaceholder="([^"]*)"/g)) if (/^[\d,.]+$/.test(m[1]) && !/^0[.,0]*$/.test(m[1])) bare.push(t + ':' + m[1]);
+      for (const m of h.matchAll(/data-preset="clear"[^>]*>([^<]*)</g)) clearName.add(m[1].trim());
+    }
+    expect('입력칸 예시 숫자에 「예: 」', bare.join(',') || '모두', '모두');
+    expect('초기화 단추 이름', [...clearName].join(','), '지우기'); }
+  await fresh('salary.html');
+  { const before = await page.evaluate(() => { const f = document.getElementById('salary').closest('.field').nextElementSibling; return f ? f.getBoundingClientRect().top - f.closest('form').getBoundingClientRect().top : null; });
+    await type('salary', '50000000');
+    const after = await page.evaluate(() => { const f = document.getElementById('salary').closest('.field').nextElementSibling; return f ? f.getBoundingClientRect().top - f.closest('form').getBoundingClientRect().top : null; });
+    expect('금액 읽기는 라벨 줄 오른쪽', await page.$eval('#salary', e => { const h = e.closest('.field').querySelector('.label-row > label + .money-hint'); return h ? h.textContent : '없음'; }), '5,000만원');
+    expect('금액을 넣어도 다음 칸이 안 밀림', before !== null && Math.abs(after - before) <= 1, true); }   // 카드가 열릴 때 올라오는 움직임(rise)·스크롤과 상관없게 폼 안에서의 위치로 잰다
+  await fresh('rent.html');
+  expect('월세: 결과가 두 매물 비교보다 앞', await page.evaluate(() => { const r = document.getElementById('result'), a = document.getElementById('ab-title'); return !!(r && a && (r.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING)) && r.getBoundingClientRect().top < a.getBoundingClientRect().top; }), true);
+  await toggle('ab-toggle');
+  expect('월세: B 매물 켜기만 눌러도 비교 칸이 열림', await page.evaluate(() => !document.getElementById('ab-body').hidden), true);
   { const firstLow = [], barEarly = [];
     for (const t of TOOL_PAGES) {
       await fresh(t);
@@ -1929,6 +1949,10 @@ function near(label, got, want, tol) {
   await page.setViewportSize({ width: 1280, height: 900 }); await fresh('salary.html'); await type('salary', '50000000'); await page.waitForTimeout(150);
   expect('데스크톱 계산 버튼 이름', (await page.innerText('#calc-form button[type="submit"]')).trim(), '실수령액 계산');
   expect('데스크톱: 결과 쪽이 길면 입력 카드가 따라옴', await page.evaluate(() => document.querySelector('main .layout').classList.contains('stick-left')), true);
+  await fresh('rent.html');
+  expect('데스크톱 월세: 두 매물 비교는 입력 카드 아래 같은 열', await page.evaluate(() => { const l = document.querySelector('main .layout.has-aside'); if (!l) return '없음';
+    const a = l.firstElementChild.getBoundingClientRect(), b = l.querySelector('.layout-aside').getBoundingClientRect(), c = l.querySelector('.col-sticky').getBoundingClientRect();
+    return Math.abs(a.left - b.left) < 2 && b.top >= a.bottom - 1 && c.left > a.right; }), true);
   await page.setViewportSize({ width: 390, height: 844 });
   // 홈 「지금 적용 중인 기준」은 계산기와 같은 값
   await page.goto(BASE + 'index.html'); const facts = await page.$$eval('.fact', a => a.map(x => [x.getAttribute('href'), x.querySelector('.v').textContent, x.querySelector('.s').textContent, [...x.querySelectorAll('.s')].slice(1).map(s => s.textContent).join('')]));

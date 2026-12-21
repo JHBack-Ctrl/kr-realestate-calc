@@ -840,6 +840,13 @@ def fit_suffixes(html):
         return f'<input{attrs[:len(attrs) - len(tail)]} style="padding-right:{pad}px"{tail}>{m.group(2)}'
     return _SUFFIX_INPUT.sub(fix, html)
 
+# 입력칸의 회색 예시 숫자에 「예: 」를 붙인다(2026-12-20, 외부 점검: 「700,000」이 이미 넣은 값처럼 보였다).
+# 회색 「0」은 비워 두면 0으로 계산한다는 뜻이라 그대로 둔다. 본문이 곧 원본인 옛 계산기도 지나가지만 이미 붙은 칸은 숫자로 시작하지 않아 다시 붙지 않는다
+_EXAMPLE_PH = re.compile(r'(<input\b[^>]*\bplaceholder=")([\d,.]+)(")')
+
+def example_placeholders(html):
+    return _EXAMPLE_PH.sub(lambda m: m.group(0) if re.fullmatch(r'0[.,0]*', m.group(2)) else f'{m.group(1)}예: {m.group(2)}{m.group(3)}', html)
+
 # 표의 열마다 숫자 칸인지 글자 칸인지 빌드 때 정해 class를 붙인다(2026-11, 폰에서 글자 칸이 한 줄로만 써져 표가 잘렸음).
 # 숫자 칸은 한 줄·오른쪽 정렬 그대로, 글자 열은 tx(왼쪽 정렬·줄바꿈), 숫자 열 안의 긴 글은 wr(줄바꿈만).
 # 본문이 곧 원본인 기존 계산기 4개도 지나가므로 붙였던 class를 먼저 떼고 다시 붙인다(여러 번 빌드해도 같음).
@@ -982,7 +989,7 @@ def calc_head(main, path=""):
         if about is None: about = re.search(r"<p>(.*?)</p>", m.group(0), re.S).group(1)
         main = main[:m.start()] + main[m.end():]
     if about is None: return main
-    i = main.find('<div class="layout">'); j = main.find('\n    </div>', i)
+    i = _layout_at(main); j = main.find('\n    </div>', i)
     assert i >= 0 and j >= 0, "계산기 layout을 찾지 못했습니다"
     j += len('\n    </div>')
     nxt = f"\n      <p class=\"calc-next\">{TOOL_NEXT[path]}</p>" if path in TOOL_NEXT else ""
@@ -1112,7 +1119,7 @@ def fill_rules_date(main, scripts):
 
 def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False, sticky=None, with_rails=True, disclaimer=None, og_type="website"):
     main_html = link_terms(path, calc_button(calc_head(with_crumbs(path, fill_rules_date(main_html, scripts)), path)))
-    main_html = fit_tables(fit_suffixes(main_html))
+    main_html = fit_tables(fit_suffixes(example_placeholders(main_html)))
     sc = "".join(f'\n  <script src="{asset(s)}"></script>' for s in scripts)
     sticky_html = f'''
   <div id="sticky-summary" class="sticky-summary" aria-hidden="true">
@@ -1250,11 +1257,16 @@ def related_guides(cur):
       <div class="tool-grid">{cards}</div>
     </section>'''
 
+def _layout_at(main):
+    """계산기 두 단 배치 상자(<div class="layout"> 또는 class가 더 붙은 것, 예: 월세의 layout has-aside)의 위치. 없으면 -1"""
+    m = re.search(r'<div class="layout(?: [^"]*)?">', main)
+    return m.start() if m else -1
+
 def with_related_guides(cur, main):
     """계산기 입력·결과 바로 아래(<div class="layout"> 다음)에 안내 글 카드를 넣는다.
     기존 계산기 4개는 쪽 본문이 곧 원본이라 이미 들어 있는 카드를 먼저 빼고 다시 넣는다(여러 번 빌드해도 하나만)."""
     main = re.sub(r'\n    <section class="card related related-guides".*?</section>', '', main, flags=re.S)
-    i = main.find('<div class="layout">')
+    i = _layout_at(main)
     j = main.find('\n    </div>', i)
     assert i >= 0 and j >= 0, cur + ": 계산기 layout을 찾지 못했습니다"
     j += len('\n    </div>')

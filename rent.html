@@ -10,7 +10,7 @@
   <meta name="google-adsense-account" content="ca-pub-8294238973326626">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/site.css?v=d1cf0366">
+  <link rel="stylesheet" href="css/site.css?v=c728f85d">
   <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/rent.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -156,7 +156,7 @@
       <p class="hero-sub">관리비·보증금 기회비용 포함, 진짜 매달 나가는 돈</p>
     </section>
 
-    <div class="layout">
+    <div class="layout has-aside">
       <div>
         <section id="calc" class="card" aria-labelledby="calc-title">
           <div class="card-head">
@@ -168,7 +168,7 @@
             <button type="button" class="chip" data-preset="oneroom">원룸 예시</button>
             <button type="button" class="chip" data-preset="officetel">오피스텔 예시</button>
             <button type="button" class="chip" data-preset="apt">아파트 예시</button>
-            <button type="button" class="chip" data-preset="clear">비우기</button>
+            <button type="button" class="chip" data-preset="clear">지우기</button>
           </div>
 
           <form id="calc-form" novalidate>
@@ -176,12 +176,12 @@
               <legend>월 고정 지출</legend>
               <div class="field">
                 <label for="rent">월세</label>
-                <div class="input-wrap"><input id="rent" type="text" inputmode="numeric" autocomplete="off" placeholder="700,000" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="rent" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 700,000" data-money><span class="suffix">원</span></div>
               </div>
               <div class="grid-2">
                 <div class="field">
                   <label for="maint">관리비</label>
-                  <div class="input-wrap"><input id="maint" type="text" inputmode="numeric" autocomplete="off" placeholder="100,000" data-money><span class="suffix">원</span></div>
+                  <div class="input-wrap"><input id="maint" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 100,000" data-money><span class="suffix">원</span></div>
                 </div>
                 <div class="field">
                   <label for="extra">기타 고정비 <span class="unit">주차·인터넷</span></label>
@@ -194,7 +194,7 @@
               <legend>보증금과 기회비용</legend>
               <div class="field">
                 <label for="deposit">보증금</label>
-                <div class="input-wrap"><input id="deposit" type="text" inputmode="numeric" autocomplete="off" placeholder="10,000,000" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="deposit" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 10,000,000" data-money><span class="suffix">원</span></div>
               </div>
               <div class="field">
                 <span class="label-text" id="mode-label">기회비용 기준</span>
@@ -222,7 +222,7 @@
               <div class="grid-2">
                 <div class="field">
                   <label for="jeonse">전세보증금</label>
-                  <div class="input-wrap"><input id="jeonse" type="text" inputmode="numeric" autocomplete="off" placeholder="200,000,000" data-money><span class="suffix">원</span></div>
+                  <div class="input-wrap"><input id="jeonse" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 200,000,000" data-money><span class="suffix">원</span></div>
                 </div>
                 <div class="field">
                   <label for="jeonseRate">전세 기회비용 연금리</label>
@@ -243,48 +243,6 @@
               <button type="button" id="copy-btn" class="btn btn-ghost btn-sm">결과 텍스트 복사</button>
             </div>
           </form>
-        </section>
-
-        <section class="card" aria-labelledby="ab-title">
-          <div class="ab-head">
-            <h2 id="ab-title">두 매물 비교</h2>
-            <label class="toggle"><input type="checkbox" id="ab-toggle"><span class="knob" aria-hidden="true"></span>B 매물 켜기</label>
-          </div>
-          <p class="hint">위 입력이 A 매물입니다. B 매물 값을 넣으면 월 실부담 차이를 숫자로만 보여줍니다.</p>
-          <div id="ab-body" class="ab-body" hidden>
-            <div class="grid-2">
-              <div class="field">
-                <label for="b-rent">B 월세</label>
-                <div class="input-wrap"><input id="b-rent" type="text" inputmode="numeric" autocomplete="off" data-money><span class="suffix">원</span></div>
-              </div>
-              <div class="field">
-                <label for="b-maint">B 관리비</label>
-                <div class="input-wrap"><input id="b-maint" type="text" inputmode="numeric" autocomplete="off" data-money><span class="suffix">원</span></div>
-              </div>
-              <div class="field">
-                <label for="b-extra">B 기타 고정비</label>
-                <div class="input-wrap"><input id="b-extra" type="text" inputmode="numeric" autocomplete="off" value="0" data-money><span class="suffix">원</span></div>
-              </div>
-              <div class="field">
-                <label for="b-deposit">B 보증금</label>
-                <div class="input-wrap"><input id="b-deposit" type="text" inputmode="numeric" autocomplete="off" data-money><span class="suffix">원</span></div>
-              </div>
-            </div>
-            <p class="field-help">기회비용 금리는 A와 같은 값을 사용합니다.</p>
-            <div class="table-wrap">
-              <table class="tbl dense" aria-label="A·B 매물 비교">
-                <thead><tr><th scope="col">항목</th><th scope="col">A</th><th scope="col">B</th><th scope="col">차이 (A−B)</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">월세</th><td><span id="ab-a-rent">0</span></td><td><span id="ab-b-rent">0</span></td><td><span id="ab-d-rent">0</span></td></tr>
-                  <tr><th scope="row">관리비 + 기타</th><td><span id="ab-a-fixed">0</span></td><td><span id="ab-b-fixed">0</span></td><td><span id="ab-d-fixed">0</span></td></tr>
-                  <tr><th scope="row">보증금 기회비용</th><td><span id="ab-a-opp">0</span></td><td><span id="ab-b-opp">0</span></td><td><span id="ab-d-opp">0</span></td></tr>
-                  <tr class="total"><th scope="row">월 실부담</th><td><span id="ab-a-total">0</span></td><td><span id="ab-b-total">0</span></td><td><span id="ab-d-total">0</span></td></tr>
-                  <tr class="sub"><th scope="row">계약기간 누적</th><td><span id="ab-a-cum">0</span></td><td><span id="ab-b-cum">0</span></td><td><span id="ab-d-cum">0</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="result-note">단위: 원. 차이는 A에서 B를 뺀 값이며 양수면 A가 더 큽니다. 어느 쪽이 유리한지는 조건·위치·계약 내용에 따라 다릅니다.</p>
-          </div>
         </section>
       </div>
 
@@ -346,6 +304,48 @@
           <p class="result-note" id="cv-note"></p>
         </section>
       </div>
+
+        <section class="card layout-aside" aria-labelledby="ab-title">
+          <div class="ab-head">
+            <h2 id="ab-title">두 매물 비교</h2>
+            <label class="toggle"><input type="checkbox" id="ab-toggle"><span class="knob" aria-hidden="true"></span>B 매물 켜기</label>
+          </div>
+          <p class="hint">위 입력이 A 매물입니다. B 매물 값을 넣으면 월 실부담 차이를 숫자로만 보여줍니다.</p>
+          <div id="ab-body" class="ab-body" hidden>
+            <div class="grid-2">
+              <div class="field">
+                <label for="b-rent">B 월세</label>
+                <div class="input-wrap"><input id="b-rent" type="text" inputmode="numeric" autocomplete="off" data-money><span class="suffix">원</span></div>
+              </div>
+              <div class="field">
+                <label for="b-maint">B 관리비</label>
+                <div class="input-wrap"><input id="b-maint" type="text" inputmode="numeric" autocomplete="off" data-money><span class="suffix">원</span></div>
+              </div>
+              <div class="field">
+                <label for="b-extra">B 기타 고정비</label>
+                <div class="input-wrap"><input id="b-extra" type="text" inputmode="numeric" autocomplete="off" value="0" data-money><span class="suffix">원</span></div>
+              </div>
+              <div class="field">
+                <label for="b-deposit">B 보증금</label>
+                <div class="input-wrap"><input id="b-deposit" type="text" inputmode="numeric" autocomplete="off" data-money><span class="suffix">원</span></div>
+              </div>
+            </div>
+            <p class="field-help">기회비용 금리는 A와 같은 값을 사용합니다.</p>
+            <div class="table-wrap">
+              <table class="tbl dense" aria-label="A·B 매물 비교">
+                <thead><tr><th scope="col">항목</th><th scope="col">A</th><th scope="col">B</th><th scope="col">차이 (A−B)</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">월세</th><td><span id="ab-a-rent">0</span></td><td><span id="ab-b-rent">0</span></td><td><span id="ab-d-rent">0</span></td></tr>
+                  <tr><th scope="row">관리비 + 기타</th><td><span id="ab-a-fixed">0</span></td><td><span id="ab-b-fixed">0</span></td><td><span id="ab-d-fixed">0</span></td></tr>
+                  <tr><th scope="row">보증금 기회비용</th><td><span id="ab-a-opp">0</span></td><td><span id="ab-b-opp">0</span></td><td><span id="ab-d-opp">0</span></td></tr>
+                  <tr class="total"><th scope="row">월 실부담</th><td><span id="ab-a-total">0</span></td><td><span id="ab-b-total">0</span></td><td><span id="ab-d-total">0</span></td></tr>
+                  <tr class="sub"><th scope="row">계약기간 누적</th><td><span id="ab-a-cum">0</span></td><td><span id="ab-b-cum">0</span></td><td><span id="ab-d-cum">0</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="result-note">단위: 원. 차이는 A에서 B를 뺀 값이며 양수면 A가 더 큽니다. 어느 쪽이 유리한지는 조건·위치·계약 내용에 따라 다릅니다.</p>
+          </div>
+        </section>
     </div>
     <section class="calc-about" aria-labelledby="about-title">
       <h2 id="about-title">이 계산기는</h2>
@@ -441,8 +441,8 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="js/common.js?v=d4210088"></script>
+  <script src="js/common.js?v=ae00cd6d"></script>
   <script src="js/analytics.js?v=d1d1cecf"></script>
-  <script src="js/rent.js?v=8863bc2b"></script>
+  <script src="js/rent.js?v=e68b8ed6"></script>
 </body>
 </html>
