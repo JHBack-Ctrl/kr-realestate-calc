@@ -1286,7 +1286,8 @@ function near(label, got, want, tol) {
                  ['guide-renewal-rent-increase.html', 1, 'out-equiv-cap', '336,000,000'], ['guide-mortgage-limit.html', 0, 'out-dsr', '238,362,712'], ['guide-cgt-high-price.html', 0, 'out-total', '4,801,500'],
                  ['guide-year-end-2026-changes.html', 0, 'out-tax', '1,733,716'], ['guide-year-end-missing-items.html', 0, 'out-total', '1,203,400'],
                  ['guide-year-end-schedule.html', 0, 'out-total', '375,400'], ['guide-year-end-correction.html', 0, 'out-tax', '2,433,716'],
-                 ['guide-officetel-acquisition.html', 0, 'out-total', '13,800,000'], ['guide-conversion-table.html', 0, 'out-market', '1,000,000원 / 월'], ['guide-implied-renewal.html', 0, 'out-fee', '600,000']];
+                 ['guide-officetel-acquisition.html', 0, 'out-total', '13,800,000'], ['guide-conversion-table.html', 0, 'out-market', '1,000,000원 / 월'], ['guide-implied-renewal.html', 0, 'out-fee', '600,000'],
+                 ['guide-mortgage-interest-deduction.html', 0, 'out-total', '682,000']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';
@@ -1821,6 +1822,62 @@ function near(label, got, want, tol) {
     for (const [r, want] of [['전국', '1.04%'], ['서울 전체', '8.99%'], ['경기 전체', '1.35%'], ['부산 전체', '−1.11%'], ['대구 전체', '−3.82%'], ['인천 전체', '−0.73%']]) {
       await pick(r, 2024, 2025); expect(`2026 아파트값 글 ${r} 2025년 한 해`, pct26(Number(await get('out-idx-then')), Number(await get('out-idx-now'))).replace('+', ''), want); has(t, '2026 아파트값 글', want);
     }
+  }
+  // ------------------------------------------------------------ 주택담보대출 이자 공제 (2026-12-22) 계산기·안내 글
+  {
+    const krw = n => { n = Number(String(n).replace(/[^0-9]/g, '')); const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4), w = n % 1e4; return [e ? e + '억' : '', m ? m.toLocaleString('en-US') + '만' : '', w ? w.toLocaleString('en-US') : ''].filter(Boolean).join(' ') + '원'; };
+    await page.goto(BASE + 'guide-mortgage-interest-deduction.html');
+    const t = (await page.textContent('main')).replace(/\s+/g, ' ');
+    const table = await page.$$eval('main table', ts => [...ts[1].querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent.trim())));
+    const has = s => expect(`주담대 이자 글 「${s}」 본문에 있음`, t.includes(s), true);
+    const ye = async (sal, mort, extra = {}, cap) => {
+      await fresh('year-end-tax.html'); await openGroups();
+      if (cap) await page.selectOption('#mortgageCap', String(cap));
+      for (const [k, v] of Object.entries(extra)) await type(k, String(v));
+      if (mort) await type('mortgage', String(mort));
+      await type('salary', String(sal));
+    };
+    // 이자별 표: 줄마다 계산기 값과 글의 칸을 차례로 대조
+    const MI = [[1e6, ['22,000', '22,000', '121,000']], [3e6, ['352,000', '352,000', '649,000']], [5e6, ['682,000', '682,000', '1,177,000']],
+                [8e6, ['1,056,500', '1,177,000', '1,871,960']], [12e6, ['1,236,030', '1,837,000', '2,531,960']], [20e6, ['1,473,630', '3,157,000', '3,851,960']]];
+    expect('주담대 이자 글 이자별 표 줄 수', table.length, MI.length);
+    for (const [r, [m, wants]] of MI.entries()) {
+      expect(`주담대 이자 글 표 ${r + 1}째 줄 이자`, table[r] && table[r][0], krw(m));
+      for (const [k, sal] of [4e7, 6e7, 8e7].entries()) {
+        await ye(sal, m); const v = await get('out-total');
+        expect(`주담대 이자 ${m / 1e4}만 총급여 ${sal / 1e4}만 줄어드는 세금`, v, wants[k]);
+        expect(`주담대 이자 글 표 ${m / 1e4}만 × ${sal / 1e4}만`, table[r] && table[r][k + 1], krw(wants[k]));
+      }
+    }
+    // 첫 문단: 총급여 5,000만원, 이자 500만원
+    await ye(5e7, 0); expect('주담대 이자 없음 5천 결정세액', await get('out-tax'), '2,658,716'); has(krw('2,658,716'));
+    await ye(5e7, 5e6); expect('주담대 이자 500만 5천 결정세액', await get('out-tax'), '2,038,716'); has(krw('2,038,716')); has('68만 2,000원');
+    // 총급여 4,000만원이 2,000만원 한도까지
+    await ye(4e7, 0); expect('주담대 이자 없음 4천 결정세액', await get('out-tax'), '1,430,480'); has(krw('1,430,480'));
+    await ye(4e7, 2e7); expect('주담대 이자 2,000만 4천 결정세액', await get('out-tax'), '90,807'); has(krw('90,807'));
+    // 표준세액공제가 더 큰 경우: 총급여 3,000만원, 이자 100만원
+    await ye(3e7, 1e6); expect('주담대 이자 100만 3천 결정세액(표준세액공제)', await get('out-tax'), '371,860'); expect('주담대 이자 100만 3천 표준세액공제', await get('out-c-standard'), '130,000');
+    expect('주담대 이자 100만 3천 주택자금 공제 없음', await get('out-housing'), '0'); has(krw('371,860'));
+    // 의료비 300만원과 함께 넣으면
+    await ye(5e7, 0, { medOther: 3000000 }); const medOnly = Number((await get('out-total')).replace(/,/g, ''));
+    await ye(5e7, 5e6, { medOther: 3000000 }); const medMort = Number((await get('out-total')).replace(/,/g, ''));
+    expect('주담대 이자 500만 + 의료비 300만 더 줄어드는 세금', (medMort - medOnly).toLocaleString('en-US'), '825,000'); has('82만 5,000원');
+    // 한도: 선택한 한도까지, 청약·전세대출 공제와 합쳐서
+    await ye(8e7, 3e7); expect('주담대 이자 3,000만 기본 한도', await get('out-housing'), '20,000,000');
+    await ye(5e7, 12e6, {}, 6000000); expect('주담대 이자 1,200만 600만 한도', await get('out-housing'), '6,000,000');
+    await ye(5e7, 12e6, {}, 8000000); expect('주담대 이자 1,200만 800만 한도', await get('out-housing'), '8,000,000');
+    await ye(5e7, 17e6, { lease: 6000000 }, 18000000); expect('주담대 이자 + 전세대출 합산 1,800만 한도', await get('out-housing'), '18,000,000');
+    // 내 이자는 얼마일까: 대출이자 계산기 30년·연 4%·원리금균등 첫해 이자
+    await fresh('loan.html'); await radio('method', 'annuity');
+    const yearInt = async p => { await type('principal', String(p)); await page.fill('#rate', '4'); await page.fill('#months', '360'); await page.fill('#grace', '0'); await type('principal', String(p));
+      return page.$$eval('#schedule tbody tr', rs => rs.slice(0, 13).map(r => Number(r.children[3].textContent.replace(/,/g, '')))); };
+    let ints = await yearInt(3e8); const y3 = ints.slice(0, 12).reduce((a, b) => a + b, 0).toLocaleString('en-US');
+    expect('대출 3억 첫해 이자', y3, '11,903,842'); has(krw(y3)); expect('대출 3억 첫 달 이자', ints[0], 1000000); expect('대출 3억 13회차 이자', ints[12].toLocaleString('en-US'), '982,390'); has(krw('982,390'));
+    ints = await yearInt(2e8); const y2 = ints.slice(0, 12).reduce((a, b) => a + b, 0).toLocaleString('en-US');
+    expect('대출 2억 첫해 이자', y2, '7,935,894'); has(krw(y2));
+    for (const sal of [5e7, 6e7]) { await ye(sal, 11903842); expect(`첫해 이자 3억 총급여 ${sal / 1e4}만`, await get('out-total'), '1,821,120'); }
+    has(krw('1,821,120'));
+    await ye(5e7, 7935894); expect('첫해 이자 2억 총급여 5천', await get('out-total'), '1,166,410'); has(krw('1,166,410'));
   }
   // guide-monthly-to-hourly.html — 「월급을 시급으로 보기」 칸 (2026-11 추가)
   for (const [pay, d, n, wage, hours, minPay] of [['2000000', '8', '5', '9,569', '209', '2,156,880'], ['2156880', '8', '5', '10,320', '209', null], ['2200000', '8', '5', '10,526', '209', null], ['2236300', '8', '5', '10,700', '209', null],

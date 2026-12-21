@@ -1550,6 +1550,28 @@
   "page": "guide-monthly-to-hourly.html",
   "title": "월급을 시급으로 바꾸면, 내 시급은 얼마인가"
  },
+ "og/guide-mortgage-interest-deduction.jpg": {
+  "chip": "안내 글 · 월급·연말정산",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "e6bee8dc6eee",
+  "keys": [
+   [
+    "68만 2,000원",
+    "총급여 5,000만원, 이자 500만원일 때 돌려받는 돈"
+   ],
+   [
+    "2,000만원",
+    "1년 공제 한도(15년 이상·고정금리·비거치식)"
+   ],
+   [
+    "6억원",
+    "취득 당시 기준시가 요건(2024년 이후 취득)"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-mortgage-interest-deduction.html",
+  "title": "주택담보대출 이자 연말정산, 얼마나 돌려받나"
+ },
  "og/guide-mortgage-limit.jpg": {
   "chip": "안내 글 · 대출",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",

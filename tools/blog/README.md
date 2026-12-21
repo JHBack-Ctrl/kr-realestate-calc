@@ -66,6 +66,7 @@
 | | 8 2027년 1월부터 월급에서 더 빠지는 돈 (국민연금 5%) | `guide-salary-2027` |
 | | 9 연말정산 일정과 환급 받는 달 | `guide-year-end-schedule` |
 | | 10 연말정산에서 놓친 공제, 5년 안에 돌려받기 (경정청구) | `guide-year-end-correction` |
+| | 11 주택담보대출 이자 연말정산, 얼마나 돌려받나 | `guide-mortgage-interest-deduction` |
 | C. 전세 안전 | 1 계약 전 등기부에서 볼 세 가지 | `guide-jeonse-registry` |
 | | 2 전세가율 몇 %부터 위험한가 | `guide-jeonse-ratio` |
 | | 3 전세보증보험 가입이 안 되는 집 | `guide-jeonse-insurance-fail` |
