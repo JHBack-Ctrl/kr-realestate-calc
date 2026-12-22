@@ -1,0 +1,255 @@
+# 청약 달력 — tools/data/applyhome.json(청약홈 분양정보와 LH 공고)을 접수 시작일 순서로 그린다 (2026-12-22).
+# 종류는 탭 다섯(CATS)으로 나눈다. LH 공고(상가·토지·LH 임대)는 목록 자료에 접수 시작일이 없어 공고 마감일에 놓는다.
+# 빌드는 날짜순으로만 놓는다. 「접수 중」「D-3」처럼 오늘에 따라 바뀌는 구분은 js/subscription-schedule.js가 방문자 화면에서 한다
+# (빌드한 날에 따라 결과가 달라지면 멱등이 깨지고, 하루 한 번 새로 받는 사이에도 날짜는 넘어간다).
+# 자료는 바깥에서 온 것이라 글자는 모두 esc()를 거친다. 링크는 받을 때 청약홈·LH 주소만 남긴 것이다.
+import datetime, html
+from site_core import *
+
+MAIN_REGIONS = ["서울", "경기", "인천"]   # 나머지 시·도는 화면에서 「그 외 지역」으로 묶는다(운영자 결정 2026-12-22: 「지방」이라고 쓰지 않는다)
+REGIONS = ["서울", "경기", "인천", "강원", "대전", "세종", "충남", "충북", "광주", "전남", "광주·전남", "전북", "부산", "대구", "울산", "경남", "경북", "제주", "전국"]   # LH는 광주와 전남을 하나로 묶어 준다
+# 탭: 이름표, 탭 이름, 달력 제목, 그 안의 종류
+CATS = [("apt", "아파트", "아파트 청약", ["민영", "국민", "신혼희망타운"]),
+        ("offi", "오피스텔·도시형", "오피스텔·도시형 청약", ["오피스텔", "도시형생활주택", "생활숙박시설"]),
+        ("remn", "무순위·잔여세대", "무순위·잔여세대 청약", ["무순위·잔여", "임의공급", "계약취소 재공급"]),
+        ("rent", "임대주택", "임대주택 모집", ["민간임대", "공공지원 민간임대", "LH 임대"]),
+        ("land", "상가·토지", "상가·토지 공고", ["토지", "상가"])]
+KIND_CAT = {k: c[0] for c in CATS for k in c[3]}
+def cat_of(it): return KIND_CAT.get(it["kind"], "apt")
+def is_lh(it): return bool(it.get("close"))
+WEEK = "월화수목금토일"
+APPLYHOME_HOME = "https://www.applyhome.co.kr/"
+LH_HOME = "https://apply.lh.or.kr/"
+esc = lambda s: html.escape(str(s), quote=True)
+
+def _d(s): return datetime.date.fromisoformat(s)
+def day_short(s): d = _d(s); return f"{d.month}/{d.day}({WEEK[d.weekday()]})"
+def day_long(s): d = _d(s); return f"{d.year}년 {d.month}월 {d.day}일 ({WEEK[d.weekday()]})"
+def span_text(v):   # 같은 달이면 뒤 날짜의 달을 뺀다(10/12(월)~14(수)). 폰 두 칸에 한 줄로 들어가게
+    if v[0] == v[1]: return day_short(v[0])
+    return day_short(v[0]) + "~<wbr>" + (day_short(v[1]).split("/", 1)[1] if v[0][:7] == v[1][:7] else day_short(v[1]))
+
+def _rank_rows(label, r):
+    """1순위·2순위 줄. 청약홈은 해당지역·기타경기·기타지역 셋으로 나누는데 날짜가 같은 것은 한 줄로 합친다"""
+    if not r: return []
+    if len({tuple(v) for v in r.values()}) == 1: return [(label, next(iter(r.values())))]
+    if r.get("gg") and r.get("gg") == r.get("etc"): r = {k: v for k, v in r.items() if k != "gg"}
+    names = {"local": "해당지역", "gg": "기타경기", "etc": "기타지역"}
+    return [(f"{label} {names[k]}", r[k]) for k in ("local", "gg", "etc") if r.get(k)]
+
+def receipt_rows(it):
+    if is_lh(it): return [("공고 마감", [it["close"]] * 2)]
+    rows = [("특별공급", it["special"])] if it["special"] else []
+    rows += _rank_rows("1순위", it["r1"]) + _rank_rows("2순위", it["r2"])
+    if it["general"]: rows.append(("일반공급", it["general"]))
+    if not rows and it["rcpt"]: rows = [("접수", it["rcpt"])]
+    return rows
+
+def unit(it): return "실" if it["kind"] in ("오피스텔", "생활숙박시설") else "세대"
+
+def card(it, results=frozenset()):
+    rows = receipt_rows(it)
+    start = min(v[0] for _, v in rows); rend = max(v[1] for _, v in rows)
+    after = ([("당첨자 발표", [it["winner"]] * 2)] if it["winner"] else []) + ([("계약", it["contract"])] if it["contract"] else [])
+    end = max([rend] + [v[1] for _, v in after])
+    before = [("공고 게시", [it["notice"]] * 2)] if is_lh(it) and it["notice"] else []
+    li = "".join(f'<li data-b="{v[0]}" data-e="{v[1]}"{r}><span>{n}</span><b>{span_text(v)}</b></li>' for r, g in (("", before), (" data-r", rows), ("", after)) for n, v in g)
+    meta = [esc(it["addr"])] if it["addr"] else []
+    if it["units"]: meta.append(f'공급&nbsp;{it["units"]:,}{unit(it)}')
+    if len(it["movein"]) == 6: meta.append(f'입주&nbsp;예정&nbsp;{it["movein"][:4]}년&nbsp;{int(it["movein"][4:])}월')
+    flags = f'<span class="sch-flags">{" · ".join(esc(f) for f in it["flags"])}</span>' if it["flags"] else ""
+    region = it["region"] if it["region"] in REGIONS else "기타"
+    home, site = (LH_HOME, "LH청약플러스") if is_lh(it) else (APPLYHOME_HOME, "청약홈")
+    if not is_lh(it) and it["id"] in results: flags += f'<a href="{RESULT_PAGE}#r-{re.sub(r"[^0-9]", "", it["id"].split("-")[0])}">경쟁률 보기</a>'
+    url, label = (it["url"], ("LH" if is_lh(it) else site) + " 공고 보기") if it["url"] else (home, site + "에서 찾기")
+    sub = f'<span>{esc(it["sub"])}</span>' if is_lh(it) and it["sub"] and it["sub"] != it["kind"] else ""
+    return start, region, f'''<article class="sch" data-cat="{cat_of(it)}"{' data-close' if is_lh(it) else ""} data-region="{region}" data-kind="{esc(it["kind"])}" data-start="{start}" data-rend="{rend}" data-win="{it["winner"]}" data-end="{end}">
+          <p class="sch-tags"><span class="sch-state" hidden></span><span>{region}</span><span>{esc(it["kind"])}</span>{sub}</p>
+          <h4>{esc(it["name"])}</h4>
+          <p class="sch-meta">{" · ".join(meta)}</p>
+          <ul class="sch-dates">{li}</ul>
+          <p class="sch-foot">{flags}<a href="{esc(url)}" target="_blank" rel="noopener">{label}</a></p>
+        </article>'''
+
+def chips(id_, label, vals):
+    b = "".join(f'<button type="button" class="chip{" active" if i == 0 else ""}" data-v="{v}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>' for i, (v, t) in enumerate(vals))
+    return f'<div class="chips" id="{id_}" role="group" aria-label="{label}">{b}</div>'
+
+def stamp_text(t):
+    d = datetime.datetime.fromisoformat(t); return f"{d.year}년 {d.month}월 {d.day}일 {d.hour}시 {d.minute:02d}분"
+
+def cat_tabs(data, items):
+    """종류 탭. 공고가 하나도 없는 종류는 탭을 만들지 않는다(LH를 아직 못 받은 때 등). 자료 안내와 받은 날은 종류마다 달라 탭에 담아 둔다"""
+    got, out = data.get("got") or {}, ""
+    for c, name, title, _ in CATS:
+        its = [it for it in items if cat_of(it) == c]
+        if not its: continue
+        at = min(got.get(it["src"], data["fetched"]) for it in its)
+        lh, ah = any(is_lh(it) for it in its), any(not is_lh(it) for it in its)
+        src = " · ".join(n for n, on in (("청약홈 모집공고", ah), ("LH 공고", lh)) if on)
+        hint = f"{src} {len(its)}건, {stamp_text(at)}에 받은 자료입니다. 그 뒤 바뀐 공고는 다음에 받을 때 반영됩니다."
+        if lh: hint += " LH 공고는 목록 자료에 접수 시작일이 없어 공고 마감일에 표시했습니다. 신청·입찰·추첨 날짜는 공고문을 보세요."
+        first = not out
+        out += f'<button type="button" class="chip{" active" if first else ""}" data-v="{c}" data-t="{title}" data-at="{at[:10]}" data-hint="{esc(hint)}" aria-pressed="{"true" if first else "false"}">{name}<span class="sch-n"></span></button>'
+    return f'<div class="chips sch-cats" id="f-cat" role="group" aria-label="분양·청약 종류">{out}</div>'
+
+def options(vals): return "".join(f'<option value="{v}">{t}</option>' for v, t in vals)
+
+def schedule_list(data):
+    """달력과 목록. 공고가 없으면(저장소에 든 빈 자료) 안내만 보인다. 달력 칸은 js가 이번 달로 그린다"""
+    items = [it for it in data["items"] if receipt_rows(it)]
+    if not items:
+        return f'''
+    <section class="card" id="sch-empty">
+      <h2>이번 달 청약</h2>
+      <p>청약 일정 자료를 아직 받지 못했습니다. 지금 접수하는 단지는 <a href="{APPLYHOME_HOME}" target="_blank" rel="noopener">청약홈</a>에서 볼 수 있습니다.</p>
+    </section>'''
+    results = {r["id"] for r in data.get("results") or [] if r["types"]}   # 경쟁률이 나온 단지는 결과 쪽으로 잇는다
+    cards = sorted((card(it, results) for it in items), key=lambda c: c[0])   # 받은 순서(이름·번호)는 파이썬 정렬이 지켜 준다
+    days = {}
+    for start, _, h in cards: days.setdefault(start, []).append(h)
+    groups = "".join(f'''
+        <div class="sch-group" data-g="{d}"><h3>{day_long(d)}</h3>
+        {"".join(hs)}</div>''' for d, hs in days.items())
+    have_r = {r for _, r, _ in cards}; have_k = {it["kind"] for it in items}; kinds = [k for c in CATS for k in c[3] if k in have_k]
+    others = [r for r in REGIONS + ["기타"] if r in have_r and r not in MAIN_REGIONS]
+    region_chips = [("", "전체")] + [(r, r) for r in MAIN_REGIONS] + [("etc", "그 외 지역")]
+    return f'''
+    <section class="card" id="cal-card" aria-labelledby="cal-title">
+      {cat_tabs(data, items)}
+      <div class="cal-head">
+        <button type="button" class="cal-nav" id="cal-prev" aria-label="이전 달">‹</button>
+        <h2 id="cal-title" aria-live="polite">이번 달 청약</h2>
+        <button type="button" class="cal-nav" id="cal-next" aria-label="다음 달">›</button>
+      </div>
+      <p class="notice" id="sch-stale" hidden>자료가 며칠째 새로 받아지지 않았습니다. 그 사이 올라온 공고는 빠져 있으니 <a href="{APPLYHOME_HOME}" target="_blank" rel="noopener">청약홈</a>이나 <a href="{LH_HOME}" target="_blank" rel="noopener">LH청약플러스</a>에서 확인하세요.</p>
+      {chips("f-region", "지역", region_chips)}
+      <div class="sch-filter">
+        <div class="field" id="sido-field" hidden><label for="f-sido">시·도</label><select id="f-sido" autocomplete="off">{options([("", "그 외 지역 모두")] + [(r, r) for r in others])}</select></div>
+        <div class="field" id="kind-field"><label for="f-kind">종류</label><select id="f-kind" autocomplete="off">{options([("", "모든 종류")] + [(k, k) for k in kinds])}</select></div>
+        <div class="field" id="what-field"><label for="f-what">달력에 표시</label><select id="f-what" autocomplete="off">{options([("r", "청약 접수일"), ("w", "당첨자 발표일")])}</select></div>
+      </div>
+      <table class="cal"><thead><tr>{"".join(f'<th scope="col">{w}</th>' for w in "일월화수목금토")}</tr></thead><tbody id="cal-body"></tbody></table>
+      <p class="cal-key" id="cal-key"><span class="s-sp">특별공급</span><span class="s-r1">1순위</span><span class="s-r2">2순위</span></p>
+      <div class="cal-day" id="cal-day" aria-live="polite"></div>
+      <p class="hint" id="cal-hint">{stamp_text(data["fetched"])}에 받은 자료입니다.</p>
+    </section>
+    <section class="card" aria-labelledby="sch-open-t">
+      <h2 id="sch-open-t"><span id="open-h">접수 중 · 접수 예정</span> <span class="sch-n" id="n-open" role="status"></span></h2>
+      {chips("f-view", "목록을 묶는 순서", [("day", "날짜별"), ("region", "지역별")])}
+      <div id="sch-open">{groups}
+      </div>
+      <button type="button" class="btn btn-ghost sch-all" id="open-all" hidden></button>
+      <p class="sch-none" id="none-open" hidden>고른 조건에 맞는 접수 일정이 없습니다. 위에서 지역이나 종류를 「전체」로 바꿔 보세요.</p>
+    </section>
+    <section class="card" id="sec-wait" aria-labelledby="sch-wait-t" hidden>
+      <h2 id="sch-wait-t">당첨자 발표 · 계약 <span class="sch-n" id="n-wait"></span></h2>
+      <p class="hint">접수는 끝났고 당첨자 발표나 계약이 남은 단지입니다.</p>
+      <div id="sch-wait"></div>
+    </section>
+    <section class="card" id="sec-done" hidden>
+      <details class="more-cards"><summary>지난 일정&nbsp;<span class="sch-n" id="n-done"></span></summary><div id="sch-done"></div></details>
+    </section>'''
+
+# 홈 「다가오는 분양·청약 일정」: 이름, 보이는 줄 수, 달력 탭, 종류. 넓은 화면은 넷을 두 칸씩 나란히, 폰은 탭으로 하나씩(js/home.js)
+HOME_GROUPS = [("아파트", 5, CATS[0][3] + CATS[2][3]), ("토지", 5, ["토지"]), ("상가", 3, ["상가"]), ("오피스텔·도시형", 3, CATS[1][3])]
+UPCOMING_KEEP = 3   # 보이는 줄 수의 몇 배를 넣어 둘지. js/home.js가 오늘 이후 것만 앞에서부터 보인다(며칠 못 받아도 채울 여유)
+def home_upcoming(data=None):
+    """홈 「다가오는 분양·청약 일정」. 자료를 받은 날 이후 접수를 시작하는(LH는 마감하는) 공고를 빠른 순서로. 없는 종류는 빼고, 하나도 없으면 묶음째 넣지 않는다"""
+    data = data or APPLYHOME
+    groups = []
+    for name, show, kinds in HOME_GROUPS:
+        ups = sorted(((min(v[0] for _, v in receipt_rows(it)), it) for it in data["items"] if it["kind"] in kinds and receipt_rows(it)), key=lambda x: x[0])
+        ups = [(s, it) for s, it in ups if s >= data["fetched"][:10]][:show * UPCOMING_KEEP]
+        li = ""
+        for i, (s, it) in enumerate(ups):
+            first = next(n for n, v in receipt_rows(it) if v[0] == s)
+            region = it["region"] if it["region"] in REGIONS else "기타"
+            what = it["sub"] if is_lh(it) and it["sub"] else it["kind"]
+            meta = [region] + ([esc(what)] if what != name else []) + ([f'{it["units"]:,}{unit(it)}'] if it["units"] else [])
+            li += f'''
+          <li data-start="{s}"{" hidden" if i >= show else ""}><a href="{SCHEDULE_PAGE}#{cat_of(it)}/{s}"><span class="d">{day_short(s)}</span><span class="b"><span class="t">{esc(it["name"])}</span><span class="m">{" · ".join(meta)} · {(first + ("" if is_lh(it) else " 시작")).replace(" ", "&nbsp;")}</span></span><span class="r"></span></a></li>'''
+        if li: groups.append((name, show, li))
+    if not groups: return ""
+    tabs = f'''
+      {chips("sch-home-tabs", "분양·청약 종류", [(str(i), g[0]) for i, g in enumerate(groups)])}''' if len(groups) > 1 else ""
+    body = "".join(f'''
+        <div class="sch-grp{" on" if i == 0 else ""}" data-show="{show}"><h3>{name}</h3><ul class="sch-up">{li}
+        </ul></div>''' for i, (name, show, li) in enumerate(groups))
+    return f'''
+    <section class="sec sch-home" id="sch-home" aria-labelledby="sch-home-t">
+      <div class="sec-head"><h2 id="sch-home-t">다가오는 분양·청약 일정</h2><a class="n" href="{SCHEDULE_PAGE}">청약 달력 보기</a></div>{tabs}
+      <div class="sch-grps{" one" if len(groups) == 1 else ""}">{body}
+      </div>
+    </section>'''
+
+def schedule_page(data=None):
+    data = data or APPLYHOME
+    f, name, title, desc, _ = next(x for x in TABLES if x[0] == SCHEDULE_PAGE)
+    if data["items"]:   # 「2026년 12월 청약 일정」으로 찾는 사람이 많아 제목·설명에 자료를 받은 달을 넣는다. 빌드한 날이 아니라 받은 날이라 멱등은 그대로
+        ym = f'{data["fetched"][:4]}년 {int(data["fetched"][5:7])}월'
+        have = [c[1] for c in CATS if any(cat_of(it) == c[0] for it in data["items"] if receipt_rows(it))]
+        title = f"{ym} 청약 일정 — {'·'.join(n.split('·')[0] if n != '상가·토지' else n for n in have)} 분양 달력"
+        desc = f"{ym} 청약 일정을 달력으로 정리했습니다. {', '.join(have)} 공고를 날짜별로, 서울·경기·인천·그 외 지역별로 볼 수 있습니다. 특별공급·1순위·2순위 접수일과 당첨자 발표일도 나옵니다."
+    related = ["subscription.html", "acquisition-tax.html", "dsr.html", "loan.html"]
+    rel = "".join(f'<a class="tool-card" href="{p}"><p class="t">{n}</p><p class="d">{d}</p></a>' for p in related for (q, n, _t, _d, _c, d) in TOOLS if q == p)
+    main = f'''    <section class="hero">
+      <p class="eyebrow">Schedule</p>
+      <h1>청약 달력</h1>
+      <p class="hero-sub">아파트와 오피스텔, 임대주택, LH 상가와 토지까지 어느 날 어디가 접수하는지 날짜별·지역별로 정리했습니다</p>
+    </section>{schedule_list(data)}{INLINE_AD}
+    <section class="card">
+      <h2>종류마다 신청하는 법이 다릅니다</h2>
+      <div class="table-wrap"><table class="tbl nowrap-head"><thead><tr><th scope="col">종류</th><th scope="col">누가, 어떻게 뽑나</th><th scope="col">달력에 놓은 날</th></tr></thead><tbody>
+        <tr><th scope="row">아파트</th><td>청약통장이 있어야 하고 특별공급·1순위·2순위로 나눠 받습니다. 가점제와 추첨제로 뽑습니다</td><td>접수일</td></tr>
+        <tr><th scope="row">오피스텔·도시형</th><td>청약통장이 필요 없고 대체로 만 19세 이상이면 추첨으로 뽑습니다</td><td>접수일</td></tr>
+        <tr><th scope="row">무순위·잔여세대</th><td>청약통장이 필요 없는 추첨입니다. 무순위는 무주택자만 넣을 수 있습니다</td><td>접수일</td></tr>
+        <tr><th scope="row">임대주택</th><td>민간임대는 공고마다 조건이 다르고, LH 임대는 소득·자산과 무주택 여부를 봅니다</td><td>접수일(LH는 공고 마감일)</td></tr>
+        <tr><th scope="row">상가·토지</th><td>LH가 대개 경쟁입찰이나 추첨으로 공급합니다. 청약통장과 관계없습니다</td><td>공고 마감일</td></tr>
+      </tbody></table></div>
+      <p class="result-note">오피스텔을 사면 주택 수에 들어가는지는 <a href="guide-officetel.html">오피스텔 1가구 2주택</a>에, 상가와 토지를 살 때의 취득세 4.6%는 <a href="guide-officetel-acquisition.html">오피스텔·상가·토지 취득세</a>에 정리했습니다. 상가 수익률은 <a href="yield.html">상가 수익률 계산기</a>로 볼 수 있습니다.</p>
+    </section>
+    <section class="card">
+      <h2>아파트 청약은 이 순서로 지나갑니다</h2>
+      <div class="table-wrap"><table class="tbl nowrap-head"><thead><tr><th scope="col">단계</th><th scope="col">무엇을 하는 날인가</th></tr></thead><tbody>
+        <tr><th scope="row">모집공고</th><td>분양가, 자격, 접수일이 정해지는 날. 나이·무주택·거주 기간을 대체로 이 날 기준으로 봅니다</td></tr>
+        <tr><th scope="row">특별공급</th><td>신혼부부·생애최초·다자녀·노부모 부양·기관추천처럼 따로 떼어 둔 물량을 접수합니다. 보통 가장 먼저입니다</td></tr>
+        <tr><th scope="row">1순위 해당지역</th><td>그 지역에 공고문이 정한 기간 이상 산 사람이 접수합니다</td></tr>
+        <tr><th scope="row">1순위 기타지역</th><td>같은 청약 권역에 사는 그 밖의 사람이 접수합니다. 해당지역 신청자를 먼저 뽑으며, 나누는 비율은 공고문에 있습니다</td></tr>
+        <tr><th scope="row">2순위</th><td>1순위에서 남은 물량이 있을 때 의미가 있습니다. 1순위 조건을 채우지 못해도 청약통장이 있으면 접수합니다</td></tr>
+        <tr><th scope="row">당첨자 발표</th><td>청약홈에서 당첨 여부와 동·호수, 예비 번호를 확인합니다. 당첨 가점도 이때 나옵니다(<a href="subscription-results.html">단지별 경쟁률·당첨 가점</a>)</td></tr>
+        <tr><th scope="row">계약</th><td>자격 서류를 낸 뒤 계약금을 내고 계약합니다. 계약금 비율은 공고문에 있습니다</td></tr>
+      </tbody></table></div>
+      <p class="result-note">무순위·잔여세대는 순위 없이 하루 이틀 접수하고 추첨으로 뽑습니다(<a href="guide-subscription-unranked.html">무순위 청약 조건</a>). 날짜마다 할 일과 필요한 돈은 <a href="guide-subscription-schedule.html">청약 일정 순서</a>에 있습니다.</p>
+    </section>
+    <section class="card">
+      <h2>접수 전에 볼 것</h2>
+      <div class="prose">
+        <ul>
+          <li><strong>당첨자 발표일이 같은 단지는 한 곳만</strong> — 발표일이 같은 주택에 한 사람이 두 건 이상 넣으면 무효로 처리됩니다. 위 목록에서 당첨자 발표일을 견줘 보세요. 발표일이 다르면 먼저 발표된 곳의 당첨이 앞섭니다. <a href="guide-subscription-same-day.html">경우별 표</a>를 보세요.</li>
+          <li><strong>내가 1순위인지</strong> — 통장 가입 기간, 예치금이나 납입 횟수, 세대주 여부를 봅니다. 규제지역은 조건이 더 까다롭습니다. <a href="guide-subscription-first-rank.html">1순위 조건</a>에 지역별로 정리했습니다.</li>
+          <li><strong>가점은 몇 점인지</strong> — 민영주택은 면적과 지역에 따라 가점제와 추첨제를 섞어 뽑습니다. <a href="subscription.html">청약 가점 계산기</a>에 무주택 기간과 부양가족을 넣으면 84점 만점으로 나옵니다.</li>
+          <li><strong>계약금과 잔금을 낼 수 있는지</strong> — 당첨 뒤 계약을 포기해도 당첨 기록은 남고, 지역에 따라 재당첨 제한이 걸립니다. 대출 한도는 <a href="dsr.html">DSR 계산기</a>로 미리 볼 수 있습니다.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="card related" aria-labelledby="rel-title">
+      <h2 id="rel-title">함께 쓰는 계산기</h2>
+      <div class="tool-grid">{rel}</div>
+    </section>
+''' + faq_section([
+        ("자료는 어디서 오고 언제 바뀌나요?", ["한국부동산원의 청약홈 분양정보와 한국토지주택공사(LH)의 분양·임대 공고 목록을 공공데이터포털에서 하루 두 번 받아 옮깁니다. 받은 시각은 달력 아래에 적혀 있습니다. 공고가 정정되면 다음에 받을 때 바뀌므로, 접수 전에는 단지마다 달린 공고를 여세요. 이 화면과 공고문이 다르면 공고문이 맞습니다."]),
+        ("상가와 토지도 청약인가요?", ["아파트 청약과는 다릅니다. LH의 상가와 토지는 청약통장이나 가점을 보지 않고, 대개 경쟁입찰로 가장 높은 값을 쓴 사람에게 넘기거나 추첨으로 뽑습니다. 어느 방식인지와 신청 자격, 입찰보증금은 공고문에 있습니다. LH가 낸 공고만 담았고 시·군이나 민간이 파는 땅과 상가는 들어 있지 않습니다."]),
+        ("LH 공고는 왜 마감일에 표시하나요?", ["LH가 공개하는 공고 목록에는 게시일과 공고 마감일만 있고 신청을 시작하는 날이 없습니다. 그래서 상가·토지·LH 임대는 공고 마감일 칸에 놓았습니다. 신청이나 입찰은 그보다 먼저 끝날 수 있으니 「LH 공고 보기」에서 날짜를 확인하세요. 마감일이 적혀 있지 않은 상시 모집은 빠져 있습니다."]),
+        ("접수는 어디에서 하나요?", ["청약홈 공고는 대부분 청약홈에서, LH 공고는 LH청약플러스에서 접수합니다. SH·GH 같은 공사는 자기 누리집에서 받기도 합니다. 공고문의 「접수처」를 확인하세요."]),
+        ("단지를 고르는 순서가 있나요?", ["없습니다. 받은 공고를 날짜가 빠른 순서로만 놓습니다. 특정 단지를 추천하거나 광고비를 받고 올리지 않습니다."]),
+    ])
+    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/subscription-schedule.js"],
+                disclaimer="본 일정은 청약홈과 LH의 공개 자료를 옮긴 참고용입니다. 접수일과 자격은 반드시 공고문으로 확인하세요.")
+
+SCHEDULE_PAGES = {SCHEDULE_PAGE: schedule_page}
+
+if __name__ == "__main__":   # verify.js가 가짜 자료로 그린 쪽을 시험할 때 쓴다: python3 pages_schedule.py < 자료.json
+    import sys   # 「home」을 붙이면 홈의 「다가오는 청약 일정」 묶음만 그린다
+    data = json.load(sys.stdin)
+    sys.stdout.write(home_upcoming(data) if "home" in sys.argv[1:] else schedule_page(data))

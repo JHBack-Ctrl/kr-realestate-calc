@@ -99,6 +99,7 @@
 | | 6 부부 공동명의로 팔면 양도세 | `guide-joint-ownership-cgt` |
 | | 7 집 팔 때 집값에서 빠지는 돈 | `guide-selling-costs` |
 | | 8 2027년부터 달라지는 부동산 세금 | `guide-2027-real-estate-tax` |
+| | 9 상가 임대료 5% 상한, 적용되는 가게와 아닌 가게 | `guide-commercial-rent` (`commercial-rent`) |
 | H. 상속·증여 | 1 자녀 증여, 세금 없이 줄 수 있는 돈 | `guide-gift-tax-free` (`guide-family-loan`) |
 | | 2 상속세 얼마부터 | `guide-inheritance-threshold` (`guide-inheritance-spouse`) |
 | | 3 증여와 상속, 세금 차이 | `guide-gift-vs-inheritance` |
@@ -106,6 +107,9 @@
 | | 5 증여받은 집, 10년 안에 팔면 | `guide-gifted-home-cgt` |
 | I. 청약 | 1 청약 가점 예시 | `guide-subscription-points-examples` (`guide-subscription-points`) |
 | | 2 청약 1순위 조건 | `guide-subscription-first-rank` (`guide-subscription-deduction`) |
+| | 3 청약 일정 순서 (청약 달력) | `guide-subscription-schedule` (`subscription-schedule`) |
+| | 4 당첨자 발표일이 같은 단지, 두 곳에 넣으면 | `guide-subscription-same-day` |
+| | 5 무순위 청약 누가 넣나 | `guide-subscription-unranked` |
 | J. 집값 흐름 | 1 서울 25개 구 아파트값 | `guide-seoul-apartment-gu` |
 | | 2 경기도 시·군별 아파트값 | `guide-gyeonggi-apartment` |
 | | 3 물가를 빼면 집값은 올랐나 | `guide-real-price-multiple` |

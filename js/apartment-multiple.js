@@ -22,6 +22,7 @@
     var avg = AVG[i.region];
     if (avg) { S.setMoney('regionPrice', roundEst(avg)); el.setAttribute('data-auto', '1'); }
     else { el.value = ''; el.removeAttribute('data-auto'); }
+    el._start = el.value;   // 이 값을 지우면 「지운 칸」으로 저장돼 공유 링크·기억하기로 열 때 다시 채우지 않는다(js/common.js formState)
     return true;
   }
 

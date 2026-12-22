@@ -32,12 +32,14 @@
     var base = Math.max(0, won((i.price - deduct) * FMV / 100));
     var p = progressive(base, heavy ? RATES_HEAVY : RATES);
     var computed = won(p.tax);
-    var propCredit = Math.min(computed, won(base * (one ? PROP_FMV.one : PROP_FMV.other) / 100 * PROP_TAX_TOP_RATE / 100));
+    // 재산세 공제: 집마다 낸 재산세를 아는 보유세 계산기는 법정 산식으로 낸 값(i.propCredit)을 넘겨 준다. 여기 계산기는 합계만 받아 약식으로 셈한다(1주택은 두 값이 같음)
+    var propCredit = Math.min(computed, won(i.propCredit !== undefined ? i.propCredit : base * (one ? PROP_FMV.one : PROP_FMV.other) / 100 * PROP_TAX_TOP_RATE / 100));
     var afterProp = computed - propCredit;
     var creditRate = one ? Math.min(CREDIT_CAP, (AGE_CREDIT[i.age] || 0) + (HOLD_CREDIT[i.hold] || 0)) : 0;
     var credit = won(afterProp * creditRate / 100);
-    var tax = afterProp - credit, rural = won(tax * RURAL_RATE / 100);
-    return { deduct: deduct, base: base, rate: p.rate, heavy: heavy, computed: computed, propCredit: propCredit, creditRate: creditRate, credit: credit,
+    var before = afterProp - credit, tax = i.room === undefined ? before : Math.min(before, Math.max(0, won(i.room)));   // room: 세부담상한까지 남은 금액(보유세 계산기만 넘김)
+    var rural = won(tax * RURAL_RATE / 100);
+    return { deduct: deduct, base: base, rate: p.rate, heavy: heavy, computed: computed, propCredit: propCredit, creditRate: creditRate, credit: credit, over: before - tax,
       tax: tax, rural: rural, total: tax + rural, effective: i.price > 0 ? (tax + rural) / i.price * 100 : 0 };
   }
   function readInput() { return { price: S.parseMoney($('price').value), kind: $('kind').value, age: $('age').value, hold: $('hold').value }; }
@@ -57,6 +59,7 @@
         (one && r.creditRate ? '고령자·장기보유 세액공제 ' + r.creditRate + '%를 뺐습니다. ' : '') + '재산세 공제는 약식이고 세부담상한은 반영하지 않은 참고용 추정입니다. 12월 1~15일에 냅니다.');
     last = { i: i, r: r };
   }
+  if (S.asLib('comprehensive-property-tax', { calc: calc, propTopRate: PROP_TAX_TOP_RATE })) return;   // 다른 계산기가 식만 불러 쓸 때
   S.ready(function () {
     S.wireCalc({
       key: 'comprehensive-property-tax',

@@ -1287,7 +1287,7 @@ function near(label, got, want, tol) {
                  ['guide-year-end-2026-changes.html', 0, 'out-tax', '1,733,716'], ['guide-year-end-missing-items.html', 0, 'out-total', '1,203,400'],
                  ['guide-year-end-schedule.html', 0, 'out-total', '375,400'], ['guide-year-end-correction.html', 0, 'out-tax', '2,433,716'],
                  ['guide-officetel-acquisition.html', 0, 'out-total', '13,800,000'], ['guide-conversion-table.html', 0, 'out-market', '1,000,000원 / 월'], ['guide-implied-renewal.html', 0, 'out-fee', '600,000'],
-                 ['guide-mortgage-interest-deduction.html', 0, 'out-total', '682,000']];
+                 ['guide-mortgage-interest-deduction.html', 0, 'out-total', '682,000'], ['guide-subscription-unranked.html', 0, 'out-first', '1,621,393'], ['guide-commercial-rent.html', 0, 'out-rent-cap', '3,150,000']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';
@@ -1798,6 +1798,16 @@ function near(label, got, want, tol) {
     for (const [p, want] of [[1e8, '300,000'], [2e8, '600,000'], [3e8, '900,000'], [5e8, '1,500,000']]) { await type('price', String(p)); expect(`묵시적 갱신 글 전세 ${p / 1e8}억 복비`, await get('out-fee'), want); has(t, '묵시적 갱신 글', krw(want)); }
     await radio('deal', 'monthly');
     for (const [d, r, want] of [[1e7, 6e5, '280,000'], [5e7, 1e6, '450,000']]) { await type('deposit', String(d)); await type('rent', String(r)); expect(`묵시적 갱신 글 월세 ${d / 1e4}/${r / 1e4} 복비`, await get('out-fee'), want); has(t, '묵시적 갱신 글', krw(want)); }
+    // 청약 글 세 편(2026-12-22) — 무순위: 8억원 1주택 취득세·대출 3억 2,000만원 월 상환액. 일정: 예시 날짜의 요일과 발표 뒤 11일, 계약금 비율. 중복 신청: 발표일이 같은 단지끼리 묶음
+    t = await gtext('guide-subscription-unranked.html');
+    await fresh('acquisition-tax.html'); await type('price', '800000000'); expect('무순위 글 8억 취득세', await get('out-total'), '20,504,000'); has(t, '무순위 글', krw('20,504,000')); has(t, '무순위 글 필요한 돈', krw(String(8e8 - 3.2e8 + 20504000)));
+    await fresh('loan.html'); await type('principal', '320000000'); await type('rate', '4.5'); await type('months', '360'); expect('무순위 글 월 상환액', await get('out-first'), '1,621,393'); has(t, '무순위 글', krw('1,621,393'));
+    t = await gtext('guide-subscription-schedule.html');
+    { const YO = '일월화수목금토', ds = [...t.matchAll(/(\d+)월 (\d+)일\(([일월화수목금토])\)/g)];
+      expect('청약 일정 글 요일', ds.length >= 7 && ds.every(m => YO[new Date(2027, m[1] - 1, m[2]).getDay()] === m[3]), true);
+      const d11 = new Date(2027, 2, 24 + 11); expect('청약 일정 글 발표 뒤 11일', [d11.getMonth() + 1, d11.getDate()].join('/'), '4/4'); has(t, '청약 일정 글', '11일 뒤가 4월 4일'); }
+    for (const v of [6e8 * .1, 6e8 * .6, 6e8 * .3, 6e8 * .2]) has(t, '청약 일정 글 6억원 나눠 내기', krw(String(v)));
+    for (const g of ['guide-subscription-schedule.html', 'guide-subscription-same-day.html', 'guide-subscription-unranked.html']) { await page.goto(BASE + g); expect(`${g} 청약 달력 단추`, await page.$$eval('main a[href="subscription-schedule.html"]', a => a.length >= 2), true); }
     // guide-apartment-2026.html — 표 줄을 글에서 읽어 지역마다 2025 → 2026 지수 변동률(소수 둘째 자리)·평균가를 계산기와 대조.
     // 1월에 12월 지수가 들어오면 글을 한 해 숫자로 고쳐 쓰고 이 블록도 바꿀 것
     await page.goto(BASE + 'guide-apartment-2026.html');
@@ -1888,6 +1898,168 @@ function near(label, got, want, tol) {
     expect(`월급→시급 글 ${pay} ${d}×${n} 시급`, await get('out-rev-wage'), wage); expect(`월급→시급 글 ${pay} ${d}×${n} 시간`, await get('out-rev-hours'), hours);
     if (minPay) expect(`월급→시급 글 ${d}×${n} 최저임금 월급`, await get('out-min-monthly'), minPay);
   }
+  // ------------------------------------------------------------ 새 계산기 3종 (2026-12-22): 집 살 때 필요한 현금·보유세·상가 임대료
+  // 세율은 원래 계산기 파일을 같이 부르므로, 여기서는 (1) 원래 계산기와 같은 값인지 (2) 화면·글에 적은 표가 계산기 값인지 본다
+  {
+    const krw = n => { n = Number(String(n).replace(/[^0-9]/g, '')); const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4), w = n % 1e4; return [e ? e + '억' : '', m ? m.toLocaleString('en-US') + '만' : '', w ? w.toLocaleString('en-US') : ''].filter(Boolean).join(' ') + '원'; };
+    const set = o => page.evaluate(v => { for (const [k, x] of Object.entries(v)) { const e = document.getElementById(k); if (e.type === 'checkbox') e.checked = x; else e.value = String(x); for (const t of ['input', 'change']) e.dispatchEvent(new Event(t, { bubbles: true })); } }, o);
+    const run = async (f, o, ids) => { await page.goto('about:blank'); await fresh(f); await set(o); const r = []; for (const id of ids) r.push(await get(id)); return r; };
+    const num = s => Number(String(s).replace(/[^0-9.]/g, '')), eok = s => Math.round(parseFloat(s) * 1e8);
+    const table = async (f, first) => { await page.goto(BASE + f); return page.$$eval('main table', (ts, a) => { const t = ts.map(t => [...t.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent.trim()))).find(t => t[0] && t[0][0] === a); return t || []; }, first); };
+    const same = async (f, o, id) => num((await run(f, o, [id]))[0]);
+
+    // (1) 집 살 때 필요한 현금
+    const cash = await table('home-buying-cash.html', '3억원'); expect('현금 표 줄 수', cash.length, 6);
+    for (const [p, c, own] of cash) { const P = eok(p), r = await run('home-buying-cash.html', { price: P, loan: P * 0.4 }, ['out-cost', 'out-total']); expect(`현금 표 ${p} 세금과 비용`, c, krw(r[0])); expect(`현금 표 ${p} 필요한 내 돈`, own, krw(r[1])); }
+    for (const [P, sit, large, first] of [[6e8, 'one', false, false], [7.5e8, 'one', true, false], [6e8, 'adj2', false, false], [5e8, 'one', false, true]]) {
+      const o = { price: P, situation: sit, large, firstHome: first, discount: 12 }, r = await run('home-buying-cash.html', o, ['out-acq', 'out-fee', 'out-bond', 'out-cost', 'out-total', 'out-down', 'out-rest']);
+      const tag = `현금 ${P / 1e8}억 ${sit}${large ? ' 85㎡ 초과' : ''}${first ? ' 생애최초' : ''}`;
+      const acq = await same('acquisition-tax.html', { price: P, situation: sit, large, firstHome: first }, 'out-total');
+      expect(tag + ' 취득세 = 취득세 계산기', num(r[0]), acq);
+      expect(tag + ' 중개보수 = 중개보수 계산기 + 부가세', num(r[1]), Math.round(await same('fee.html', { price: P }, 'out-fee') * 1.1));
+      const reg = await run('registration-cost.html', { price: P, std: Math.round(P * 0.7), discount: 12, acq }, ['out-bond-cost', 'out-total', 'out-acq']);
+      expect(tag + ' 채권 할인 = 등기비용 계산기', num(r[2]), num(reg[0]));
+      expect(tag + ' 비용 합계 = 등기비용 계산기 + 중개보수', num(r[3]), num(reg[1]) + (num(reg[2]) ? 0 : acq) + num(r[1]));
+      expect(tag + ' 계약일 + 잔금일 = 필요한 내 돈', num(r[5]) + num(r[6]), num(r[4]));
+    }
+    let r = await run('home-buying-cash.html', { price: 6e8, loan: 2.4e8, have: 3.5e8, tenant: 0, move: 5e6 }, ['have-label', 'out-have', 'out-total', 'out-bank']);
+    expect('현금 가진 돈이 모자라면', r.join(' '), '모자란 돈 26,303,400원 376,303,400 444,600원');
+    expect('현금 대출 비교 표 40% 줄', await page.$$eval('#rows-loan tr', t => t.map(x => [...x.children].map(c => c.textContent.trim()).join(' ')).find(x => x.includes('40%'))), '집값의 40% 240,000,000원 376,303,400원');
+    r = await run('home-buying-cash.html', { price: 6e8, loan: 0, tenant: 5.6e8, have: 5.5e7 }, ['have-label', 'out-have']); expect('가진 돈이 계약금보다 적으면 모자란 돈', r.join(' '), '계약하는 날 모자란 돈 5,000,000원');
+    r = await run('home-buying-cash.html', { price: 0, loan: 2.4e8 }, ['out-total']); expect('집값을 비우면 대출 비용도 0원', r[0], '0');
+    r = await run('home-buying-cash.html', { price: 9e8, tenant: 5e8 }, ['out-total', 'out-own']); expect('현금 이어받는 보증금을 빼면', num(r[1]), 4e8);
+    r = await run('home-buying-cash.html', { price: 9e8, loan: 2e8, tenant: 6.8e8 }, ['out-down', 'out-rest', 'out-total', 'out-note']);
+    expect('현금 계약금은 필요한 내 돈보다 커도 그대로', [r[0], r[1], num(r[2]) < 9e7, /계약금 9,000만원이 필요한 내 돈보다 많습니다/.test(r[3])].join(' '), '90,000,000원 0원 true true');
+    expect('현금 대출 + 보증금이 집값을 넘는 줄', await page.$$eval('#rows-loan tr', t => t.map(x => x.children[2].textContent.trim()).filter(x => x === '집값 초과').length), 4);
+    r = await run('home-buying-cash.html', { price: 13e8, firstHome: true }, ['out-note']); expect('현금 생애최초 감면이 안 되는 집 안내', /생애최초 감면은 12억원 이하/.test(r[0]), true);
+    r = [await run('home-buying-cash.html', { price: 6e8, loan: 2.4e8, discount: '', ratio: '' }, ['out-total', 'out-down']), await run('home-buying-cash.html', { price: 6e8, loan: 2.4e8 }, ['out-total', 'out-down'])]; expect('현금 할인율·계약금 비율을 비우면 처음 값', r[0].join(' '), r[1].join(' '));
+    // 공유 링크·기억하기로 다시 열어도 같은 값. 빈 금액 칸(중개보수 등)이 0원으로 바뀌면 안 된다(2026-12-22)
+    const reopen = async (f, o, ids) => { const a = await run(f, o, ids); const q = await page.evaluate(() => { const s = Site.formState(document.getElementById('calc-form')); return Site.buildShareUrl(s).split('?')[1]; }); await page.goto('about:blank'); await page.goto(BASE + f + '?' + q); const b = []; for (const id of ids) b.push(await get(id)); return [a.join(' '), b.join(' ')]; };
+    for (const [n, f, o, ids] of [['현금 중개보수 빈칸', 'home-buying-cash.html', { price: 6e8, loan: 2.4e8 }, ['out-total', 'out-fee']], ['현금 중개보수 0', 'home-buying-cash.html', { price: 6e8, loan: 2.4e8, fee: '0' }, ['out-total', 'out-fee']],
+      ['상가', 'commercial-rent.html', { region: 'seoul', deposit: 5e7, rent: 3e6 }, ['out-total', 'out-rent-cap']], ['보유세 세 채', 'holding-tax.html', { count: 3, p1: 10e8, own1: 'both', p3: 5e8, own3: 'sp', y1: 9e8 }, ['out-total', 'out-jong']], ['연봉 비과세를 지움', 'salary.html', { salary: 5e7, exempt: '' }, ['out-net']]]) {
+      const [a, b] = await reopen(f, o, ids); expect(`공유 링크로 다시 열어도 같음: ${n}`, b, a); if (n === '상가') expect('공유 링크로 열어도 제시받은 금액 줄은 숨음', await page.$eval('#row-new-rent', e => e.hidden), true); }
+    await run('home-buying-cash.html', { price: 6e8, loan: 2.4e8 }, []); await page.evaluate(() => { const t = document.getElementById('remember-toggle'); t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); });
+    await page.goto('about:blank'); await page.goto(BASE + 'home-buying-cash.html'); expect('기억하기로 다시 열어도 같음', [await get('out-total'), await page.inputValue('#fee')].join('|'), '371,303,400|'); await page.evaluate(() => localStorage.clear());
+    r = await run('home-buying-cash.html', { price: 3e8, loan: 5e8 }, ['out-total', 'out-own', 'out-rest']); expect('대출이 집값보다 커도 음수가 아님', r.every(x => !/[-−]/.test(x)), true);
+
+    // (2) 보유세
+    const hold = async (list, extra = {}) => run('holding-tax.html', { count: list.length, ...Object.fromEntries(list.flatMap(([p, own], k) => [[`p${k + 1}`, p], [`own${k + 1}`, own || 'me']])), ...extra }, ['out-prop', 'out-jong', 'out-total', 'out-july', 'out-sept', 'out-dec']);
+    for (const P of [3e8, 9e8, 9.5e8, 12e8, 15e8, 20e8, 30e8]) {
+      const v = await hold([[P]]), pt = await run('property-tax.html', { price: P, oneHome: true, urban: true }, ['out-total', 'out-july', 'out-sept']);
+      expect(`보유세 1주택 ${P / 1e8}억 재산세 = 재산세 계산기`, [v[0], num(v[3]), num(v[4])].join(' '), [pt[0], num(pt[1]), num(pt[2])].join(' '));
+      expect(`보유세 1주택 ${P / 1e8}억 종부세 = 종부세 계산기`, v[1], (await run('comprehensive-property-tax.html', { price: P, kind: 'one' }, ['out-total']))[0]);
+    }
+    expect('보유세 고령·장기보유 공제 = 종부세 계산기', (await hold([[20e8]], { age: 'a70', hold: 'h15' }))[1], (await run('comprehensive-property-tax.html', { price: 20e8, kind: 'one', age: 'a70', hold: 'h15' }, ['out-total']))[0]);
+    const h1 = await table('holding-tax.html', '6억원'), h2 = await table('holding-tax.html', '5억 + 5억'); expect('보유세 표 줄 수', h1.length + ' ' + h2.length, '6 3');
+    for (const [p, ...w] of h1) expect(`보유세 표 1주택 ${p}`, w.join(' / '), (await hold([[eok(p)]])).slice(0, 3).map(krw).map(x => x === '원' ? '0원' : x).join(' / '));
+    for (const [p, ...w] of h2) expect(`보유세 표 ${p}`, w.join(' / '), (await hold(p.split('+').map(x => [eok(x)]))).slice(0, 3).map(krw).join(' / '));
+    const ht = (await page.goto(BASE + 'holding-tax.html'), (await page.textContent('main')).replace(/\s+/g, ' ')); const inHold = (l, n) => expect(l, ht.includes(krw(n)), true);
+    r = await hold([[10e8, 'me'], [5e8, 'sp']]); expect('부부가 한 채씩 종부세', r[1], '187,200'); inHold('부부가 한 채씩, 본문', r[1]);
+    r = await hold([[10e8, 'both'], [5e8, 'both']]); expect('두 채 모두 공동명의 종부세', r[1], '0');
+    r = await hold([[10e8], [5e8], [3e8]]); expect('세 채', r.slice(0, 3).join(' '), '4,644,000 2,715,981 7,359,981');
+    r = await hold([[20e8, 'both']]); expect('공동명의 1주택 두 방식', [r[1], await get('out-each'), await get('out-asone')].join(' '), '391,016 391,016원 2,275,200원');
+    expect('공동명의는 신청 전에도 나이·보유 기간을 고를 수 있음', await page.$eval('#one-fields', e => e.hidden), false);
+    r = await hold([[30e8, 'both']], { age: 'a65', hold: 'h10' }); expect('공동명의 비교표에 고른 공제율을 적용', [await get('out-each'), await get('out-asone'), await get('out-asone-rate')].join(' '), '2,816,140원 2,324,160원 70');
+    r = await hold([[20e8, 'both']], { special: true }); expect('공동명의 특례 신청', r[1], '2,275,200');
+    r = await hold([[15e8]], { y1: 12.5e8 }); expect('과세표준상한 5%', r[0], '2,940,750'); inHold('과세표준상한 예시, 본문', r[0]);
+    r = await hold([[15e8]], { y1: 14.9e8 }); expect('조금 오르면 상한에 안 걸림', r[0], '3,429,000');
+    // 세부담상한: 작년보다 크게 오르면 재산세 본세 + 종부세가 작년의 150%까지. 상한이 없을 때보다 적고 음수는 아니어야 한다
+    const free = num((await hold([[20e8]]))[1]), cap = num((await hold([[20e8]], { y1: 12e8 }))[1]); expect('세부담상한이 걸리면 종부세가 줄어듦', cap >= 0 && cap < free, true);
+    r = [(await run('holding-tax.html', { count: 2, p1: 20e8, y1: 10e8, own1: 'me' }, ['out-jong']))[0], (await run('holding-tax.html', { count: 2, p1: 20e8, y1: 10e8, own1: 'sp' }, ['out-jong']))[0]]; expect('둘째 집을 비워도 소유자에 따라 세부담상한이 달라지지 않음', r.join(' '), '1,054,800 1,054,800');
+    r = await run('holding-tax.html', { count: 1, p1: 13e8, y1: 7e8 }, ['out-jong', 'out-note']); expect('세부담상한으로 0원이면 그렇게 적음', [r[0], /세부담상한 때문에 0원/.test(r[1]), /공제 안이라/.test(r[1])].join(' '), '0 true false');
+    r = await run('holding-tax.html', { count: 1, p1: 1200000100 }, ['out-jong', 'out-note']); expect('상한과 무관하게 0원이면 상한 탓이라 하지 않음', [r[0], /세부담상한 때문/.test(r[1])].join(' '), '0 false');
+    await run('holding-tax.html', { count: 3, p1: 10e8, p3: 5e8 }, []); expect('가운데 집을 비워도 집 번호가 맞음', await page.$$eval('#rows-house th', t => t.map(x => x.textContent.slice(0, 3)).join(' ')), '집 1 집 3');
+    expect('종부세 세율을 본문에 적음', ht.includes('0.5~2.7%') && ht.includes('2.0~5.0%'), true);
+    r = await hold([[10e8], [10e8]]); for (const [f, n] of [['guide-jongbuse-threshold.html', '1,487,127'], ['guide-jongbuse-payment.html', r[1]]]) { await page.goto(BASE + f); const t = (await page.textContent('main')).replace(/\s+/g, ' '); expect(`${f} 여러 채는 집마다 계산한 값과 보유세 계산기 링크`, [t.includes(krw(n)), await page.$$eval('.prose a[href="holding-tax.html"]', a => a.length > 0)].join(' '), 'true true'); }
+    r = await run('holding-tax.html', { count: 2, p1: 10e8, p2: 0 }, ['out-total', 'out-jong']); expect('둘째 집을 비워 두어도 음수·NaN 없음', r.every(x => /^[\d,]+$/.test(x)), true);
+    r = await run('comprehensive-property-tax.html', { price: 15e8, kind: 'two' }, ['out-total']); expect('종부세 계산기 약식(두 채 10억 + 5억)', r[0], '1,267,200');
+    for (const f of ['holding-tax.html', 'comprehensive-property-tax.html']) { await page.goto(BASE + f); const t = (await page.textContent('main')).replace(/\s+/g, ' '); expect(`${f} 약식 차이를 적음`, t.includes('126만 7,200원') && t.includes('148만 7,127원'), true); }
+
+    // (3) 상가 임대료
+    const IDS = ['out-total', 'out-rent-cap', 'out-dep-cap', 'out-limit', 'out-apply'];
+    const shop = async (region, deposit, rent, extra = {}, ids = IDS) => run('commercial-rent.html', { region, deposit, rent, ...extra }, ids);
+    expect('상가 서울 5천/300', (await shop('seoul', 5e7, 3e6)).join(' '), '350,000,000 3,150,000 52,500,000 9억 전부 적용');
+    expect('상가 과밀억제권역 1억/500', (await shop('over', 1e8, 5e6)).slice(0, 4).join(' '), '600,000,000 5,250,000 105,000,000 6억 9,000만');
+    expect('상가 화성 1억/500은 기준 초과', (await shop('metro', 1e8, 5e6)).slice(0, 4).join(' '), '600,000,000 상한 없음 상한 없음 5억 4,000만');
+    for (const [reg, lim] of [['seoul', 9e8], ['over', 6.9e8], ['metro', 5.4e8], ['etc', 3.7e8]]) {   // 경계: 딱 기준이면 적용, 100원이라도 넘으면 아님
+      expect(`상가 ${reg} 기준과 같으면 적용`, /상한 없음/.test((await shop(reg, 5e7, (lim - 5e7) / 100))[1]), false);
+      expect(`상가 ${reg} 기준을 넘으면 상한 없음`, (await shop(reg, 5e7, (lim - 5e7) / 100 + 1))[1], '상한 없음');
+    }
+    const lims = await table('commercial-rent.html', '서울'); expect('상가 기준 표', lims.map(x => x[1]).join('/'), '9억원 이하/6억 9,000만원 이하/5억 4,000만원 이하/3억 7,000만원 이하');
+    expect('상가 기준 표 월세 한도', lims.map(x => x[2]).join('/'), [9e8, 6.9e8, 5.4e8, 3.7e8].map(l => (l - 5e7) / 1e6 + '만원까지').join('/'));
+    r = await shop('seoul', 5e7, 3e6, { first: '2023-04-01', end: '2027-03-31', newRent: 3.3e6, turn: 1e7 }, ['out-window', 'out-ten', 'out-left', 'out-premium', 'out-new-rent', 'out-turn']);
+    expect('상가 갱신요구 기간', r[0], '2026-09-30 ~ 2027-02-27'); expect('상가 10년', r[1], '2033-03-31까지'); expect('상가 남은 기간', r[2], '6년');
+    expect('상가 권리금 보호 기간', r[3], '2026-09-30 ~ 2027-03-31'); expect('상가 제시 월세', r[4], '10% 인상, 상한보다 150,000원 많음'); expect('상가 보증금 전환 상한', /100,000원/.test(r[5]), true);
+    const D = { first: '2016-04-01', end: '2027-03-31' }, W = ['out-window', 'out-window-now', 'out-ten', 'out-left', 'out-note'];
+    r = await shop('seoul', 5e7, 3e6, D, W); expect('상가 10년을 채우면 요구할 권리가 없다고 적음', [r[0], /권리가 없습니다/.test(r[1]), r[3]].join(' '), '— true 남은 기간 없음');
+    r = await shop('seoul', 5e7, 3e6, { first: '2028-01-01', end: '2027-03-31' }, W); expect('상가 날짜가 뒤바뀌면', [r[2], r[3], /만기와 같거나 늦습니다/.test(r[4])].join(' '), '— — true');
+    r = await shop('seoul', 0, 0, { first: '2028-01-01', end: '2027-03-31' }, W); expect('상가 금액 없이 날짜만 넣어도 날짜 안내', /만기와 같거나 늦습니다/.test(r[4]), true);
+    r = await shop('seoul', 5e7, 3e6, { first: '2024-02-29', end: '2026-02-28' }, W); expect('상가 2월 29일 시작 10년', r[2] + ' ' + r[3], '2034-02-28까지 8년');
+    r = await shop('over', 1e8, 5e6, { newDeposit: 1.5e8, newRent: 4e6 }, ['out-new-dep', 'out-new-rent']); expect('상가 월세를 내리고 보증금을 올리는 제안', r.join(' / '), '50% 인상. 월세를 내리는 조건이 함께 있어 5%와 바로 비교하기 어려움 (환산보증금 6억원 → 5억 5,000만원) / 20% 인하');
+    r = await shop('seoul', 5e7, 3e6, { first: '2024-03-01', end: '2030-02-28' }, W); expect('상가 남은 기간 말일', r[2] + ' ' + r[3], '2034-02-28까지 4년');
+    r = await shop('over', 1e8, 5e6, { newDeposit: 5e7, newRent: 5.75e6 }, ['out-new-rent', 'out-new-dep']); expect('상가 보증금을 월세로 돌린 몫을 뺌', r.join(' / '), '15% 인상. 보증금을 월세로 돌린 몫 500,000원을 빼면 5% 인상, 5% 안 / 50% 인하');
+    r = await shop('seoul', 5e7, 0, { newRent: 1e6 }, ['out-new-rent']); expect('상가 월세가 0원이던 곳', [r[0], await page.$eval('#row-new-rent', e => e.hidden)].join(' '), '지금 0원이라 인상률을 낼 수 없음 false');
+    r = await shop('seoul', 5e7, 3e6, { turn: 6e7 }, ['out-note']); expect('상가 돌릴 보증금이 더 크면 안내', /지금 보증금보다 많습니다/.test(r[0]), true);
+    // 갱신 계산기: 만기에서 달을 뺄 때 그 달에 같은 날이 없으면 말일로 센다. 다음 달로 넘기면 요구 마감일이 하루에서 사흘 늦게 나온다(2026-12-22 고침)
+    for (const [s, w] of [['2025-04-30', '2027-04-30 2026-10-30 2027-02-27'], ['2025-04-29', '2027-04-29 2026-10-29 2027-02-27'], ['2025-08-31', '2027-08-31 2027-02-28 2027-06-29'], ['2025-03-31', '2027-03-31 2026-09-30 2027-01-30'], ['2025-05-20', '2027-05-20 2026-11-20 2027-03-19']]) {
+      r = await run('renewal.html', { start: s, months: 24 }, ['out-end', 'out-wstart', 'out-wend']); expect(`갱신 요구 기간 ${s} 시작`, r.join(' '), w); }
+    await ctx.clock.setFixedTime(new Date(2027, 3, 30, 9, 0, 0)); r = await run('renewal.html', { start: '2025-03-01', months: 24 }, ['out-terminate']); expect('묵시적 갱신 해지일: 말일에 통지하면 석 달 뒤 말일', r[0], '2027-07-31'); await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0));
+    await page.goto(BASE + 'guide-commercial-rent.html'); const gt = (await page.textContent('main')).replace(/\s+/g, ' ');
+    for (const s of ['3억 5,000만원', '315만원', '5,250만원', '525만원', '8억 8,000만원', '819만원', '9억 2,400만원', '2026년 9월 30일부터 2027년 2월 27일까지', '2033년 3월 31일까지', '월 10만원']) expect(`상가 글 「${s}」`, gt.includes(s), true);
+    r = await shop('seoul', 1e8, 7.8e6, {}, ['out-total', 'out-after', 'out-rent-cap']); expect('상가 글 기준을 넘게 되는 예시', r.map(num).map(krw).join('/'), '8억 8,000만원/9억 2,400만원/819만원');
+    for (const w of [320, 360, 390, 412, 1280]) for (const [f, pr] of [['home-buying-cash.html', 'p9'], ['holding-tax.html', 'two'], ['holding-tax.html', 'joint20'], ['commercial-rent.html', 'a'], ['commercial-rent.html', 'c']]) {
+      await page.setViewportSize({ width: w, height: 844 }); await fresh(f); await page.click(`[data-preset="${pr}"]`); if (f === 'commercial-rent.html') await set({ newRent: 3300000, newDeposit: 60000000, turn: 20000000 }); await page.waitForTimeout(80);
+      expect(`${f} 예시 ${pr} 넘침 없음(${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.table-wrap')].every(e => e.scrollWidth <= e.clientWidth + 1)), true);
+    }
+    // 모든 계산기: 예시 버튼을 눌러 긴 금액이 나와도 폭 320px에서 화면이 옆으로 밀리지 않는다(2026-12, 결과 요약 칸이 밀어냈음)
+    await page.setViewportSize({ width: 320, height: 844 });
+    const wide = []; let tried = 0;
+    for (const f of PAGES) { if (!/data-preset=/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))) continue; await fresh(f);
+      for (const p of await page.$$eval('[data-preset]', e => e.map(x => x.dataset.preset))) { tried++; await page.evaluate(v => document.querySelector(`[data-preset="${v}"]`).click(), p); if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(f + '/' + p); } }
+    expect('예시를 넣어도 320px에서 화면이 밀리지 않음', wide.join(','), ''); expect('예시를 눌러 본 수', tried > 60, true);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+
+  // 청약 경쟁률·당첨 가점(2026-12-22): 저장소에는 빈 자료를 두므로 가짜 자료로 그린 쪽을 끼워 넣어 시험한다
+  {
+    const { execFileSync } = require('child_process');
+    const sample = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/sample/applyhome_sample.json'), 'utf8')), URL_ = '**/subscription-results.html*';
+    const serve = async (data, hash = '') => { await page.unroute(URL_).catch(() => {}); const body = execFileSync('python3', ['-B', path.join(__dirname, 'build/pages_results.py')], { input: JSON.stringify(data), encoding: 'utf8' });
+      await page.route(URL_, x => x.fulfill({ contentType: 'text/html; charset=utf-8', body })); await page.goto('about:blank'); await page.goto(BASE + 'subscription-results.html' + hash); return body; };
+    const seen = () => page.$$eval('.res:not([hidden])', e => e.length), note = async () => (await get('my-note')).split('이하였습니다')[0].trim();
+    const body = await serve(sample);
+    expect('경쟁률 처음에는 아파트만', [await get('n-res'), await seen()].join(' '), '5곳 5'); expect('경쟁률 가짜 자료 수', sample.results.length, 6);
+    expect('경쟁률: 넣은 글자가 태그로 풀리지 않음', !/<b>굵게/.test(body), true);
+    await page.fill('#my', '60'); expect('내 가점 60점', await note(), '고른 단지에서 당첨 가점이 나온 주택형 5개 가운데 3개(3곳)는 최저 당첨 가점이 60점');
+    expect('내 가점 표시된 줄', await page.$$eval('.res tr.hit', e => e.length), 3);
+    await page.fill('#my', '999'); expect('84점을 넘게 넣어도 84점으로', /84점$/.test(await note()), true); await page.fill('#my', '');
+    expect('가점을 지우면 표시도 지움', await page.$$eval('.res tr.hit, .res.has-hit', e => e.length), 0);
+    await page.click('#r-region .chip[data-v="서울"]'); const seoul = sample.results.filter(x => x.region === '서울' && x.src !== 'remndr').length; expect('경쟁률 지역 거르기', await seen(), seoul);
+    await serve(sample, '#my=54'); expect('가점 계산기에서 넘어오면 점수가 채워짐', await page.inputValue('#my'), '54'); expect('넘어온 점수는 주소에서 지움', await page.evaluate(() => location.hash + typeof Site.myScore), 'string');
+    await serve(sample, '#r-9006'); expect('달력에서 넘어온 무순위 단지를 펼침', await page.$eval('#r-9006', e => e.open && !e.hidden), true);
+    for (const w of [320, 360, 390, 412, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await serve(sample); await page.$$eval('details.res', d => d.forEach(x => { x.open = true; })); await page.waitForTimeout(80);
+      expect(`경쟁률 넘침 없음(${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.table-wrap')].every(e => e.scrollWidth <= e.clientWidth + 1)), true); }
+    await page.setViewportSize({ width: 390, height: 844 });
+    // 해당지역 점수가 없는 주택형은 어느 지역 점수인지 적고, 달력에서 넘어온 단지는 헤더에 가리지 않는다
+    expect('해당지역 점수가 없으면 지역을 적음', /기타경기 기준/.test(body), true);
+    for (const w of [390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await serve(sample, '#r-9004'); await page.waitForTimeout(500); expect(`넘어온 단지 이름이 헤더 아래에 보임(${w}px)`, await page.evaluate(() => { const e = document.querySelector('#r-9004 .t'), b = e.getBoundingClientRect(), x = document.elementFromPoint(b.left + 5, b.top + 5); return !!x && !!x.closest('#r-9004'); }), true); }
+    await page.setViewportSize({ width: 390, height: 844 });
+    // 지역을 골라 둔 채 다른 지역 단지로 넘어와도 보이고, 열린 쪽에서 점수 주소로 바뀌어도 받는다
+    await serve(sample); await page.click('#r-region [data-v="서울"]'); const far = await page.$$eval('.res', c => (c.find(x => x.getAttribute('data-region') !== '서울') || {}).id);
+    await page.evaluate(h => { location.hash = h; }, far); await page.waitForTimeout(150); expect('다른 지역을 고른 채 넘어온 단지도 보임', await page.$eval('#' + far, e => !e.hidden && e.open), true);
+    await page.evaluate(() => { location.hash = 'my=61'; }); await page.waitForTimeout(150); expect('열린 쪽에서 점수 주소로 바뀌면 받고 지움', [await page.inputValue('#my'), page.url().includes('my=')].join(' '), '61 false');
+    // 달력 날짜 칸의 단지 이름은 경쟁률이 있어도 모집공고로 이어진다
+    { const it = sample.items.find(x => x.src === 'apt' && x.url && x.r1 && Object.values(x.r1).length), U2 = '**/subscription-schedule.html*';
+      const html = execFileSync('python3', ['-B', path.join(__dirname, 'build/pages_schedule.py')], { input: JSON.stringify({ ...sample, results: [{ ...sample.results[0], src: it.src, id: it.id }] }), encoding: 'utf8' });
+      await page.route(U2, x => x.fulfill({ contentType: 'text/html; charset=utf-8', body: html })); await page.goto('about:blank'); await page.goto(BASE + 'subscription-schedule.html#apt/' + Object.values(it.r1)[0][0]); await page.waitForTimeout(150);
+      expect('달력에 「경쟁률 보기」가 있음', html.includes('경쟁률 보기'), true); const hrefs = await page.$$eval('#cal-day a', a => a.map(x => x.href)); expect('달력 날짜 칸 링크는 공고로', hrefs.length > 0 && hrefs.every(h => !/subscription-results/.test(h)), true); await page.unroute(U2); }
+    const none = await serve({ ...sample, results: [] }); expect('경쟁률 자료가 없으면 검색 제외·안내만', /noindex/.test(none) && !/id="res-list"/.test(none), true);
+    await page.unroute(URL_); await page.goto(BASE + 'subscription-results.html'); expect('저장소의 경쟁률 쪽은 빈 자료', await page.$$eval('.res', e => e.length), 0);
+    // 가점 계산기에서 계산한 점수를 그대로 들고 넘어간다
+    await fresh('subscription.html'); expect('가점 계산기에 아무것도 넣지 않으면 점수를 들고 가지 않음', await page.$eval('main a[href^="subscription-results.html"]', a => a.getAttribute('href')), 'subscription-results.html'); await page.fill('#birth', '1990-01-01'); await page.fill('#account', '2015-01-01'); const pt = Number((await get('out-total')).replace(/\D/g, ''));
+    expect('가점 계산기 → 당첨 가점 링크에 내 점수', await page.$eval('main a[href^="subscription-results.html"]', a => a.getAttribute('href')), 'subscription-results.html#my=' + pt);
+  }
+
   // ------------------------------------------------------------ 안내 글 3편 (2026-11-25) 본문 숫자
   // guide-deposit-interest-table.html — 정기예금 [금액, 개월, 금리, 방식, 과세, 세전, 세금, 세후, 만기]
   for (const [amt, m, r, method, tax, gross, taxAmt, net, mat] of [
@@ -2137,6 +2309,103 @@ function near(label, got, want, tol) {
     await page.unroute('**/' + promoImg);
     await ctx.clock.setFixedTime(new Date(y, mo - 1, d + 1, 9, 0, 0)); await page.goto(BASE + 'guide-mortgage-interest-deduction.html'); expect('안내 글 배너 기간 지나면 숨김', await page.isHidden('#promo'), true);
     await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0)); await page.goto(BASE + 'index.html');
+  }
+  // 청약 달력(2026-12-22): 저장소에는 빈 자료를 두므로 가짜 자료(tools/data/sample)로 그린 쪽을 같은 주소에 끼워 넣어 시험한다. 기준일 9월 21일 월요일
+  {
+    const { execFileSync } = require('child_process');
+    const sample = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/sample/applyhome_sample.json'), 'utf8'));
+    const render = (data, ...args) => execFileSync('python3', ['-B', path.join(__dirname, 'build/pages_schedule.py'), ...args], { input: JSON.stringify(data), encoding: 'utf8' });
+    const URL_ = '**/subscription-schedule.html*';
+    const serve = async data => { await page.unroute(URL_).catch(() => {}); const body = render(data); await page.route(URL_, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body })); await page.goto('about:blank'); await page.goto(BASE + 'subscription-schedule.html'); return body; };
+    const chip = (box, v) => page.click(`#${box} .chip[data-v="${v}"]`);
+    const names = sel => page.$$eval(sel, e => e.map(x => x.textContent.trim().replace('시험단지 ', '').split(' ')[0]).join(','));
+    const dayCell = d => page.$eval(`#cal-body [data-day="${d}"] .cal-regions`, e => [...e.children].map(x => x.textContent).join(','));
+    const heads = () => page.$$eval('#sch-open .sch-group:not([hidden]) h3', h => h.map(x => x.firstChild.textContent).join('/'));
+
+    const cat = v => page.click(`#f-cat .chip[data-v="${v}"]`), txt = sel => page.$eval(sel, e => e.textContent);
+    const html = await serve(sample);
+    expect('청약 달력 제목에 자료를 받은 달', await page.title(), '2026년 9월 청약 일정 — 아파트·오피스텔·무순위·임대주택·상가·토지 분양 달력');
+    expect('청약 달력 설명 160자 이내', (await page.getAttribute('meta[name=description]', 'content')).length <= 160, true);
+    expect('청약 달력: 넣은 글자가 태그로 풀리지 않음', !/<b>굵게/.test(html) && await page.$$eval('.sch h4 *, #cal-day a *', e => e.length) === 0, true);
+    expect('청약 종류 탭과 남은 곳 수', await page.$$eval('#f-cat .chip', e => e.map(x => x.textContent).join(',')), '아파트6,오피스텔·도시형2,무순위·잔여세대3,임대주택2,상가·토지10');
+    expect('청약 달력 이번 달', await get('cal-title'), '2026년 9월 아파트 청약');
+    expect('청약 달력 칸 수(9월 30일)', await page.$$eval('#cal-body .num', e => e.length), 30);
+    expect('청약 달력 1일이 화요일 칸', await page.$eval('#cal-body tr', r => [...r.children].findIndex(c => c.textContent)), 2);
+    expect('청약 달력 오늘 칸', await txt('#cal-body .today .num'), '21');
+    expect('청약 달력 21일 지역', await dayCell('2026-09-21'), '경기 1,인천 1,부산 1');
+    expect('청약 달력 오늘 접수 단지', await names('#cal-day li a'), '셋,넷,다섯');
+    expect('청약 달력 오늘 접수 구분', await page.$$eval('#cal-day .cal-tags', e => e.map(x => x.textContent).join(',')), '1순위 해당지역,특별공급,특별공급');
+    await page.click('#cal-body [data-day="2026-09-28"]'); expect('청약 달력 날짜 누르기', (await names('#cal-day li a')) + ' ' + await page.$eval('#cal-day h3', e => e.firstChild.textContent), '여섯,아홉 9월 28일 (월) 청약 접수');
+    expect('청약 목록 수(접수·발표 대기·지남)', [await get('n-open'), await get('n-wait'), await get('n-done')].join(' '), '6곳 1곳 1곳');
+    expect('청약 목록 날짜별 묶음', await heads(), '먼저 시작해 접수 중/2026년 9월 21일 (월)/2026년 9월 22일 (화)/2026년 9월 28일 (월)/2026년 10월 5일 (월)');
+    expect('청약 목록 오늘 상태', await page.$$eval('#sch-open .sch:not([hidden]) .sch-state', e => e.slice(0, 4).map(x => x.textContent).join(',')), '오늘 1순위 해당지역,오늘 특별공급,오늘 특별공급,내일 접수');
+    expect('청약 카드 날짜 줄(같은 날 기타경기·기타지역은 한 줄)', await page.$$eval('#sch-open .sch:not([hidden]) .sch-dates', u => [...u[0].children].map(l => l.textContent).join(' ')), '특별공급9/18(금) 1순위 해당지역9/21(월) 1순위 기타지역9/22(화) 2순위9/23(수) 당첨자 발표9/30(수) 계약10/12(월)~14(수)');
+    expect('청약 공고 링크(청약홈·LH만, 없으면 첫 화면)', await page.$$eval('.sch', a => a.map(s => [s.hasAttribute('data-close'), s.querySelector('.sch-foot a')]).every(([lh, x]) => x.href.startsWith(lh ? 'https://apply.lh.or.kr/' : 'https://www.applyhome.co.kr/') && x.rel === 'noopener' && x.target === '_blank') && a.filter(s => /에서 찾기$/.test(s.querySelector('.sch-foot a').textContent)).length), 1);
+    await chip('f-view', 'region'); expect('청약 목록 지역별 묶음(경기·인천 먼저)', await heads(), '경기/인천/충남/부산'); await chip('f-view', 'day');
+    expect('청약 지역 칩', await page.$$eval('#f-region .chip', e => e.map(x => x.textContent).join(',')), '전체,서울,경기,인천,그 외 지역');
+    expect('시·도 칸은 처음에 숨김', await page.isVisible('#f-sido'), false);
+    await chip('f-region', '경기'); expect('청약 경기만', [await get('n-open'), await dayCell('2026-09-22')].join(' '), '2곳 경기 2');
+    await chip('f-region', 'etc'); expect('청약 그 외 지역', [await get('n-open'), await page.isVisible('#f-sido'), await dayCell('2026-09-22')].join(' '), '2곳 true 부산 1');
+    await page.selectOption('#f-sido', '충남'); expect('청약 시·도 하나', [await get('n-open'), await names('#sch-open .sch:not([hidden]) h4')].join(' '), '1곳 아홉');
+    await page.selectOption('#f-kind', '국민'); expect('청약 조건에 맞는 것이 없음', [await page.isVisible('#none-open'), await page.isVisible('#cal-day .sch-none')].join(' '), 'true true');
+    await page.selectOption('#f-kind', ''); await chip('f-region', '');
+    await page.selectOption('#f-what', 'w'); expect('청약 달력 당첨자 발표', await dayCell('2026-09-30'), '경기 1,부산 1'); await page.selectOption('#f-what', 'r');
+    expect('지난달로는 못 감', await page.isDisabled('#cal-prev'), true);
+    await page.click('#cal-next'); expect('청약 다음 달', [await get('cal-title'), await names('#cal-day li a'), await page.isDisabled('#cal-next')].join(' '), '2026년 10월 아파트 청약 아홉 true');
+    expect('받은 날 자료면 안내 없음', await page.isVisible('#sch-stale'), false);
+    // 종류 탭: 고른 종류에 있는 것만 고르기 칸에 남고, LH 공고는 접수일이 아니라 공고 마감일에 놓인다
+    await cat('offi'); expect('오피스텔 탭', [await get('cal-title'), await get('n-open'), await page.$eval('#cal-key', e => e.hidden), await page.$$eval('#f-kind option', o => o.map(x => x.textContent).join(','))].join(' '), '2026년 9월 오피스텔·도시형 청약 2곳 true 모든 종류,오피스텔,도시형생활주택');
+    expect('오피스텔은 실, 도시형은 세대', await page.$$eval('#sch-open .sch:not([hidden]) .sch-meta', e => e.map(x => (/공급\s[\d,]+(실|세대)/.exec(x.textContent) || [''])[0].replace(/\s/g, ' ')).join(',')), '공급 212실,공급 48세대');
+    await cat('remn'); expect('무순위 탭', [await get('cal-title'), await names('#sch-open .sch:not([hidden]) h4')].join(' '), '2026년 9월 무순위·잔여세대 청약 일곱,여덟,열하나');
+    await cat('rent'); expect('임대 탭(민간임대는 접수일, LH는 마감일)', [await get('cal-title'), await dayCell('2026-09-24'), (await dayCell('2026-09-25')).replace(/\u200b/g, ''), await page.$eval('#f-what option', o => o.textContent)].join(' '), '2026년 9월 임대주택 모집 경기 1 경기 1,광주·전남 1 접수일·공고 마감일');
+    await cat('land'); expect('상가·토지 탭', [await get('cal-title'), await get('n-open'), await get('n-done'), await get('open-h'), await page.isVisible('#f-what')].join(' '), '2026년 9월 상가·토지 공고 10곳 1곳 마감 전 공고 false');
+    expect('상가·토지 상태는 마감까지 남은 날', await page.$$eval('#sch-open .sch:not([hidden]) .sch-state', e => e.slice(0, 3).map(x => x.textContent).join(',')), '오늘 마감,내일 마감,마감 D-2');
+    expect('상가·토지 카드 날짜 줄', await page.$$eval('#sch-open .sch:not([hidden]) .sch-dates', u => [...u[0].children].map(l => l.textContent).join(' ')), '공고 게시9/10(목) 공고 마감9/21(월)');
+    expect('상가·토지 고른 날 제목', await page.$eval('#cal-day h3', e => e.firstChild.textContent), '9월 21일 (월) 공고 마감');
+    expect('LH 자료 안내와 묵은 자료 안내(종류마다 받은 날이 다름)', [/^LH 공고 11건, 2026년 9월 17일 18시 10분/.test(await get('cal-hint')), await page.isVisible('#sch-stale')].join(' '), 'true true');
+    await cat('apt'); expect('아파트 탭으로 돌아오면 묵은 자료 안내 없음', [await page.isVisible('#sch-stale'), await page.$eval('#cal-key', e => e.hidden)].join(' '), 'false false');
+    for (const w of [320, 360, 390, 412, 1280]) for (const c of ['apt', 'rent', 'land']) {
+      await page.setViewportSize({ width: w, height: 844 }); await page.goto('about:blank'); await page.goto(BASE + 'subscription-schedule.html#' + c);
+      expect(`청약 달력 넘침 없음(${c}, ${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.cal-d, .cal-regions, .cal-regions span, #f-cat, .sch, .sch-dates li')].every(e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1 || !e.offsetParent || getComputedStyle(e).display === 'inline')), true);
+    }
+    await page.goto('about:blank'); await page.goto(BASE + 'subscription-schedule.html');
+    expect('넓은 화면 달력은 단지 이름', await page.$eval('#cal-body [data-day="2026-09-24"] .cal-names', e => [...e.children].map(x => x.textContent).join(',').slice(0, 9)), '인천 시험단지 넷');
+    await page.setViewportSize({ width: 390, height: 844 });
+    const hash = async h => { await page.goto('about:blank'); await page.goto(BASE + 'subscription-schedule.html#' + h); return [await get('cal-title'), await names('#cal-day li a')].join(' '); };
+    expect('홈에서 넘어온 종류와 날짜를 연다', await hash('remn/2026-10-06'), '2026년 10월 무순위·잔여세대 청약 열하나');
+    expect('종류만 적은 주소', await hash('offi'), '2026년 9월 오피스텔·도시형 청약 시험오피스텔');
+    expect('모르는 주소면 첫 탭', await hash('zzz/2026-99-99'), '2026년 9월 아파트 청약 셋,넷,다섯');
+    await ctx.clock.setFixedTime(new Date(2026, 8, 24, 9, 0, 0)); await hash('');
+    expect('자료 없이 사흘 지나도 구분은 오늘 기준', [await get('n-open'), await get('n-wait'), await page.isVisible('#sch-stale')].join(' '), '4곳 3곳 false');
+    await ctx.clock.setFixedTime(new Date(2026, 8, 25, 9, 0, 0)); await hash(''); expect('자료가 나흘 묵으면 안내', await page.isVisible('#sch-stale'), true);
+    await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0));
+    const more = sample.items.filter(x => /^T([4-9]|10)$/.test(x.id)), many = { ...sample, items: sample.items.concat([0, 1].flatMap(k => more.map((x, i) => ({ ...x, id: 'M' + k + i, name: '시험단지 더' + k + i, region: ['서울', '충북', '경북'][i % 3] })))) };
+    await serve(many); expect('단지가 많으면 10곳만', [await page.$$eval('#sch-open .sch:not([hidden])', e => e.length), await get('open-all')].join(' '), '10 나머지 6곳 더 보기');
+    expect('한 칸에 지역 셋까지, 나머지는 +n', (await dayCell('2026-09-22')).split(',').length + ' ' + /,\+\d+$/.test(await dayCell('2026-09-22')), '4 true');
+    await page.click('#open-all'); expect('더 보기를 누르면 모두', [await page.$$eval('#sch-open .sch:not([hidden])', e => e.length), await page.isVisible('#open-all')].join(' '), '16 false');
+    await serve({ ...sample, items: sample.items.filter(x => !x.close) }); expect('LH 자료가 없으면 상가·토지 탭도 없음', await page.$$eval('#f-cat .chip', e => e.map(x => x.dataset.v).join(',')), 'apt,offi,remn,rent');
+    const none = await serve({ fetched: null, since: null, items: [] }); expect('받은 자료가 없으면 안내만', [await page.isVisible('#sch-empty'), await page.$$eval('#cal-card', e => e.length)].join(' '), 'true 0');
+    await page.unroute(URL_);
+
+    // 홈 「다가오는 분양·청약 일정」: 아파트 5·토지 5·상가 3·오피스텔 3줄. 폰은 탭으로 하나씩, 넓은 화면은 넷 다
+    const homeHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\n *<section class="sec sch-home".*?<\/section>/s, ''), HOME_ = '**/index.html';
+    const home = async data => { await page.unroute(HOME_).catch(() => {}); const sec = render(data, 'home'); await page.route(HOME_, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: homeHtml.replace('<section class="card" id="principles"', () => sec + '<section class="card" id="principles"') })); await page.goto(BASE + 'index.html'); };
+    const up = k => page.$$eval(`#sch-home .sch-grp:nth-child(${k}) li:not([hidden])`, l => l.map(x => x.querySelector('.d').textContent + x.querySelector('.r').textContent).join(','));
+    const seen = () => page.$$eval('#sch-home .sch-grp', g => g.filter(x => x.offsetParent).map(x => x.querySelector('h3').textContent + x.querySelectorAll('li:not([hidden])').length).join(','));
+    await home(sample); expect('홈 다가오는 아파트 5곳', await up(1), '9/21(월)오늘,9/21(월)오늘,9/22(화)내일,9/22(화)내일,9/23(수)D-2');
+    expect('홈 토지 5곳은 공고 마감일', await up(2), '9/22(화)내일,9/23(수)D-2,9/25(금)D-4,9/29(화)D-8,10/2(금)D-11');
+    expect('홈 폰은 한 종류씩', await seen(), '아파트5'); await page.click('#sch-home-tabs .chip:nth-child(3)'); expect('홈 폰 상가 탭', await seen(), '상가3');
+    expect('홈 청약 링크는 그 종류와 날짜로', await page.$$eval('#sch-home .sch-grp li:first-child a', a => a.map(x => x.getAttribute('href').split('#')[1]).join(',')), 'apt/2026-09-21,land/2026-09-22,land/2026-09-21,offi/2026-09-22');
+    for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); expect(`홈 청약 넘침 없음(${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); }
+    expect('홈 넓은 화면은 네 종류를 나란히, 탭 없음', [await seen(), await page.isVisible('#sch-home-tabs')].join(' '), '아파트5,토지5,상가3,오피스텔·도시형2 false'); await page.setViewportSize({ width: 390, height: 844 });
+    await page.fill('#q', '양도'); expect('홈 검색 중 청약 숨김', await page.isVisible('#sch-home'), false); await page.fill('#q', ''); expect('홈 검색 지우면 청약 되돌림', await page.isVisible('#sch-home'), true);
+    await ctx.clock.setFixedTime(new Date(2026, 8, 24, 9, 0, 0)); await page.goto(BASE + 'index.html'); expect('홈 청약은 지난 날짜를 뺌', [await up(1), await up(2)].join(' '), '9/28(월)D-4,10/5(월)D-11,10/6(화)D-12 9/25(금)내일,9/29(화)D-5,10/2(금)D-8,10/8(목)D-14');
+    await ctx.clock.setFixedTime(new Date(2026, 9, 7, 9, 0, 0)); await page.goto(BASE + 'index.html'); expect('홈: 남은 것이 토지뿐이면 토지만, 탭 없음', [await seen(), await page.isVisible('#sch-home-tabs')].join(' '), '토지1 false');
+    await ctx.clock.setFixedTime(new Date(2026, 9, 9, 9, 0, 0)); await page.goto(BASE + 'index.html'); await page.fill('#q', '양도'); await page.fill('#q', ''); expect('홈 다가오는 일정이 없으면 묶음째 숨김', await page.isVisible('#sch-home'), false);
+    await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0)); await home({ ...sample, items: sample.items.filter(x => x.src === 'apt') }); expect('홈: 아파트 자료만 있으면 탭 없이 아파트만', [await seen(), await page.$$eval('#sch-home-tabs', e => e.length)].join(' '), '아파트5 0');
+    await page.unroute(HOME_);
+    expect('빠른 메뉴 둘째가 청약 달력', await page.$$eval('.tool-nav a', a => a[1].textContent + ' ' + a[1].getAttribute('href')), '청약 달력 subscription-schedule.html');
+    await page.goto(BASE + 'index.html');
   }
   // 계산기·안내 글 광고 배너(쿠팡 파트너스, 2026-12-22): 쪽마다 하나, 홈과 같은 링크·「광고」·대가성 문구·기한.
   // 계산기는 결과 칸 밖 「함께 읽는 안내 글」 다음, 안내 글은 본문 카드 다음·「이 글과 함께 쓰는 계산기」 앞. 그 밖의 쪽(표·서식·용어·문서)에는 없다

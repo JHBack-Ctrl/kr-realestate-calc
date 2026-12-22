@@ -10,7 +10,7 @@
   "published": "2026-09-17"
  },
  "acquisition-tax.html": {
-  "hash": "b9e1c40b31a7",
+  "hash": "81d82c073ad9",
   "modified": "2026-12-20",
   "published": "2026-09-17"
  },
@@ -49,9 +49,14 @@
   "modified": "2026-09-20",
   "published": "2026-09-17"
  },
+ "commercial-rent.html": {
+  "hash": "cf90ce47de74",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
  "comprehensive-property-tax.html": {
-  "hash": "80b9d3fb49b7",
-  "modified": "2026-12-05",
+  "hash": "e6209e73a4aa",
+  "modified": "2026-12-22",
   "published": "2026-10-24"
  },
  "conversion.html": {
@@ -60,7 +65,7 @@
   "published": "2026-09-17"
  },
  "dsr.html": {
-  "hash": "d85ff8efbd91",
+  "hash": "e07bf14973df",
   "modified": "2026-12-16",
   "published": "2026-09-17"
  },
@@ -198,6 +203,11 @@
   "hash": "8261dcc4c0a2",
   "modified": "2026-12-16",
   "published": "2026-10-21"
+ },
+ "guide-commercial-rent.html": {
+  "hash": "70bd1e3b5471",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
  },
  "guide-conversion-table.html": {
   "hash": "779ad75f8ee4",
@@ -360,13 +370,13 @@
   "published": "2026-12-05"
  },
  "guide-jongbuse-payment.html": {
-  "hash": "46249a1c1e00",
-  "modified": "2026-12-04",
+  "hash": "8fa12f7f6a2c",
+  "modified": "2026-12-22",
   "published": "2026-11-03"
  },
  "guide-jongbuse-threshold.html": {
-  "hash": "3dbeb3e5d140",
-  "modified": "2026-12-08",
+  "hash": "27e6b59238d3",
+  "modified": "2026-12-22",
   "published": "2026-10-27"
  },
  "guide-land-index-sido.html": {
@@ -629,6 +639,21 @@
   "modified": "2026-12-21",
   "published": "2026-09-20"
  },
+ "guide-subscription-same-day.html": {
+  "hash": "b4a61fa0620e",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
+ "guide-subscription-schedule.html": {
+  "hash": "f443f9855bda",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
+ "guide-subscription-unranked.html": {
+  "hash": "33d5aa64afea",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
  "guide-temporary-two-homes.html": {
   "hash": "cdd33026bcd0",
   "modified": "2026-12-16",
@@ -715,9 +740,19 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "b2b0fbd761ff",
+  "hash": "763bc1c6e25c",
   "modified": "2026-12-22",
   "published": "2026-09-17"
+ },
+ "holding-tax.html": {
+  "hash": "31115873172b",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
+ "home-buying-cash.html": {
+  "hash": "ddca948fb756",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
  },
  "hourly-wage.html": {
   "hash": "3870956abf32",
@@ -730,7 +765,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "c94b2e3c5b34",
+  "hash": "bb8d4a2cf4ab",
   "modified": "2026-12-22",
   "published": "2026-09-17"
  },
@@ -795,7 +830,7 @@
   "published": "2026-09-17"
  },
  "property-tax.html": {
-  "hash": "1273a04d1d9e",
+  "hash": "fe8c1b34a773",
   "modified": "2026-12-07",
   "published": "2026-10-24"
  },
@@ -805,17 +840,17 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "1ddb8b6c4cfe",
+  "hash": "47fd4bb12087",
   "modified": "2026-12-22",
   "published": "2026-09-20"
  },
  "registration-cost.html": {
-  "hash": "e90a7e76cf09",
+  "hash": "ba8b56cba358",
   "modified": "2026-12-04",
   "published": "2026-10-27"
  },
  "renewal.html": {
-  "hash": "306266c36791",
+  "hash": "636b39e483c6",
   "modified": "2026-12-08",
   "published": "2026-09-17"
  },
@@ -849,8 +884,18 @@
   "modified": "2026-11-20",
   "published": "2026-09-17"
  },
+ "subscription-results.html": {
+  "hash": "f2a732ec2681",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
+ "subscription-schedule.html": {
+  "hash": "7b1bc1f78059",
+  "modified": "2026-12-22",
+  "published": "2026-12-22"
+ },
  "subscription.html": {
-  "hash": "ab141c5fa459",
+  "hash": "57319f84510a",
   "modified": "2026-12-21",
   "published": "2026-09-17"
  },
@@ -875,8 +920,8 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "c77ab49fde64",
-  "modified": "2026-09-20",
+  "hash": "29b6ecc30312",
+  "modified": "2026-12-22",
   "published": "2026-09-20"
  },
  "tax-calendar.html": {
@@ -1095,7 +1140,7 @@
   "published": "2026-10-27"
  },
  "yield.html": {
-  "hash": "11c3b1fd3b56",
+  "hash": "c225995ac28d",
   "modified": "2026-11-25",
   "published": "2026-09-17"
  }

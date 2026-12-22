@@ -48,6 +48,7 @@
       '할인율은 매일 바뀌니 등기하는 날 은행이나 주택도시기금 사이트에서 확인하세요.');
     last = { i: i, r: r };
   }
+  if (S.asLib('registration-cost', { calc: calc, bondAmount: bondAmount })) return;   // 다른 계산기가 식만 불러 쓸 때
   S.ready(function () {
     $('split').checked = true;
     S.wireCalc({

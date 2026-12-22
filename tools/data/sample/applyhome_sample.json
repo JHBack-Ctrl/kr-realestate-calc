@@ -1,0 +1,1035 @@
+{
+ "fetched": "2026-09-21T06:10+09:00",
+ "since": "2026-07-08",
+ "items": [
+  {
+   "src": "apt",
+   "id": "T1",
+   "name": "시험단지 하나",
+   "region": "서울",
+   "addr": "서울특별시 시험구 시험동 1",
+   "units": 420,
+   "kind": "민영",
+   "sub": "APT",
+   "flags": [],
+   "notice": "2026-09-04",
+   "rcpt": [
+    "2026-09-01",
+    "2026-09-04"
+   ],
+   "special": [
+    "2026-09-01",
+    "2026-09-01"
+   ],
+   "r1": {
+    "local": [
+     "2026-09-02",
+     "2026-09-02"
+    ],
+    "etc": [
+     "2026-09-03",
+     "2026-09-03"
+    ]
+   },
+   "r2": {
+    "local": [
+     "2026-09-04",
+     "2026-09-04"
+    ],
+    "etc": [
+     "2026-09-04",
+     "2026-09-04"
+    ]
+   },
+   "general": [],
+   "winner": "2026-09-10",
+   "contract": [
+    "2026-09-14",
+    "2026-09-16"
+   ],
+   "movein": "202903",
+   "url": "https://www.applyhome.co.kr/test?id=1",
+   "close": ""
+  },
+  {
+   "src": "apt",
+   "id": "T2",
+   "name": "시험단지 둘",
+   "region": "경기",
+   "addr": "경기도 시험시 시험동 2",
+   "units": 812,
+   "kind": "민영",
+   "sub": "APT",
+   "flags": [
+    "조정대상지역",
+    "분양가상한제"
+   ],
+   "notice": "2026-09-04",
+   "rcpt": [
+    "2026-09-14",
+    "2026-09-17"
+   ],
+   "special": [
+    "2026-09-14",
+    "2026-09-14"
+   ],
+   "r1": {
+    "local": [
+     "2026-09-15",
+     "2026-09-15"
+    ],
+    "etc": [
+     "2026-09-16",
+     "2026-09-16"
+    ]
+   },
+   "r2": {
+    "local": [
+     "2026-09-17",
+     "2026-09-17"
+    ],
+    "etc": [
+     "2026-09-17",
+     "2026-09-17"
+    ]
+   },
+   "general": [],
+   "winner": "2026-09-23",
+   "contract": [
+    "2026-10-05",
+    "2026-10-07"
+   ],
+   "movein": "202903",
+   "url": "https://www.applyhome.co.kr/test?id=2",
+   "close": ""
+  },
+  {
+   "src": "apt",
+   "id": "T3",
+   "name": "시험단지 셋",
+   "region": "경기",
+   "addr": "경기도 시험시 시험동 3",
+   "units": 1024,
+   "kind": "국민",
+   "sub": "APT",
+   "flags": [],
+   "notice": "2026-09-04",
+   "rcpt": [
+    "2026-09-18",
+    "2026-09-23"
+   ],
+   "special": [
+    "2026-09-18",
+    "2026-09-18"
+   ],
+   "r1": {
+    "local": [
+     "2026-09-21",
+     "2026-09-21"
+    ],
+    "etc": [
+     "2026-09-22",
+     "2026-09-22"
+    ],
+    "gg": [
+     "2026-09-22",
+     "2026-09-22"
+    ]
+   },
+   "r2": {
+    "local": [
+     "2026-09-23",
+     "2026-09-23"
+    ],
+    "etc": [
+     "2026-09-23",
+     "2026-09-23"
+    ]
+   },
+   "general": [],
+   "winner": "2026-09-30",
+   "contract": [
+    "2026-10-12",
+    "2026-10-14"
+   ],
+   "movein": "202903",
+   "url": "https://www.applyhome.co.kr/test?id=3",
+   "close": ""
+  },
+  {
+   "id": "L22",
+   "src": "lh01",
+   "kind": "토지",
+   "name": "지난 토지 공고",
+   "region": "서울",
+   "addr": "",
+   "units": 0,
+   "sub": "토지",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-09-18",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L22"
+  },
+  {
+   "id": "L23",
+   "src": "lh22",
+   "kind": "상가",
+   "name": "시험단지 내 상가 입찰 공고",
+   "region": "경기",
+   "addr": "",
+   "units": 0,
+   "sub": "분양·(구)임대상가(입찰)",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-09-21",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L23"
+  },
+  {
+   "src": "apt",
+   "id": "T4",
+   "name": "시험단지 넷 <b>굵게</b> & 따옴표\"",
+   "region": "인천",
+   "addr": "인천광역시 시험구 시험동 4",
+   "units": 305,
+   "kind": "민영",
+   "sub": "APT",
+   "flags": [],
+   "notice": "2026-09-04",
+   "rcpt": [
+    "2026-09-21",
+    "2026-09-24"
+   ],
+   "special": [
+    "2026-09-21",
+    "2026-09-21"
+   ],
+   "r1": {
+    "local": [
+     "2026-09-22",
+     "2026-09-22"
+    ],
+    "etc": [
+     "2026-09-23",
+     "2026-09-23"
+    ]
+   },
+   "r2": {
+    "local": [
+     "2026-09-24",
+     "2026-09-24"
+    ],
+    "etc": [
+     "2026-09-24",
+     "2026-09-24"
+    ]
+   },
+   "general": [],
+   "winner": "2026-10-01",
+   "contract": [
+    "2026-10-13",
+    "2026-10-15"
+   ],
+   "movein": "202903",
+   "url": "",
+   "close": ""
+  },
+  {
+   "src": "apt",
+   "id": "T5",
+   "name": "시험단지 다섯 이름이 아주 길어서 한 줄에 다 들어가지 않는 에듀포레 센트럴파크",
+   "region": "부산",
+   "addr": "부산광역시 시험구 시험동 5",
+   "units": 1530,
+   "kind": "민영",
+   "sub": "APT",
+   "flags": [],
+   "notice": "2026-09-04",
+   "rcpt": [
+    "2026-09-21",
+    "2026-09-23"
+   ],
+   "special": [
+    "2026-09-21",
+    "2026-09-21"
+   ],
+   "r1": {
+    "local": [
+     "2026-09-22",
+     "2026-09-22"
+    ],
+    "etc": [
+     "2026-09-22",
+     "2026-09-22"
+    ]
+   },
+   "r2": {
+    "local": [
+     "2026-09-23",
+     "2026-09-23"
+    ],
+    "etc": [
+     "2026-09-23",
+     "2026-09-23"
+    ]
+   },
+   "general": [],
+   "winner": "2026-09-30",
+   "contract": [
+    "2026-10-12",
+    "2026-10-14"
+   ],
+   "movein": "202903",
+   "url": "https://www.applyhome.co.kr/test?id=5",
+   "close": ""
+  },
+  {
+   "src": "apt",
+   "id": "T6",
+   "name": "시험단지 여섯",
+   "region": "경기",
+   "addr": "경기도 시험시 시험동 6",
+   "units": 560,
+   "kind": "신혼희망타운",
+   "sub": "APT",
+   "flags": [],
+   "notice": "2026-09-04",
+   "rcpt": [
+    "2026-09-22",
+    "2026-09-28"
+   ],
+   "special": [
+    "2026-09-22",
+    "2026-09-22"
+   ],
+   "r1": {
+    "local": [
+     "2026-09-23",
+     "2026-09-23"
+    ],
+    "etc": [
+     "2026-09-23",
+     "2026-09-23"
+    ]
+   },
+   "r2": {
+    "local": [
+     "2026-09-28",
+     "2026-09-28"
+    ],
+    "etc": [
+     "2026-09-28",
+     "2026-09-28"
+    ]
+   },
+   "general": [],
+   "winner": "2026-10-06",
+   "contract": [
+    "2026-10-19",
+    "2026-10-21"
+   ],
+   "movein": "202903",
+   "url": "https://www.applyhome.co.kr/test?id=6",
+   "close": ""
+  },
+  {
+   "src": "remndr",
+   "id": "U7",
+   "name": "시험단지 일곱",
+   "region": "서울",
+   "addr": "서울 시험동 7",
+   "units": 7,
+   "kind": "무순위·잔여",
+   "sub": "무순위",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [
+    "2026-09-22",
+    "2026-09-22"
+   ],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "2026-09-28",
+   "contract": [
+    "2026-10-02",
+    "2026-10-02"
+   ],
+   "movein": "",
+   "url": "https://www.applyhome.co.kr/test?id=u7",
+   "close": ""
+  },
+  {
+   "id": "L16",
+   "src": "lh01",
+   "kind": "토지",
+   "name": "시험신도시 주거전용 단독주택용지 공급 공고",
+   "region": "경기",
+   "addr": "",
+   "units": 0,
+   "sub": "토지",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-09-22",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L16"
+  },
+  {
+   "id": "O12",
+   "src": "ofc",
+   "kind": "오피스텔",
+   "name": "시험오피스텔 하나",
+   "region": "서울",
+   "addr": "서울 시험시 시험동 12",
+   "units": 212,
+   "sub": "",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [
+    "2026-09-22",
+    "2026-09-23"
+   ],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "2026-09-28",
+   "contract": [],
+   "movein": "",
+   "close": "",
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?pblancNo=O12"
+  },
+  {
+   "src": "remndr",
+   "id": "U8",
+   "name": "시험단지 여덟",
+   "region": "대구",
+   "addr": "대구 시험동 8",
+   "units": 8,
+   "kind": "무순위·잔여",
+   "sub": "무순위",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [
+    "2026-09-23",
+    "2026-09-24"
+   ],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "2026-09-29",
+   "contract": [
+    "2026-10-05",
+    "2026-10-05"
+   ],
+   "movein": "",
+   "url": "https://www.applyhome.co.kr/test?id=u8",
+   "close": ""
+  },
+  {
+   "id": "L17",
+   "src": "lh01",
+   "kind": "토지",
+   "name": "시험지구 상업용지·근린생활시설용지 공급 공고(재공고)",
+   "region": "인천",
+   "addr": "",
+   "units": 0,
+   "sub": "토지",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-09-23",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L17"
+  },
+  {
+   "id": "L24",
+   "src": "lh22",
+   "kind": "상가",
+   "name": "LH 희망상가 시험지구 입점자 모집 공고",
+   "region": "서울",
+   "addr": "",
+   "units": 0,
+   "sub": "임대상가(추첨)",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-09-24",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L24"
+  },
+  {
+   "id": "R14",
+   "src": "ofc",
+   "kind": "민간임대",
+   "name": "시험임대 하나",
+   "region": "경기",
+   "addr": "경기 시험시 시험동 14",
+   "units": 640,
+   "sub": "",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [
+    "2026-09-24",
+    "2026-09-25"
+   ],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "2026-09-30",
+   "contract": [],
+   "movein": "",
+   "close": "",
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?pblancNo=R14"
+  },
+  {
+   "id": "L18",
+   "src": "lh01",
+   "kind": "토지",
+   "name": "시험2지구 자족시설용지 공급 공고",
+   "region": "광주·전남",
+   "addr": "",
+   "units": 0,
+   "sub": "토지",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-09-25",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L18"
+  },
+  {
+   "id": "R15",
+   "src": "lh06",
+   "kind": "LH 임대",
+   "name": "시험지구 국민임대주택 예비입주자 모집",
+   "region": "광주·전남",
+   "addr": "",
+   "units": 0,
+   "sub": "국민임대",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-09-25",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=R15"
+  },
+  {
+   "src": "apt",
+   "id": "T9",
+   "name": "시험단지 아홉",
+   "region": "충남",
+   "addr": "충청남도 시험시 시험동 9",
+   "units": 733,
+   "kind": "민영",
+   "sub": "APT",
+   "flags": [],
+   "notice": "2026-09-04",
+   "rcpt": [
+    "2026-09-28",
+    "2026-10-01"
+   ],
+   "special": [
+    "2026-09-28",
+    "2026-09-28"
+   ],
+   "r1": {
+    "local": [
+     "2026-09-29",
+     "2026-09-29"
+    ],
+    "etc": [
+     "2026-09-30",
+     "2026-09-30"
+    ]
+   },
+   "r2": {
+    "local": [
+     "2026-10-01",
+     "2026-10-01"
+    ],
+    "etc": [
+     "2026-10-01",
+     "2026-10-01"
+    ]
+   },
+   "general": [],
+   "winner": "2026-10-08",
+   "contract": [
+    "2026-10-20",
+    "2026-10-22"
+   ],
+   "movein": "202903",
+   "url": "https://www.applyhome.co.kr/test?id=9",
+   "close": ""
+  },
+  {
+   "id": "L19",
+   "src": "lh01",
+   "kind": "토지",
+   "name": "시험산단 산업시설용지 공급 공고",
+   "region": "충남",
+   "addr": "",
+   "units": 0,
+   "sub": "토지",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-09-29",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L19"
+  },
+  {
+   "id": "O13",
+   "src": "ofc",
+   "kind": "도시형생활주택",
+   "name": "시험오피스텔 둘",
+   "region": "부산",
+   "addr": "부산 시험시 시험동 13",
+   "units": 48,
+   "sub": "",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [
+    "2026-09-30",
+    "2026-09-30"
+   ],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "2026-10-06",
+   "contract": [],
+   "movein": "",
+   "close": "",
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?pblancNo=O13"
+  },
+  {
+   "id": "L25",
+   "src": "lh22",
+   "kind": "상가",
+   "name": "시험행복주택 단지 내 상가 임대 공고",
+   "region": "부산",
+   "addr": "",
+   "units": 0,
+   "sub": "임대상가(입찰)",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-09-30",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L25"
+  },
+  {
+   "id": "L26",
+   "src": "lh22",
+   "kind": "상가",
+   "name": "시험마을 상가 임대 공고",
+   "region": "전국",
+   "addr": "",
+   "units": 0,
+   "sub": "임대상가(입찰)",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-10-01",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L26"
+  },
+  {
+   "id": "L20",
+   "src": "lh01",
+   "kind": "토지",
+   "name": "시험혁신도시 클러스터용지 공급 공고",
+   "region": "경북",
+   "addr": "",
+   "units": 0,
+   "sub": "토지",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-10-02",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L20"
+  },
+  {
+   "src": "apt",
+   "id": "T10",
+   "name": "시험단지 열",
+   "region": "인천",
+   "addr": "인천광역시 시험구 시험동 10",
+   "units": 901,
+   "kind": "국민",
+   "sub": "APT",
+   "flags": [],
+   "notice": "2026-09-04",
+   "rcpt": [
+    "2026-10-05",
+    "2026-10-08"
+   ],
+   "special": [
+    "2026-10-05",
+    "2026-10-05"
+   ],
+   "r1": {
+    "local": [
+     "2026-10-06",
+     "2026-10-06"
+    ],
+    "etc": [
+     "2026-10-07",
+     "2026-10-07"
+    ]
+   },
+   "r2": {
+    "local": [
+     "2026-10-08",
+     "2026-10-08"
+    ],
+    "etc": [
+     "2026-10-08",
+     "2026-10-08"
+    ]
+   },
+   "general": [],
+   "winner": "2026-10-15",
+   "contract": [
+    "2026-10-27",
+    "2026-10-29"
+   ],
+   "movein": "202903",
+   "url": "https://www.applyhome.co.kr/test?id=10",
+   "close": ""
+  },
+  {
+   "src": "opt",
+   "id": "U11",
+   "name": "시험단지 열하나",
+   "region": "경남",
+   "addr": "경남 시험동 11",
+   "units": 11,
+   "kind": "임의공급",
+   "sub": "임의공급",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [
+    "2026-10-06",
+    "2026-10-06"
+   ],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "2026-10-12",
+   "contract": [
+    "2026-10-16",
+    "2026-10-16"
+   ],
+   "movein": "",
+   "url": "https://www.applyhome.co.kr/test?id=u11",
+   "close": ""
+  },
+  {
+   "id": "L21",
+   "src": "lh01",
+   "kind": "토지",
+   "name": "시험지구 종교용지 공급 공고",
+   "region": "경기",
+   "addr": "",
+   "units": 0,
+   "sub": "토지",
+   "flags": [],
+   "notice": "2026-09-10",
+   "rcpt": [],
+   "special": [],
+   "r1": {},
+   "r2": {},
+   "general": [],
+   "winner": "",
+   "contract": [],
+   "movein": "",
+   "close": "2026-10-08",
+   "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=L21"
+  }
+ ],
+ "got": {
+  "apt": "2026-09-21T06:10+09:00",
+  "remndr": "2026-09-21T06:10+09:00",
+  "opt": "2026-09-21T06:10+09:00",
+  "ofc": "2026-09-21T06:10+09:00",
+  "pvt": "2026-09-21T06:10+09:00",
+  "lh01": "2026-09-17T18:10+09:00",
+  "lh22": "2026-09-17T18:10+09:00",
+  "lh06": "2026-09-17T18:10+09:00",
+  "cmpet": "2026-09-21T06:10+09:00"
+ },
+ "results": [
+  {
+   "src": "apt",
+   "id": "9001-9001",
+   "name": "결과단지 하나",
+   "region": "서울",
+   "addr": "서울특별시 시험구 시험동 1",
+   "kind": "민영",
+   "winner": "2026-09-10",
+   "rend": "2026-09-04",
+   "url": "https://www.applyhome.co.kr/test?id=9001-9001",
+   "done": true,
+   "types": [
+    {
+     "ty": "059.9800A",
+     "supply": 20,
+     "r1": 3120,
+     "r2": 0,
+     "score": {
+      "local": [
+       67,
+       74,
+       69.55
+      ]
+     }
+    },
+    {
+     "ty": "084.9904A",
+     "supply": 45,
+     "r1": 3334,
+     "r2": 0,
+     "score": {
+      "local": [
+       61,
+       74,
+       65.42
+      ],
+      "etc": [
+       66,
+       70,
+       67.1
+      ]
+     }
+    },
+    {
+     "ty": "084.1200A",
+     "supply": 5,
+     "r1": 240,
+     "r2": 0,
+     "score": {
+      "local": [
+       58,
+       64,
+       60.2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "src": "apt",
+   "id": "9002-9002",
+   "name": "결과단지 둘 <b>굵게</b> & 따옴표\"",
+   "region": "경기",
+   "addr": "경기도 시험시 시험동 2",
+   "kind": "민영",
+   "winner": "2026-09-23",
+   "rend": "2026-09-17",
+   "url": "https://www.applyhome.co.kr/test?id=9002-9002",
+   "done": false,
+   "types": [
+    {
+     "ty": "084.9700B",
+     "supply": 100,
+     "r1": 1250,
+     "r2": 0,
+     "score": {}
+    },
+    {
+     "ty": "101.1200",
+     "supply": 30,
+     "r1": 12,
+     "r2": 25,
+     "score": {}
+    }
+   ]
+  },
+  {
+   "src": "apt",
+   "id": "9003-9003",
+   "name": "결과단지 셋",
+   "region": "충남",
+   "addr": "",
+   "kind": "민영",
+   "winner": "2026-08-20",
+   "rend": "2026-08-13",
+   "url": "https://www.applyhome.co.kr/test?id=9003-9003",
+   "done": true,
+   "types": [
+    {
+     "ty": "084.9900A",
+     "supply": 300,
+     "r1": 95,
+     "r2": 40,
+     "score": {}
+    },
+    {
+     "ty": "059.7100",
+     "supply": 50,
+     "r1": 61,
+     "r2": 0,
+     "score": {
+      "local": [
+       24,
+       51,
+       33.1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "src": "apt",
+   "id": "9004-9004",
+   "name": "결과단지 넷",
+   "region": "경기",
+   "addr": "경기도 시험시 시험동 4",
+   "kind": "국민",
+   "winner": "2026-08-12",
+   "rend": "2026-08-05",
+   "url": "https://www.applyhome.co.kr/test?id=9004-9004",
+   "done": true,
+   "types": [
+    {
+     "ty": "051.9000",
+     "supply": 80,
+     "r1": 640,
+     "r2": 0,
+     "score": {}
+    }
+   ]
+  },
+  {
+   "src": "apt",
+   "id": "9005-9005",
+   "name": "결과단지 다섯",
+   "region": "인천",
+   "addr": "인천광역시 시험구 5",
+   "kind": "민영",
+   "winner": "2026-07-30",
+   "rend": "2026-07-22",
+   "url": "",
+   "done": true,
+   "types": [
+    {
+     "ty": "084.9900A",
+     "supply": 60,
+     "r1": 540,
+     "r2": 0,
+     "score": {
+      "gg": [
+       48,
+       60,
+       52.0
+      ],
+      "etc": [
+       50,
+       55,
+       52.5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "src": "remndr",
+   "id": "9006-9006",
+   "name": "결과단지 여섯",
+   "region": "서울",
+   "addr": "서울특별시 시험구 6",
+   "kind": "무순위·잔여",
+   "winner": "2026-09-09",
+   "rend": "2026-09-03",
+   "url": "https://www.applyhome.co.kr/test?id=9006-9006",
+   "done": true,
+   "types": [
+    {
+     "ty": "084.9700",
+     "supply": 2,
+     "r1": 151234,
+     "r2": 0,
+     "score": {}
+    }
+   ]
+  }
+ ]
+}

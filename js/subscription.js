@@ -49,6 +49,7 @@
     var aMonths = i.account ? S.monthsBetween(i.account, t) : 0, ap = accountPoints(aMonths);
     var total = hp + dp + ap;
     S.setText('out-total', total); S.setText('sticky-monthly', total + '점');
+    S.$$('main a[href^="subscription-results.html"]').forEach(function (a) { a.href = 'subscription-results.html' + (i.birth || i.account ? '#my=' + total : ''); });   // 당첨 가점 쪽에 내 점수를 들고 간다(주소의 # 뒤라 서버로 가지 않음)
     S.setText('out-homeless', hp); S.setText('out-dependent', dp); S.setText('out-account', ap);
     S.setText('note-homeless', hNote);
     S.setText('note-dependent', '본인 제외 ' + i.dependents + '명. 배우자, 직계존속(3년 이상 동일 등본), 미혼 자녀 기준.');
