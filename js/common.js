@@ -326,7 +326,7 @@
   }
 
   // ---- 최근 계산 기억 (브라우저에만 저장, 켜고 끄는 스위치) ----
-  // 페이지에서 remember({ key, get: ()=>state, set: (state)=>void }) 호출.
+  // 페이지에서 remember({ key, get: ()=>state, set: (state)=>void }) 호출. set이 false를 돌려주면 저장된 값을 쓰지 않은 것.
   // 토글 요소 id="remember-toggle"이 있으면 연결한다.
   function remember(opt) {
     var key = STORAGE_PREFIX + 'state:' + opt.key;
@@ -352,7 +352,7 @@
       if (!on) return false;
       var raw = lsGet(key);
       if (!raw) return false;
-      try { opt.set(JSON.parse(raw)); return true; } catch (e) { return false; }
+      try { return opt.set(JSON.parse(raw)) !== false; } catch (e) { return false; }
     }
     return { save: save, load: load };
   }
@@ -617,7 +617,11 @@
   function wireCalc(o) {
     var form = $('calc-form');
     $$('input', form).forEach(function (el) { el._start = el.value; });
-    var mem = remember({ key: o.key, get: function () { return formState(form); }, set: function (st) { applyState(form, st); if (o.onApply) o.onApply(); touchCalc(); } });
+    // 저장할 때 어느 링크에서 넣은 값인지(#v) 같이 적는다. 다른 링크로 뒤로 가기 했으면 최근 값이 아니라 그 링크의 값을 채운다
+    var mem = remember({ key: o.key, get: function () { var st = formState(form); st['#v'] = linked; return st; }, set: function (st) {
+      if (linked && st['#v'] !== linked) return false;
+      applyState(form, st); if (o.onApply) o.onApply(); touchCalc();
+    } });
     function recalc() { o.recalc(); updateMoneyHints(); mem.save(); paintEmpty(); stickLeft(); }
     function edited() { touchCalc(); recalc(); }
     stickyGate = true;
@@ -641,7 +645,7 @@
     bindShareButton('share-btn', shareUrl);
     bindNativeShare('native-share-btn', function () { var s = o.share(); return { title: s.title, text: s.text, url: shareUrl() }; });
     bindImageSave('image-btn', o.card);
-    // 공유 링크나 안내 글의 「이 조건 그대로 계산기에서 열기」(#v=…)로 열었으면 그 값을 채운다. 새로 고침이면 기억해 둔 최근 계산이 먼저다
+    // 공유 링크나 안내 글의 「이 조건 그대로 계산기에서 열기」(#v=…)로 열었으면 그 값을 채운다. 새로 고침이면 이 링크에서 고쳐 기억해 둔 값이 먼저다
     if (linkedNow || (!mem.load() && linked)) { applyState(form, readQuery(linked)); if (o.onApply) o.onApply(); touchCalc(); }
     initStickLeft();
     recalc();
