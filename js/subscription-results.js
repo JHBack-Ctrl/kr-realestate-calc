@@ -53,6 +53,7 @@
     var c = /^r-\d+$/.test(h) && $(h); if (!c) return;
     var g = c.getAttribute('data-group'), chip = $('r-group') && $$('#r-group .chip').filter(function (x) { return x.getAttribute('data-v') === g; })[0];
     if (chip && g !== group) chip.click();
+    if (!fits(c)) $$('#r-region .chip')[0].click();   // 지역을 골라 둔 채 넘어오면 「전체」로 되돌려야 그 단지가 보인다
     all = true; c.open = true; return c;
   }
   S.ready(function () {
@@ -63,5 +64,6 @@
     var c = fromHash(); paint();
     if (c) c.scrollIntoView({ block: 'start' });
   });
+  window.addEventListener('pageshow', paint);   // 뒤로 가기로 돌아오면 브라우저가 내 가점 칸을 스크립트보다 늦게 되살린다
   window.addEventListener('hashchange', function () { var c = fromHash(); paint(); if (c) c.scrollIntoView({ block: 'start' }); });
 })();

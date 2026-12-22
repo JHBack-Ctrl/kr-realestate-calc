@@ -125,9 +125,9 @@ def schedule_list(data):
       <p class="notice" id="sch-stale" hidden>자료가 며칠째 새로 받아지지 않았습니다. 그 사이 올라온 공고는 빠져 있으니 <a href="{APPLYHOME_HOME}" target="_blank" rel="noopener">청약홈</a>이나 <a href="{LH_HOME}" target="_blank" rel="noopener">LH청약플러스</a>에서 확인하세요.</p>
       {chips("f-region", "지역", region_chips)}
       <div class="sch-filter">
-        <div class="field" id="sido-field" hidden><label for="f-sido">시·도</label><select id="f-sido">{options([("", "그 외 지역 모두")] + [(r, r) for r in others])}</select></div>
-        <div class="field" id="kind-field"><label for="f-kind">종류</label><select id="f-kind">{options([("", "모든 종류")] + [(k, k) for k in kinds])}</select></div>
-        <div class="field" id="what-field"><label for="f-what">달력에 표시</label><select id="f-what">{options([("r", "청약 접수일"), ("w", "당첨자 발표일")])}</select></div>
+        <div class="field" id="sido-field" hidden><label for="f-sido">시·도</label><select id="f-sido" autocomplete="off">{options([("", "그 외 지역 모두")] + [(r, r) for r in others])}</select></div>
+        <div class="field" id="kind-field"><label for="f-kind">종류</label><select id="f-kind" autocomplete="off">{options([("", "모든 종류")] + [(k, k) for k in kinds])}</select></div>
+        <div class="field" id="what-field"><label for="f-what">달력에 표시</label><select id="f-what" autocomplete="off">{options([("r", "청약 접수일"), ("w", "당첨자 발표일")])}</select></div>
       </div>
       <table class="cal"><thead><tr>{"".join(f'<th scope="col">{w}</th>' for w in "일월화수목금토")}</tr></thead><tbody id="cal-body"></tbody></table>
       <p class="cal-key" id="cal-key"><span class="s-sp">특별공급</span><span class="s-r1">1순위</span><span class="s-r2">2순위</span></p>

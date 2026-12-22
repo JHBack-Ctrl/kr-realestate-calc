@@ -634,6 +634,8 @@
   function addMonths(d, m) { var x = new Date(d.getTime()); x.setMonth(x.getMonth() + m); return x; }
   // 달 더하기, 그 달에 같은 날이 없으면 말일로(3월 31일의 1개월 전 = 2월 28일). addMonths는 이때 다음 달로 넘어가므로 법정 기한을 셀 때는 이것을 쓴다
   function shiftMonths(d, m) { var x = new Date(d.getFullYear(), d.getMonth() + m, 1), end = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(d.getDate(), end)); return x; }
+  // 첫날부터 세는 기간의 마지막 날(민법 160조): 4월 1일부터 3개월이면 6월 30일, 마지막 달에 같은 날이 없으면 그 달 말일
+  function termEnd(first, m) { var x = shiftMonths(first, m); return x.getDate() === first.getDate() ? new Date(x.getFullYear(), x.getMonth(), x.getDate() - 1) : x; }
   function fmtDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
   // 계산기 여러 개를 더하는 계산기(집 살 때 현금·보유세)는 원래 계산기의 스크립트를 <script data-lib>로 먼저 불러 식을 그대로 쓴다.
@@ -650,13 +652,16 @@
     bindShareButton: bindShareButton, bindNativeShare: bindNativeShare, bindImageSave: bindImageSave,
     remember: remember, bindStickySummary: bindStickySummary, ready: ready,
     formState: formState, applyState: applyState, wireCalc: wireCalc,
-    parseDate: parseDate, today: today, monthsBetween: monthsBetween, daysBetween: daysBetween, addMonths: addMonths, shiftMonths: shiftMonths, fmtDate: fmtDate,
+    parseDate: parseDate, today: today, monthsBetween: monthsBetween, daysBetween: daysBetween, addMonths: addMonths, shiftMonths: shiftMonths, termEnd: termEnd, fmtDate: fmtDate,
     lsGet: lsGet, lsSet: lsSet, getFavs: getFavs
   };
 
   // 청약 가점 계산기에서 넘어온 점수(#my=54)는 떼어 두고 주소에서 지운다. 방문 통계 스크립트보다 먼저 돌아 점수가 통계 주소에 실리지 않는다
-  var my = /^#my=(\d{1,2})$/.exec(location.hash || '');
-  if (my) { global.Site.myScore = my[1]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 무시 */ } }
+  function takeScore() {
+    var my = /^#my=(\d{1,2})$/.exec(location.hash || '');
+    if (my) { global.Site.myScore = my[1]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 무시 */ } }
+  }
+  takeScore(); window.addEventListener('hashchange', takeScore);
 
   // 테마는 화면 깜빡임을 줄이기 위해 즉시 적용
   applyTheme(lsGet(THEME_KEY));

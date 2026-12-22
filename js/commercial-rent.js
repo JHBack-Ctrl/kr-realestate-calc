@@ -23,11 +23,11 @@
     var rate = Math.min(CONV_FIXED, BASE_RATE_DEFAULT * CONV_MULT);
     // 보증금을 줄이고 월세를 늘리는 제안은, 줄인 보증금을 월세로 돌린 만큼(상한 비율)을 빼고 5%와 견준다
     var moved = i.newDeposit !== null && i.newRent !== null && i.newDeposit < i.deposit && i.newRent > i.rent ? floor((i.deposit - i.newDeposit) * rate / 100 / 12) : 0;
-    var r = { moved: moved, limit: limit, conv: conv, within: within, depCap: depCap, rentCap: rentCap, after: depCap + rentCap * RENT_MULT, rate: rate, turn: floor(i.turn * rate / 100 / 12),
+    var r = { moved: moved, traded: i.newDeposit !== null && i.newRent !== null && i.newDeposit > i.deposit && i.newRent < i.rent, limit: limit, conv: conv, within: within, depCap: depCap, rentCap: rentCap, after: depCap + rentCap * RENT_MULT, rate: rate, turn: floor(i.turn * rate / 100 / 12),
       depUp: i.newDeposit === null || !i.deposit ? null : (i.newDeposit / i.deposit - 1) * 100, rentUp: i.newRent === null || !i.rent ? null : (i.newRent / i.rent - 1) * 100 };
     if (i.end) { r.from = months(i.end, -WIN_START); r.to = day(months(i.end, -WIN_END), -1); }
-    r.swapped = !!(i.first && i.end && i.first >= i.end);   // 처음 시작한 날이 만기보다 늦으면 10년을 세지 않는다
-    if (i.first && !r.swapped) { r.ten = day(months(i.first, RENEW_YEARS * 12), -1); if (i.end) { r.over = i.end >= r.ten; r.left = r.over ? 0 : S.monthsBetween(day(i.end, 1), day(r.ten, 1)); } }
+    r.swapped = !!(i.first && i.end && i.first >= i.end);   // 처음 시작한 날이 만기와 같거나 늦으면 10년을 세지 않는다
+    if (i.first && !r.swapped) { r.ten = S.termEnd(i.first, RENEW_YEARS * 12); if (i.end) { r.over = i.end >= r.ten; r.left = r.over ? 0 : S.monthsBetween(day(i.end, 1), day(r.ten, 1)); } }
     return r;
   }
   if (S.asLib('commercial-rent', { calc: calc })) return;
@@ -59,6 +59,8 @@
     S.setText('out-after', cap ? w(r.after) : '—');
     $('row-new-rent').hidden = !has || i.newRent === null || !(i.rent || i.newRent); S.setText('out-new-rent', up(cap ? r.rentCap : null, i.rent, i.newRent, r.rentUp, r.moved));
     $('row-new-dep').hidden = !has || i.newDeposit === null || !(i.deposit || i.newDeposit); S.setText('out-new-dep', up(cap ? r.depCap : null, i.deposit, i.newDeposit, r.depUp));
+    // 월세를 내리고 보증금을 올리는 제안은 보증금만 떼어 5%와 견주면 뜻이 달라진다. 숫자만 나란히 둔다
+    if (cap && r.traded && i.deposit) S.setText('out-new-dep', S.fmtRate(r.depUp) + '% 인상. 월세를 내리는 조건이 함께 있어 5%와 바로 비교하기 어려움 (환산보증금 ' + S.fmtKorean(r.conv) + ' → ' + S.fmtKorean(i.newDeposit + i.newRent * RENT_MULT) + ')');
     $('row-turn').hidden = !(i.turn > 0); S.setText('out-turn', cap ? w(r.turn) + ' (연 ' + S.fmtRate(r.rate) + '%)' : '법정 상한 없음'); S.setText('turn-label', '보증금 ' + S.fmtKorean(i.turn) + '을 월세로 돌릴 때');
     S.setText('out-window', r.from && !r.over ? S.fmtDate(r.from) + ' ~ ' + S.fmtDate(r.to) : '—');
     S.setText('out-window-now', !r.from ? '' : r.over ? '이번 만기에 10년을 채워 요구할 권리가 없습니다. 합의하면 계속할 수 있습니다' : now < r.from ? '시작까지 ' + S.daysBetween(now, r.from) + '일' : now <= r.to ? '지금 요구할 수 있는 기간' : '지남');
@@ -66,11 +68,11 @@
     S.setText('out-left', r.left === undefined ? '—' : r.over ? '남은 기간 없음' : span(r.left));
     S.setText('out-premium', i.end ? S.fmtDate(r.from) + ' ~ ' + S.fmtDate(i.end) : '—');
     S.setText('rules-date', RULES_DATE);
-    S.setText('out-note', !has ? '보증금과 월세를 넣으면 환산보증금과 5% 상한이 바로 계산됩니다.' :
+    S.setText('out-note', (!has ? '보증금과 월세를 넣으면 환산보증금과 5% 상한이 바로 계산됩니다. ' :
       '보증금 + 월세 × ' + RENT_MULT + ' = 환산보증금 ' + S.fmtKorean(r.conv) + '. ' + (cap
         ? '이 지역 기준 ' + S.fmtKorean(r.limit) + ' 이하라 임대인이 올려 달라고 할 수 있는 금액은 보증금과 월세 각각 5%까지입니다. ' + (r.after > r.limit ? '5%를 올리면 환산보증금이 ' + S.fmtKorean(r.after) + '이 되어 기준을 넘습니다. 그 뒤로는 5% 상한이 적용되지 않을 수 있습니다. ' : '')
         : '이 지역 기준 ' + S.fmtKorean(r.limit) + '을 넘어 5% 상한이 적용되지 않습니다. 임대인은 주변 상가 임대료와 경제 사정 등을 근거로 증액을 청구할 수 있고, 갱신요구권 10년과 권리금 보호는 그대로 적용됩니다. ') +
-      (i.turn > i.deposit ? '월세로 돌릴 보증금이 지금 보증금보다 많습니다. 넣은 값을 확인하세요. ' : '') + (r.swapped ? '처음 임대차를 시작한 날이 만기보다 늦습니다. 날짜를 확인하세요. ' : '') +
+      (i.turn > i.deposit ? '월세로 돌릴 보증금이 지금 보증금보다 많습니다. 넣은 값을 확인하세요. ' : '')) + (r.swapped ? '처음 임대차를 시작한 날이 만기와 같거나 늦습니다. 날짜를 확인하세요. ' : '') +
       (i.first && i.first < LAW_2018 ? '2018년 10월 16일 전에 시작한 임대차는 그 뒤 갱신된 적이 있어야 10년이 적용됩니다. ' : '') + '참고용 계산이며 법률 자문이 아닙니다.');
     last = { i: i, r: r };
   }

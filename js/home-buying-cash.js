@@ -22,7 +22,7 @@
     var tax = ACQ.calc({ kind: 'house', price: i.price, share: 0, large: i.large, situation: i.situation, firstHome: i.firstHome }), acq = won(tax.total);
     var fee = i.fee === null ? won(FEE.calc({ kind: 'house', deal: 'sale', price: i.price }).total) : i.fee;
     var reg = REG.calc({ price: i.price, std: std, metro: i.metro, discount: i.discount, method: 'eform', split: true, acq: 0, agent: 0 });
-    var regCost = has ? reg.legal : 0, bank = i.loan > 0 ? loanStamp(i.loan) + loanBond(i.loan, i.discount) : 0;
+    var regCost = has ? reg.legal : 0, bank = has && i.loan > 0 ? loanStamp(i.loan) + loanBond(i.loan, i.discount) : 0;
     var cost = acq + (has ? fee : 0) + regCost + bank + i.agent + i.move;
     // 계약금은 대출이 나오기 전에 내므로 필요한 내 돈보다 커도 그대로 보여 준다(전세를 끼고 사는 경우 등)
     var need = Math.max(0, i.price - i.loan - i.tenant) + cost, down = won(i.price * i.ratio / 100);
@@ -48,10 +48,11 @@
     S.setText('out-acq', w(r.acq)); S.setText('out-fee', w(r.fee)); S.setText('out-bond', w(r.bond)); S.setText('out-stamp', w(r.stamp + r.regFee)); S.setText('out-bank', w(r.bank));
     S.setText('out-agent', w(i.agent)); S.setText('out-move', w(i.move)); S.setText('out-cost2', w(r.cost));
     $('row-have').hidden = !(has && i.have > 0);
-    S.setText('have-label', i.have >= r.need ? '남는 돈' : '모자란 돈'); S.setText('out-have', w(Math.abs(i.have - r.need)));
+    var goal = Math.max(r.need, r.down), short = i.have < goal;   // 계약금이 필요한 내 돈보다 크면 계약하는 날이 고비다
+    S.setText('have-label', !short ? '남는 돈' : r.down > r.need ? '계약하는 날 모자란 돈' : '모자란 돈'); S.setText('out-have', w(short ? goal - i.have : i.have - r.need));
     $('rows-loan').innerHTML = RATIOS.map(function (p) {
       var loan = won(i.price * p / 100), x = calc(Object.assign({}, i, { loan: loan }));
-      return '<tr><th scope="row">' + (p ? '집값의 ' + p + '%' : '대출 없음') + '</th><td>' + w(loan) + '</td><td>' + (loan + i.tenant > i.price ? '집값 초과' : w(x.need)) + '</td></tr>';
+      return '<tr><th scope="row">' + (p ? '집값의 ' + p + '%' : '대출 없음') + '</th><td>' + w(loan) + '</td><td>' + (has && loan + i.tenant > i.price ? '집값 초과' : w(x.need)) + '</td></tr>';
     }).join('');
     S.setText('rules-date', RULES_DATE);
     S.setText('out-note', !has ? '집값과 대출금을 넣으면 필요한 내 돈이 바로 계산됩니다.' :
@@ -79,7 +80,7 @@
         var r = last.r, i = last.i, more = i.agent + i.move;
         return { file: 'home-buying-cash-result', title: '집 살 때 필요한 현금', kicker: '집값 ' + S.fmtKorean(i.price) + ' · 대출 ' + S.fmtKorean(i.loan) + (i.tenant ? ' · 보증금 ' + S.fmtKorean(i.tenant) : ''), big: S.fmtWon(r.need), unit: '원',
           rows: [['집값으로 낼 내 돈', w(r.own)], ['취득세', w(r.acq)], ['중개보수', w(r.fee)], ['등기·대출 비용', w(r.reg + r.bank)]].concat(more ? [['법무사·이사·그 밖의 돈', w(more)]] : [], [['계약하는 날', w(r.down)], ['잔금 치르는 날까지', w(r.rest)]]),
-          note: RULES_DATE + '. 참고용 추정이며 실제 금액과 다를 수 있습니다.' };
+          note: (r.down > r.need ? '대출금과 보증금은 잔금 치르는 날 빠져 계약금이 필요한 내 돈보다 큽니다. ' : '') + RULES_DATE + '. 참고용 추정이며 실제 금액과 다를 수 있습니다.' };
       }
     });
   });

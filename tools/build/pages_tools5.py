@@ -187,7 +187,7 @@ def commercial_rent_page():
     right = result_hero("환산보증금", "out-total", "원", [("월세 5% 상한", "out-rent-cap", "원"), ("보증금 5% 상한", "out-dep-cap", "원"), ("이 지역 기준", "out-limit", "원 이하")]).replace('class="card result-hero"', 'class="card result-hero wide-s3"', 1) + \
         _breakdown("임대료 인상과 전환", [("상가임대차법", '<span id="out-apply">—</span>', False), ("올릴 수 있는 월세", '<span id="out-rent2">0원</span>', False), ("올릴 수 있는 보증금", '<span id="out-dep2">0원</span>', False),
                                     ("올린 뒤 환산보증금", '<span id="out-after">0원</span>', False)],
-                   "5%는 임대인이 올려 달라고 할 수 있는 상한입니다. 보증금을 줄이고 월세를 늘리는 제안은 줄인 보증금을 월세로 돌린 몫을 뺀 뒤 5%와 비교합니다. 새로 계약하거나 서로 합의해 올릴 때는 다를 수 있습니다.")
+                   "5%는 임대인이 올려 달라고 할 수 있는 상한입니다. 보증금을 줄이고 월세를 늘리는 제안은 줄인 보증금을 월세로 돌린 몫을 뺀 뒤 5%와 비교합니다. 월세를 내리고 보증금을 올리는 제안은 환산보증금만 나란히 보여 줍니다. 새로 계약하거나 서로 합의해 올릴 때는 다를 수 있습니다.")
     extra = ('<tr id="row-new-rent" hidden><th scope="row">제시받은 월세</th><td class="long"><span id="out-new-rent"></span></td></tr><tr id="row-new-dep" hidden><th scope="row">제시받은 보증금</th><td class="long"><span id="out-new-dep"></span></td></tr>'
              '<tr id="row-turn" hidden><th scope="row"><span id="turn-label">보증금을 월세로 돌릴 때</span></th><td class="long"><span id="out-turn"></span></td></tr>')
     assert right.count("</tbody>") == 1
