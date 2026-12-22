@@ -130,7 +130,11 @@
     $('regionPrice').addEventListener('input', function () { $('regionPrice').removeAttribute('data-auto'); });   // 직접 고친 값은 내 값
     S.wireCalc({
       key: 'apartment-multiple',
-      onApply: function () { PI.adopt(); },   // 공유 링크·저장된 값의 연도를 살린다
+      onApply: function () {
+        PI.adopt();   // 공유 링크·저장된 값의 연도를 살린다
+        // 저절로 들어간 평균 매매가는 「내 시세」로 바뀌지 않게 표시를 되살린다. 빠뜨리면 지금 연도가 지난해일 때 추정 금액이 달라졌다(2026-12-22)
+        var el = $('regionPrice'), avg = AVG[$('region').value]; if (avg && S.parseMoney(el.value) === roundEst(avg)) el.setAttribute('data-auto', '1');
+      },
       recalc: function () {
         var i = readInput(), moved = PI.sync(i.region, i.mode === 'region', i.yearThen, i.yearNow);
         if (autoFill(i) || moved) i = readInput();

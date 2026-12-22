@@ -23,7 +23,7 @@
     S.setText('out-remain', remain + '일'); S.setText('out-total', total + '일'); S.setText('out-ratio', total > 0 ? S.fmtPct(remain / total * 100) : '0.00');
     S.setText('out-exempt', exempt ? S.fmtDate(exempt) : '—');
     S.setText('out-formula', i.amount > 0 && total > 0 ? S.fmtWon(i.amount) + '원 × ' + S.fmtRate(i.feeRate) + '% × (' + remain + '일 ÷ ' + total + '일)' : '');
-    S.setText('out-note', note || (i.amount > 0 && i.start ? (remain === 0 ? '부과 기간이 지나 중도상환수수료가 없습니다. 면제일 ' + S.fmtDate(exempt) + '.' : '면제일 ' + S.fmtDate(exempt) + '까지 ' + remain + '일 남았습니다. 약정서의 수수료율과 부과 기간이 다르면 그 값을 넣으세요.') : '상환금액, 수수료율, 대출 실행일을 입력하세요.'));
+    S.setText('out-note', note || (i.amount > 0 && exempt ? (remain === 0 ? '부과 기간이 지나 중도상환수수료가 없습니다. 면제일 ' + S.fmtDate(exempt) + '.' : '면제일 ' + S.fmtDate(exempt) + '까지 ' + remain + '일 남았습니다. 약정서의 수수료율과 부과 기간이 다르면 그 값을 넣으세요.') : '상환금액, 수수료율, 대출 실행일, 부과 기간을 입력하세요.'));
     last = { i: i, fee: fee, remain: remain, total: total, exempt: exempt };
   }
   S.ready(function () {
