@@ -148,6 +148,16 @@ TOOLS = [
     ("apartment-multiple.html", "아파트값 몇 배", "아파트값 몇 배 계산기 — 지역별 아파트 매매가격지수 상승 배수, 연평균 상승률",
      "아파트값 몇 배 계산기. 지역과 연도를 고르면 한국부동산원 아파트 매매가격지수로 몇 배가 됐는지와 연평균 상승률을, 지금 시세를 넣으면 그때 시세 추정을, 산 가격을 넣으면 지역 평균과의 비교를 보여 줍니다.",
      "매매·투자", "지역 아파트 지수로 보는 상승 배수"),
+    # ---- 9차 (2026-12): 집 살 때 필요한 현금·보유세·상가 임대료 (pages_tools5.py) ----
+    ("home-buying-cash.html", "집 살 때 필요한 현금", "집 살 때 필요한 현금 계산기 — 대출 빼고 취득세·복비·등기비용까지 더한 내 돈",
+     "집 살 때 필요한 현금 계산기. 집값과 대출금을 넣으면 취득세, 중개보수, 국민주택채권, 인지세를 더해 실제로 준비할 내 돈을 계산하고 계약하는 날과 잔금 치르는 날로 나눠 보여 줍니다.",
+     "매매·투자", "대출 빼고 세금·복비 더한 내 돈"),
+    ("holding-tax.html", "보유세", "보유세 계산기 2026 — 재산세 + 종합부동산세 한 번에, 다주택·부부 공동명의",
+     "보유세 계산기. 집마다 공시가격과 소유자를 넣으면 2026년분 재산세와 종합부동산세를 함께 계산하고 7월·9월·12월에 낼 금액으로 나눕니다. 다섯 채까지, 부부 공동명의와 작년 공시가격 대비 상한도 반영합니다.",
+     "매매·투자", "재산세와 종부세를 한 번에"),
+    ("commercial-rent.html", "상가 임대료 5%", "상가 임대료 5% 인상 계산기 — 환산보증금, 상가임대차보호법 적용 기준",
+     "상가 임대료 인상 계산기. 지역과 보증금, 월세를 넣으면 환산보증금과 상가임대차보호법 5% 상한이 적용되는지, 얼마까지 올릴 수 있는지, 갱신을 요구할 수 있는 기간과 10년까지 남은 기간을 계산합니다.",
+     "임대", "환산보증금과 5% 인상 상한"),
 ]
 # 표·자료 페이지 (파일, 짧은 이름, 제목, description, 한 줄 설명)
 TABLES = [
@@ -163,6 +173,8 @@ TABLES = [
      "한국은행 기준금리 변동 이력표. 2008년 금융위기 이후 인하, 2021~2023년 인상, 2024~2025년 인하, 2026년 인상까지 결정일별 금리와 변동폭을 정리하고 전월세 전환율과의 관계를 설명합니다.", "결정일별 금리와 변동폭"),
     ("subscription-schedule.html", "청약 달력", "청약 달력 — 아파트·오피스텔·임대·상가·토지 분양 일정을 날짜별로",
      "이번 달 청약 일정을 달력으로 정리했습니다. 아파트, 오피스텔·도시형, 무순위·잔여세대, 임대주택, LH 상가·토지 공고를 날짜별로, 서울·경기·인천·그 외 지역별로 볼 수 있습니다. 당첨자 발표일도 나옵니다.", "아파트·오피스텔·상가·토지 일정"),
+    ("subscription-results.html", "청약 경쟁률·당첨 가점", "청약 경쟁률·당첨 가점 — 단지별 1순위 경쟁률과 최저 가점",
+     "접수가 끝난 아파트의 청약 경쟁률과 당첨 가점을 단지별로 정리했습니다. 주택형마다 1순위 접수 건수, 경쟁률, 최저·평균 당첨 가점을 서울·경기·인천·그 외 지역으로 나눠 보고 내 가점과 견줘 볼 수 있습니다.", "단지·주택형별 경쟁률과 최저 당첨 가점"),
 ]
 # 서식 페이지
 FORMS = [
@@ -448,12 +460,14 @@ GUIDES = [
      "당첨자 발표일이 같은 아파트에 한 사람이 두 건 넣으면 모두 무효입니다. 발표일이 다른 경우, 특별공급과 일반공급, 부부 중복 청약, 당첨 포기와 재당첨 제한을 표와 예시로 정리했습니다."),
     ("guide-subscription-unranked.html", "무순위 청약(줍줍), 누가 넣을 수 있고 얼마가 필요한가", "무순위 청약 조건 — 무주택 요건, 임의공급·계약취소 재공급 차이, 필요한 돈",
      "무순위 청약(줍줍)은 2025년 6월부터 무주택자만 넣을 수 있습니다. 임의공급·계약취소 재공급과의 차이, 거주 지역 조건, 접수에서 계약까지 일정, 8억원 단지에 필요한 돈을 정리했습니다."),
+    ("guide-commercial-rent.html", "상가 임대료 5% 상한, 적용되는 가게와 아닌 가게", "상가 임대료 5% 인상 상한 — 환산보증금 기준 9억·6억 9,000만·5억 4,000만·3억 7,000만원과 예시",
+     "상가 월세 5% 상한은 환산보증금이 지역 기준 이하일 때 적용됩니다. 서울은 9억원, 과밀억제권역과 부산은 6억 9,000만원입니다. 월세별 예시, 10% 올려 달라고 할 때, 갱신요구 날짜를 정리했습니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
 GUIDE_TOPICS = [
     ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return "
-                         "renewal-rent-increase jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest brokerage brokerage-table"),
+                         "renewal-rent-increase commercial-rent jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest brokerage brokerage-table"),
     ("loan", "대출", "dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount fixed-vs-variable loan-rate-structure prepayment base-rate-change refinance loan-30-vs-40"),
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
                            "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition area-84 yield-vacancy yield-leverage"),
@@ -545,18 +559,25 @@ TOOL_GUIDES = {
     "income-tax.html": ["guide-freelancer-refund.html", "guide-income-tax-brackets.html", "guide-year-end-dependents.html"],
     "land-multiple.html": ["guide-land-price-lookup.html", "guide-land-index-sido.html", "guide-apartment-vs-land.html"],
     "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-gyeonggi-apartment.html"],
+    "home-buying-cash.html": ["guide-down-payment.html", "guide-buying-costs.html", "guide-mortgage-limit.html"],
+    "holding-tax.html": ["guide-property-tax-table.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
+    "commercial-rent.html": ["guide-commercial-rent.html", "guide-yield-vacancy.html", "guide-brokerage-table.html"],
 }
 # 「이 계산기는」 칸 끝에 붙는 문장형 링크(2026-11, 서치콘솔 색인 개선).
 # 이미 색인된 계산기에서 아직 색인되지 않은 계산기·안내 글로 바로 이어지게 한다. 카드(TOOL_GUIDES)와 겹쳐도 된다.
 TOOL_NEXT = {
+    "comprehensive-property-tax.html": "집이 두 채 이상이면 집마다 공시가격을 넣는 <a href='holding-tax.html'>보유세 계산기</a>가 고지서에 더 가깝습니다. 재산세까지 더해 7월·9월·12월에 낼 금액으로 나눠 보여 줍니다.",
+    "property-tax.html": "종합부동산세까지 더한 1년 세금은 <a href='holding-tax.html'>보유세 계산기</a>에서, 여러 채도 한 번에 계산할 수 있습니다.",
+    "registration-cost.html": "대출을 빼고 취득세와 복비까지 더해 실제로 준비할 돈은 <a href='home-buying-cash.html'>집 살 때 필요한 현금 계산기</a>에서 한 번에 볼 수 있습니다.",
+    "yield.html": "세입자의 월세를 얼마까지 올릴 수 있는지, 내 상가에 5% 상한이 적용되는지는 <a href='commercial-rent.html'>상가 임대료 5% 인상 계산기</a>에서 확인할 수 있습니다.",
     "conversion.html": "보증금 1,000만원·1억원을 전환율별로 바꾼 월세는 <a href='guide-conversion-table.html'>전환율별 월세 표</a>에 정리했습니다. 갱신 때 집주인이 실거주를 이유로 거절한다면 누가 들어와야 인정되는지는 <a href='guide-renewal-family.html'>실거주 갱신 거절</a>에 있습니다.",
-    "renewal.html": "묵시적 갱신 뒤 이사 갈 때의 3개월 통지와 새 세입자 중개보수를 누가 내는지는 <a href='guide-implied-renewal.html'>묵시적 갱신 뒤 이사 가려면</a>에 정리했습니다.",
+    "renewal.html": "상가라면 식과 기간이 다르니 <a href='commercial-rent.html'>상가 임대료 5% 인상 계산기</a>를 쓰세요. 묵시적 갱신 뒤 이사 갈 때의 3개월 통지와 새 세입자 중개보수를 누가 내는지는 <a href='guide-implied-renewal.html'>묵시적 갱신 뒤 이사 가려면</a>에 정리했습니다.",
     "acquisition-tax.html": "오피스텔·상가·토지의 4.6%를 가격별로 1주택 세율과 나란히 놓은 표는 <a href='guide-officetel-acquisition.html'>오피스텔·상가·토지 취득세 4.6%</a>에 있습니다.",
     "jeonse-insurance.html": "보증보험과 별개로 이사 뒤 전입신고·확정일자를 늦추면 생기는 일은 <a href='guide-moving-14days.html'>이사 후 14일, 늦으면 순위가 밀린다</a>에 있습니다.",
     "jeonse-fraud-check.html": "계약하고 이사한 뒤 14일 안에 할 일은 <a href='guide-moving-14days.html'>이사 후 14일, 늦으면 순위가 밀린다</a>에 있습니다.",
     "inheritance-tax.html": "살아 있을 때 세금 없이 줄 수 있는 돈은 <a href='guide-gift-tax-free.html'>자녀 증여, 세금 없이 줄 수 있는 돈</a>에, 주는 대신 빌려줄 때의 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
     "apartment-multiple.html": "2025년 12월부터 2026년 11월까지 시·도와 서울 25개 구 아파트값이 몇 % 움직였는지는 <a href='guide-apartment-2026.html'>2026년 아파트값 변동률</a>에 있습니다. 같은 지역 땅값과 비교한 결과는 <a href='guide-apartment-vs-land.html'>같은 동네 아파트값과 땅값</a>에, 물가 상승률을 뺀 실제 배수는 <a href='guide-real-price-multiple.html'>물가를 빼면 아파트값·땅값은 올랐을까</a>에 있습니다.",
-    "subscription.html": "이번 달 접수하는 단지와 당첨자 발표일은 <a href='subscription-schedule.html'>청약 달력</a>에서, 접수부터 계약까지의 순서는 <a href='guide-subscription-schedule.html'>청약 일정 순서</a>에서 볼 수 있습니다.",
+    "subscription.html": "이번 달 접수하는 단지와 당첨자 발표일은 <a href='subscription-schedule.html'>청약 달력</a>에서, 접수부터 계약까지의 순서는 <a href='guide-subscription-schedule.html'>청약 일정 순서</a>에서 볼 수 있습니다. 지난 단지가 몇 점에 당첨됐는지는 <a href='subscription-results.html'>청약 경쟁률·당첨 가점</a>에 있습니다.",
     "dsr.html": "연봉 3,000만원부터 1억 5,000만원까지의 한도를 수도권·지방으로 나눈 표와, 자기 돈 3억원으로 살 수 있는 집값은 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 정리했습니다. 신용대출이나 마이너스통장이 한도를 얼마나 줄이는지는 <a href='guide-credit-loan-mortgage-limit.html'>신용대출과 주택담보대출 한도</a>에서 볼 수 있습니다. 만기를 40년으로 늘리면 한도가 얼마나 느는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에, 모자란 돈을 부모님께 빌릴 때 증여로 보지 않는 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
     "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 3,000만원부터 1억 5,000만원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 수도권·지방으로 나눠 정리했습니다. 만기를 30년과 40년 중 고를 때 이자와 한도가 얼마나 달라지는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에 있습니다. 집을 사며 받은 대출이라면 1년 이자를 연말정산에서 소득공제받을 수 있고, 얼마나 돌려받는지는 <a href='guide-mortgage-interest-deduction.html'>주택담보대출 이자 연말정산</a>에 있습니다.",
     "year-end-tax.html": "간소화 자료에 없는 월세·안경·교복·예체능 학원비는 <a href='guide-year-end-missing-items.html'>연말정산 간소화에 안 나오는 것</a>에서 받을 서류를 볼 수 있습니다. 병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 학원비·대학 등록금은 <a href='guide-year-end-education.html'>연말정산 교육비 공제</a>에서 1명당 한도를 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다. 카드를 얼마나 써야 공제 한도에 닿는지는 <a href='guide-card-deduction.html'>신용카드 소득공제</a>에 총급여별로 있습니다. 간소화 서비스 여는 날과 환급이 들어오는 달은 <a href='guide-year-end-schedule.html'>연말정산 일정과 환급 받는 달</a>에, 지난해 빠뜨린 부양가족·의료비를 돌려받는 법은 <a href='guide-year-end-correction.html'>연말정산에서 놓친 공제</a>에 있습니다. 주택담보대출 이자로 줄어드는 세금과 받을 수 있는 요건은 <a href='guide-mortgage-interest-deduction.html'>주택담보대출 이자 연말정산</a>에 총급여·이자별로 정리했습니다.",
@@ -614,6 +635,7 @@ ICON_MOON = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M
 ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 
 SCHEDULE_PAGE = "subscription-schedule.html"
+RESULT_PAGE = "subscription-results.html"
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
 QUICK_NAV = [("./", "홈"), (SCHEDULE_PAGE, "청약 달력"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료"), ("guides.html", "안내 글")]
 
@@ -659,6 +681,9 @@ TILE_ICONS = {
     "rental-income-tax.html": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 13h5M9.5 16.5h5"/>',
     "income-tax.html": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 11.5h6M9 15h3"/>',
     "land-multiple.html": '<path d="M3 20h18"/><path d="M5 16l5-5 3 3 6-6"/><path d="M15 8h4v4"/>',
+    "home-buying-cash.html": '<path d="M3 11 11 4l8 7"/><path d="M5 9.5V20h7"/><circle cx="17" cy="17" r="4.5"/><path d="M15.2 16.2l.9 2 .9-2 .9 2 .9-2"/>',
+    "holding-tax.html": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="m9.5 16 5-5"/><path d="M9.6 11.6h.01M14.4 15.6h.01"/>',
+    "commercial-rent.html": '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5.5 11.5V20h13v-8.5M10 20v-5h4v5"/>',
     "apartment-multiple.html": '<path d="M3 21h18"/><path d="M5 21V8h7v13"/><path d="M8 11h1M8 14h1M8 17h1"/><path d="M15 12l3-3 3 3"/><path d="M18 9v9"/>',
     # 표·서식·용어
     "table-acquisition-tax.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
@@ -667,6 +692,7 @@ TILE_ICONS = {
     "table-subscription-points.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "base-rate-history.html": '<path d="M3 18c4-2 5-9 9-9s6 5 9 3"/>',
     "subscription-schedule.html": _CAL + '<path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/>',
+    "subscription-results.html": '<path d="M4 20V11M10 20V5M16 20v-6"/><path d="M3 20h18"/><path d="m18 5 .9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/>',
     "form-rent-receipt.html": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 9h5M9.5 13h5"/>',
     "form-notice.html": '<path d="M3.5 7h17v12h-17z"/><path d="m3.5 7 8.5 6 8.5-6"/>',
     "form-special-terms.html": '<path d="M5 4h10l4 4v12H5z"/><path d="M8.5 12h7M8.5 16h5"/>',
@@ -727,9 +753,13 @@ TILE_KEYS = {
     "income-tax.html": "종합소득세 종소세 프리랜서 3.3% 환급 단순경비율 사업소득 5월 신고",
     "land-multiple.html": "땅값 공시지가 몇배 상승률 개별공시지가 평당 토지 그때 그 땅값",
     "apartment-multiple.html": "아파트값 아파트 시세 집값 몇배 상승률 매매가격지수 그때 그 아파트",
+    "home-buying-cash.html": "집 살때 필요한 현금 내돈 자기자본 매수 비용 부대비용 계약금 잔금 취득세 복비 등기비용 자금조달계획서 얼마 있어야",
+    "holding-tax.html": "보유세 재산세 종부세 종합부동산세 다주택 2주택 공동명의 공시가격 세부담상한 7월 9월 12월",
+    "commercial-rent.html": "상가 임대료 월세 인상 5% 5프로 환산보증금 상가임대차보호법 갱신요구권 10년 권리금 점포 가게",
     "glossary.html": "용어 사전 대항력 확정일자 근저당 우선변제권",
     "base-rate-history.html": "기준금리 한국은행 금리 이력",
     "subscription-schedule.html": "청약 달력 청약 일정 분양 일정 청약홈 모집공고 특별공급 1순위 2순위 무순위 줍줍 당첨자 발표 아파트 오피스텔 도시형생활주택 민간임대 LH 임대 행복주택 국민임대 상가 토지 입찰 분양·청약",
+    "subscription-results.html": "청약 경쟁률 당첨 가점 커트라인 최저 가점 평균 가점 1순위 경쟁률 무순위 줍줍 결과 몇 대 1 미달",
 }
 
 def menu_panel():
@@ -809,7 +839,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]): return True
+    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):
@@ -877,6 +907,7 @@ def example_placeholders(html):
 
 # 표의 열마다 숫자 칸인지 글자 칸인지 빌드 때 정해 class를 붙인다(2026-11, 폰에서 글자 칸이 한 줄로만 써져 표가 잘렸음).
 # 숫자 칸은 한 줄·오른쪽 정렬 그대로, 글자 열은 tx(왼쪽 정렬·줄바꿈), 숫자 열 안의 긴 글은 wr(줄바꿈만).
+# 빌드 때는 「—」이고 스크립트가 나중에 긴 글을 넣는 칸은 여기서 알 수 없으니 빌더가 class="long"을 붙인다(tx·wr은 여기서 떼고 다시 붙이므로 지워진다).
 # 본문이 곧 원본인 기존 계산기 4개도 지나가므로 붙였던 class를 먼저 떼고 다시 붙인다(여러 번 빌드해도 같음).
 _TABLE = re.compile(r'(<table class=["\']tbl[^>]*>)(.*?)(</table>)', re.S)
 _ROW = re.compile(r'<tr[^>]*>.*?</tr>', re.S)
@@ -971,6 +1002,8 @@ def with_crumbs(path, main):
 # 크롤링조차 되지 않았고, 용어 쪽이 받는 링크가 대부분 안내 글에서 오고 자주 크롤링되는 계산기에서는 0~2개뿐이었다.
 # 검색 대상 용어(TERMS_INDEXED)만 적는다. 그 쪽 본문에 이미 용어 링크를 거는 것(TERM_LINKS)은 본문 쪽에 맡기고 여기서는 뺀다.
 TOOL_TERMS = {
+    "home-buying-cash.html": ["chwideukse", "junggaebosu", "jangam-jungdogeum"],
+    "holding-tax.html": ["jaesanse", "ilsegae-iljutaek"],
     "rent.html": ["jeonwolse-jeonhwanyul", "gwallibi", "hwakjeongilja"],
     "conversion.html": ["jeonwolse-jeonhwanyul", "gaesinyogugwon", "jeonsegayul"],
     "rent-tax-credit.html": ["jeonyongmyeonjeok", "gwallibi"],
@@ -1151,7 +1184,8 @@ def fill_rules_date(main, scripts):
 def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False, sticky=None, with_rails=True, disclaimer=None, og_type="website"):
     main_html = link_terms(path, calc_button(calc_head(with_crumbs(path, fill_rules_date(main_html, scripts)), path)))
     main_html = fit_tables(fit_suffixes(example_placeholders(main_html)))
-    sc = "".join(f'\n  <script src="{asset(s)}"></script>' for s in scripts)
+    # "lib:js/fee.js"처럼 적은 것은 식만 빌려 쓰는 다른 계산기 스크립트다(js/common.js asLib). 기준일(RULES_DATE)도 그 파일에서는 읽지 않는다
+    sc = "".join(f'\n  <script src="{asset(s[4:])}" data-lib></script>' if s.startswith("lib:") else f'\n  <script src="{asset(s)}"></script>' for s in scripts)
     sticky_html = f'''
   <div id="sticky-summary" class="sticky-summary" aria-hidden="true">
     <div><p class="k">{sticky}</p><p class="v"><span id="sticky-monthly">0</span></p></div>
@@ -1272,19 +1306,20 @@ def related(cur):
 # 계산기를 새로 만들면 여기에도 한 줄 넣어야 빌드가 된다.
 TOOL_FLOW = {
     "rent": "conversion rent-tax-credit jeonse-loan", "conversion": "renewal rent jeonse-loan", "rent-tax-credit": "year-end-tax rent salary",
-    "fee": "acquisition-tax registration-cost moving", "loan": "dsr rate-compare prepayment", "dsr": "loan acquisition-tax rate-compare",
-    "prepayment": "loan rate-compare dsr", "acquisition-tax": "registration-cost fee loan", "capital-gains-tax": "fee tax-calendar acquisition-tax",
-    "yield": "loan acquisition-tax rental-income-tax", "subscription": "dsr acquisition-tax area", "area": "acquisition-tax fee apartment-multiple",
+    "fee": "acquisition-tax registration-cost moving", "loan": "dsr rate-compare prepayment", "dsr": "loan home-buying-cash rate-compare",
+    "prepayment": "loan rate-compare dsr", "acquisition-tax": "home-buying-cash registration-cost fee", "capital-gains-tax": "fee tax-calendar acquisition-tax",
+    "yield": "commercial-rent loan acquisition-tax", "subscription": "dsr acquisition-tax area", "area": "acquisition-tax fee apartment-multiple",
     "renewal": "conversion rent fee", "jeonse-insurance": "jeonse-fraud-check jeonse-loan moving", "jeonse-fraud-check": "jeonse-insurance renewal moving",
     "moving": "fee jeonse-insurance renewal", "rate-compare": "loan dsr prepayment", "buy-vs-rent": "loan acquisition-tax dsr",
-    "tax-calendar": "acquisition-tax capital-gains-tax property-tax", "property-tax": "comprehensive-property-tax tax-calendar rental-income-tax",
-    "comprehensive-property-tax": "property-tax capital-gains-tax tax-calendar", "gift-tax": "inheritance-tax acquisition-tax capital-gains-tax",
+    "tax-calendar": "acquisition-tax capital-gains-tax property-tax", "property-tax": "holding-tax comprehensive-property-tax tax-calendar",
+    "comprehensive-property-tax": "holding-tax property-tax capital-gains-tax", "gift-tax": "inheritance-tax acquisition-tax capital-gains-tax",
     "salary": "year-end-tax severance dsr", "severance": "salary unemployment-benefit pension-tax-credit", "inheritance-tax": "gift-tax capital-gains-tax acquisition-tax",
     "jeonse-loan": "rent jeonse-insurance conversion", "savings": "pension-tax-credit salary loan", "unemployment-benefit": "severance salary annual-leave",
-    "hourly-wage": "salary annual-leave unemployment-benefit", "year-end-tax": "rent-tax-credit pension-tax-credit salary", "registration-cost": "acquisition-tax fee loan",
+    "hourly-wage": "salary annual-leave unemployment-benefit", "year-end-tax": "rent-tax-credit pension-tax-credit salary", "registration-cost": "home-buying-cash acquisition-tax fee",
     "pension-tax-credit": "year-end-tax savings severance", "parental-leave": "salary annual-leave year-end-tax", "annual-leave": "severance hourly-wage parental-leave",
     "rental-income-tax": "property-tax income-tax yield", "income-tax": "year-end-tax rental-income-tax salary",
     "land-multiple": "apartment-multiple acquisition-tax capital-gains-tax", "apartment-multiple": "land-multiple buy-vs-rent loan",
+    "home-buying-cash": "dsr loan acquisition-tax", "holding-tax": "property-tax comprehensive-property-tax capital-gains-tax", "commercial-rent": "yield fee income-tax",
 }
 def next_calcs(cur):
     names = {t[0]: t[1] for t in TOOLS}

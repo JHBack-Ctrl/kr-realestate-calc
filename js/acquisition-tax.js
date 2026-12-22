@@ -85,6 +85,7 @@
     S.setText('out-note', note);
     last = { i: i, r: r };
   }
+  if (S.asLib('acquisition-tax', { calc: calc })) return;   // 다른 계산기가 식만 불러 쓸 때
   S.ready(function () {
     S.wireCalc({
       key: 'acquisition-tax',

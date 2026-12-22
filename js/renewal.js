@@ -26,10 +26,10 @@
     var today = S.today();
     var end = null, wStart = null, wEnd = null, status = '', statusText = '', endMonths = WINDOW_END_MONTHS_NEW;
     if (i.start && i.months > 0) {
-      end = S.addMonths(i.start, i.months);
+      end = S.shiftMonths(i.start, i.months);
       if (S.fmtDate(i.start) < WINDOW_CUTOFF) endMonths = WINDOW_END_MONTHS_OLD;
-      wStart = S.addMonths(end, -WINDOW_START_MONTHS);
-      wEnd = S.addMonths(end, -endMonths); wEnd = new Date(wEnd.getTime() - 86400000); // 만기 2개월 전 "전날"까지
+      wStart = S.shiftMonths(end, -WINDOW_START_MONTHS);
+      wEnd = S.shiftMonths(end, -endMonths); wEnd = new Date(wEnd.getTime() - 86400000); // 만기 2개월 전 "전날"까지
       if (today < wStart) { status = '아직'; statusText = '갱신 요구 기간 전입니다. ' + S.fmtDate(wStart) + '부터 요구할 수 있습니다.'; }
       else if (today <= wEnd) { status = '가능'; statusText = '지금 갱신을 요구할 수 있는 기간입니다. 문자·내용증명 등 기록이 남는 방법으로 통지하세요.'; }
       else if (today < end) { status = '지남'; statusText = '갱신 요구 기간이 지났습니다. 임대인도 이 기간에 아무 통지를 하지 않았다면 같은 조건으로 묵시적 갱신됩니다.'; }
@@ -52,7 +52,7 @@
     S.setText('out-rent-cap', S.fmtWon(rentCap)); S.setText('out-rent-up', S.fmtWon(rentCap - i.rent));
     S.setText('out-conv', S.fmtRate(convRate));
     S.setText('out-equiv', S.fmtWon(equiv)); S.setText('out-equiv-cap', S.fmtWon(equivCap));
-    S.setText('out-terminate', end ? S.fmtDate(S.addMonths(today, TENANT_TERMINATE_MONTHS)) : '—');
+    S.setText('out-terminate', end ? S.fmtDate(S.shiftMonths(today, TENANT_TERMINATE_MONTHS)) : '—');
     S.setText('rules-date', RULES_DATE);
     last = { i: i, end: end, wStart: wStart, wEnd: wEnd, status: status, depCap: depCap, rentCap: rentCap, convRate: convRate, equivCap: equivCap };
   }
@@ -65,7 +65,7 @@
       preset: function (name) {
         if (name === 'clear') { $('start').value = ''; S.setMoney('deposit', 0); S.setMoney('rent', 0); return; }
         var t = S.today();
-        var s = name === 'soon' ? S.addMonths(t, -20) : S.addMonths(t, -8);
+        var s = name === 'soon' ? S.shiftMonths(t, -20) : S.shiftMonths(t, -8);
         $('start').value = S.fmtDate(s); $('months').value = 24; S.setMoney('deposit', 50000000); S.setMoney('rent', 600000);
       },
       share: function () { return { title: '계약 갱신 청구 기간', text: '[갱신 청구권] 만기 ' + (last.end ? S.fmtDate(last.end) : '—') + ' · 요구 가능 ' + (last.wStart ? S.fmtDate(last.wStart) + ' ~ ' + S.fmtDate(last.wEnd) : '—') + ' · 5% 상한 보증금 ' + S.fmtWon(last.depCap) + '원 / 월세 ' + S.fmtWon(last.rentCap) + '원' }; },

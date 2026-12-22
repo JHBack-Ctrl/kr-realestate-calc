@@ -2,10 +2,10 @@
  "og.jpg": {
   "chip": "",
   "foot": "가입 없이 브라우저에서만 계산합니다",
-  "hash": "0673c290da20",
+  "hash": "7afe6e59f7be",
   "kind": "home",
   "page": "index.html",
-  "sub": "부동산·생활 계산기 38개, 세율표와 용어 사전까지",
+  "sub": "부동산·생활 계산기 41개, 세율표와 용어 사전까지",
   "tags": [
    "월세 실부담",
    "양도소득세",
@@ -87,6 +87,18 @@
   "pre": "양도세",
   "src": [],
   "sub": "중과가 없으면 1억 1,117만원 · 2026년 5월 10일 양도분부터"
+ },
+ "og/commercial-rent.jpg": {
+  "big": "9억원",
+  "chip": "상가 임대료 5% 인상 계산기",
+  "foot": "가입 없이 바로 계산 · 참고용",
+  "hash": "b979e80953dc",
+  "kind": "tool",
+  "lead": "서울 상가, 이 금액 이하면 월세 인상 5% 상한",
+  "page": "commercial-rent.html",
+  "pre": "환산보증금",
+  "src": [],
+  "sub": "보증금 + 월세 × 100 · 과밀억제권역과 부산은 6억 9,000만원"
  },
  "og/comprehensive-property-tax.jpg": {
   "big": "69만 1,200원",
@@ -589,6 +601,28 @@
   "kind": "guide",
   "page": "guide-cgt-high-price.html",
   "title": "12억 넘는 집을 팔 때 세금, 거주 기간이 가른다"
+ },
+ "og/guide-commercial-rent.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "f456ef6180f9",
+  "keys": [
+   [
+    "9억원",
+    "서울, 5% 상한이 적용되는 환산보증금"
+   ],
+   [
+    "315만원",
+    "월세 300만원의 5% 상한"
+   ],
+   [
+    "10년",
+    "갱신을 요구할 수 있는 전체 기간"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-commercial-rent.html",
+  "title": "상가 임대료 5% 상한, 적용되는 가게와 아닌 가게"
  },
  "og/guide-conversion-table.jpg": {
   "chip": "안내 글 · 전세·월세",
@@ -2897,6 +2931,30 @@
   "kind": "guide",
   "page": "guide-yield-vacancy.html",
   "title": "상가 수익률, 공실을 넣으면 달라지는 것"
+ },
+ "og/holding-tax.jpg": {
+  "big": "555만 5,127원",
+  "chip": "보유세 계산기",
+  "foot": "가입 없이 바로 계산 · 참고용",
+  "hash": "523f0769aa97",
+  "kind": "tool",
+  "lead": "공시가격 10억 + 5억, 두 채를 가지면",
+  "page": "holding-tax.html",
+  "pre": "1년 보유세",
+  "src": [],
+  "sub": "재산세 406만 8,000원 + 종부세 148만 7,127원 · 2026년분"
+ },
+ "og/home-buying-cash.jpg": {
+  "big": "3억 7,130만 3,400원",
+  "chip": "집 살 때 필요한 현금 계산기",
+  "foot": "가입 없이 바로 계산 · 참고용",
+  "hash": "e48f66a47cac",
+  "kind": "tool",
+  "lead": "6억원 집을 대출 2억 4,000만원 받아 사면",
+  "page": "home-buying-cash.html",
+  "pre": "내 돈",
+  "src": [],
+  "sub": "취득세·복비·등기비용까지 1,130만 3,400원이 더 듭니다"
  },
  "og/hourly-wage.jpg": {
   "big": "250만 8,000원",

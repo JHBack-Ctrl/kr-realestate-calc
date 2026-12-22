@@ -8,11 +8,13 @@ from pages_tools2 import TOOLS2_PAGES
 from pages_tax import TAX_PAGES
 from pages_tools3 import TOOLS3_PAGES
 from pages_tools4 import TOOLS4_PAGES
-NEW_PAGES.update(CGT_PAGES); NEW_PAGES.update(TOOLS2_PAGES); NEW_PAGES.update(TAX_PAGES); NEW_PAGES.update(TOOLS3_PAGES); NEW_PAGES.update(TOOLS4_PAGES)
+from pages_tools5 import TOOLS5_PAGES
+NEW_PAGES.update(CGT_PAGES); NEW_PAGES.update(TOOLS2_PAGES); NEW_PAGES.update(TAX_PAGES); NEW_PAGES.update(TOOLS3_PAGES); NEW_PAGES.update(TOOLS4_PAGES); NEW_PAGES.update(TOOLS5_PAGES)
 from pages_guides import guide_repayment, guide_brokerage, guide_conversion, guide_jeonse_vs_monthly, guides_index, home, tables_index, forms_index, refs_index
 from pages_guides2 import GUIDES2
 from pages_tables import TABLE_PAGES
 from pages_schedule import SCHEDULE_PAGES
+from pages_results import RESULT_PAGES
 from pages_forms import FORM_PAGES
 from pages_glossary import TERMS, term_page, term_path, glossary_index
 
@@ -54,7 +56,7 @@ write("js/land-index-data.js", land_index_js())
 write("js/apt-index-data.js", apt_index_js())
 
 # 기준금리 상수는 site_core.RATE_HISTORY 마지막 값을 js에 주입한다. 손으로 고치지 말 것.
-for jsf in ["js/conversion.js", "js/renewal.js"]:
+for jsf in ["js/conversion.js", "js/renewal.js", "js/commercial-rent.js"]:
     js = read(jsf)
     js = re.sub(r"var BASE_RATE_DEFAULT = [\d.]+", f"var BASE_RATE_DEFAULT = {BASE_RATE:.2f}", js, count=1)
     js = re.sub(r"var BASE_RATE_DATE = '[^']*'", f"var BASE_RATE_DATE = '{BASE_RATE_LABEL}'", js, count=1)
@@ -115,6 +117,7 @@ write("index.html", home())
 # ---------- 4b) 표·자료, 서식, 용어 사전 ----------
 for f, fn in TABLE_PAGES.items(): write(f, fn())
 for f, fn in SCHEDULE_PAGES.items(): write(f, fn())
+for f, fn in RESULT_PAGES.items(): write(f, fn())
 for f, fn in FORM_PAGES.items(): write(f, fn())
 for t in TERMS: write(term_path(t[0]), term_page(t))
 write("glossary.html", glossary_index())
@@ -144,7 +147,7 @@ assets = ["css/site.css", "js/common.js", "js/analytics.js", "js/forms.js", "js/
                                  "property-tax", "comprehensive-property-tax", "gift-tax",
                                  "inheritance-tax", "jeonse-loan", "savings", "unemployment-benefit", "hourly-wage",
                                  "year-end-tax", "registration-cost", "pension-tax-credit", "parental-leave", "annual-leave", "rental-income-tax",
-                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule"]]
+                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "subscription-results", "home-buying-cash", "holding-tax", "commercial-rent"]]
 
 
 
@@ -156,7 +159,7 @@ def sw_version():
     for f in assets + ALL_HTML + TERM_HTML:
         fp = os.path.join(ROOT, f)
         # 청약 일정은 날마다 바뀌는 자료라 버전에 넣지 않는다. 넣으면 방문자가 날마다 css·js를 통째로 다시 받는다(HTML은 네트워크 우선이라 옛 내용이 남지 않음)
-        if f == SCHEDULE_PAGE or not os.path.exists(fp): continue
+        if f in (SCHEDULE_PAGE, RESULT_PAGE) or not os.path.exists(fp): continue
         b = open(fp, "rb").read()
         h.update(re.sub(SCHEDULE_HOME_RE, "", b.decode("utf-8"), flags=re.S).encode("utf-8") if f == "index.html" else b)
     return h.hexdigest()[:10]
@@ -196,7 +199,7 @@ for t in TOOLS: sm += url(t[0], "monthly", "0.9")
 for r in REFS: sm += url(r[0], "monthly", "0.6")
 for h in HUBS: sm += url(h[0], "monthly", "0.6")
 for g in GUIDES: sm += url(g[0], "monthly", "0.7")
-for x in TABLES: sm += url(x[0], "daily" if x[0] == SCHEDULE_PAGE else "monthly", "0.8")
+for x in TABLES: sm += url(x[0], "daily" if x[0] in (SCHEDULE_PAGE, RESULT_PAGE) else "monthly", "0.8")
 for x in FORMS: sm += url(x[0], "monthly", "0.7")
 sm += url("glossary.html", "weekly", "0.8")
 for f in TERM_HTML: sm += url(f, "monthly", "0.6")

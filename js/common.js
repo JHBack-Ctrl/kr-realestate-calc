@@ -563,7 +563,8 @@
       if (el.type === 'radio') { if (el.checked && el.name) st[el.name] = el.value; return; }
       if (!el.id) return;
       if (el.type === 'checkbox') st[el.id] = el.checked ? '1' : '0';
-      else if (el.hasAttribute('data-money')) st[el.id] = String(parseMoney(el.value));
+      // 빈 금액 칸은 빈 칸으로 둔다. 0으로 담으면 다시 열 때 「비우면 자동 계산」 칸(중개보수 등)이 0원으로 바뀐다(2026-12-22). 처음부터 값이 있던 칸을 지운 것만 0
+      else if (el.hasAttribute('data-money')) st[el.id] = el.value.trim() === '' && !el._start ? '' : String(parseMoney(el.value));
       else st[el.id] = el.value;
     });
     return st;
@@ -577,7 +578,7 @@
       var el = $(k);
       if (!el || !form.contains(el) || el.id === 'remember-toggle') return;
       if (el.type === 'checkbox') el.checked = v === '1' || v === 'true';
-      else if (el.hasAttribute('data-money')) setMoney(k, parseMoney(v));
+      else if (el.hasAttribute('data-money')) setMoney(k, v === '' ? null : parseMoney(v));
       else el.value = v;
     });
   }
@@ -586,6 +587,7 @@
   // o = { key, recalc, share: () => {title, text}, card: () => 이미지 카드, preset?: (name) => void, onApply?: () => void }
   function wireCalc(o) {
     var form = $('calc-form');
+    $$('input[data-money]', form).forEach(function (el) { el._start = el.value; });
     var mem = remember({ key: o.key, get: function () { return formState(form); }, set: function (st) { applyState(form, st); if (o.onApply) o.onApply(); touchCalc(); } });
     function recalc() { o.recalc(); updateMoneyHints(); mem.save(); paintEmpty(); stickLeft(); }
     function edited() { touchCalc(); recalc(); }
@@ -630,9 +632,17 @@
   }
   function daysBetween(a, b) { if (!a || !b) return 0; return Math.round((b - a) / 86400000); }
   function addMonths(d, m) { var x = new Date(d.getTime()); x.setMonth(x.getMonth() + m); return x; }
+  // 달 더하기, 그 달에 같은 날이 없으면 말일로(3월 31일의 1개월 전 = 2월 28일). addMonths는 이때 다음 달로 넘어가므로 법정 기한을 셀 때는 이것을 쓴다
+  function shiftMonths(d, m) { var x = new Date(d.getFullYear(), d.getMonth() + m, 1), end = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(d.getDate(), end)); return x; }
   function fmtDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
+  // 계산기 여러 개를 더하는 계산기(집 살 때 현금·보유세)는 원래 계산기의 스크립트를 <script data-lib>로 먼저 불러 식을 그대로 쓴다.
+  // 원래 스크립트는 S.asLib(이름, {calc…})로 식을 내놓고, data-lib로 불렸으면(true) 화면을 잇지 않고 끝낸다. 세율은 원래 파일에서만 고치면 된다
+  var calcs = {};
+  function asLib(name, api) { calcs[name] = api; var c = document.currentScript; return !!(c && c.hasAttribute('data-lib')); }
+
   global.Site = {
+    calcs: calcs, asLib: asLib,
     $: $, $$: $$, parseMoney: parseMoney, parseNonNegative: parseNonNegative, parseNumber: parseNumber,
     fmtWon: fmtWon, fmtRate: fmtRate, fmtPct: fmtPct, fmtNum: fmtNum, fmtKorean: fmtKorean, setText: setText,
     bindMoneyInputs: bindMoneyInputs, setMoney: setMoney, formatMoneyField: formatMoneyField,
@@ -640,9 +650,13 @@
     bindShareButton: bindShareButton, bindNativeShare: bindNativeShare, bindImageSave: bindImageSave,
     remember: remember, bindStickySummary: bindStickySummary, ready: ready,
     formState: formState, applyState: applyState, wireCalc: wireCalc,
-    parseDate: parseDate, today: today, monthsBetween: monthsBetween, daysBetween: daysBetween, addMonths: addMonths, fmtDate: fmtDate,
+    parseDate: parseDate, today: today, monthsBetween: monthsBetween, daysBetween: daysBetween, addMonths: addMonths, shiftMonths: shiftMonths, fmtDate: fmtDate,
     lsGet: lsGet, lsSet: lsSet, getFavs: getFavs
   };
+
+  // 청약 가점 계산기에서 넘어온 점수(#my=54)는 떼어 두고 주소에서 지운다. 방문 통계 스크립트보다 먼저 돌아 점수가 통계 주소에 실리지 않는다
+  var my = /^#my=(\d{1,2})$/.exec(location.hash || '');
+  if (my) { global.Site.myScore = my[1]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 무시 */ } }
 
   // 테마는 화면 깜빡임을 줄이기 위해 즉시 적용
   applyTheme(lsGet(THEME_KEY));

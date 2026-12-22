@@ -44,7 +44,7 @@
   var cards = [].map.call(document.querySelectorAll('.sch'), function (e) {
     var a = function (k) { return e.getAttribute('data-' + k); };
     var c = { el: e, cat: a('cat'), close: e.hasAttribute('data-close'), region: a('region'), kind: a('kind'), start: a('start'), rend: a('rend'), win: a('win'), end: a('end'), name: e.querySelector('h4').textContent,
-      meta: e.querySelector('.sch-meta').textContent, url: e.querySelector('.sch-foot a').href,
+      meta: e.querySelector('.sch-meta').textContent, url: e.querySelector('.sch-foot a[target="_blank"]').href,
       rows: [].map.call(e.querySelectorAll('.sch-dates li'), function (r) { return { el: r, name: r.firstChild.textContent, b: r.getAttribute('data-b'), e: r.getAttribute('data-e'), rc: r.hasAttribute('data-r') }; }) };
     c.st = status(c);
     var b = e.querySelector('.sch-state');

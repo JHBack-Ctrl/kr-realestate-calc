@@ -49,6 +49,7 @@
     S.setText('out-basis', RATE_TABLE_DATE + '. 지역 조례에 따라 다를 수 있으며, 상한 이내에서 협의로 정합니다.');
     last = { i: i, r: r, shown: shown };
   }
+  if (S.asLib('fee', { calc: calc })) return;   // 다른 계산기가 식만 불러 쓸 때
   S.ready(function () {
     S.wireCalc({
       key: 'fee',

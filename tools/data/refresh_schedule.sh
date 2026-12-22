@@ -5,7 +5,7 @@ set -u
 cd "$(dirname "$0")/../.." || exit 0
 DATA=tools/data/applyhome.json
 # 청약 자료로 바뀌어도 되는 파일. 이 밖의 파일이 바뀌면 빌드 결과를 커밋하지 않고 머지한 것이니 저장소에 있는 대로 내보낸다
-ALLOWED='subscription-schedule\.html|index\.html|sitemap\.xml|rss\.xml|tools/build/page_dates\.json|tools/data/applyhome\.json'
+ALLOWED='subscription-schedule\.html|subscription-results\.html|index\.html|sitemap\.xml|rss\.xml|tools/build/page_dates\.json|tools/data/applyhome\.json'
 out() { [ -n "${GITHUB_OUTPUT:-}" ] && echo "fetched=$1" >> "$GITHUB_OUTPUT"; return 0; }
 
 fetched=false

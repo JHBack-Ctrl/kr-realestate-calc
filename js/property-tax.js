@@ -14,6 +14,7 @@
   var ONEHOME_RATE_PRICE_CAP = 900000000;
   var URBAN_RATE = 0.14;                                 // 도시지역분: 과세표준 × 0.14%
   var EDU_RATE = 20;                                     // 지방교육세: 재산세(도시지역분 제외)의 20%
+  var BASE_RISE_CAP = 5;                                 // 과세표준상한(2024년부터): 작년 공시가격 × 올해 비율 + 올해 공시가격 × 올해 비율 × 5%. 작년 공시가격을 아는 보유세 계산기만 쓴다
   var JULY_ONLY_CAP = 200000;                            // 주택분 재산세가 20만원 이하면 7월에 한 번에
 
   function floor10(n) { return Math.floor(n / 10 + 1e-6) * 10; }   // 지방세는 10원 미만 버림. 1e-6은 0.1%×금액 같은 곱셈의 부동소수 오차로 한 단위 내려가는 것을 막는다
@@ -27,13 +28,14 @@
   }
   function calc(i) {
     var ratio = fmvRatio(i.price, i.oneHome);
-    var base = floor10(i.price * ratio / 100);
+    var base = floor10(i.price * ratio / 100), uncapped = base;
+    if (i.prev > 0) base = Math.min(base, floor10(i.prev * ratio / 100 + i.price * ratio / 100 * BASE_RISE_CAP / 100));
     var special = i.oneHome && i.price <= ONEHOME_RATE_PRICE_CAP;
     var p = progressive(base, special ? RATES_ONEHOME : RATES);
     var tax = floor10(p.tax), urban = i.urban ? floor10(base * URBAN_RATE / 100) : 0, edu = floor10(tax * EDU_RATE / 100);
     var total = tax + urban + edu;
     var julyOnly = tax <= JULY_ONLY_CAP;
-    return { ratio: ratio, base: base, special: special, rate: p.rate, tax: tax, urban: urban, edu: edu, total: total, julyOnly: julyOnly,
+    return { ratio: ratio, base: base, capped: base < uncapped, special: special, rate: p.rate, tax: tax, urban: urban, edu: edu, total: total, julyOnly: julyOnly,
       july: julyOnly ? total : floor10(total / 2), sept: julyOnly ? 0 : total - floor10(total / 2), effective: i.price > 0 ? total / i.price * 100 : 0 };
   }
   function readInput() { return { price: S.parseMoney($('price').value), oneHome: $('oneHome').checked, urban: $('urban').checked }; }
@@ -49,6 +51,7 @@
       (r.julyOnly ? '재산세가 20만원 이하라 7월에 한 번에 냅니다.' : '7월과 9월에 절반씩 냅니다.') + ' 세부담상한·감면·지역자원시설세는 반영하지 않은 참고용 추정입니다.' : '주택 공시가격을 입력하면 바로 계산됩니다.');
     last = { i: i, r: r };
   }
+  if (S.asLib('property-tax', { calc: calc, standard: function (base) { return progressive(base, RATES).tax; } })) return;   // 다른 계산기가 식만 불러 쓸 때
   S.ready(function () {
     $('oneHome').checked = true; $('urban').checked = true;   // 기본: 1세대 1주택, 도시지역
     S.wireCalc({

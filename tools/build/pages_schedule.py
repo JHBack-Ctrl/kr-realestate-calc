@@ -47,7 +47,7 @@ def receipt_rows(it):
 
 def unit(it): return "실" if it["kind"] in ("오피스텔", "생활숙박시설") else "세대"
 
-def card(it):
+def card(it, results=frozenset()):
     rows = receipt_rows(it)
     start = min(v[0] for _, v in rows); rend = max(v[1] for _, v in rows)
     after = ([("당첨자 발표", [it["winner"]] * 2)] if it["winner"] else []) + ([("계약", it["contract"])] if it["contract"] else [])
@@ -60,6 +60,7 @@ def card(it):
     flags = f'<span class="sch-flags">{" · ".join(esc(f) for f in it["flags"])}</span>' if it["flags"] else ""
     region = it["region"] if it["region"] in REGIONS else "기타"
     home, site = (LH_HOME, "LH청약플러스") if is_lh(it) else (APPLYHOME_HOME, "청약홈")
+    if not is_lh(it) and it["id"] in results: flags += f'<a href="{RESULT_PAGE}#r-{re.sub(r"[^0-9]", "", it["id"].split("-")[0])}">경쟁률 보기</a>'
     url, label = (it["url"], ("LH" if is_lh(it) else site) + " 공고 보기") if it["url"] else (home, site + "에서 찾기")
     sub = f'<span>{esc(it["sub"])}</span>' if is_lh(it) and it["sub"] and it["sub"] != it["kind"] else ""
     return start, region, f'''<article class="sch" data-cat="{cat_of(it)}"{' data-close' if is_lh(it) else ""} data-region="{region}" data-kind="{esc(it["kind"])}" data-start="{start}" data-rend="{rend}" data-win="{it["winner"]}" data-end="{end}">
@@ -103,7 +104,8 @@ def schedule_list(data):
       <h2>이번 달 청약</h2>
       <p>청약 일정 자료를 아직 받지 못했습니다. 지금 접수하는 단지는 <a href="{APPLYHOME_HOME}" target="_blank" rel="noopener">청약홈</a>에서 볼 수 있습니다.</p>
     </section>'''
-    cards = sorted((card(it) for it in items), key=lambda c: c[0])   # 받은 순서(이름·번호)는 파이썬 정렬이 지켜 준다
+    results = {r["id"] for r in data.get("results") or [] if r["types"]}   # 경쟁률이 나온 단지는 결과 쪽으로 잇는다
+    cards = sorted((card(it, results) for it in items), key=lambda c: c[0])   # 받은 순서(이름·번호)는 파이썬 정렬이 지켜 준다
     days = {}
     for start, _, h in cards: days.setdefault(start, []).append(h)
     groups = "".join(f'''
@@ -215,7 +217,7 @@ def schedule_page(data=None):
         <tr><th scope="row">1순위 해당지역</th><td>그 지역에 공고문이 정한 기간 이상 산 사람이 접수합니다</td></tr>
         <tr><th scope="row">1순위 기타지역</th><td>같은 청약 권역에 사는 그 밖의 사람이 접수합니다. 해당지역 신청자를 먼저 뽑으며, 나누는 비율은 공고문에 있습니다</td></tr>
         <tr><th scope="row">2순위</th><td>1순위에서 남은 물량이 있을 때 의미가 있습니다. 1순위 조건을 채우지 못해도 청약통장이 있으면 접수합니다</td></tr>
-        <tr><th scope="row">당첨자 발표</th><td>청약홈에서 당첨 여부와 동·호수, 예비 번호를 확인합니다</td></tr>
+        <tr><th scope="row">당첨자 발표</th><td>청약홈에서 당첨 여부와 동·호수, 예비 번호를 확인합니다. 당첨 가점도 이때 나옵니다(<a href="subscription-results.html">단지별 경쟁률·당첨 가점</a>)</td></tr>
         <tr><th scope="row">계약</th><td>자격 서류를 낸 뒤 계약금을 내고 계약합니다. 계약금 비율은 공고문에 있습니다</td></tr>
       </tbody></table></div>
       <p class="result-note">무순위·잔여세대는 순위 없이 하루 이틀 접수하고 추첨으로 뽑습니다(<a href="guide-subscription-unranked.html">무순위 청약 조건</a>). 날짜마다 할 일과 필요한 돈은 <a href="guide-subscription-schedule.html">청약 일정 순서</a>에 있습니다.</p>

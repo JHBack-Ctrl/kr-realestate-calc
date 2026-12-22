@@ -99,6 +99,7 @@
 | | 6 부부 공동명의로 팔면 양도세 | `guide-joint-ownership-cgt` |
 | | 7 집 팔 때 집값에서 빠지는 돈 | `guide-selling-costs` |
 | | 8 2027년부터 달라지는 부동산 세금 | `guide-2027-real-estate-tax` |
+| | 9 상가 임대료 5% 상한, 적용되는 가게와 아닌 가게 | `guide-commercial-rent` (`commercial-rent`) |
 | H. 상속·증여 | 1 자녀 증여, 세금 없이 줄 수 있는 돈 | `guide-gift-tax-free` (`guide-family-loan`) |
 | | 2 상속세 얼마부터 | `guide-inheritance-threshold` (`guide-inheritance-spouse`) |
 | | 3 증여와 상속, 세금 차이 | `guide-gift-vs-inheritance` |
