@@ -534,8 +534,8 @@ def home():
     ld = jsonld({"@context": "https://schema.org", "@type": "WebSite", "name": "전국부동산계산기", "url": BASE, "inLanguage": "ko-KR",
                  "description": "부동산 계산기 모음. 월세 실부담, 대출이자, 취득세, 청약 가점, 평수 변환 등을 브라우저에서만 계산합니다.",
                  "publisher": {"@type": "Organization", "name": "전국부동산계산기", "url": BASE}})
-    # 예전 공유 링크(index.html?r=…)는 월세 계산기로 넘김
-    redirect = '''  <script>(function(){var q=location.search;if(/[?&](r|m|d|rent|deposit)=/.test(q)){location.replace('rent.html'+q);}})();</script>
+    # 예전 공유 링크(index.html?r=…)는 월세 계산기로 넘김. 넘어가는 사이 방문 통계가 이 주소를 읽지 않게 값부터 지운다
+    redirect = '''  <script>(function(){var q=location.search;if(/[?&](r|m|d|rent|deposit)=/.test(q)){try{history.replaceState(null,'',location.pathname);}catch(e){}location.replace('rent.html#v='+q.slice(1));}})();</script>
 '''
     return page("전국부동산계산기 — 월세 실부담부터 양도세, 연봉 실수령액까지 계산기 모음",
                 f"월세 실부담, 계약 갱신 청구권, 대출이자, DSR·LTV 한도, 취득세, 양도소득세, 청약 가점, 연봉 실수령액, 퇴직금 등 계산기 {n_tools}개와 세율표, 부동산 용어 사전, 계약 서식. 회원가입 없이 브라우저에서만 계산하며 입력값을 저장하지 않습니다.",

@@ -299,7 +299,11 @@
 
   S.ready(function () {
     $('saleDate').value = S.fmtDate(S.today());
-    // 유예 스위치 기본값: 양도일이 마지막 확인된 유예 종료일 이전이면 켬
+    // 유예 스위치 기본값: 양도일이 마지막 확인된 유예 종료일 이전이면 켬. 양도일이 바뀌면 다시 맞추고, 사용자가 직접 바꾼 뒤에는 그대로 둔다.
+    // 공유 링크·저장된 값을 채우기(wireCalc) 전에 정한다. 뒤에 두면 유예를 끈 링크가 켜진 채 열려 세금이 달라졌다(2026-12-22)
+    var touched = false;
+    function syncSuspend() { if (touched) return; var d = S.parseDate($('saleDate').value); $('heavySuspended').checked = !!(d && d <= S.parseDate(HEAVY_SUSPENDED_UNTIL)); }
+    syncSuspend();
     var recalc = S.wireCalc({
       key: 'capital-gains-tax',
       recalc: function () { render(readInput()); },
@@ -315,12 +319,8 @@
           note: RULES_DATE + '. 참고용 추정이며 최종 확인은 홈택스 모의계산과 세무사 상담을 기준으로 하세요.' };
       }
     });
-    // 양도일 바뀔 때 유예 스위치 기본값 갱신 (사용자가 직접 바꾼 뒤에는 유지)
-    var touched = false;
     $('heavySuspended').addEventListener('change', function () { touched = true; });
-    function syncSuspend() { if (touched) return; var d = S.parseDate($('saleDate').value); $('heavySuspended').checked = !!(d && d <= S.parseDate(HEAVY_SUSPENDED_UNTIL)); }
     $('saleDate').addEventListener('change', function () { syncSuspend(); recalc(); });
-    if (!$('heavySuspended').checked) syncSuspend(); recalc();
     $('hometax-link').href = HOMETAX_URL;
   });
 })();

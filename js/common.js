@@ -139,36 +139,65 @@
     });
   }
 
-  // ---- 공유 링크 (입력값을 URL 쿼리에만 담음) ----
-  function buildShareUrl(params) {
+  // ---- 공유 링크 (입력값을 주소의 #v= 뒤에만 담음. # 뒤는 서버로 전송되지 않고, 열면 takeLink가 바로 지운다) ----
+  // blanks: 처음 값이 있던 칸을 비운 것. 「칸=」으로 남겨야 받는 쪽에서 처음 값으로 되돌아가지 않는다
+  function buildShareUrl(params, blanks) {
     var q = [];
     Object.keys(params).forEach(function (k) {
       var v = params[k];
       if (v === '' || v == null) return;
       q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
     });
-    return location.origin + location.pathname + (q.length ? '?' + q.join('&') : '');
+    (blanks || []).forEach(function (k) { q.push(encodeURIComponent(k) + '='); });
+    return location.origin + location.pathname + (q.length ? '#v=' + q.join('&') : '');
   }
-  function readQuery(str) {   // str을 주면 그 문자열을, 없으면 주소의 ?… 를 읽는다
+  function decode(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+  function readQuery(str) {   // 「칸=값&칸=값」을 객체로
     var out = {};
-    var s = str != null ? str : location.search.replace(/^\?/, '');
-    if (!s) return out;
-    s.split('&').forEach(function (kv) {
+    (str || '').split('&').forEach(function (kv) {
+      if (!kv) return;
       var i = kv.indexOf('=');
-      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i));
-      var v = decodeURIComponent(i < 0 ? '' : kv.slice(i + 1));
-      out[k] = v;
+      out[decode(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decode(kv.slice(i + 1));
     });
     return out;
   }
-  function bindShareButton(btnId, getParams) {
+
+  // ---- 주소에 담긴 입력값 떼어 두기 (2026-12-22) ----
+  // 방문 통계(구글·네이버)는 주소를 통째로 보낸다. 그래서 공유 링크(#v=…, 예전 링크는 ?칸=값)의 값은 통계 스크립트가 돌기 전에
+  // 읽어 두고 주소에서 지운다. 새로 고쳐도 남게 이 탭의 방문 기록(history.state)에만 둔다.
+  // 주소를 지우지 못했으면 Site.noStats를 켜 통계를 아예 싣지 않는다(js/analytics.js). 유입을 세는 꼬리표(TAGS)는 남긴다
+  var TAGS = /^(utm_.+|gad_.+|n_.+|_x_tr_.+|_gl|_ga|gclid|gclsrc|dclid|gbraid|wbraid|fbclid|msclkid|srsltid|igshid|igsh|napm)$/i;
+  var setUrl = history.replaceState.bind(history);   // 통계 스크립트가 바꿔 끼우기 전의 원래 함수
+  var linked = '', linkedNow = false;                // 계산기에 채울 「칸=값&…」, 방금 주소에서 읽은 것인지(아니면 새로 고침)
+  function takeLink(opened) {   // opened: 이미 열린 쪽에서 주소 끝만 바뀐 경우. 값을 방문 기록에 옮기고 새로 연다
+    var h = location.hash || '', my = /^#my=(\d{1,2})$/.exec(h), isLink = h.indexOf('#v=') === 0, form = $('calc-form'), tags = [], vals = [], st = history.state;
+    if (my) global.Site.myScore = my[1];   // 청약 가점 계산기에서 넘어온 점수(#my=54). js/subscription-results.js가 읽는다
+    if (form) location.search.slice(1).split('&').forEach(function (kv) { if (kv) (TAGS.test(decode(kv.split('=')[0])) ? tags : vals).push(kv); });
+    if (my || isLink || vals.length) {
+      if (isLink) vals = vals.concat(h.slice(3).split('&'));
+      var has = !!form && vals.some(function (kv) { return isField(form, decode(kv.split('=')[0])); });   // 칸이 하나도 없으면 입력값이 아니라 남이 붙인 꼬리표라 지우기만 한다
+      if (has) st = { link: vals.join('&'), fresh: !!opened };
+      try { setUrl(st, '', location.pathname + (!form ? location.search : tags.length ? '?' + tags.join('&') : '') + (my || isLink ? '' : h)); }
+      catch (e) { global.Site.noStats = true; opened = false; }
+      if (has && opened) { location.reload(); return; }
+      linkedNow = has;
+    }
+    var kept = st && typeof st.link === 'string' ? st.link : '';
+    if (opened && form && kept !== linked) {
+      if (kept || !location.hash) location.reload();   // 뒤로 가기로 다른 링크를 열었던 때(또는 링크를 열기 전)로 돌아온 경우
+      else try { setUrl({ link: linked }, ''); } catch (e) { /* 무시 */ }   // 「결과 보기」(#result)를 누르면 방문 기록이 새로 생겨 값이 빠진다
+    }
+    if (opened || !form || !kept) return;
+    linked = kept;
+    if (st.fresh) { linkedNow = true; try { setUrl({ link: linked }, ''); } catch (e) { /* 무시 */ } }
+  }
+  function bindShareButton(btnId, getUrl) {
     var btn = $(btnId);
     if (!btn) return;
     btn.addEventListener('click', function () {
-      var url = buildShareUrl(getParams());
+      var url = getUrl();   // 주소창은 건드리지 않는다. 넣으면 그 뒤 통계에 입력값이 실린다
       copyText(url).then(function () { toast('결과 링크를 복사했습니다'); })
-        .catch(function () { toast('복사에 실패했습니다. 주소창을 복사해 주세요'); });
-      try { history.replaceState(null, '', url); } catch (e) { /* 무시 */ }
+        .catch(function () { window.prompt('복사하지 못했습니다. 아래 주소를 직접 복사해 주세요', url); });
     });
   }
 
@@ -177,8 +206,7 @@
     var btn = $(btnId);
     if (!btn) return;
     btn.addEventListener('click', function () {
-      var d = getShare(); // { title, text, params }
-      var url = buildShareUrl(d.params || {});
+      var d = getShare(), url = d.url; // { title, text, url }
       if (navigator.share) {
         navigator.share({ title: d.title, text: d.text, url: url }).catch(function () { /* 사용자 취소 */ });
       } else {
@@ -569,11 +597,12 @@
     });
     return st;
   }
+  function isField(form, k) { var el = $(k); return !!(el && form.contains(el)) || $$('input[type="radio"]', form).some(function (r) { return r.name === k; }); }
   function applyState(form, st) {
     if (!st) return;
     Object.keys(st).forEach(function (k) {
       var v = st[k];
-      var radios = $$('input[type="radio"][name="' + k + '"]', form);
+      var radios = $$('input[type="radio"]', form).filter(function (r) { return r.name === k; });   // 주소에서 온 이름을 선택자에 넣지 않는다
       if (radios.length) { radios.forEach(function (r) { r.checked = r.value === v; }); return; }
       var el = $(k);
       if (!el || !form.contains(el) || el.id === 'remember-toggle') return;
@@ -587,7 +616,7 @@
   // o = { key, recalc, share: () => {title, text}, card: () => 이미지 카드, preset?: (name) => void, onApply?: () => void }
   function wireCalc(o) {
     var form = $('calc-form');
-    $$('input[data-money]', form).forEach(function (el) { el._start = el.value; });
+    $$('input', form).forEach(function (el) { el._start = el.value; });
     var mem = remember({ key: o.key, get: function () { return formState(form); }, set: function (st) { applyState(form, st); if (o.onApply) o.onApply(); touchCalc(); } });
     function recalc() { o.recalc(); updateMoneyHints(); mem.save(); paintEmpty(); stickLeft(); }
     function edited() { touchCalc(); recalc(); }
@@ -606,15 +635,14 @@
         touchCalc(); recalc();
       });
     });
-    var shareParams = function () { return formState(form); };
-    bindShareButton('share-btn', shareParams);
-    bindNativeShare('native-share-btn', function () { var s = o.share(); return { title: s.title, text: s.text, params: shareParams() }; });
+    var shareUrl = function () {
+      return buildShareUrl(formState(form), $$('input', form).filter(function (el) { return el.id && !/^(checkbox|radio)$/.test(el.type) && !el.hasAttribute('data-money') && el.value === '' && el._start; }).map(function (el) { return el.id; }));
+    };
+    bindShareButton('share-btn', shareUrl);
+    bindNativeShare('native-share-btn', function () { var s = o.share(); return { title: s.title, text: s.text, url: shareUrl() }; });
     bindImageSave('image-btn', o.card);
-    var q = readQuery();
-    // 안내 글의 「이 조건 그대로 계산기에서 열기」 링크는 값을 #v=… 에 담는다(검색 로봇이 값마다 다른 주소로 보지 않게, 2026-12)
-    if (!Object.keys(q).length && (location.hash || '').indexOf('#v=') === 0) q = readQuery(location.hash.slice(3));
-    if (Object.keys(q).length) { applyState(form, q); if (o.onApply) o.onApply(); touchCalc(); }
-    else mem.load();
+    // 공유 링크나 안내 글의 「이 조건 그대로 계산기에서 열기」(#v=…)로 열었으면 그 값을 채운다. 새로 고침이면 기억해 둔 최근 계산이 먼저다
+    if (linkedNow || (!mem.load() && linked)) { applyState(form, readQuery(linked)); if (o.onApply) o.onApply(); touchCalc(); }
     initStickLeft();
     recalc();
     bindStickySummary('result');
@@ -656,12 +684,11 @@
     lsGet: lsGet, lsSet: lsSet, getFavs: getFavs
   };
 
-  // 청약 가점 계산기에서 넘어온 점수(#my=54)는 떼어 두고 주소에서 지운다. 방문 통계 스크립트보다 먼저 돌아 점수가 통계 주소에 실리지 않는다
-  function takeScore() {
-    var my = /^#my=(\d{1,2})$/.exec(location.hash || '');
-    if (my) { global.Site.myScore = my[1]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 무시 */ } }
-  }
-  takeScore(); window.addEventListener('hashchange', takeScore);
+  // 주소에 담긴 입력값을 방문 통계 스크립트보다 먼저 뗀다. 열린 쪽에서 주소 끝만 바뀐 경우도 통계보다 먼저 듣는다
+  // 앞쪽 주소(referrer)도 통계가 읽는다. 값을 떼기 전에 다른 쪽으로 넘어왔으면 거기 남은 ? 뒤를 뺀다
+  try { var ref = document.referrer; if (ref.indexOf(location.origin + '/') === 0 && ref.indexOf('?') !== -1) Object.defineProperty(document, 'referrer', { configurable: true, value: ref.split('?')[0] }); }
+  catch (e) { global.Site.noStats = true; }
+  takeLink(); ['popstate', 'hashchange'].forEach(function (t) { window.addEventListener(t, function () { takeLink(true); }); });
 
   // 테마는 화면 깜빡임을 줄이기 위해 즉시 적용
   applyTheme(lsGet(THEME_KEY));

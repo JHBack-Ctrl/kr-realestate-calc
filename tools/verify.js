@@ -1934,7 +1934,7 @@ function near(label, got, want, tol) {
     r = await run('home-buying-cash.html', { price: 13e8, firstHome: true }, ['out-note']); expect('현금 생애최초 감면이 안 되는 집 안내', /생애최초 감면은 12억원 이하/.test(r[0]), true);
     r = [await run('home-buying-cash.html', { price: 6e8, loan: 2.4e8, discount: '', ratio: '' }, ['out-total', 'out-down']), await run('home-buying-cash.html', { price: 6e8, loan: 2.4e8 }, ['out-total', 'out-down'])]; expect('현금 할인율·계약금 비율을 비우면 처음 값', r[0].join(' '), r[1].join(' '));
     // 공유 링크·기억하기로 다시 열어도 같은 값. 빈 금액 칸(중개보수 등)이 0원으로 바뀌면 안 된다(2026-12-22)
-    const reopen = async (f, o, ids) => { const a = await run(f, o, ids); const q = await page.evaluate(() => { const s = Site.formState(document.getElementById('calc-form')); return Site.buildShareUrl(s).split('?')[1]; }); await page.goto('about:blank'); await page.goto(BASE + f + '?' + q); const b = []; for (const id of ids) b.push(await get(id)); return [a.join(' '), b.join(' ')]; };
+    const reopen = async (f, o, ids) => { const a = await run(f, o, ids); const q = await page.evaluate(() => { const s = Site.formState(document.getElementById('calc-form')); return Site.buildShareUrl(s); }); await page.goto('about:blank'); await page.goto(q); const b = []; for (const id of ids) b.push(await get(id)); return [a.join(' '), b.join(' ')]; };
     for (const [n, f, o, ids] of [['현금 중개보수 빈칸', 'home-buying-cash.html', { price: 6e8, loan: 2.4e8 }, ['out-total', 'out-fee']], ['현금 중개보수 0', 'home-buying-cash.html', { price: 6e8, loan: 2.4e8, fee: '0' }, ['out-total', 'out-fee']],
       ['상가', 'commercial-rent.html', { region: 'seoul', deposit: 5e7, rent: 3e6 }, ['out-total', 'out-rent-cap']], ['보유세 세 채', 'holding-tax.html', { count: 3, p1: 10e8, own1: 'both', p3: 5e8, own3: 'sp', y1: 9e8 }, ['out-total', 'out-jong']], ['연봉 비과세를 지움', 'salary.html', { salary: 5e7, exempt: '' }, ['out-net']]]) {
       const [a, b] = await reopen(f, o, ids); expect(`공유 링크로 다시 열어도 같음: ${n}`, b, a); if (n === '상가') expect('공유 링크로 열어도 제시받은 금액 줄은 숨음', await page.$eval('#row-new-rent', e => e.hidden), true); }
@@ -2528,6 +2528,64 @@ function near(label, got, want, tol) {
   await ctx.route('**googletagmanager.com/**', r => r.abort()); await ctx.route('**wcs.pstatic.net/**', r => r.abort());
   await page.goto('http://copy-test.example/salary.html');
   expect('다른 주소: 통계 스크립트를 부르지 않음', await page.$$eval('script[src*="googletagmanager"], script[src*="wcs.pstatic"]', n => n.length), 0);
+
+  // ------------------------------------------------------------ 공유 링크의 입력값은 통계에 실리지 않는다 (2026-12-22)
+  // 방문 통계는 주소를 통째로 보낸다. 우리 주소로 열고 두 통계 스크립트 자리에 주소를 적는 가짜를 넣어, 실제로 읽히는 주소를 본다
+  console.log('--- 공유 링크와 통계 ---');
+  { let r; const OUR = 'https://xn--989anm2s84p8on6teba611m.com/', asked = [];
+    await ctx.route(OUR + '**', r => { asked.push(r.request().url()); let f = decodeURIComponent(new URL(r.request().url()).pathname); if (f === '/') f = '/index.html'; const p = path.join(ROOT, f);
+      return f !== '/sw.js' && fs.existsSync(p) && fs.statSync(p).isFile() ? r.fulfill({ path: p }) : r.fulfill({ status: 404, body: '' }); });
+    // 진짜 도구처럼 불린 때, 그 뒤 주소가 바뀔 때(pushState·replaceState·popstate)마다 주소를 적는다
+    const spy = n => `(function(){var a=JSON.parse(sessionStorage.seen||'[]');function log(){a.push('${n} '+location.href+' '+document.referrer);sessionStorage.seen=JSON.stringify(a);}log();['pushState','replaceState'].forEach(function(k){var o=history[k];history[k]=function(){var r=o.apply(history,arguments);log();return r;};});window.addEventListener('popstate',log);window.addEventListener('hashchange',log);window.wcs_do=log;})();`;
+    await ctx.unroute('**googletagmanager.com/**'); await ctx.unroute('**wcs.pstatic.net/**');
+    await ctx.route('**googletagmanager.com/**', r => r.fulfill({ contentType: 'text/javascript', body: spy('GA') })); await ctx.route('**wcs.pstatic.net/**', r => r.fulfill({ contentType: 'text/javascript', body: spy('NA') }));
+    const open = async u => { await page.goto('about:blank'); await page.goto(OUR + 'salary.html'); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); asked.length = 0; await page.goto('about:blank'); await page.goto(OUR + u); await page.waitForTimeout(120); };
+    const seen = () => page.evaluate(() => JSON.parse(sessionStorage.seen || '[]')), dirty = async () => (await seen()).filter(x => /[?#&](v=|price|loan|salary|rent|deposit)/.test(x)).length;
+    const Q = 'price=600000000&loan=240000000';
+    for (const [n, u] of [['새 링크', 'home-buying-cash.html#v=' + Q], ['예전 링크', 'home-buying-cash.html?' + Q]]) {
+      await open(u); expect(`${n}: 값이 채워짐`, await get('out-total'), '371,303,400'); expect(`${n}: 통계가 읽은 주소에 값 없음`, [(await seen()).length >= 2, await dirty(), page.url() === OUR + 'home-buying-cash.html'].join(' '), 'true 0 true');
+      await page.reload(); await page.waitForTimeout(120); expect(`${n}: 새로 고쳐도 값이 남음`, [await get('out-total'), await dirty()].join(' '), '371,303,400 0'); }
+    // 유입 꼬리표는 남기고 값만 지운다. 칸 이름이 없는 꼬리표는 값으로 치지 않는다
+    await open('salary.html?utm_source=naver&salary=50000000&NaPm=ct%3Dabc'); expect('유입 꼬리표는 남김', [page.url().slice(OUR.length), await page.inputValue('#salary')].join(' '), 'salary.html?utm_source=naver&NaPm=ct%3Dabc 50,000,000');
+    await open('salary.html?from=talk&x=%E0%A4%A'); expect('모르는 꼬리표·깨진 글자로 열어도 멀쩡함', [page.url().slice(OUR.length), await get('out-net'), await page.evaluate(() => document.getElementById('sticky-summary').classList.contains('show'))].join(' '), 'salary.html 0 false');
+    // 링크 복사: 주소창과 통계에 값이 들어가지 않고, 복사한 링크는 서버로 가지 않는 # 뒤에 담긴다
+    await open('home-buying-cash.html'); await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.copied = t; return Promise.resolve(); } } }); });
+    await page.fill('#price', '600000000'); await page.fill('#loan', '240000000'); await page.click('#share-btn'); await page.waitForTimeout(60); const link = await page.evaluate(() => window.copied);
+    expect('링크 복사 뒤 주소창·통계에 값 없음', [page.url() === OUR + 'home-buying-cash.html', await dirty()].join(' '), 'true 0'); expect('복사한 링크는 # 뒤에 값', link.startsWith(OUR + 'home-buying-cash.html#v=') && link.includes('price=600000000'), true);
+    asked.length = 0; await page.goto('about:blank'); await page.goto(link); expect('복사한 링크로 열기, 서버로 간 주소에 값 없음', [await get('out-total'), asked.some(u => /price|loan/.test(u.split('#')[0]))].join(' '), '371,303,400 false');
+    // 같은 계산기를 연 채 주소창에 링크를 붙여 넣으면 #만 바뀐다. 새로 열어 채우고 통계에는 남기지 않는다
+    await page.evaluate(() => { sessionStorage.clear(); }); await page.evaluate(() => { location.href = '#v=price=900000000&loan=360000000'; }); await page.waitForTimeout(700);
+    expect('열린 쪽에 링크를 붙여 넣어도 채움', [await page.inputValue('#price'), page.url() === OUR + 'home-buying-cash.html', await dirty()].join(' '), '900,000,000 true 0');
+    await page.goto(OUR + 'fee.html'); await page.goBack(); await page.waitForTimeout(150); expect('뒤로 가기로 돌아와도 값이 남음', await page.inputValue('#price'), '900,000,000');
+    // 「결과 보기」(#result)를 누른 뒤 새로 고치거나 다녀와도 값이 남고, 두 링크 사이를 오가면 그 링크의 값이 보인다
+    await open('home-buying-cash.html#v=' + Q); await page.evaluate(() => document.querySelector('.sticky-summary a').click()); await page.waitForTimeout(80); await page.reload(); r = [await get('out-total')]; await page.goto(OUR + 'fee.html'); await page.goBack(); r.push(await get('out-total'), page.url().slice(OUR.length)); expect('「결과 보기」 뒤 새로 고침·뒤로 가기', r.join(' '), '371,303,400 371,303,400 home-buying-cash.html#result');
+    const go = async f => { const w = page.waitForEvent('load'); await page.evaluate(f); await w; await page.waitForTimeout(60); return page.inputValue('#salary'); };
+    await open('salary.html#v=salary=50000000'); r = [await go(() => { location.hash = '#v=salary=90000000'; }), await go(() => history.back()), await go(() => history.forward())]; expect('두 링크 사이 앞뒤로 가기', r.join(' '), '90,000,000 50,000,000 90,000,000');
+    // 처음 값을 다시 맞추는 코드가 링크의 값을 덮지 않는다: 중과 유예를 끈 양도세, 부과 기간을 비운 중도상환수수료
+    for (const [on, want] of [[0, '299,816,000'], [1, '141,966,000']]) { await open('capital-gains-tax.html#v=homes=2&acqDate=2015-01-05&acqPrice=500000000&saleDate=2026-04-01&salePrice=1000000000&adjArea=1&heavySuspended=' + on); expect(`양도세 링크의 유예 스위치 ${on}`, await get('out-total'), want); }
+    await open('apartment-multiple.html'); await page.selectOption('#region', '서울 관악구'); await page.selectOption('#yearThen', '2006'); await page.selectOption('#yearNow', '2007'); r = await get('out-note');
+    { const u = await page.evaluate(() => { let t; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: x => { t = x; return Promise.resolve(); } } }); document.getElementById('share-btn').click(); return t; }); await page.goto('about:blank'); await page.goto(u); expect('아파트 평균 매매가가 저절로 든 링크도 같은 결과', [/평균 매매가\(/.test(r), await get('out-note') === r].join(' '), 'true true'); }
+    await open('prepayment.html#v=amount=100000000&feeRate=1.4&start=2024-10-01&period='); r = [await get('out-fee'), await get('out-note')]; await page.fill('#period', '36'); r.push(await get('out-fee') !== '0'); expect('부과 기간을 비운 링크', r.join(' '), '0 상환금액, 수수료율, 대출 실행일, 부과 기간을 입력하세요. true');
+    // 기억하기를 켠 채 링크로 열고 고친 뒤 새로 고치면 고친 값이 먼저다
+    await open('salary.html#v=salary=50000000'); await page.evaluate(() => { const t = document.getElementById('remember-toggle'); t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); }); await page.fill('#salary', '60000000'); await page.reload(); expect('기억하기를 켰으면 고친 값이 먼저', await page.inputValue('#salary'), '60,000,000'); await page.evaluate(() => localStorage.clear());
+    // 월세 계산기의 아주 예전 링크(홈으로 오던 것)와 가점 점수도 통계에 남지 않는다
+    await open('index.html?rent=700000&deposit=10000000'); await page.waitForURL('**/rent.html'); await page.waitForTimeout(120); expect('홈으로 오던 예전 링크', [await page.inputValue('#rent'), await dirty()].join(' '), '700,000 0');
+    await open('subscription-results.html#my=54'); expect('가점 점수도 통계에 없음', (await seen()).filter(x => /my=/.test(x)).length, 0);
+    // 주소를 지우지 못하는 브라우저에서는 통계를 싣지 않는다
+    { const p2 = await ctx.newPage(); await p2.addInitScript(() => { History.prototype.replaceState = () => { throw new Error('막힘'); }; }); await p2.goto(OUR + 'salary.html?salary=50000000'); expect('주소를 못 지우면 통계를 싣지 않고 계산은 됨', [await p2.$$eval('script[src*="googletagmanager"], script[src*="wcs.pstatic"]', n => n.length), await p2.inputValue('#salary')].join(' '), '0 50,000,000');
+      await p2.click('.crumbs a'); await p2.waitForLoadState(); await p2.waitForTimeout(120); const s2 = await p2.evaluate(() => JSON.parse(sessionStorage.seen || '[]')); expect('그다음 쪽의 통계가 읽는 앞쪽 주소에도 값 없음', [s2.length >= 2, s2.filter(x => /salary=/.test(x)).length].join(' '), 'true 0'); await p2.close(); }
+    // 서비스 워커: 예전 링크로 연 쪽을 담을 때 이름에도 내용에도 ? 뒤가 남지 않고, 오프라인에서는 그 링크로도 열린다
+    { const on = {}, put = [], url = OUR + 'salary.html?salary=50000000', res = new Response('x'); Object.defineProperty(res, 'url', { value: url }); res.clone = () => res; let net = true;
+      new Function('self', 'location', 'caches', 'fetch', fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'))({ addEventListener: (t, f) => { on[t] = f; } }, { origin: OUR.slice(0, -1) }, { open: async () => ({ put: (k, x) => put.push((k.url || k) + x.url) }), match: async k => k === '/salary.html' ? '열림' : '' }, async () => { if (!net) throw new Error('오프라인'); return res; });
+      const ask = () => new Promise(ok => on.fetch({ request: { method: 'GET', mode: 'navigate', url, headers: new Headers() }, respondWith: ok }));
+      await ask(); await new Promise(ok => setTimeout(ok, 5)); net = false; expect('서비스 워커: 예전 링크의 값을 담지 않고 오프라인에서도 열림', [put.join(), await ask()].join(' '), '/salary.html 열림'); }
+    await ctx.unroute(OUR + '**'); }
+  // 모든 계산기: 예시 버튼과 「지우기」 상태를 공유 링크로 다시 열어도 결과가 같아야 한다
+  { const outs = () => page.evaluate(() => [...document.querySelectorAll('[id^="out-"],[id^="rows-"]')].map(e => e.id + '=' + e.textContent.trim()).join('\n')), diff = []; let n = 0;
+    for (const f of PAGES) { const h = fs.readFileSync(path.join(ROOT, f), 'utf8'); if (!h.includes('id="calc-form"')) continue;
+      for (const q of new Set([...h.matchAll(/data-preset="([^"]+)"/g)].map(m => m[1]))) { await page.goto('about:blank'); await page.goto(BASE + f); await page.evaluate(q => document.querySelector(`.chip[data-preset="${q}"]`).click(), q); const a = await outs(), u = await page.evaluate(() => { let t; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: x => { t = x; return Promise.resolve(); } } }); document.getElementById('share-btn').click(); return t; });
+        await page.goto('about:blank'); await page.goto(u); n++; if (a !== await outs()) diff.push(f + ':' + q); } }
+    expect(`모든 계산기 공유 링크 왕복(${n}가지)`, diff.join(',') || '같음', '같음'); expect('왕복 시험 수', n > 100, true); }
 
   console.log('JS 오류:', errors.length ? errors : '없음', '| 실패:', fails);
   await browser.close();

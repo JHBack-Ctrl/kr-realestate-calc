@@ -6,6 +6,8 @@
   var GA_ID = 'G-H6LHC9GYQH';
   var NAVER_ID = '1c5c9c6d95dc2d0';
   if (location.protocol === 'file:') return;   // 로컬에서 열었을 때는 집계하지 않는다
+  // 두 도구 모두 주소를 통째로 보낸다. js/common.js가 공유 링크의 입력값을 주소에서 지우지 못했으면 아예 싣지 않는다 (2026-12)
+  if (!window.Site || window.Site.noStats) return;
   // 우리 주소(구글 번역 화면 포함)에서만 집계. 사이트를 통째로 복제한 곳의 방문이 우리 통계에 섞이지 않게 (2026-12)
   if (location.hostname.indexOf('xn--989anm2s84p8on6teba611m') === -1) return;
   if (GA_ID) {
