@@ -5,7 +5,7 @@
   var S = window.Site, $ = S.$;
 
   // =================== 상수 (기준일 표시) ===================
-  var RULES_DATE = '2026년 1월 기준 소득세법·조세특례제한법(2027·2028년 다주택 중과 완화는 2026년 12월 2일 국회 통과분)';
+  var RULES_DATE = '2026년 1월 기준 소득세법·조세특례제한법(2027·2028년 다주택 중과 완화와 2027년 기본공제는 2026년 12월 22일 공포분)';
   // 기본 누진세율: [과세표준 상한, 세율%, 누진공제]
   var BRACKETS = [
     [14000000, 6, 0], [50000000, 15, 1260000], [88000000, 24, 5760000], [150000000, 35, 15440000],
@@ -18,13 +18,14 @@
   var UNREGISTERED_RATE = 70;                     // 미등기 양도
   var HEAVY_ADD = { 2: 20, 3: 30 };               // 조정대상지역 다주택 중과 가산 %p (2주택 / 3주택 이상)
   var HEAVY_SUSPENDED_UNTIL = '2026-05-09';       // 다주택 중과 한시 배제 종료일. 2026-05-10부터 중과 재개 (2026-09 확인)
-  // 다주택 중과 한시 완화 — 2026-12-02 국회 통과 소득세법(공포 전). 2년 이상 보유한 조정대상지역 주택, 양도일 기준. 2029년부터 원래 가산(HEAVY_ADD)
+  // 다주택 중과 한시 완화 — 2026-12-22 공포 소득세법(법률 제22151호). 2년 이상 보유한 조정대상지역 주택, 양도일 기준. 2029년부터 원래 가산(HEAVY_ADD)
   var HEAVY_RELIEF = [{ year: 2027, add: { 2: 5, 3: 10 } }, { year: 2028, add: { 2: 10, 3: 15 } }];
   var HEAVY_RELIEF_MIN_HOLD = 2;                  // 완화 대상 최소 보유기간(년)
-  var LTD_ONEHOME_REFORM_FROM = 2028;             // 이 해 양도분부터 1세대 1주택 장기보유특별공제가 거주 중심으로 바뀜(국회 통과, 시행령 확정 뒤 반영)
+  var LTD_ONEHOME_REFORM_FROM = 2028;             // 이 해 양도분부터 1세대 1주택 장기보유특별공제가 거주 중심으로 바뀜(2026-12-22 공포, 시행령 확정 뒤 반영)
   var BASIC_DEDUCTION = 2500000;                  // 양도소득 기본공제 (연 1회)
-  // 2027년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제 2,500만원 — 2026-12-02 국회 통과 소득세법(공포 전, 보도 기준).
-  // 특수관계인에게 판 경우와 같은 해 다른 자산을 함께 판 경우는 제외, 공동명의는 지분대로 나눔(계산기는 이 둘을 따로 묻지 않고 안내만 함)
+  // 2027년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제 2,500만원 — 2026-12-22 공포 소득세법(법률 제22151호).
+  // 같은 해 다른 자산도 팔았으면 그쪽에 쓴 250만원을 뺀 2,250만원까지(재정경제부 2026-08-03 문답자료의 예시). 비거주자는 제외.
+  // 특수관계인에게 판 경우는 제외, 부부 공동명의는 각자·그 밖의 공동소유는 지분대로(계산기는 따로 묻지 않고 안내만 함)
   var BASIC_LONG_RES = 25000000, BASIC_LONG_RES_FROM = 2027, BASIC_LONG_RES_MONTHS = 120, BASIC_LONG_RES_PRICE_CAP = 3000000000;
   var HIGH_PRICE_CAP = 1200000000;                // 1세대 1주택 비과세 한도 (양도가액 12억)
   var LTD_GENERAL = { minYears: 3, perYear: 2, max: 30 };                       // 장기보유특별공제 표1
@@ -166,7 +167,7 @@
           heavy = HEAVY_ADD[lvl];
           if (relief && holdRate >= HEAVY_RELIEF_MIN_HOLD) {
             heavy = relief.add[lvl];
-            heavyNote = '조정대상지역 ' + who + ' 중과(' + saleYear + '년 양도분 한시 완화): 기본세율에 ' + heavy + '%p 가산(원래 ' + HEAVY_ADD[lvl] + '%p), 장기보유특별공제 배제. 2026년 12월 국회를 통과한 개정 내용입니다.';
+            heavyNote = '조정대상지역 ' + who + ' 중과(' + saleYear + '년 양도분 한시 완화): 기본세율에 ' + heavy + '%p 가산(원래 ' + HEAVY_ADD[lvl] + '%p), 장기보유특별공제 배제. 2026년 12월 22일 공포된 개정 소득세법 기준입니다.';
           } else {
             heavyNote = '조정대상지역 ' + who + ' 중과: 기본세율에 ' + heavy + '%p 가산, 장기보유특별공제 배제.';
             if (relief) heavyNote += ' 보유 ' + HEAVY_RELIEF_MIN_HOLD + '년 미만이라 ' + saleYear + '년 한시 완화(' + relief.add[lvl] + '%p)는 적용하지 않았습니다.';
@@ -178,7 +179,7 @@
     var suspendedUntil = S.parseDate(HEAVY_SUSPENDED_UNTIL);
     if (isHouse && i.adjArea && homes >= 2 && i.saleDate > suspendedUntil && i.heavySuspended) warns.push('양도일이 중과 유예 종료일(' + HEAVY_SUSPENDED_UNTIL + ') 이후입니다. 유예는 종료되어 원칙적으로 중과가 적용되며, 2026-05-09까지 계약 체결·계약금 지급이 증빙되는 경우에만 배제됩니다.');
     if (heavy && i.saleDate.getFullYear() === 2026 && holdRate >= HEAVY_RELIEF_MIN_HOLD)
-      warns.push('2026년 12월 국회를 통과한 개정 소득세법에는 2년 이상 보유한 주택의 2026년 양도분도 2027년 1월 1일 이후에 예정·확정신고하면 2027년 완화 가산(2주택 5%p, 3주택 이상 10%p)을 적용하는 부칙이 들어 있는 것으로 보도됐습니다. 이 계산은 완화 전 가산 기준이며, 공포 전이니 신고 전에 홈택스·세무서로 확인하세요.');
+      warns.push('2026년 12월 22일 공포된 개정 소득세법 부칙(제14조 제2항)에 따라, 2026년 5월 10일부터 12월 31일까지 판 집도 2027년 1월 1일 이후에 예정·확정신고하면 2027년 완화 가산(2주택 5%p, 3주택 이상 10%p)을 적용합니다. 이 계산은 완화 전 가산 기준입니다. 대상 주택의 세부 요건은 시행령으로 정해지니 신고 전에 홈택스·세무서로 확인하세요.');
     out.heavy = heavy; out.heavyNote = heavyNote;
 
     // ---- 장기보유특별공제 ----
@@ -194,7 +195,7 @@
         var h = Math.min(LTD_ONEHOME.holdMax, LTD_ONEHOME.holdPerYear * Math.floor(holdLtd));
         var r = resYears >= 3 ? Math.min(LTD_ONEHOME.resMax, LTD_ONEHOME.resPerYear * Math.floor(resYears)) : LTD_ONEHOME.res2to3;
         ltdRate = h + r; ltdTable = '표2 (1세대 1주택: 보유 ' + h + '% + 거주 ' + r + '%)';
-        if (i.saleDate.getFullYear() >= LTD_ONEHOME_REFORM_FROM) notes.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 1세대 1주택 장기보유특별공제를 거주기간 중심으로 바꾸는 개정이 2026년 12월 국회를 통과했습니다. 이 계산기는 시행령이 확정될 때까지 지금의 표2로 계산합니다.');
+        if (i.saleDate.getFullYear() >= LTD_ONEHOME_REFORM_FROM) notes.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 1세대 1주택 장기보유특별공제를 거주기간 중심으로 바꾸는 개정이 2026년 12월 22일 공포됐습니다. 이 계산기는 시행령이 확정될 때까지 지금의 표2로 계산합니다.');
       } else {
         ltdRate = Math.min(LTD_GENERAL.max, LTD_GENERAL.perYear * Math.floor(holdLtd)); ltdTable = '표1 (일반: 연 ' + LTD_GENERAL.perYear + '%, ' + Math.floor(holdLtd) + '년)';
       }
@@ -206,9 +207,12 @@
 
     // ---- 과세표준 ----
     var income = Math.max(0, taxableGain - ltdAmount);
-    var longRes = isHouse && oneHome && !isOverseas && i.saleDate.getFullYear() >= BASIC_LONG_RES_FROM && i.resMonths >= BASIC_LONG_RES_MONTHS && salePrice <= BASIC_LONG_RES_PRICE_CAP;
-    var basic = (income > 0 && !i.basicUsed) ? Math.min(longRes ? BASIC_LONG_RES : BASIC_DEDUCTION, income) : 0;
-    if (longRes && income > 0 && !i.basicUsed) notes.push(BASIC_LONG_RES_FROM + '년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제가 ' + S.fmtKorean(BASIC_LONG_RES) + '입니다(2026년 12월 국회 통과, 공포 전). 같은 해 다른 부동산을 함께 팔았거나 특수관계인에게 팔았다면 ' + S.fmtKorean(BASIC_DEDUCTION) + '이고, 공동명의는 지분대로 나눕니다.');
+    var longRes = isHouse && oneHome && !isOverseas && !i.nonresident && !i.unregistered && i.saleDate.getFullYear() >= BASIC_LONG_RES_FROM && i.resMonths >= BASIC_LONG_RES_MONTHS && (i.dealType === 'gift_debt' ? i.giftValue : salePrice) <= BASIC_LONG_RES_PRICE_CAP;
+    var longResGift = longRes && i.dealType === 'gift_debt';   // 부담부증여는 보통 가족에게 넘기는 것이라 특수관계인 양도로 보고 250만원만 뺀다
+    if (longResGift) { longRes = false; if (income > 0) notes.push('10년 이상 거주한 1세대 1주택의 기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '은 가족 같은 특수관계인에게 넘기면 받을 수 없어, 부담부증여는 ' + S.fmtKorean(BASIC_DEDUCTION) + '으로 계산했습니다.'); }
+    var basicCap = (longRes ? BASIC_LONG_RES : BASIC_DEDUCTION) - (i.basicUsed ? BASIC_DEDUCTION : 0);   // 다른 양도에 이미 쓴 250만원은 뺀다
+    var basic = i.unregistered ? 0 : Math.min(basicCap, income);   // 미등기 양도는 기본공제도 없음
+    if (longRes && income > 0) notes.push(BASIC_LONG_RES_FROM + '년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제가 ' + S.fmtKorean(BASIC_LONG_RES) + '입니다(2026년 12월 22일 공포된 소득세법).' + (i.basicUsed ? ' 올해 다른 양도에 쓴 ' + S.fmtKorean(BASIC_DEDUCTION) + '을 빼고 ' + S.fmtKorean(BASIC_LONG_RES - BASIC_DEDUCTION) + '까지 공제했습니다.' : '') + ' 특수관계인에게 팔았다면 ' + (i.basicUsed ? '이 집에서 더 뺄 기본공제가 없고' : S.fmtKorean(BASIC_DEDUCTION) + '이고') + ', 부부 공동명의는 각자, 그 밖의 공동소유는 지분대로 나눠 적용하는 것으로 정리돼 있습니다.');
     var base = Math.max(0, income - basic);
     out.income = income; out.basic = basic; out.base = base;
 
@@ -236,6 +240,7 @@
     // ---- 감면 ----
     var red = REDUCTIONS[i.reduction] || REDUCTIONS.none;
     var redPct = red[0] === null ? Math.min(100, i.reductionPct) : red[0];
+    if (i.unregistered && redPct > 0) { redPct = 0; notes.push('미등기 양도에는 비과세와 감면을 적용하지 않아(조세특례제한법 제129조) 고른 감면을 빼고 계산했습니다.'); }
     var reduction = Math.min(computed * redPct / 100, REDUCTION_CAP_YEAR);
     var rural = red[1] ? reduction * RURAL_ON_REDUCTION / 100 : 0;
     if (reduction > 0) notes.push('감면 ' + redPct + '% 적용, 연 ' + S.fmtKorean(REDUCTION_CAP_YEAR) + ' 한도' + (red[1] ? ', 감면세액의 ' + RURAL_ON_REDUCTION + '%는 농어촌특별세.' : ' (자경농지 감면은 농어촌특별세 비과세).'));
@@ -292,7 +297,9 @@
     r.notes.forEach(function (n) { judges.push(['참고', n]); });
     r.warns.forEach(function (w) { judges.push(['확인 필요', w]); });
     $('judge-list').innerHTML = judges.map(function (j) { return '<li><p class="t">' + j[0] + '</p><p class="d">' + j[1] + '</p></li>'; }).join('');
-    S.setText('out-note', r.total === 0 && r.exempt ? '비과세로 납부할 양도소득세가 없습니다. 비과세라도 신고 의무가 있는 경우(고가주택 등)가 있으니 홈택스에서 확인하세요.'
+    S.setText('out-note', r.gain <= 0 ? '양도차익이 없어 낼 양도소득세가 없습니다. 세금이 없어도 신고 대상인지 홈택스에서 확인하세요.'
+      : r.exempt && r.taxableGain > 0 && r.base === 0 ? '양도가액 12억원을 넘는 부분은 과세 대상이지만 공제를 빼면 과세표준이 0원이라 낼 세금이 없습니다. 비과세와 달리 예정신고 대상일 수 있으니 홈택스에서 확인하세요.'
+      : r.total === 0 && r.exempt ? '비과세로 납부할 양도소득세가 없습니다. 비과세라도 신고 의무가 있는 경우(고가주택 등)가 있으니 홈택스에서 확인하세요.'
       : '양도차익 ' + S.fmtKorean(r.gain) + ' 중 과세표준 ' + S.fmtKorean(r.base) + '에 ' + r.rate + '%를 적용했습니다. 실효세율 ' + S.fmtPct(r.effective) + '%. 참고용 추정이며 최종 확인은 홈택스 모의계산과 세무사 상담을 기준으로 하세요.');
     last = { i: i, r: r };
   }
