@@ -41,7 +41,7 @@ def capital_gains_tax_page():
               <legend>물건과 양도 유형</legend>
 ''' + select("kind", "물건 종류", kind_opts) + select("dealType", "양도 유형", [("sale", "매매·교환"), ("gift_debt", "부담부증여 (채무 인수분)")]) + '''              <div id="giftdebt-fields" hidden>
                 <div class="grid-2">
-''' + money("giftValue", "증여재산가액", "1,000,000,000") + money("debt", "수증자가 인수한 채무액", "400,000,000") + '''                </div>
+''' + money("giftValue", "증여재산가액", "1,000,000,000") + money("debt", "수증자가 인수한 채무액", "400,000,000") + check("giftStranger", "받는 사람이 가족 등 특수관계인이 아님", "2027년부터 10년 이상 거주한 1주택의 기본공제 2,500만원은 가족에게 넘기면 받을 수 없습니다") + '''                </div>
               </div>
               <div id="land-fields" hidden>
 ''' + check("nonbusiness", "비사업용 토지", "기본세율에 10%p 가산") + '''              </div>

@@ -70,7 +70,7 @@
       donorRel: val('donorRel'), donorDate: S.parseDate(val('donorDate')), donorPrice: S.parseMoney(val('donorPrice')), giftTax: S.parseMoney(val('giftTax')),
       useEstimated: chk('useEstimated'), stdAcq: S.parseMoney(val('stdAcq')), stdSale: S.parseMoney(val('stdSale')),
       saleDate: S.parseDate(val('saleDate')), salePrice: S.parseMoney(val('salePrice')),
-      giftValue: S.parseMoney(val('giftValue')), debt: S.parseMoney(val('debt')),
+      giftValue: S.parseMoney(val('giftValue')), debt: S.parseMoney(val('debt')), giftStranger: chk('giftStranger'),
       acqCost: S.parseMoney(val('acqCost')), capex: S.parseMoney(val('capex')), saleCost: S.parseMoney(val('saleCost')),
       homes: val('homes'), adjArea: chk('adjArea'), adjAcquired: chk('adjAcquired'), resMonths: Math.floor(S.parseNonNegative(val('resMonths'))),
       special: val('special'), newHomeDate: S.parseDate(val('newHomeDate')), newAdj: chk('newAdj'), newPreContract: chk('newPreContract'), heavyExcluded: chk('heavyExcluded'), heavySuspended: chk('heavySuspended'),
@@ -208,11 +208,11 @@
     // ---- 과세표준 ----
     var income = Math.max(0, taxableGain - ltdAmount);
     var longRes = isHouse && oneHome && !isOverseas && !i.nonresident && !i.unregistered && i.saleDate.getFullYear() >= BASIC_LONG_RES_FROM && i.resMonths >= BASIC_LONG_RES_MONTHS && (i.dealType === 'gift_debt' ? i.giftValue : salePrice) <= BASIC_LONG_RES_PRICE_CAP;
-    var longResGift = longRes && i.dealType === 'gift_debt';   // 부담부증여는 보통 가족에게 넘기는 것이라 특수관계인 양도로 보고 250만원만 뺀다
-    if (longResGift) { longRes = false; if (income > 0) notes.push('10년 이상 거주한 1세대 1주택의 기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '은 가족 같은 특수관계인에게 넘기면 받을 수 없어, 부담부증여는 ' + S.fmtKorean(BASIC_DEDUCTION) + '으로 계산했습니다.'); }
+    var longResGift = longRes && i.dealType === 'gift_debt' && !i.giftStranger;   // 부담부증여는 받는 사람이 특수관계인이 아니라고 고르지 않으면 가족으로 보고 250만원만 뺀다
+    if (longResGift) { longRes = false; if (income > 0) notes.push('10년 이상 거주한 1세대 1주택의 기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '은 가족 같은 특수관계인에게 넘기면 받을 수 없어, 부담부증여는 ' + S.fmtKorean(BASIC_DEDUCTION) + '으로 계산했습니다. 받는 사람이 특수관계인이 아니면 입력 칸에서 켜세요.'); }
     var basicCap = (longRes ? BASIC_LONG_RES : BASIC_DEDUCTION) - (i.basicUsed ? BASIC_DEDUCTION : 0);   // 다른 양도에 이미 쓴 250만원은 뺀다
     var basic = i.unregistered ? 0 : Math.min(basicCap, income);   // 미등기 양도는 기본공제도 없음
-    if (longRes && income > 0) notes.push(BASIC_LONG_RES_FROM + '년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제가 ' + S.fmtKorean(BASIC_LONG_RES) + '입니다(2026년 12월 22일 공포된 소득세법).' + (i.basicUsed ? ' 올해 다른 양도에 쓴 ' + S.fmtKorean(BASIC_DEDUCTION) + '을 빼고 ' + S.fmtKorean(BASIC_LONG_RES - BASIC_DEDUCTION) + '까지 공제했습니다.' : '') + ' 특수관계인에게 팔았다면 ' + (i.basicUsed ? '이 집에서 더 뺄 기본공제가 없고' : S.fmtKorean(BASIC_DEDUCTION) + '이고') + ', 부부 공동명의는 각자, 그 밖의 공동소유는 지분대로 나눠 적용하는 것으로 정리돼 있습니다.');
+    if (longRes && income > 0) notes.push(BASIC_LONG_RES_FROM + '년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제가 ' + S.fmtKorean(BASIC_LONG_RES) + '입니다(2026년 12월 22일 공포된 소득세법).' + (i.basicUsed ? ' 올해 다른 양도에 쓴 ' + S.fmtKorean(BASIC_DEDUCTION) + '을 빼고 ' + S.fmtKorean(BASIC_LONG_RES - BASIC_DEDUCTION) + '까지 공제했습니다.' : '') + (i.dealType === 'gift_debt' ? ' 받는 사람이 특수관계인이라면 ' : ' 특수관계인에게 팔았다면 ') + (i.basicUsed ? '이 집에서 더 뺄 기본공제가 없고' : S.fmtKorean(BASIC_DEDUCTION) + '이고') + ', 부부 공동명의는 각자, 그 밖의 공동소유는 지분대로 나눠 적용하는 것으로 정리돼 있습니다.');
     var base = Math.max(0, income - basic);
     out.income = income; out.basic = basic; out.base = base;
 

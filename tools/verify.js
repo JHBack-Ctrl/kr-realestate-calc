@@ -671,6 +671,9 @@ function near(label, got, want, tol) {
   // 부담부증여는 특수관계인 양도로 보고 250만원(집값 40억은 30억 기준도 넘음), 공제로 과세표준이 0이면 「비과세」라고 하지 않음, 미등기는 감면도 없음
   await cgt2('2027 부담부증여 10년 거주는 기본공제 250만원', { deal: 'gift_debt', acq: '2012-06-01', acqPrice: '1000000000', salePrice: '3000000000', giftValue: '3000000000', debt: '1500000000', sale: '2027-11-02', homes: '1', res: '120' }, '4,801,500');
   expect('부담부증여 기본공제 안내', (await page.textContent('#judge-list')).includes('부담부증여는 250만원으로 계산했습니다'), true);
+  await page.evaluate(() => { const e = document.getElementById('giftStranger'); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); });
+  expect('2027 부담부증여 받는 사람이 남이면 2,500만원', await get('out-total'), '1,089,000');
+  expect('일반 매매에서는 받는 사람 칸이 안 보임', await page.evaluate(() => { const d = document.getElementById('dealType'); d.value = 'sale'; d.dispatchEvent(new Event('change', { bubbles: true })); return document.getElementById('giftStranger').closest('.field').offsetParent === null; }), true);
   await cgt3('2027 14억 공제로 과세표준 0', { sale: '1400000000', res: '120', acqPrice: '800000000', saleDate: '2027-11-02' }, '0');
   expect('과세표준 0은 비과세라고 하지 않음', (await page.textContent('#out-note')).includes('과세표준이 0원'), true);
   await cgt3('12억 이하 비과세 문구', { sale: '1100000000', res: '120', saleDate: '2027-11-02' }, '0');
