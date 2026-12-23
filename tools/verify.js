@@ -494,7 +494,7 @@ function near(label, got, want, tol) {
   await cgt('양도세 조정 2주택 중과', { homes: '2', adj: true }, '233,816,000');
   await cgt('양도세 조정 3주택 중과', { homes: '3', adj: true }, '277,541,000');
   expect('양도세 2026 중과 신고 시점 부칙 경고', (await page.textContent('#judge-list')).includes('2027년 1월 1일 이후에 예정·확정신고'), true);
-  // 2027·2028년 한시 완화(2026-12-02 국회 통과): 같은 집을 그해 11월 2일에 양도. guide-cgt-heavy.html 「2027·2028년에 팔면」 표
+  // 2027·2028년 한시 완화(2026-12-22 공포): 같은 집을 그해 11월 2일에 양도. guide-cgt-heavy.html 「2027·2028년에 팔면」 표
   const cgtY = async (label, homes, adj, sale, want, acq = '2016-06-01') => {
     await fresh('capital-gains-tax.html');
     await page.selectOption('#kind', 'house'); await page.selectOption('#dealType', 'sale'); await page.selectOption('#acqCause', 'buy');
@@ -554,10 +554,11 @@ function near(label, got, want, tol) {
   const cgt2 = async (label, o, want) => {
     await fresh('capital-gains-tax.html');
     await page.selectOption('#kind', o.kind || 'house'); await page.selectOption('#dealType', o.deal || 'sale'); await page.selectOption('#acqCause', o.cause || 'buy');
-    await page.fill('#acqDate', o.acq); await type('acqPrice', o.acqPrice); await page.fill('#saleDate', '2026-11-02'); await type('salePrice', o.salePrice);
+    await page.fill('#acqDate', o.acq); await type('acqPrice', o.acqPrice); await page.fill('#saleDate', o.sale || '2026-11-02'); await type('salePrice', o.salePrice);
     if (o.deal === 'gift_debt') { await type('giftValue', o.giftValue); await type('debt', o.debt); }
     if (o.cause === 'gift') { await page.selectOption('#donorRel', o.rel); await page.fill('#donorDate', o.donorDate); await type('donorPrice', o.donorPrice); }
-    if (!o.kind) await page.selectOption('#homes', '2');
+    if (!o.kind) await page.selectOption('#homes', o.homes || '2');
+    if (o.res) await page.fill('#resMonths', o.res);
     expect(label, await get('out-total'), want);
   };
   await cgt2('일반 매매 10억', { acq: '2016-06-01', acqPrice: '500000000', salePrice: '1000000000' }, '146,366,000');
@@ -653,6 +654,32 @@ function near(label, got, want, tol) {
   expect('2027 기본공제 2,500만원 안내 (20억 10년 거주)', (await page.textContent('#judge-list')).includes('기본공제가 2,500만원'), true);
   await cgt3('고가 2027 31억 거주10년(30억 초과)', { sale: '3100000000', res: '120', saleDate: '2027-11-02' }, '110,598,258');
   expect('30억 초과는 2,500만원 공제 없음', (await page.textContent('#judge-list')).includes('기본공제가 2,500만원'), false);
+  // 같은 해 다른 양도에 250만원을 썼으면 이 집에서 2,250만원까지(재정경제부 문답자료 예시), 비거주자는 2,500만원 대상이 아님, 미등기는 기본공제 없음
+  const cgtTick = async (label, id, want, sale = '2000000000', year = '2027') => {
+    await cgt3(label + ' (켜기 전)', { sale, res: '120', saleDate: year + '-11-02' }, year === '2027' ? '19,591,000' : '28,253,500');
+    await page.evaluate(i => { const e = document.getElementById(i); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); }, id);
+    expect(label, await get('out-total'), want);
+  };
+  await cgtTick('2027 10년 거주 + 올해 다른 양도에 250만원 사용', 'basicUsed', '20,553,500');
+  expect('2,250만원 안내', (await page.textContent('#judge-list')).includes('2,250만원까지 공제했습니다'), true);
+  await cgtTick('2026 10년 거주 + 올해 다른 양도에 250만원 사용', 'basicUsed', '29,216,000', '2000000000', '2026');
+  await cgtTick('2027 10년 거주 비거주자는 250만원', 'nonresident', '505,378,500');
+  expect('비거주자는 2,500만원 안내 없음', (await page.textContent('#judge-list')).includes('기본공제가 2,500만원'), false);
+  await cgtTick('미등기는 기본공제 없음', 'unregistered', '1,155,000,000');
+  await page.selectOption('#reduction', 'farmland'); expect('미등기는 감면도 없음', await get('out-total'), '1,155,000,000');
+  expect('미등기 감면 안내', (await page.textContent('#judge-list')).includes('제129조'), true);
+  // 부담부증여는 특수관계인 양도로 보고 250만원(집값 40억은 30억 기준도 넘음), 공제로 과세표준이 0이면 「비과세」라고 하지 않음, 미등기는 감면도 없음
+  await cgt2('2027 부담부증여 10년 거주는 기본공제 250만원', { deal: 'gift_debt', acq: '2012-06-01', acqPrice: '1000000000', salePrice: '3000000000', giftValue: '3000000000', debt: '1500000000', sale: '2027-11-02', homes: '1', res: '120' }, '4,801,500');
+  expect('부담부증여 기본공제 안내', (await page.textContent('#judge-list')).includes('부담부증여는 250만원으로 계산했습니다'), true);
+  await page.evaluate(() => { const e = document.getElementById('giftStranger'); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); });
+  expect('2027 부담부증여 받는 사람이 남이면 2,500만원', await get('out-total'), '1,089,000');
+  expect('일반 매매에서는 받는 사람 칸이 안 보임', await page.evaluate(() => { const d = document.getElementById('dealType'); d.value = 'sale'; d.dispatchEvent(new Event('change', { bubbles: true })); return document.getElementById('giftStranger').closest('.field').offsetParent === null; }), true);
+  await cgt3('2027 14억 공제로 과세표준 0', { sale: '1400000000', res: '120', acqPrice: '800000000', saleDate: '2027-11-02' }, '0');
+  expect('과세표준 0은 비과세라고 하지 않음', (await page.textContent('#out-note')).includes('과세표준이 0원'), true);
+  await cgt3('12억 이하 비과세 문구', { sale: '1100000000', res: '120', saleDate: '2027-11-02' }, '0');
+  expect('12억 이하는 비과세 문구', (await page.textContent('#out-note')).startsWith('비과세로'), true);
+  await cgt3('차익 없음', { sale: '1300000000', res: '120', acqPrice: '1400000000' }, '0');
+  expect('차익이 없을 때 문구', (await page.textContent('#out-note')).startsWith('양도차익이 없어'), true);
   await cgt3('고가 2021취득 5년', { sale: '1500000000', res: '60', acq: '2021-06-01', acqPrice: '1000000000' }, '8,844,000');
   await cgt3('고가 12억1천', { sale: '1210000000', res: '120' }, '0');
   await cgt3('고가 조정취득 거주0', { sale: '1500000000', res: '0', acq: '2018-06-01', adj: true }, '347,391,000');
