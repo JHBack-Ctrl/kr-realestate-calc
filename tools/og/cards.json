@@ -690,6 +690,28 @@
   "page": "guide-credit-loan-mortgage-limit.html",
   "title": "신용대출이 있으면 주택담보대출 한도는 얼마나 줄어드나"
  },
+ "og/guide-dependent-income-limit.jpg": {
+  "chip": "안내 글 · 월급·연말정산",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "032bd656175f",
+  "keys": [
+   [
+    "300만원",
+    "2027년에 번 소득부터 바뀌는 소득금액 기준"
+   ],
+   [
+    "750만원",
+    "월급만 있는 가족의 총급여 기준"
+   ],
+   [
+    "24만 7,500원",
+    "총급여 4,000만~6,000만원, 한 명을 더하면 줄어드는 세금"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-dependent-income-limit.html",
+  "title": "부양가족 소득 기준 100만원에서 300만원으로, 이번 연말정산은 아니다"
+ },
  "og/guide-deposit-100m.jpg": {
   "chip": "안내 글 · 퇴직·휴가·저축",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -1213,6 +1235,28 @@
   "kind": "guide",
   "page": "guide-jeonse-loan-interest.html",
   "title": "전세대출 이자, 1억~4억원 금리별로 한 달에 얼마인가"
+ },
+ "og/guide-jeonse-loan-one-home.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "ec46999d8fb1",
+  "keys": [
+   [
+    "2027년 1월 1일",
+    "비거주 1주택자 제한과 보증비율 인하 시작"
+   ],
+   [
+    "70%",
+    "수도권·규제지역 1주택자 보증비율(2026년까지 80%)"
+   ],
+   [
+    "2억원",
+    "수도권·규제지역 1주택자 전세대출 한도(그대로)"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-jeonse-loan-one-home.html",
+  "title": "1주택자 전세대출, 2027년 1월부터 막히는 경우와 보증비율 70%"
  },
  "og/guide-jeonse-loan-vs-rent.jpg": {
   "chip": "안내 글 · 전세·월세",
@@ -1936,6 +1980,28 @@
   "page": "guide-registration-cost-table.html",
   "title": "등기비용 표, 집값 3억~12억원 소유권이전 비용"
  },
+ "og/guide-relocation-cgt.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "083e482b0e2f",
+  "keys": [
+   [
+    "50%",
+    "60세 이상, 2027년에 팔 때 감면율(한도 5억원)"
+   ],
+   [
+    "25%",
+    "60세 미만, 2027년에 팔 때 감면율(한도 2억원)"
+   ],
+   [
+    "2,989만 3,500원",
+    "20억원 집 · 5년 거주 · 60세 이상의 감면 뒤 세금(전 5,058만 9,000원)"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-relocation-cgt.html",
+  "title": "수도권 집 팔고 지방으로 이사하면 양도세가 얼마나 줄어드나"
+ },
  "og/guide-renewal-family.jpg": {
   "chip": "안내 글 · 전세·월세",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -2045,6 +2111,28 @@
   "kind": "guide",
   "page": "guide-rent-report.html",
   "title": "전월세 신고, 누가 언제까지 해야 하나"
+ },
+ "og/guide-rent-tax-credit-2027.jpg": {
+  "chip": "안내 글 · 월급·연말정산",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "fc813ecdb7dd",
+  "keys": [
+   [
+    "1,400만원",
+    "2027년에 내는 월세의 공제 대상 한도(2026년까지 1,000만원)"
+   ],
+   [
+    "204만원",
+    "총급여 5,000만원 · 월세 100만원 공제액(전에는 170만원)"
+   ],
+   [
+    "83만 3,333원",
+    "한도 인상으로 달라지기 시작하는 월세"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-rent-tax-credit-2027.html",
+  "title": "2027년에 내는 월세, 세액공제 한도 1,400만원이면 얼마나 더 받나"
  },
  "og/guide-rent-tax-credit-who.jpg": {
   "chip": "안내 글 · 월급·연말정산",

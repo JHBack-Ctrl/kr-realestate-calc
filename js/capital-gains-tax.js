@@ -42,8 +42,12 @@
   var TEMP_TWO_GAP_YEARS = 1;                     // 종전주택 취득 후 1년 이상 지나 신주택 취득
   var ESTIMATED_EXPENSE_RATE = 3;                 // 환산취득가액 적용 시 필요경비 개산공제 (취득당시 기준시가의 %)
   var REDUCTIONS = {                               // 감면: [율%, 농특세 과세 여부]
-    none: [0, false], farmland: [100, false], exp_cash: [10, true], exp_bond: [15, true], exp_bond3: [30, true], exp_bond5: [40, true], custom: [null, true]
+    none: [0, false], move60: [0, true], move: [0, true], farmland: [100, false], exp_cash: [10, true], exp_bond: [15, true], exp_bond3: [30, true], exp_bond5: [40, true], custom: [null, true]
   };
+  // 수도권 1주택을 팔고 비수도권으로 이주할 때의 한시 감면 — 2026-12-22 공포 조세특례제한법. 양도 연도별 [감면율 %, 주택 한 채당 한도].
+  // move60 = 양도일 현재 60세 이상(전월세로 이주해도 됨), move = 60세 미만(비수도권 주택을 사서 이주). 연 1억원 종합한도 대신 이 한도를 쓴다(133조 적용 여부는 원문 미확인)
+  var MOVE_RELIEF = { 2027: { move60: [50, 500000000], move: [25, 200000000] }, 2028: { move60: [30, 300000000], move: [15, 100000000] } };
+  var MOVE_RELIEF_MIN_RES_MONTHS = 60;            // 파는 집에 통산 5년 이상 거주(그중 양도일 현재 2년 이상 계속)
   var HOMETAX_URL = 'https://www.hometax.go.kr';
 
   // =================== 유틸 ===================
@@ -241,9 +245,22 @@
     var red = REDUCTIONS[i.reduction] || REDUCTIONS.none;
     var redPct = red[0] === null ? Math.min(100, i.reductionPct) : red[0];
     if (i.unregistered && redPct > 0) { redPct = 0; notes.push('미등기 양도에는 비과세와 감면을 적용하지 않아(조세특례제한법 제129조) 고른 감면을 빼고 계산했습니다.'); }
-    var reduction = Math.min(computed * redPct / 100, REDUCTION_CAP_YEAR);
+    var redCap = REDUCTION_CAP_YEAR, moving = i.reduction === 'move60' || i.reduction === 'move';
+    if (moving) {
+      var mv = MOVE_RELIEF[i.saleDate.getFullYear()], no = !mv ? '2027년 1월 1일부터 2028년 12월 31일까지 파는 집만 대상이라' : i.kind !== 'house' || !oneHome || !exempt ? '비과세 요건을 갖춘 1세대 1주택만 대상이라'
+        : (i.special !== 'none' && i.special !== 'temp2') || (i.special === 'temp2' && i.newAdj) ? '파는 날 세대가 그 집 한 채만 갖고 있어야 해서'
+        : i.dealType === 'gift_debt' && !i.giftStranger ? '특수관계인이 아닌 사람에게 팔아야 해서' : i.resMonths < MOVE_RELIEF_MIN_RES_MONTHS || holdExempt * 12 < MOVE_RELIEF_MIN_RES_MONTHS ? '파는 집을 가진 동안 통산 5년(60개월) 이상 살아야 해서' : '';
+      if (no) { redPct = 0; warns.push('수도권 → 비수도권 이주 감면은 ' + no + ' 넣지 않았습니다.'); }
+      else { redPct = mv[i.reduction][0]; redCap = mv[i.reduction][1]; }
+    }
+    var reduction = Math.min(computed * redPct / 100, redCap);
     var rural = red[1] ? reduction * RURAL_ON_REDUCTION / 100 : 0;
-    if (reduction > 0) notes.push('감면 ' + redPct + '% 적용, 연 ' + S.fmtKorean(REDUCTION_CAP_YEAR) + ' 한도' + (red[1] ? ', 감면세액의 ' + RURAL_ON_REDUCTION + '%는 농어촌특별세.' : ' (자경농지 감면은 농어촌특별세 비과세).'));
+    if (reduction > 0 && moving) {
+      notes.push('수도권 → 비수도권 이주 감면 ' + redPct + '%(한 채당 한도 ' + S.fmtKorean(redCap) + ')를 적용했습니다. 부부가 함께 비수도권으로 옮겨 살아야 하고' + (i.reduction === 'move' ? ', 60세 미만은 비수도권 주택을 사서 이사해야 합니다.' : ', 60세 이상은 전세나 월세로 옮겨도 됩니다.'));
+      warns.push('파는 날까지 2년 이상 이어서 살고 있고, 배우자·자녀 같은 특수관계인이 아닌 사람에게 팔고, 판 날 앞뒤 6개월(정부 자료는 판 뒤 6개월) 안에 이사해야 합니다. 계산기는 이 조건들을 확인하지 않습니다.');
+      if (i.special === 'temp2') warns.push('이주 감면은 파는 날 세대가 그 집 한 채만 갖고 있어야 합니다. 이사 가려고 먼저 산 비수도권 집을 어떻게 볼지는 시행령에 맡겨져 아직 정해지지 않았고, 새로 산 집이 수도권이면 대상이 아닙니다.');
+      warns.push('이 감면에 농어촌특별세가 면제되는지는 확인되지 않아, 원칙대로 감면세액의 ' + RURAL_ON_REDUCTION + '%(' + S.fmtWon(rural) + '원)를 넣었습니다. 판 날부터 5년 안에 수도권 집을 사거나 수도권으로 돌아오면 감면받은 세금에 이자를 더해 내야 합니다.');
+    } else if (reduction > 0) notes.push('감면 ' + redPct + '% 적용, 연 ' + S.fmtKorean(REDUCTION_CAP_YEAR) + ' 한도' + (red[1] ? ', 감면세액의 ' + RURAL_ON_REDUCTION + '%는 농어촌특별세.' : ' (자경농지 감면은 농어촌특별세 비과세).'));
     var determined = Math.max(0, computed - reduction);
     var local = determined * LOCAL_TAX_RATE / 100;
     var total = determined + local + rural;
@@ -317,12 +334,12 @@
       onApply: function () { toggleFields(readInput()); },
       share: function () {
         var r = last.r; if (!r.ok) return { title: '양도세 계산', text: '입력을 완성하세요' };
-        return { title: '양도소득세 계산 결과', text: '[양도세 추정] 양도 ' + S.fmtKorean(r.salePrice) + ' · 취득 ' + S.fmtKorean(r.acqPrice) + ' · 차익 ' + S.fmtKorean(r.gain) + '\n' + (r.exempt && r.taxableGain === 0 ? '1세대 1주택 비과세' : '양도세 ' + S.fmtWon(r.determined) + '원 + 지방소득세 ' + S.fmtWon(r.local) + '원 = ' + S.fmtWon(r.total) + '원 (참고용)') };
+        return { title: '양도소득세 계산 결과', text: '[양도세 추정] 양도 ' + S.fmtKorean(r.salePrice) + ' · 취득 ' + S.fmtKorean(r.acqPrice) + ' · 차익 ' + S.fmtKorean(r.gain) + '\n' + (r.exempt && r.taxableGain === 0 ? '1세대 1주택 비과세' : '양도세 ' + S.fmtWon(r.determined) + '원 + 지방소득세 ' + S.fmtWon(r.local) + '원' + (r.rural ? ' + 농어촌특별세 ' + S.fmtWon(r.rural) + '원' : '') + ' = ' + S.fmtWon(r.total) + '원 (참고용)') };
       },
       card: function () {
         var r = last.r; if (!r.ok) return { file: 'capital-gains-tax', title: '양도소득세 계산기', kicker: '입력을 완성하세요', big: '0', unit: '원', rows: [] };
         return { file: 'capital-gains-tax-result', title: '양도소득세 계산기', kicker: '예상 총 납부세액 (양도세 + 지방소득세' + (r.rural ? ' + 농특세' : '') + ')', big: S.fmtWon(r.total), unit: '원',
-          rows: [['양도차익', S.fmtWon(r.gain) + '원'], ['장기보유특별공제', S.fmtWon(r.ltdAmount) + '원 (' + r.ltdRate + '%)'], ['과세표준', S.fmtWon(r.base) + '원'], ['적용 세율', r.rate + '%'], ['결정 양도소득세', S.fmtWon(r.determined) + '원'], ['지방소득세', S.fmtWon(r.local) + '원']],
+          rows: [['양도차익', S.fmtWon(r.gain) + '원'], ['장기보유특별공제', S.fmtWon(r.ltdAmount) + '원 (' + r.ltdRate + '%)'], ['과세표준', S.fmtWon(r.base) + '원'], ['적용 세율', r.rate + '%'], ['결정 양도소득세', S.fmtWon(r.determined) + '원'], ['지방소득세', S.fmtWon(r.local) + '원']].concat(r.rural ? [['농어촌특별세', S.fmtWon(r.rural) + '원']] : []),
           note: RULES_DATE + '. 참고용 추정이며 최종 확인은 홈택스 모의계산과 세무사 상담을 기준으로 하세요.' };
       }
     });

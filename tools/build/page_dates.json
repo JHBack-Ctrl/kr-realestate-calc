@@ -40,7 +40,7 @@
   "published": "2026-09-17"
  },
  "capital-gains-tax.html": {
-  "hash": "66a363be0e39",
+  "hash": "787bfc3827d0",
   "modified": "2026-12-24",
   "published": "2026-09-17"
  },
@@ -105,7 +105,7 @@
   "published": "2026-09-17"
  },
  "guide-2027-real-estate-tax.html": {
-  "hash": "7145b2d10f00",
+  "hash": "956f05b2a65e",
   "modified": "2026-12-24",
   "published": "2026-12-05"
  },
@@ -224,6 +224,11 @@
   "modified": "2026-12-07",
   "published": "2026-11-25"
  },
+ "guide-dependent-income-limit.html": {
+  "hash": "99fd5d7d1076",
+  "modified": "2026-12-24",
+  "published": "2026-12-24"
+ },
  "guide-deposit-100m.html": {
   "hash": "51c292c04ef2",
   "modified": "2026-11-03",
@@ -340,9 +345,14 @@
   "published": "2026-09-20"
  },
  "guide-jeonse-loan-interest.html": {
-  "hash": "4a8329aa7146",
-  "modified": "2026-12-07",
+  "hash": "9badb4b83460",
+  "modified": "2026-12-24",
   "published": "2026-11-25"
+ },
+ "guide-jeonse-loan-one-home.html": {
+  "hash": "e2f600e8690a",
+  "modified": "2026-12-24",
+  "published": "2026-12-24"
  },
  "guide-jeonse-loan-vs-rent.html": {
   "hash": "bce3f491340a",
@@ -509,6 +519,11 @@
   "modified": "2026-12-07",
   "published": "2026-12-04"
  },
+ "guide-relocation-cgt.html": {
+  "hash": "a4d73390ea4e",
+  "modified": "2026-12-24",
+  "published": "2026-12-24"
+ },
  "guide-renewal-family.html": {
   "hash": "1b5e1d351033",
   "modified": "2026-12-18",
@@ -534,8 +549,13 @@
   "modified": "2026-12-07",
   "published": "2026-11-10"
  },
+ "guide-rent-tax-credit-2027.html": {
+  "hash": "50041610e616",
+  "modified": "2026-12-24",
+  "published": "2026-12-24"
+ },
  "guide-rent-tax-credit-who.html": {
-  "hash": "1ea46adb2359",
+  "hash": "1e4716940ce2",
   "modified": "2026-12-24",
   "published": "2026-09-20"
  },
@@ -690,18 +710,18 @@
   "published": "2026-10-27"
  },
  "guide-year-end-dependents.html": {
-  "hash": "5a0549cdc9fa",
-  "modified": "2026-12-11",
+  "hash": "4902fa764dca",
+  "modified": "2026-12-24",
   "published": "2026-10-31"
  },
  "guide-year-end-dual-income.html": {
-  "hash": "4c3eb813da9f",
-  "modified": "2026-12-11",
+  "hash": "8966ae83b32d",
+  "modified": "2026-12-24",
   "published": "2026-12-02"
  },
  "guide-year-end-education.html": {
-  "hash": "28e08fdeb1ac",
-  "modified": "2026-11-23",
+  "hash": "8a7e20ff3c54",
+  "modified": "2026-12-24",
   "published": "2026-11-23"
  },
  "guide-year-end-job-change.html": {
@@ -740,7 +760,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "ba3f6eb621e5",
+  "hash": "01bd1d0f6d5d",
   "modified": "2026-12-24",
   "published": "2026-09-17"
  },
@@ -765,8 +785,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "bb8d4a2cf4ab",
-  "modified": "2026-12-22",
+  "hash": "462543fca97d",
+  "modified": "2026-12-24",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -785,8 +805,8 @@
   "published": "2026-09-17"
  },
  "jeonse-loan.html": {
-  "hash": "5f6aaf18766f",
-  "modified": "2026-11-25",
+  "hash": "0400a9b68602",
+  "modified": "2026-12-24",
   "published": "2026-10-26"
  },
  "land-multiple.html": {
@@ -840,8 +860,8 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "47fd4bb12087",
-  "modified": "2026-12-22",
+  "hash": "0b2f12f2812a",
+  "modified": "2026-12-24",
   "published": "2026-09-20"
  },
  "registration-cost.html": {
@@ -855,7 +875,7 @@
   "published": "2026-09-17"
  },
  "rent-tax-credit.html": {
-  "hash": "46bebebef096",
+  "hash": "596ef523cd52",
   "modified": "2026-12-24",
   "published": "2026-09-17"
  },
@@ -1135,7 +1155,7 @@
   "published": "2026-10-26"
  },
  "year-end-tax.html": {
-  "hash": "8878390e57d6",
+  "hash": "349d7fe74907",
   "modified": "2026-12-24",
   "published": "2026-10-27"
  },

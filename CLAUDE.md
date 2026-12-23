@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 229쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 233쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -24,12 +24,12 @@ python3 tools/build/build.py
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 41개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
-- `pages_guides2.py` — 안내 글 123편
+- `pages_guides2.py` — 안내 글 127편
 - `pages_schedule.py` — 청약 달력(`subscription-schedule.html`)과 홈의 「다가오는 분양·청약 일정」(아래 「청약 달력」)
 - `pages_results.py` — 청약 경쟁률·당첨 가점(`subscription-results.html`, 아래 「청약 경쟁률·당첨 가점」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-22 기준 214쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-24 기준 218쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -52,8 +52,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 229쪽 중 15쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 214쪽이고, 청약 자료를 받은 배포본에서는 청약 달력과 경쟁률 쪽이 더해져 216쪽입니다(2026-12-22). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 233쪽 중 15쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 218쪽이고, 청약 자료를 받은 배포본에서는 청약 달력과 경쟁률 쪽이 더해져 220쪽입니다(2026-12-24). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 404, 자료가 비어 있을 때의 청약 달력과 경쟁률·당첨 가점 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -161,7 +161,7 @@ node tools/verify.js
 
 ```
 python3 tools/build/build.py          # 카드 숫자 확인 + tools/og/cards.json
-python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이면 전부). 168장이 5초
+python3 tools/og/make_cards.py        # 바뀐 카드만 다시 그림(--all이면 전부). 172장이 5초
 ```
 
 - 계산기: `tools/build/og_cards.py`의 `OG_TOOLS`에 (칩, 머리말, 큰 숫자 앞말, 큰 숫자, 아래 줄[, 숫자가 있는 안내 글]).
@@ -241,6 +241,17 @@ https://전국부동산계산기.com/guide-prepayment.html
 - 안내 글 `guide-2027-real-estate-tax.html`(2027년부터 달라지는 부동산 세금, 2026-12-05)은 이 보도 기준 내용을 한 쪽에 모은 글. 공포·시행령이 나오면 「한눈에 보기」 표와 장특공·종부세·월세 공제 절을 원문과 대조해 고치고,
   양도세 연도별 표(guide-cgt-heavy와 같은 조건)와 종부세 2026년분 13억·14억 금액은 verify가 계산기와 대조함
 
+- **2027년 글 네 편**(2026-12-24, 숫자는 전부 verify의 「2027년 글 네 편」 블록이 계산기와 대조). 법 조문은 이 환경에서 열지 못해 정부·국회 정리 자료와 보도로 확인했습니다. **2027년 2월쯤 세법 시행령이 나오면 네 편을 한 번에 다시 볼 것**
+  - `guide-relocation-cgt.html`(수도권 1주택을 팔고 비수도권으로 이사하면 양도세 감면, 2027·2028년 양도): 계산기 감면 칸의 `move60`·`move`와 `MOVE_RELIEF`(연도별 [감면율, 한도]), `MOVE_RELIEF_MIN_RES_MONTHS`.
+    시행령에서 볼 것: 비수도권의 범위(광역시, 경기도 인구감소지역), 먼저 산 이주 주택의 예외, 6개월을 세는 방법(정부 자료는 양도 후, 통과 뒤 해설은 앞뒤), 농어촌특별세 비과세 여부(계산기는 원칙대로 20%를 더함), 기본공제 2,500만원과 함께 받는지.
+    세율표·장특공·기본공제가 바뀌면 표 두 개(5년·10년 거주)와 핵심 숫자를 다시 뽑을 것. 감면은 2028년 말에 끝나니 그때 계산기 선택지와 글을 정리할 것
+  - `guide-dependent-income-limit.html`(기본공제 소득 기준 100만 → 300만원, 총급여 500만 → 750만원, 2027년 소득부터): 줄어드는 세금 표는 연말정산 계산기, 프리랜서 줄은 `js/income-tax.js`의 단순경비율, 국민연금 줄은 연금소득공제로 계산.
+    신용카드 가족 사용액 기준은 조특법 시행령 121조의2에 따로(100만·500만원) 있어 바뀌었는지 확인할 것. `guide-year-end-dependents.html`의 100만원 기준은 2026년 귀속이라 2027년 귀속으로 넘어갈 때 고칠 것
+  - `guide-jeonse-loan-one-home.html`(비거주 1주택자 전세대출 제한과 보증비율 70·80%, 2027-01-01 시행, 금융위 2026-08-13 대책): 계산기 상수는 없음. 보증비율은 대출금 중 보증기관이 책임지는 몫이지 대출 한도가 아님.
+    새 대출의 경과 규정과 보증비율 인하의 경과조치는 확인하지 못해 그렇게 적어 둠. 은행 실무가 알려지면 「만기가 2027년이라면」 절을 고칠 것
+  - `guide-rent-tax-credit-2027.html`(월세 한도 1,400만원, 청년 17%): 월세 세액공제 계산기의 「월세를 낸 해」(`payYear`)와 `NEXT_RENT_CAP`·`NEXT_LABEL`. 청년 나이(15~34세)와 군 복무 기간은 시행령에서 확인할 것.
+    2028년 1월에 `RENT_CAP`을 1,400만원으로 옮기고 이 스위치를 뺄 것. 「실제로 줄어드는 세금」 표는 연말정산 계산기의 2026년 세율에 한도만 바꿔 넣은 값
+  - 교육비 세액공제는 2026년에 쓴 돈부터 가족의 소득을 보지 않습니다(2025년 말 개정). `guide-year-end-education.html`이 100만원 기준으로 적고 있던 것을 고침
 - 다주택 양도세 중과: `js/capital-gains-tax.js`의 `HEAVY_ADD`, `HEAVY_SUSPENDED_UNTIL`
   2026-05-09로 유예 종료됨. **2026-12-02 국회 통과로 2년 이상 보유한 주택은 2027년 양도분 +5/+10%p, 2028년 +10/+15%p, 2029년부터 원래 +20/+30%p**.
   `HEAVY_RELIEF`(양도 연도별), `HEAVY_RELIEF_MIN_HOLD`(2년)로 반영함. 완화 기간에도 장기보유특별공제는 배제(세무 해설 기준).
