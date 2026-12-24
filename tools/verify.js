@@ -1450,7 +1450,7 @@ function near(label, got, want, tol) {
       if (o.decedent) await page.fill('#decedentDate', o.decedent);
       if (o.same) await setChk('sameHousehold', true);
       if (o.cause === 'gift') { await page.selectOption('#donorRel', o.donorRel || 'spouse_lineal'); await page.fill('#donorDate', o.donorDate); await type('donorPrice', eok(o.donorPrice)); if (o.giftTax) await type('giftTax', o.giftTax); }
-      if (o.kind !== 'right_sale') { await page.selectOption('#homes', o.homes || '2'); await page.fill('#resMonths', '0'); }
+      if (!['right_sale', 'land'].includes(o.kind)) { await page.selectOption('#homes', o.homes || '2'); await page.fill('#resMonths', '0'); }
       expect(label, await get('out-total'), want);
     };
     // guide-presale-right-cgt.html — 분양권 취득 2025-03-02 5억원. 1년 미만(2026-01-05 양도) 70%, 1년 이상(2026-11-02 양도) 60%
@@ -1472,16 +1472,42 @@ function near(label, got, want, tol) {
     await cgtG('상속 글 1주택 별도세대 1년 1개월', { ...INH, acq: '2025-10-01', acqPrice: 6, sale: '2026-11-02', salePrice: 7, homes: '1' }, '20,553,500');
     await cgtG('상속 글 1주택 동일세대 1년 1개월', { ...INH, acq: '2025-10-01', acqPrice: 6, sale: '2026-11-02', salePrice: 7, homes: '1', same: true }, '0');
     // guide-gifted-home-cgt.html — 부모 취득 2015-03-02 3억원, 증여 2023-06-01 시가 7억원(증여세 1억 3,095만원), 양도 9억원
-    await fresh('gift-tax.html'); await page.selectOption('#rel', 'adult'); await type('amount', eok(7)); expect('증여 이월과세 글 7억 증여세', await get('out-tax'), '130,950,000');
-    const GIFT = { cause: 'gift', acq: '2023-06-01', acqPrice: 7, donorDate: '2015-03-02', donorPrice: 3, giftTax: '130950000', sale: '2026-11-02', salePrice: 9 };
-    await cgtG('증여 이월과세 글 3년 5개월 뒤 양도', GIFT, '131,343,960');
+    await fresh('gift-tax.html'); await page.selectOption('#rel', 'adult'); await type('amount', eok(7)); expect('증여 이월과세 글 7억 증여세', await get('out-tax'), '130,950,000'); expect('증여 이월과세 글 7억 산출세액', await get('out-computed'), '135,000,000');
+    const GIFT = { cause: 'gift', acq: '2023-06-01', acqPrice: 7, donorDate: '2015-03-02', donorPrice: 3, giftTax: '135000000', sale: '2026-11-02', salePrice: 9 };
+    await cgtG('증여 이월과세 글 3년 5개월 뒤 양도', GIFT, '129,954,000');
     await cgtG('증여 이월과세 글 증여세 칸 비움', { ...GIFT, giftTax: '' }, '176,286,000');
     await cgtG('증여 이월과세 글 이월과세 없다면', { ...GIFT, donorRel: 'other' }, '55,605,000');
     await cgtG('증여 이월과세 글 10년 지난 뒤', { ...GIFT, sale: '2033-07-01' }, '43,901,000');
-    await cgtG('증여 이월과세 글 2021-12 증여 5년 안', { ...GIFT, acq: '2021-12-01' }, '131,343,960');
+    await cgtG('증여 이월과세 글 2021-12 증여 5년 안', { ...GIFT, acq: '2021-12-01' }, '129,954,000');
     await cgtG('증여 이월과세 글 2021-12 증여 5년 지남', { ...GIFT, acq: '2021-12-01', sale: '2026-12-02' }, '52,261,000');
     await cgtG('증여 이월과세 글 부모가 직접 양도', { acq: '2015-03-02', acqPrice: 3, sale: '2026-11-02', salePrice: 9 }, '176,286,000');
     await cgtG('증여 이월과세 글 배우자 6억 증여', { cause: 'gift', acq: '2024-06-03', acqPrice: 6, donorDate: '2018-06-01', donorPrice: 3, sale: '2026-11-02', salePrice: 9 }, '192,159,000');
+    await cgtG('증여 이월과세 글 10년 뒤 공제가 없다면(차익 2억, 보유 2년)', { acq: '2024-06-03', acqPrice: 7, sale: '2026-11-02', salePrice: 9 }, '60,621,000');
+    // 증여세 산출세액은 양도차익까지만 필요경비. 부모가 6억 5,000만원에 산 집을 7억원에 팔면 차익 5,000만원이라 산출세액 1억 3,500만원 중 5,000만원만 빠진다
+    await cgtG('이월과세 증여세 한도(차익까지만)', { ...GIFT, donorPrice: 6.5, salePrice: 7 }, '0');
+    expect('이월과세 증여세 한도 뒤 양도차익', await get('out-gain'), '0'); expect('이월과세 증여세 한도 안내', (await page.textContent('#judge-list')).includes('50,000,000원까지만 뺐습니다'), true);
+    // 이월과세를 적용하지 않는 두 경우(소득세법 97조의2 2항)를 계산기가 스스로 가른다
+    await cgtG('이월과세 예외: 적용하면 1주택 비과세(증여 1년 5개월)', { ...GIFT, acq: '2025-06-01', homes: '1' }, '130,350,000');
+    expect('이월과세 예외 안내(비과세)', (await page.textContent('#judge-list')).includes('이월과세를 적용하지 않았습니다. 적용하면 1세대 1주택 비과세'), true);
+    await cgtG('이월과세 예외: 1주택, 증여 뒤 2년 지남', { ...GIFT, homes: '1' }, '0');
+    await cgtG('이월과세 예외: 적용한 세금이 더 적음', { ...GIFT, donorPrice: 6 }, '55,605,000');
+    expect('이월과세 예외 안내(세금 비교)', (await page.textContent('#judge-list')).includes('이월과세를 적용하지 않았습니다. 적용한 세금이'), true);
+    await cgtG('이월과세 예외: 증여 평가액을 비우면 이월과세 그대로', { ...GIFT, acqPrice: 0, homes: '1' }, '0');
+    expect('이월과세 예외: 평가액 넣으라는 안내', (await page.textContent('#judge-list')).includes('증여받을 때의 평가액을 「취득가액」 칸에 넣으세요'), true);
+    // 2028년 이후 장기보유특별공제 개편 안내, 지방소득세 신고기한(양도세 기한 + 2개월)
+    await cgtG('2주택 2028년 양도(지금 공제율)', { acq: '2016-06-01', acqPrice: 5, sale: '2028-11-02', salePrice: 9 }, '104,126,000');
+    expect('2028년 양도 안내(1주택이 아닌 집)', (await page.textContent('#judge-list')).includes('2029년부터는 거주 공제만 남습니다'), true);
+    // 2년 이상 살지 않은 1주택(표1)과 거주가 보유보다 짧은 1주택(표2)도 「확인 필요」로 알린다. 비사업용 토지는 보유 3년 미만이어도 알린다
+    await cgtG('1주택 거주 없음 2029년 양도(지금 공제율 28%)', { acq: '2015-03-02', acqPrice: 5, sale: '2029-08-02', salePrice: 20, homes: '1' }, '160,446,000');
+    expect('2029년 양도 안내(살지 않은 1주택)', (await page.textContent('#judge-list')).includes('1주택이라도 2년 이상 살지 않은 집'), true);
+    await page.fill('#resMonths', '36'); expect('2029년 양도 안내(거주가 보유보다 짧은 1주택)', /확인 필요\s*2028년 양도분부터 1세대 1주택 장기보유특별공제가 거주기간 중심으로 바뀝니다/.test(await page.textContent('#judge-list')), true);
+    await page.fill('#resMonths', '170'); expect('2029년 양도 안내(거주와 보유가 같은 1주택은 참고)', /참고\s*2028년 양도분부터 1세대 1주택 장기보유특별공제를 거주기간 중심으로 바꾸는 개정/.test(await page.textContent('#judge-list')), true);
+    await cgtG('비사업용 토지 보유 2년 7개월 2028년 양도', { kind: 'land', acq: '2026-01-02', acqPrice: 3, sale: '2028-08-02', salePrice: 5 }, '60,621,000');
+    await setChk('nonbusiness', true); expect('비사업용 토지 가산 10%p(지금 규정)', await get('out-total'), '82,346,000');
+    expect('비사업용 토지 2028년 가산 안내', (await page.textContent('#judge-list')).includes('10%p에서 20%p로 오르는'), true);
+    await cgtG('2주택 2027년 양도', { acq: '2016-06-01', acqPrice: 5, sale: '2027-11-02', salePrice: 9 }, '107,646,000');
+    { const j = await page.textContent('#judge-list'); expect('2027년 양도에는 개편 안내 없음', j.includes('거주 공제만 남습니다'), false);
+      expect('지방소득세 신고기한', j.includes('예정신고 2028-01-31') && j.includes('2028-03-31까지'), true); }
     // guide-registration-cost-table.html·guide-down-payment.html — 공시가격 = 매매가의 70%, 할인율 10%, 전자표준양식, 인지세 반씩. 취득세는 85㎡ 이하 1주택
     const ACQ = { 3: 330, 4: 440, 5: 550, 6: 660, 7: 1285.9, 8: 2050.4, 9: 2970, 10: 3300, 12: 3960 };
     await fresh('acquisition-tax.html'); await page.selectOption('#situation', 'one');
@@ -1976,10 +2002,17 @@ function near(label, got, want, tol) {
       return page.$$eval('#schedule tbody tr', rs => rs.slice(0, 13).map(r => Number(r.children[3].textContent.replace(/,/g, '')))); };
     let ints = await yearInt(3e8); const y3 = ints.slice(0, 12).reduce((a, b) => a + b, 0).toLocaleString('en-US');
     expect('대출 3억 첫해 이자', y3, '11,903,842'); has(krw(y3)); expect('대출 3억 첫 달 이자', ints[0], 1000000); expect('대출 3억 13회차 이자', ints[12].toLocaleString('en-US'), '982,390'); has(krw('982,390'));
+    const princ = async mo => { await page.fill('#months', String(mo)); await type('principal', '300000000');
+      return page.$$eval('#schedule tbody tr', rs => rs.map(r => Number(r.children[2].textContent.replace(/,/g, '')))); };
+    const yr = (a, y) => a.slice(y * 12 - 12, y * 12).reduce((p, q) => p + q, 0);
+    { const p30 = await princ(360), p15 = await princ(180), near = (label, got, want) => expect(label, Math.abs(got - want) <= 12 ? 'ok' : got, 'ok');
+      near('비거치식 기준 3억 30년 첫해 원금', yr(p30, 1), 5283109); near('비거치식 기준 3억 30년 9년째 원금', yr(p30, 9), 7271646); expect('비거치식 기준 8년째까지 700만원 미만', yr(p30, 8) < 7e6 && yr(p30, 9) >= 7e6, true);
+      near('비거치식 기준 3억 15년 첫해 원금', yr(p15, 1), 14899962); has('528만 3,109원'); has('727만 1,646원'); has('1,489만 9,962원'); }
     ints = await yearInt(2e8); const y2 = ints.slice(0, 12).reduce((a, b) => a + b, 0).toLocaleString('en-US');
     expect('대출 2억 첫해 이자', y2, '7,935,894'); has(krw(y2));
     for (const sal of [5e7, 6e7]) { await ye(sal, 11903842); expect(`첫해 이자 3억 총급여 ${sal / 1e4}만`, await get('out-total'), '1,964,120'); }
     has(krw('1,964,120'));
+    for (const sal of [5e7, 6e7]) { await ye(sal, 11903842, {}, 8000000); expect(`첫해 이자 3억 한도 800만원 총급여 ${sal / 1e4}만`, await get('out-total'), '1,320,000'); } has('800만원까지만 공제돼 132만원');
     await ye(5e7, 7935894); expect('첫해 이자 2억 총급여 5천', await get('out-total'), '1,309,410'); has(krw('1,309,410'));
   }
   // guide-monthly-to-hourly.html — 「월급을 시급으로 보기」 칸 (2026-11 추가)

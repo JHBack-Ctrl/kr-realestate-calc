@@ -21,7 +21,7 @@
   // 다주택 중과 한시 완화 — 2026-12-22 공포 소득세법(법률 제22151호). 2년 이상 보유한 조정대상지역 주택, 양도일 기준. 2029년부터 원래 가산(HEAVY_ADD)
   var HEAVY_RELIEF = [{ year: 2027, add: { 2: 5, 3: 10 } }, { year: 2028, add: { 2: 10, 3: 15 } }];
   var HEAVY_RELIEF_MIN_HOLD = 2;                  // 완화 대상 최소 보유기간(년)
-  var LTD_ONEHOME_REFORM_FROM = 2028;             // 이 해 양도분부터 1세대 1주택 장기보유특별공제가 거주 중심으로 바뀜(2026-12-22 공포, 시행령 확정 뒤 반영)
+  var LTD_ONEHOME_REFORM_FROM = 2028;             // 이 해 양도분부터 장기보유특별공제가 거주 중심으로 바뀜(1주택·그 밖의 주택·비사업용 토지, 2026-12-22 공포, 시행령 확정 뒤 반영. 지금은 안내만)
   var BASIC_DEDUCTION = 2500000;                  // 양도소득 기본공제 (연 1회)
   // 2027년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제 2,500만원 — 2026-12-22 공포 소득세법(법률 제22151호).
   // 같은 해 다른 자산도 팔았으면 그쪽에 쓴 250만원을 뺀 2,250만원까지(재정경제부 2026-08-03 문답자료의 예시). 비거주자는 제외.
@@ -31,6 +31,7 @@
   var LTD_GENERAL = { minYears: 3, perYear: 2, max: 30 };                       // 장기보유특별공제 표1
   var LTD_ONEHOME = { minHold: 3, minRes: 2, holdPerYear: 4, holdMax: 40, resPerYear: 4, resMax: 40, res2to3: 8 }; // 표2
   var LOCAL_TAX_RATE = 10;                        // 지방소득세 (양도소득세의 %)
+  var LOCAL_DUE_EXTRA_MONTHS = 2;                 // 지방소득세 신고기한 = 양도소득세 신고기한에 더하는 개월 수 (지방세법 제103조의5)
   var RURAL_ON_REDUCTION = 20;                    // 감면세액에 대한 농어촌특별세 %
   var REDUCTION_CAP_YEAR = 100000000;             // 감면 종합한도 (연 1억, 5년 2억)
   var CARRYOVER_YEARS_NEW = 10, CARRYOVER_YEARS_OLD = 5, CARRYOVER_CUTOFF = '2023-01-01'; // 배우자·직계존비속 이월과세
@@ -84,7 +85,22 @@
   }
 
   // =================== 계산 ===================
+  // 이월과세를 적용하지 않는 두 경우(소득세법 제97조의2 제2항): 적용하면 1세대 1주택 비과세가 되는 때, 적용한 세금이 적용하지 않은 세금보다 적은 때.
+  // 그때는 증여받은 가액과 날짜로 다시 계산한 값을 쓴다. 사망·수용은 입력칸이 없어 판정하지 않는다.
   function calc(i) {
+    var r = calcOnce(i);
+    if (!r.ok || !r.carryover) return r;
+    var byExempt = r.oneHome && r.exempt;
+    if (!(i.acqPrice > 0)) {
+      r.warns.push('증여받을 때의 평가액을 「취득가액」 칸에 넣으세요. 이월과세를 적용하면 1세대 1주택 비과세가 되거나 세금이 더 적어지는 경우에는 이월과세를 적용하지 않는데, 그 칸이 비어 있어 견주지 못했습니다.');
+      return r;
+    }
+    var alt = calcOnce(Object.assign({}, i, { donorRel: 'other', useEstimated: false }));
+    if (!alt.ok || !(byExempt || alt.determined > r.determined)) return r;
+    alt.notes.unshift('이월과세를 적용하지 않았습니다. ' + (byExempt ? '적용하면 1세대 1주택 비과세 요건을 갖추게 되는 경우는' : '적용한 세금이 적용하지 않은 세금보다 적은 경우는') + ' 대상에서 빠져, 증여받은 가액과 증여받은 날로 계산했습니다(소득세법 제97조의2 제2항).');
+    return alt;
+  }
+  function calcOnce(i) {
     var notes = [], warns = [];
     var isHouse = i.kind === 'house' || i.kind === 'right_assoc';
     var isRight = i.kind === 'right_sale';
@@ -95,15 +111,15 @@
 
     // ---- 취득가액·기준일 (원인별) ----
     var acqPrice = i.acqPrice, expenses = i.acqCost + i.capex + i.saleCost;
-    var rateFrom = i.acqDate, ltdFrom = i.acqDate, exemptFrom = i.acqDate, carryover = false;
+    var rateFrom = i.acqDate, ltdFrom = i.acqDate, exemptFrom = i.acqDate, carryover = false, giftTax = 0;
     if (i.acqCause === 'inherit') {
       if (i.decedentDate && i.decedentDate < i.acqDate) { rateFrom = i.decedentDate; notes.push('상속: 세율 판정 보유기간은 피상속인 취득일(' + S.fmtDate(i.decedentDate) + ')부터, 장기보유특별공제는 상속개시일부터 셉니다.'); }
       if (i.sameHousehold && i.decedentDate) { exemptFrom = i.decedentDate; notes.push('동일세대 상속이라 비과세 보유·거주 기간에 피상속인 기간을 합산했습니다.'); }
     } else if (i.acqCause === 'gift') {
       var cutoff = S.parseDate(CARRYOVER_CUTOFF), yrs = i.acqDate >= cutoff ? CARRYOVER_YEARS_NEW : CARRYOVER_YEARS_OLD;
       if (i.donorRel === 'spouse_lineal' && i.donorDate && yearsBetween(i.acqDate, i.saleDate) < yrs) {
-        carryover = true; acqPrice = i.donorPrice; expenses += i.giftTax; rateFrom = ltdFrom = exemptFrom = i.donorDate;
-        notes.push('이월과세: 배우자·직계존비속에게 증여받은 뒤 ' + yrs + '년 안에 양도해 취득가액과 보유기간을 증여자 기준으로 보고, 납부한 증여세 ' + S.fmtWon(i.giftTax) + '원을 필요경비에 넣었습니다.');
+        carryover = true; acqPrice = i.donorPrice; giftTax = i.giftTax; rateFrom = ltdFrom = exemptFrom = i.donorDate;
+        notes.push('이월과세: 배우자·직계존비속에게 증여받은 뒤 ' + yrs + '년 안에 양도해 취득가액과 보유기간을 증여자 기준으로 봤습니다. ' + (giftTax > 0 ? '증여세 산출세액 ' + S.fmtWon(giftTax) + '원은 필요경비로 뺍니다.' : '증여세가 나왔다면 「증여세 산출세액」 칸에 넣어야 필요경비로 빠집니다.') + ' 증여한 배우자가, 2026년 양도분부터는 증여한 부모·자녀가 파는 날 전에 사망했다면 이월과세를 적용하지 않으니 관계를 「그 외」로 바꾸세요.');
       } else if (i.donorRel === 'spouse_lineal') notes.push('증여 후 ' + yrs + '년이 지나 이월과세는 적용하지 않습니다.');
     }
     if (i.useEstimated) {
@@ -116,14 +132,19 @@
     if (i.dealType === 'gift_debt') {
       if (i.giftValue <= 0 || i.debt <= 0) { out.reason = '부담부증여는 증여재산가액과 인수 채무액이 필요합니다.'; return out; }
       var ratio = Math.min(1, i.debt / i.giftValue);
-      salePrice = i.debt; acqPrice = acqPrice * ratio; expenses = expenses * ratio;
+      salePrice = i.debt; acqPrice = acqPrice * ratio; expenses = expenses * ratio; giftTax = giftTax * ratio;
       notes.push('부담부증여: 수증자가 인수한 채무 ' + S.fmtWon(i.debt) + '원을 양도가액으로 보고, 취득가액과 필요경비는 채무 비율 ' + S.fmtPct(ratio * 100) + '%만큼만 반영했습니다.');
     }
 
     var holdRate = yearsBetween(rateFrom, i.saleDate), holdLtd = yearsBetween(ltdFrom, i.saleDate), holdExempt = yearsBetween(exemptFrom, i.saleDate);
     var resYears = i.resMonths / 12;
+    if (giftTax > 0) {   // 증여세 산출세액은 양도차익이 0이 될 때까지만 필요경비로 뺀다(소득세법 시행령 제163조의2 제2항). 환산취득가액을 써도 따로 뺀다
+      var room = Math.max(0, salePrice - acqPrice - expenses);
+      if (giftTax > room) { giftTax = room; notes.push('증여세 산출세액은 양도차익을 넘겨 뺄 수 없어 ' + S.fmtWon(room) + '원까지만 뺐습니다.'); }
+      expenses += giftTax;
+    }
     var gain = salePrice - acqPrice - expenses;
-    out.salePrice = salePrice; out.acqPrice = acqPrice; out.expenses = expenses; out.gain = gain;
+    out.salePrice = salePrice; out.acqPrice = acqPrice; out.expenses = expenses; out.gain = gain; out.carryover = carryover;
     out.holdRate = holdRate; out.holdLtd = holdLtd; out.holdExempt = holdExempt;
 
     // ---- 비과세 판정 (1세대 1주택) ----
@@ -195,19 +216,28 @@
       else { ltdAllowed = false; notes.push('입주권은 관리처분인가일과 당시 평가액을 넣어야 주택 보유분에 장기보유특별공제를 적용할 수 있습니다.'); }
     }
     if (ltdAllowed) {
-      if (isHouse && oneHome && exempt && !i.nonresident && holdLtd >= LTD_ONEHOME.minHold && resYears >= LTD_ONEHOME.minRes) {
+      var table2 = isHouse && oneHome && exempt && !i.nonresident && holdLtd >= LTD_ONEHOME.minHold && resYears >= LTD_ONEHOME.minRes;
+      if (table2) {
         var h = Math.min(LTD_ONEHOME.holdMax, LTD_ONEHOME.holdPerYear * Math.floor(holdLtd));
         var r = resYears >= 3 ? Math.min(LTD_ONEHOME.resMax, LTD_ONEHOME.resPerYear * Math.floor(resYears)) : LTD_ONEHOME.res2to3;
         ltdRate = h + r; ltdTable = '표2 (1세대 1주택: 보유 ' + h + '% + 거주 ' + r + '%)';
-        if (i.saleDate.getFullYear() >= LTD_ONEHOME_REFORM_FROM) notes.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 1세대 1주택 장기보유특별공제를 거주기간 중심으로 바꾸는 개정이 2026년 12월 22일 공포됐습니다. 이 계산기는 시행령이 확정될 때까지 지금의 표2로 계산합니다.');
       } else {
         ltdRate = Math.min(LTD_GENERAL.max, LTD_GENERAL.perYear * Math.floor(holdLtd)); ltdTable = '표1 (일반: 연 ' + LTD_GENERAL.perYear + '%, ' + Math.floor(holdLtd) + '년)';
       }
       ltdAmount = ltdBase * ltdRate / 100;
+      if (i.saleDate.getFullYear() >= LTD_ONEHOME_REFORM_FROM) {
+        // 표2라도 거주가 보유보다 짧으면 2028년부터 공제율이 내려간다. 표1을 쓰는 집은 1주택이라도 함께 줄어든다
+        if (isHouse && table2) {
+          if (Math.min(10, Math.floor(resYears)) >= Math.min(10, Math.floor(holdLtd))) notes.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 1세대 1주택 장기보유특별공제를 거주기간 중심으로 바꾸는 개정이 2026년 12월 22일 공포됐습니다. 이 계산기는 시행령이 확정될 때까지 지금의 공제율로 계산합니다.');
+          else warns.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 1세대 1주택 장기보유특별공제가 거주기간 중심으로 바뀝니다(2028년 거주 연 6% + 보유 연 2%, 2029년부터 거주 연 8%). 이 계산은 지금의 공제율이라, 산 기간이 가진 기간보다 짧은 이 경우에는 실제보다 세금이 적게 나올 수 있습니다.');
+        } else if (isHouse) warns.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 일반 공제율을 쓰는 집(1주택이 아니거나, 1주택이라도 2년 이상 살지 않은 집)의 장기보유특별공제도 줄어드는 것으로 정리돼 있습니다. 2028년은 보유 연 1%(최대 15%)와 거주 연 2%(최대 30%, 2년 이상 거주) 중 높은 쪽, 2029년부터는 거주 공제만 남습니다. 이 계산은 지금의 공제율이라 실제보다 세금이 적게 나올 수 있습니다.');
+      }
     } else if (taxableGain > 0) {
       ltdTable = isRight ? '분양권은 공제 없음' : isOverseas ? '국외 자산은 공제 없음' : i.unregistered ? '미등기는 공제 없음' : heavy ? '중과 대상은 공제 배제' : holdLtd < LTD_GENERAL.minYears ? '보유 3년 미만' : '없음';
     }
     out.ltdRate = ltdRate; out.ltdAmount = ltdAmount; out.ltdTable = ltdTable;
+    if (isLand && i.nonbusiness && !i.unregistered && taxableGain > 0 && i.saleDate.getFullYear() >= LTD_ONEHOME_REFORM_FROM)   // 가산 세율은 보유기간과 상관없이 오른다
+      warns.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 비사업용 토지는 장기보유특별공제가 없어지고 가산 세율이 10%p에서 20%p로 오르는 것으로 정리돼 있습니다. 이 계산은 지금 규정이라 실제보다 세금이 적게 나옵니다.');
 
     // ---- 과세표준 ----
     var income = Math.max(0, taxableGain - ltdAmount);
@@ -267,6 +297,7 @@
 
     // ---- 신고기한 ----
     var due = endOfMonthPlus(i.saleDate, i.dealType === 'gift_debt' ? 3 : 2);
+    out.dueLocal = endOfMonthPlus(due, LOCAL_DUE_EXTRA_MONTHS);
 
     out.ok = true; out.rateLabel = chosen.label; out.rate = chosen.rate; out.computed = computed; out.redPct = redPct; out.reduction = reduction;
     out.rural = rural; out.determined = determined; out.local = local; out.total = total; out.due = due;
@@ -310,7 +341,7 @@
     if (r.heavyNote) judges.push(['중과', r.heavyNote]);
     judges.push(['보유기간', '세율 판정 ' + S.fmtNum(r.holdRate, 1) + '년 · 공제 ' + S.fmtNum(r.holdLtd, 1) + '년 · 비과세 ' + S.fmtNum(r.holdExempt, 1) + '년' + (i.resMonths ? ' · 거주 ' + S.fmtNum(i.resMonths / 12, 1) + '년' : '')]);
     judges.push(['세율', r.rateLabel]);
-    judges.push(['신고기한', '예정신고 ' + S.fmtDate(r.due) + ' (양도일이 속한 달 말일부터 ' + (i.dealType === 'gift_debt' ? '3' : '2') + '개월)']);
+    judges.push(['신고기한', '예정신고 ' + S.fmtDate(r.due) + ' (양도일이 속한 달 말일부터 ' + (i.dealType === 'gift_debt' ? '3' : '2') + '개월). 지방소득세는 위택스에 따로 신고하고 ' + S.fmtDate(r.dueLocal) + '까지입니다.']);
     r.notes.forEach(function (n) { judges.push(['참고', n]); });
     r.warns.forEach(function (w) { judges.push(['확인 필요', w]); });
     $('judge-list').innerHTML = judges.map(function (j) { return '<li><p class="t">' + j[0] + '</p><p class="d">' + j[1] + '</p></li>'; }).join('');

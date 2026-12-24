@@ -31,7 +31,7 @@
   var CARD_EXTRA = { low: 3000000, high: 2000000 }, CARD_SALARY_LINE = 70000000;
   var SUBSCRIPTION_RATE = 40, SUBSCRIPTION_CAP = 3000000, SUBSCRIPTION_SALARY = 70000000;   // 주택청약종합저축: 납입 300만까지 40% (총급여 7천만 이하 무주택 세대주)
   var LEASE_RATE = 40, HOUSING_CAP = 4000000;           // 전세대출 원리금 40%, 청약과 합쳐 400만
-  // 장기주택저당차입금 이자(소득세법 제52조 제5항): 이자 전액을 소득공제, 한도는 대출 조건별 600·800·1,800·2,000만원(2015년 이후 차입분, 2024년 이후 지급 이자).
+  // 장기주택저당차입금 이자(소득세법 제52조 제5항): 이자 전액을 소득공제, 한도는 대출 조건별 600·800·1,800·2,000만원(2024년 이후 지급 이자. 빌린 때와 무관하고, 2011년 말까지 차입분은 종전 한도와 비교 가능).
   // 청약·전세대출 공제와 합친 금액도 이 한도 안. 한도 값은 입력칸 mortgageCap의 선택지에 있음(pages_tools4.year_end_tax_page)
   var INSURANCE_RATE = 12, INSURANCE_CAP = 1000000;
   var MEDICAL_RATE = 15, MEDICAL_MIN = 3, MEDICAL_OTHER_CAP = 7000000;
