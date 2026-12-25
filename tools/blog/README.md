@@ -67,6 +67,8 @@
 | | 9 연말정산 일정과 환급 받는 달 | `guide-year-end-schedule` |
 | | 10 연말정산에서 놓친 공제, 5년 안에 돌려받기 (경정청구) | `guide-year-end-correction` |
 | | 11 주택담보대출 이자 연말정산, 얼마나 돌려받나 | `guide-mortgage-interest-deduction` |
+| | 12 2027년에 내는 월세 세액공제 1,400만원 | `guide-rent-tax-credit-2027` |
+| | 13 부양가족 소득 기준 300만원, 언제부터 | `guide-dependent-income-limit` |
 | C. 전세 안전 | 1 계약 전 등기부에서 볼 세 가지 | `guide-jeonse-registry` |
 | | 2 전세가율 몇 %부터 위험한가 | `guide-jeonse-ratio` |
 | | 3 전세보증보험 가입이 안 되는 집 | `guide-jeonse-insurance-fail` |
@@ -84,6 +86,7 @@
 | | 3 연봉별 주택담보대출 한도 | `guide-mortgage-limit` (`guide-credit-loan-mortgage-limit`) |
 | | 4 DSR과 LTV | `guide-dsr-ltv` |
 | | 5 대출 갈아타기, 수수료를 넘는 금리 차 | `guide-refinance` (`guide-prepayment`) |
+| | 6 1주택자 전세대출, 2027년 1월부터 막히는 경우 (1월 전에) | `guide-jeonse-loan-one-home` |
 | F. 집 살 때 | 1 집값 말고 드는 돈 | `guide-buying-costs` (`guide-registration-cost-table`, `guide-brokerage-table`) |
 | | 2 취득세, 주택 수에 따라 | `guide-acquisition-tax` (`guide-acquisition-6-9`) |
 | | 3 생애최초 취득세 감면 | `guide-first-home-acquisition` |
@@ -100,6 +103,7 @@
 | | 7 집 팔 때 집값에서 빠지는 돈 | `guide-selling-costs` |
 | | 8 2027년부터 달라지는 부동산 세금 | `guide-2027-real-estate-tax` |
 | | 9 상가 임대료 5% 상한, 적용되는 가게와 아닌 가게 | `guide-commercial-rent` (`commercial-rent`) |
+| | 10 수도권 집 팔고 지방으로 이사하면 양도세 감면 | `guide-relocation-cgt` |
 | H. 상속·증여 | 1 자녀 증여, 세금 없이 줄 수 있는 돈 | `guide-gift-tax-free` (`guide-family-loan`) |
 | | 2 상속세 얼마부터 | `guide-inheritance-threshold` (`guide-inheritance-spouse`) |
 | | 3 증여와 상속, 세금 차이 | `guide-gift-vs-inheritance` |

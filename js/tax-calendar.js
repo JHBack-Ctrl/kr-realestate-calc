@@ -43,7 +43,7 @@
     }
     if (i.saleDate) {
       var p = eomPlus(i.saleDate, CGT_PRELIM_EOM_MONTHS);
-      ev.push({ date: p, name: '양도소득세 예정신고·납부 마감', desc: '양도일이 속한 달의 말일부터 2개월. 지방소득세도 같이 신고', where: '홈택스', key: 'cgt' });
+      ev.push({ date: p, name: '양도소득세 예정신고·납부 마감', desc: '양도일이 속한 달의 말일부터 2개월. 지방소득세는 위택스에 따로 신고하고 기한은 2개월 더 뒤', where: '홈택스', key: 'cgt' });
       ev.push({ date: mk(i.saleDate.getFullYear() + 1, CGT_FINAL[2], CGT_FINAL[3]), name: '양도소득세 확정신고 마감', desc: '다음 해 5월 31일. 같은 해 2건 이상 양도 등 합산이 필요할 때', where: '홈택스', key: 'cgtf' });
     }
     if (i.owner) {

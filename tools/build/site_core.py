@@ -183,7 +183,7 @@ FORMS = [
     ("form-notice.html", "통지문 예시", "계약 갱신 요구·계약 종료 통지·보증금 반환 요청 문구 예시 — 문자·내용증명",
      "임대차 계약 갱신 요구, 계약 종료(갱신 거절) 통지, 보증금 반환 요청 내용증명 문구 예시. 복사해서 문자나 내용증명에 쓸 수 있고 보내는 시점과 방법을 설명합니다.", "갱신 요구·종료 통지·반환 요청 문구"),
     ("form-special-terms.html", "특약 문구 모음", "임대차·매매 계약서 특약 문구 모음 — 전세 보증금 보호, 월세, 매매",
-     "전세·월세·매매 계약서에 넣을 특약 문구 모음. 근저당 말소 조건, 보증보험 가입 조건부 계약, 잔금 전 권리변동 금지, 원상복구 범위, 하자 처리 등 상황별 문구를 복사해 쓸 수 있습니다.", "상황별 특약 문구 복사"),
+     "전세·월세·매매 계약서에 넣을 특약 문구 모음. 근저당 말소 조건, 보증보험 가입 조건부 계약, 전입신고 다음 날까지 권리변동 금지, 원상복구 범위, 하자 처리 등 상황별 문구를 복사해 쓸 수 있습니다.", "상황별 특약 문구 복사"),
 ]
 REFS = [
     ("checklist.html", "양도·취득 체크리스트", "양도·취득 체크리스트 — 확인 항목과 서류",
@@ -246,13 +246,13 @@ GUIDES = [
     ("guide-moving-14days.html", "이사 후 14일, 늦으면 순위가 밀린다", "전입신고·확정일자 기한과 대항력이 생기는 시점 — 이사 후 14일",
      "전입신고는 이사 후 14일 이내가 법정 기한이지만, 보증금을 지키려면 잔금 당일에 해야 합니다. 대항력이 다음 날 0시에 생기는 구조, 확정일자를 같이 받아야 하는 이유, 30일 기한인 자동차 변경등록, 확정일자와 전세권의 차이를 정리합니다."),
     ("guide-yield-vacancy.html", "상가 수익률, 공실을 넣으면 달라지는 것", "상가 수익률 계산과 공실률 — 광고 수익률과 실제 수익률의 차이",
-     "분양 광고의 상가 수익률에는 공실·운영비·부대비용이 빠져 있습니다. 5억원 상가 예시로 광고식 6.67%가 5.54%가 되는 과정, 공실률별 수익률 표, 대출이 공실의 영향을 키우는 구조, 대출 효과가 뒤집히는 공실률을 계산기로 확인합니다."),
+     "분양 광고의 상가 수익률에는 공실·운영비·부대비용이 빠져 있습니다. 5억원 상가 예시로 광고식 6.67%가 5.34%가 되는 과정, 공실률별 수익률 표, 대출이 공실의 영향을 키우는 구조, 대출 효과가 뒤집히는 공실률을 계산기로 확인합니다."),
     ("guide-buy-vs-rent.html", "매매와 전세, 집값이 몇 % 올라야 같아지나", "매매 vs 전세 비교 — 총비용과 손익분기 집값 상승률",
      "매매와 전세 중 어느 쪽이 덜 드는지는 앞으로의 집값에 달려 있습니다. 6억원 매매와 4억원 전세를 5년 기준으로 놓고, 사라지는 돈만 모아 비교한 총비용, 두 선택이 같아지는 연 집값 상승률, 기회비용과 보유기간에 따라 그 경계가 움직이는 폭을 계산기로 확인합니다."),
     ("guide-deposit-vs-rent.html", "보증금 올리고 월세 내리기, 언제 이득인가", "보증금 더 내고 월세 깎기 계산 — 월 실부담과 교환 금리",
      "보증금을 더 내고 월세를 줄이는 조건은 집주인에게 일정한 금리로 돈을 맡기는 것과 같습니다. 보증금 4,000만원에 월세 15만원을 깎는 예시로 그 금리(연 4.5%)를 구하고, 예금·대출이자와 월세 세액공제에 따라 어느 쪽 월 실부담이 작은지 계산기로 확인합니다."),
-    ("guide-subscription-notice-date.html", "청약 가점, 공고일 보름 차이로 3점이 갈린다", "청약 가점 기준일 — 입주자모집공고일과 점수가 오르는 날",
-     "청약 가점의 무주택기간·통장 가입기간·부양가족 요건은 모두 입주자모집공고일 기준으로 셉니다. 공고일이 보름 달라져 17점이 20점이 되는 예시, 내 점수가 오르는 날을 찾는 법, 항목별 만점에 닿는 날짜, 30세 전 혼인신고가 점수를 바꾸는 폭을 계산기로 확인합니다."),
+    ("guide-subscription-notice-date.html", "청약 가점, 공고일 열흘 차이로 3점이 갈린다", "청약 가점 기준일 — 입주자모집공고일과 점수가 오르는 날",
+     "청약 가점의 무주택기간·통장 가입기간·부양가족 요건은 모두 입주자모집공고일 기준으로 셉니다. 공고일이 열흘 달라져 17점이 20점이 되는 예시, 내 점수가 오르는 날을 찾는 법, 항목별 만점에 닿는 날짜, 30세 전 혼인신고가 점수를 바꾸는 폭을 계산기로 확인합니다."),
     ("guide-cgt-heavy.html", "2주택 양도세 중과, 같은 차익에 세금이 두 배", "다주택 양도세 중과 2026 — 조정대상지역 2주택 +20%p, 장기보유특별공제 배제 계산 예시",
      "2026년 5월 10일 양도분부터 다주택 중과가 다시 적용됩니다. 차익 4억원 집이면 비조정 2주택 1억 1,117만원, 조정 2주택 2억 3,382만원이고, 한시 완화되는 2027년에 팔면 1억 6,823만원입니다. 연도별 차이를 계산기로 정리했습니다."),
     ("guide-severance-tax.html", "퇴직금 세금, 같은 금액이라도 근속연수가 정한다", "퇴직소득세 계산 — 근속연수공제·환산급여공제, 근속 5·10·20·30년 세금 비교",
@@ -266,7 +266,7 @@ GUIDES = [
     ("guide-base-rate-change.html", "기준금리 0.25%p, 내 대출 이자는 얼마나 바뀌나", "기준금리 0.25%p 변동 시 대출 이자 — 1억·3억·5억 월 상환액, 대출 한도, 전월세 전환율 상한",
      "기준금리가 0.25%p 움직이면 3억원 30년 대출의 월 상환액은 약 4만 3천원, 대출 한도는 약 700만원대, 2억원 전월세 전환 월세 상한은 4만 1,667원씩 달라집니다. 대출금리가 바로 바뀌지 않는 이유와 함께 계산기로 정리했습니다."),
     ("guide-deposit-return.html", "전세 만기에 보증금을 못 받을 때, 날짜순으로 할 일", "전세 보증금 못 받을 때 — 계약 종료 통지 기한, 임차권등기명령, 보증보험 청구 순서",
-     "전세 만기에 보증금을 돌려받지 못할 때 할 일을 날짜순으로 정리했습니다. 만기 6~2개월 전 종료 통지, 만기일에 이사·전입을 서두르면 안 되는 이유, 임차권등기명령, 보증보험 청구, 지급명령·소송·경매까지 계약갱신 계산기의 날짜로 설명합니다."),
+     "전세 만기에 보증금을 돌려받지 못할 때 할 일을 날짜순으로 정리했습니다. 만기 2개월 전까지 종료 통지, 만기일에 이사·전입을 서두르면 안 되는 이유, 임차권등기명령, 보증보험 청구, 지급명령·소송·경매까지 계약갱신 계산기의 날짜로 설명합니다."),
     ("guide-renewal-rent-increase.html", "갱신 때 반전세·월세로 올리자고 하면, 5% 상한 계산법", "반전세·월세 계약갱신 5% 상한 계산 — 보증금·월세 섞어 올릴 때 환산 보증금으로 비교하는 법",
      "계약갱신요구권으로 갱신할 때 전세를 반전세로 돌리거나 보증금·월세를 섞어 올리면 전환율로 환산해 5% 상한과 비교합니다. 전세 3억원이면 월세 6만 2,500원까지, 보증금 2억원·월세 50만원이면 월세 56만 6,666원까지가 상한 안입니다."),
     ("guide-rent-credit-refund.html", "월세 세액공제, 놓친 해도 5년 안에 돌려받는다", "월세 세액공제 경정청구 — 연말정산 놓쳤을 때 5년 안에 돌려받는 법, 서류와 기한",
@@ -379,7 +379,7 @@ GUIDES = [
     ("guide-hourly-wage-table.html", "시급별 월급 표, 최저임금부터 2만원까지", "시급별 월급 표 — 시급 10,320원~2만원 월급·연봉, 209시간 계산, 세후 금액",
      "시급을 월급으로 바꿀 때는 한 달을 209시간으로 계산합니다. 시급 12,000원이면 월 250만 8,000원, 15,000원이면 313만 5,000원입니다. 최저임금부터 2만원까지의 월급·연봉과 근무시간별 금액, 세금을 뗀 금액을 정리했습니다."),
     ("guide-year-end-education.html", "연말정산 교육비 공제, 누구 학비가 얼마까지 되나", "연말정산 교육비 세액공제 — 자녀 300만·대학생 900만원 한도, 15%, 학원비는 대상 아님",
-     "교육비 세액공제는 공제 대상 금액의 15%입니다. 본인은 한도가 없고 자녀는 초·중·고 300만원, 대학생 900만원까지입니다. 총급여 5,000만원이 300만원을 공제받으면 세금이 35만 2,000원 줄어듭니다. 되는 항목과 안 되는 항목을 정리했습니다."),
+     "교육비 세액공제는 공제 대상 금액의 15%입니다. 본인은 한도가 없고 자녀는 초·중·고 300만원, 대학생 900만원까지입니다. 총급여 5,000만원이 300만원을 공제받으면 세금이 49만 5,000원 줄어듭니다. 되는 항목과 안 되는 항목을 정리했습니다."),
     ("guide-income-tax-brackets.html", "종합소득세 세율 구간, 소득이 늘면 세금은 얼마나 느나", "종합소득세 세율표 — 과세표준 구간 6~45%, 누진공제, 과세표준별 세금 표",
      "종합소득세 세율은 과세표준에 따라 6%에서 45%까지 여덟 구간입니다. 과세표준 5,000만원의 산출세액은 624만원, 1억원은 1,956만원입니다. 구간을 넘으면 넘은 금액에만 높은 세율이 붙습니다. 세율표와 과세표준별 세금을 정리했습니다."),
     ("guide-loan-interest-by-amount.html", "2억·3억·5억 대출 이자, 금리별로 한 달에 얼마인가", "2억·3억·5억 대출 이자 — 금리 3~6% 한 달 이자, 30년 원리금 상환액, 총이자",
@@ -411,7 +411,7 @@ GUIDES = [
     ("guide-buy-vs-rent-by-price.html", "집값별로 사는 것과 전세, 4년 비용 비교", "매매 vs 전세 비용 비교 — 5억·8억·12억원 집 4년 비용, 집값 상승률별 표",
      "집값이 그대로라면 8억원 집을 사서 4년 살 때 사라지는 돈은 1억 4,048만원, 5억원 전세는 6,550만원입니다. 5억·8억·12억원 집의 4년 비용과 두 쪽이 같아지는 상승률을 정리했습니다."),
     ("guide-year-end-dual-income.html", "맞벌이 연말정산, 자녀·카드·의료비는 누구 쪽에", "맞벌이 부부 연말정산 몰아주기 — 자녀·부모 공제, 신용카드, 의료비를 누구 쪽에 넣으면 얼마 차이",
-     "맞벌이 연말정산은 자녀 공제는 세율이 높은 쪽, 카드·의료비는 총급여가 낮은 쪽에서 더 줄어듭니다. 총급여 8,000만원·4,000만원 부부는 나눠 넣으면 737만 280원, 한쪽에 몰면 775만~802만원입니다."),
+     "맞벌이 연말정산은 자녀 공제는 세율이 높은 쪽, 카드·의료비는 총급여가 낮은 쪽에서 더 줄어듭니다. 총급여 8,000만원·4,000만원 부부는 나눠 넣으면 751만 3,280원, 한쪽에 몰면 789만~816만원입니다."),
     ("guide-brokerage-table.html", "복비 표, 매매·전세·월세 금액별 중개보수 상한", "복비 표 — 매매 1억~20억, 전세·월세 금액별 중개보수 상한 (2026)",
      "매매 1억~20억원, 전세 5,000만~10억원, 월세 보증금·월세별 중개보수(복비) 상한을 표로 정리했습니다. 6억원 매매 240만원, 3억원 전세 90만원. 부가세, 주거용 오피스텔, 요율이 바뀌는 경계 금액까지."),
     ("guide-presale-right-cgt.html", "분양권 팔 때 양도세, 1년 미만 70%·1년 이상 60%", "분양권 양도세 — 1년 미만 70%, 1년 이상 60%, 프리미엄별 세금 표",
@@ -437,7 +437,7 @@ GUIDES = [
     ("guide-year-end-2026-changes.html", "2026년 소득 연말정산 달라지는 것, 자녀세액공제 9세·카드 한도", "2026년 귀속 연말정산 달라지는 점 — 자녀세액공제 9세 이상·2017년생 제외, 카드 자녀 한도, 예체능 학원비",
      "2026년 소득 연말정산부터 자녀세액공제는 9세 이상, 2017년생은 빠집니다. 자녀 2명 중 1명이 2017년생이면 세금 33만원 증가. 카드 공제 한도 자녀 1명당 50만원, 예체능 학원비, 고향사랑기부금 40%를 정리했습니다."),
     ("guide-year-end-missing-items.html", "연말정산 간소화에 안 나오는 것, 월세·안경·교복·학원비", "연말정산 간소화 누락 항목 — 월세·안경·교복·예체능 학원비·기부금, 따로 낼 서류와 환급액",
-     "연말정산 간소화에 안 나올 수 있는 월세·안경·교복·예체능 학원비·기부금과 서류를 정리했습니다. 총급여 4,000만원 월세 60만원이면 환급 120만 3,400원, 4인 가족은 안경·교복·학원비로 36만 3,000원 더."),
+     "연말정산 간소화에 안 나올 수 있는 월세·안경·교복·예체능 학원비·기부금과 서류를 정리했습니다. 총급여 4,000만원 월세 60만원이면 환급 134만 6,400원, 4인 가족은 안경·교복·학원비로 36만 3,000원 더."),
     ("guide-salary-2027.html", "2027년 1월부터 월급에서 더 빠지는 돈, 국민연금 5%·장기요양·고용보험", "2027년 월급 실수령액 — 국민연금 5%·장기요양보험 13.9%·고용보험 1%, 연봉별 줄어드는 금액",
      "2027년 1월부터 국민연금 5%, 장기요양 건강보험료의 13.9%, 고용보험 1%(정부안). 연봉 5,000만원이면 월 실수령액 1만 2,510원, 1년 15만 120원 줄어듭니다. 연봉 2,400만~1억 2,000만원별 표."),
     ("guide-year-end-schedule.html", "연말정산 일정과 환급 받는 달, 1월 간소화부터 2월 월급까지", "연말정산 일정 — 간소화 서비스 1월 15일 전후, 회사 제출, 2월 급여 환급, 3월 10일, 5월 신고",
@@ -453,7 +453,7 @@ GUIDES = [
     ("guide-apartment-2026.html", "2026년 아파트값, 11월까지 시·도별로 몇 % 올랐나", "2026년 아파트값 변동률 — 시·도·서울 25개 구·경기, 한국부동산원 매매가격지수",
      "한국부동산원 아파트 매매가격지수로 2025년 12월부터 2026년 11월까지 전국 3.45%, 서울 9.15%, 경기 7.12% 올랐습니다. 17개 시·도 중 10곳이 오르고 7곳이 내렸습니다. 서울 구별 표와 평균가."),
     ("guide-mortgage-interest-deduction.html", "주택담보대출 이자 연말정산, 얼마나 돌려받나", "주택담보대출 이자 연말정산 — 장기주택저당차입금 소득공제 요건·한도·이자별 환급액",
-     "주담대 이자는 연말정산에서 소득공제됩니다. 총급여 5,000만원이 이자 500만원을 냈다면 68만 2,000원을 돌려받습니다. 세대주·기준시가 6억원 요건과 한도 600만~2,000만원, 이자별 표."),
+     "주담대 이자는 연말정산에서 소득공제됩니다. 총급여 5,000만원이 이자 500만원을 냈다면 82만 5,000원을 돌려받습니다. 세대주·기준시가 6억원 요건과 한도 600만~2,000만원, 이자별 표."),
     ("guide-subscription-schedule.html", "청약 일정, 모집공고부터 계약까지 언제 무엇을 하나", "청약 일정 순서 — 모집공고·특별공급·1순위·2순위·당첨자 발표·계약, 날짜별 할 일",
      "아파트 청약은 특별공급, 1순위 해당지역, 1순위 기타지역, 2순위 순서로 하루씩 접수합니다. 공고일부터 당첨자 발표, 계약까지 날짜 예시와 그날 할 일, 계약금·중도금·잔금을 정리했습니다."),
     ("guide-subscription-same-day.html", "당첨자 발표일이 같은 아파트, 두 곳에 넣으면", "청약 중복 신청 — 당첨자 발표일이 같으면 무효, 다르면 먼저 발표된 당첨",
@@ -462,19 +462,27 @@ GUIDES = [
      "무순위 청약(줍줍)은 2025년 6월부터 무주택자만 넣을 수 있습니다. 임의공급·계약취소 재공급과의 차이, 거주 지역 조건, 접수에서 계약까지 일정, 8억원 단지에 필요한 돈을 정리했습니다."),
     ("guide-commercial-rent.html", "상가 임대료 5% 상한, 적용되는 가게와 아닌 가게", "상가 임대료 5% 인상 상한 — 환산보증금 기준 9억·6억 9,000만·5억 4,000만·3억 7,000만원과 예시",
      "상가 월세 5% 상한은 환산보증금이 지역 기준 이하일 때 적용됩니다. 서울은 9억원, 과밀억제권역과 부산은 6억 9,000만원입니다. 월세별 예시, 10% 올려 달라고 할 때, 갱신요구 날짜를 정리했습니다."),
+    ("guide-rent-tax-credit-2027.html", "2027년에 내는 월세, 세액공제 한도 1,400만원이면 얼마나 더 받나", "2027년 월세 세액공제 — 한도 1,400만원, 월세별 늘어나는 공제액, 청년 17%",
+     "2027년에 내는 월세부터 세액공제 대상이 연 1,000만원에서 1,400만원으로 늘어납니다. 월세 80만~120만원별 공제액, 청년 17% 조건, 총급여별로 실제 줄어드는 세금, 미리 낸 1월 월세까지 정리했습니다."),
+    ("guide-dependent-income-limit.html", "부양가족 소득 기준 100만원에서 300만원으로, 이번 연말정산은 아니다", "부양가족 소득 기준 300만원 — 언제부터, 월급 750만원·국민연금 812만원까지",
+     "연말정산 부양가족 소득 기준이 2027년 소득부터 300만원(총급여 750만원)으로 오릅니다. 2027년 초 연말정산은 아직 100만원입니다. 국민연금·프리랜서·퇴직금별 금액과 줄어드는 세금을 정리했습니다."),
+    ("guide-relocation-cgt.html", "수도권 집 팔고 지방으로 이사하면 양도세가 얼마나 줄어드나", "지방 이주 양도세 감면 — 2027년 60세 이상 50%·미만 25%, 집값별 세금",
+     "2027·2028년에 수도권 1주택을 팔고 비수도권으로 이사하면 양도세를 최대 50% 감면합니다. 나이별 감면율과 요건, 집값 15억~40억원의 감면 전후 세금, 5년 안에 돌아왔을 때 추징을 정리했습니다."),
+    ("guide-jeonse-loan-one-home.html", "1주택자 전세대출, 2027년 1월부터 막히는 경우와 보증비율 70%", "1주택자 전세대출 2027 — 비거주 1주택 제한 세 조건, 예외, 만기 연장 기준",
+     "2027년 1월 1일부터 세준 수도권 아파트에 산 적이 없는 1주택자는 전세대출 신규와 연장이 막힙니다. 세 가지 조건과 예외, 만기가 2027년일 때의 기준, 보증비율 70%의 뜻을 정리했습니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
 GUIDE_TOPICS = [
     ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return "
-                         "renewal-rent-increase commercial-rent jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest brokerage brokerage-table"),
+                         "renewal-rent-increase commercial-rent jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest jeonse-loan-one-home brokerage brokerage-table"),
     ("loan", "대출", "dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount fixed-vs-variable loan-rate-structure prepayment base-rate-change refinance loan-30-vs-40"),
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
-                           "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition area-84 yield-vacancy yield-leverage"),
+                           "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price relocation-cgt joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition area-84 yield-vacancy yield-leverage"),
     ("hold", "보유세·상속·증여", "property-tax property-tax-table jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance inheritance-threshold inheritance-spouse"),
     ("sub", "청약", "subscription-schedule subscription-same-day subscription-unranked subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
-    ("pay", "월급·연말정산", "salary-net salary-raise salary-table salary-2027 year-end-2026-changes year-end-missing-items year-end-schedule year-end-correction year-end-december card-deduction mortgage-interest-deduction year-end-dependents year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
-                          "rent-tax-credit-who rent-credit-refund pension-tax-credit freelancer-refund income-tax-brackets"),
+    ("pay", "월급·연말정산", "salary-net salary-raise salary-table salary-2027 year-end-2026-changes year-end-missing-items year-end-schedule year-end-correction year-end-december card-deduction mortgage-interest-deduction year-end-dependents dependent-income-limit year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
+                          "rent-tax-credit-who rent-tax-credit-2027 rent-credit-refund pension-tax-credit freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
                             "savings-real-rate savings-monthly-table deposit-interest-table deposit-100m"),
     ("price", "집값·땅값 흐름", "apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
@@ -523,7 +531,7 @@ def topic_guides(path, n=3):
 TOOL_GUIDES = {
     "rent.html": ["guide-jeonse-vs-monthly.html", "guide-deposit-vs-rent.html", "guide-jeonse-loan-vs-rent.html"],
     "conversion.html": ["guide-conversion.html", "guide-renewal-rent-increase.html", "guide-deposit-vs-rent.html"],
-    "rent-tax-credit.html": ["guide-rent-tax-credit-who.html", "guide-rent-credit-refund.html", "guide-year-end-december.html"],
+    "rent-tax-credit.html": ["guide-rent-tax-credit-who.html", "guide-rent-tax-credit-2027.html", "guide-rent-credit-refund.html"],
     "fee.html": ["guide-brokerage-table.html", "guide-brokerage.html", "guide-buying-costs.html"],
     "loan.html": ["guide-loan-100m-interest.html", "guide-loan-interest-by-amount.html", "guide-repayment.html"],
     "dsr.html": ["guide-dsr-ltv.html", "guide-mortgage-limit.html", "guide-credit-loan-mortgage-limit.html"],
@@ -546,7 +554,7 @@ TOOL_GUIDES = {
     "salary.html": ["guide-salary-net.html", "guide-salary-table.html", "guide-salary-raise.html"],
     "severance.html": ["guide-severance-table.html", "guide-severance.html", "guide-severance-tax.html"],
     "inheritance-tax.html": ["guide-inheritance-threshold.html", "guide-inheritance-spouse.html", "guide-gift-vs-inheritance.html"],
-    "jeonse-loan.html": ["guide-jeonse-loan-interest.html", "guide-jeonse-loan-vs-rent.html", "guide-subscription-deduction.html"],
+    "jeonse-loan.html": ["guide-jeonse-loan-one-home.html", "guide-jeonse-loan-interest.html", "guide-jeonse-loan-vs-rent.html"],
     "savings.html": ["guide-savings-monthly-table.html", "guide-deposit-interest-table.html", "guide-deposit-100m.html"],
     "unemployment-benefit.html": ["guide-unemployment-days.html", "guide-unemployment-floor.html", "guide-severance.html"],
     "hourly-wage.html": ["guide-hourly-wage-table.html", "guide-monthly-to-hourly.html", "guide-weekly-holiday-pay.html"],
@@ -580,10 +588,10 @@ TOOL_NEXT = {
     "subscription.html": "이번 달 접수하는 단지와 당첨자 발표일은 <a href='subscription-schedule.html'>청약 달력</a>에서, 접수부터 계약까지의 순서는 <a href='guide-subscription-schedule.html'>청약 일정 순서</a>에서 볼 수 있습니다. 지난 단지가 몇 점에 당첨됐는지는 <a href='subscription-results.html'>청약 경쟁률·당첨 가점</a>에 있습니다.",
     "dsr.html": "연봉 3,000만원부터 1억 5,000만원까지의 한도를 수도권·지방으로 나눈 표와, 자기 돈 3억원으로 살 수 있는 집값은 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 정리했습니다. 신용대출이나 마이너스통장이 한도를 얼마나 줄이는지는 <a href='guide-credit-loan-mortgage-limit.html'>신용대출과 주택담보대출 한도</a>에서 볼 수 있습니다. 만기를 40년으로 늘리면 한도가 얼마나 느는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에, 모자란 돈을 부모님께 빌릴 때 증여로 보지 않는 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
     "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 3,000만원부터 1억 5,000만원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 수도권·지방으로 나눠 정리했습니다. 만기를 30년과 40년 중 고를 때 이자와 한도가 얼마나 달라지는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에 있습니다. 집을 사며 받은 대출이라면 1년 이자를 연말정산에서 소득공제받을 수 있고, 얼마나 돌려받는지는 <a href='guide-mortgage-interest-deduction.html'>주택담보대출 이자 연말정산</a>에 있습니다.",
-    "year-end-tax.html": "간소화 자료에 없는 월세·안경·교복·예체능 학원비는 <a href='guide-year-end-missing-items.html'>연말정산 간소화에 안 나오는 것</a>에서 받을 서류를 볼 수 있습니다. 병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 학원비·대학 등록금은 <a href='guide-year-end-education.html'>연말정산 교육비 공제</a>에서 1명당 한도를 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다. 카드를 얼마나 써야 공제 한도에 닿는지는 <a href='guide-card-deduction.html'>신용카드 소득공제</a>에 총급여별로 있습니다. 간소화 서비스 여는 날과 환급이 들어오는 달은 <a href='guide-year-end-schedule.html'>연말정산 일정과 환급 받는 달</a>에, 지난해 빠뜨린 부양가족·의료비를 돌려받는 법은 <a href='guide-year-end-correction.html'>연말정산에서 놓친 공제</a>에 있습니다. 주택담보대출 이자로 줄어드는 세금과 받을 수 있는 요건은 <a href='guide-mortgage-interest-deduction.html'>주택담보대출 이자 연말정산</a>에 총급여·이자별로 정리했습니다.",
+    "year-end-tax.html": "2027년 소득부터 오르는 부양가족 소득 기준은 <a href='guide-dependent-income-limit.html'>부양가족 소득 기준 300만원</a>에 있습니다. 간소화 자료에 없는 월세·안경·교복·예체능 학원비는 <a href='guide-year-end-missing-items.html'>연말정산 간소화에 안 나오는 것</a>에서 받을 서류를 볼 수 있습니다. 병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 학원비·대학 등록금은 <a href='guide-year-end-education.html'>연말정산 교육비 공제</a>에서 1명당 한도를 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다. 카드를 얼마나 써야 공제 한도에 닿는지는 <a href='guide-card-deduction.html'>신용카드 소득공제</a>에 총급여별로 있습니다. 간소화 서비스 여는 날과 환급이 들어오는 달은 <a href='guide-year-end-schedule.html'>연말정산 일정과 환급 받는 달</a>에, 지난해 빠뜨린 부양가족·의료비를 돌려받는 법은 <a href='guide-year-end-correction.html'>연말정산에서 놓친 공제</a>에 있습니다. 주택담보대출 이자로 줄어드는 세금과 받을 수 있는 요건은 <a href='guide-mortgage-interest-deduction.html'>주택담보대출 이자 연말정산</a>에 총급여·이자별로 정리했습니다.",
     "salary.html": "연봉 2,400만원부터 1억원까지의 월 실수령액은 <a href='guide-salary-table.html'>연봉별 실수령액 표</a>에 한 번에 정리했습니다. 1월부터 요율이 올라 연봉별로 얼마가 줄어드는지는 <a href='guide-salary-2027.html'>2027년 1월부터 월급에서 더 빠지는 돈</a>에 있습니다.",
     "land-multiple.html": "전국과 17개 시·도의 땅값이 연평균 몇 %씩 올랐는지는 <a href='guide-land-index-sido.html'>시·도별 땅값 상승률</a>에, 내 땅의 개별공시지가를 연도별로 찾는 순서는 <a href='guide-land-price-lookup.html'>공시지가 연도별 조회하는 법</a>에 정리했습니다. 물가 상승률을 뺀 실제 배수는 <a href='guide-real-price-multiple.html'>물가를 빼면 아파트값·땅값은 올랐을까</a>에, 같은 지역 아파트값과의 비교는 <a href='guide-apartment-vs-land.html'>같은 동네 아파트값과 땅값</a>에 있습니다.",
-    "capital-gains-tax.html": "분양권을 팔 때의 70%·60% 세율은 <a href='guide-presale-right-cgt.html'>분양권 팔 때 양도세</a>에, 상속받은 집의 취득가액은 <a href='guide-inherited-home-cgt.html'>상속받은 집 팔 때 양도세</a>에, 증여받은 집을 10년 안에 팔 때의 이월과세는 <a href='guide-gifted-home-cgt.html'>증여받은 집 양도세</a>에 계산 예시로 정리했습니다. 부부 공동명의로 팔 때의 세금 차이는 <a href='guide-joint-ownership-cgt.html'>공동명의 양도세</a>에, 세금 말고 집을 팔 때 빠지는 돈은 <a href='guide-selling-costs.html'>집 팔 때 빠지는 돈</a>에, 2027년 양도분부터 낮아지는 중과는 <a href='guide-2027-real-estate-tax.html'>2027년부터 달라지는 부동산 세금</a>에 있습니다.",
+    "capital-gains-tax.html": "수도권 집을 팔고 비수도권으로 이사할 때의 감면 요건은 <a href='guide-relocation-cgt.html'>수도권 집 팔고 지방으로 이사하면</a>에 있습니다. 분양권을 팔 때의 70%·60% 세율은 <a href='guide-presale-right-cgt.html'>분양권 팔 때 양도세</a>에, 상속받은 집의 취득가액은 <a href='guide-inherited-home-cgt.html'>상속받은 집 팔 때 양도세</a>에, 증여받은 집을 10년 안에 팔 때의 이월과세는 <a href='guide-gifted-home-cgt.html'>증여받은 집 양도세</a>에 계산 예시로 정리했습니다. 부부 공동명의로 팔 때의 세금 차이는 <a href='guide-joint-ownership-cgt.html'>공동명의 양도세</a>에, 세금 말고 집을 팔 때 빠지는 돈은 <a href='guide-selling-costs.html'>집 팔 때 빠지는 돈</a>에, 2027년 양도분부터 낮아지는 중과는 <a href='guide-2027-real-estate-tax.html'>2027년부터 달라지는 부동산 세금</a>에 있습니다.",
 }
 DOCS = [
     ("about.html", "사이트 소개"), ("privacy.html", "개인정보처리방침"), ("terms.html", "이용약관"),
@@ -1085,6 +1093,7 @@ TERM_PHRASES = {
     "muksijeokgaesin": ["묵시적 갱신"], "useonbyeonjegwon": ["우선변제권"], "wonrigeum-gyundeung": ["원리금균등"], "yangdose": ["양도소득세", "양도세"],
 }
 TERM_LINKS = {   # 쪽 → 그 쪽에서 링크할 용어
+    "guide-relocation-cgt.html": ["yangdose", "jangteukgongje"], "guide-jeonse-loan-one-home.html": ["dsr", "muksijeokgaesin"], "guide-rent-tax-credit-2027.html": ["jeonyongmyeonjeok", "gwallibi"],
     "guide-subscription-schedule.html": ["cheongyak-gajeom", "jangam-jungdogeum"], "guide-subscription-same-day.html": ["jojeongdaesangjiyeok", "cheongyak-gajeom"], "guide-subscription-unranked.html": ["ltv", "dsr", "ipjugwon-bunyanggwon"],
     "guide-implied-renewal.html": ["muksijeokgaesin", "gaesinyogugwon", "junggaebosu"], "guide-conversion-table.html": ["jeonwolse-jeonhwanyul"],
     "guide-officetel-acquisition.html": ["chwideukse", "jojeongdaesangjiyeok"], "guide-mortgage-interest-deduction.html": ["geochigigan", "wonrigeum-gyundeung"],

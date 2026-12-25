@@ -21,7 +21,9 @@
   // 2026년 귀속: 기본공제 20세 이하, 자녀세액공제 9세 이상이되 2017년생 제외(아동수당을 계속 받음). 귀속 연도를 바꿀 때 같이 고칠 것
   var TAX_YEAR = 2026, KID_BASIC_MAX_AGE = 20, KID_CREDIT_MIN_AGE = 9, KID_CREDIT_EXCLUDE = [2017], KID_MED_MAX_AGE = 6;
   var CHILD_CREDIT = [0, 250000, 550000], CHILD_CREDIT_EXTRA = 400000;   // 2026년 귀속은 9세 이상 자녀(2017년생 제외, 입력칸 kids8): 1명 25만, 2명 55만, 3명째부터 40만씩
-  var STANDARD_CREDIT = 130000;                         // 표준세액공제 (보험·의료·교육·기부·월세·주택자금을 안 받을 때)
+  // 표준세액공제(소득세법 제59조의4 제9항): 특별소득공제(건강·장기요양·고용보험료, 전세대출 원리금, 주담대 이자)와 보험·의료·교육·기부·월세 세액공제를
+  // 하나도 신청하지 않을 때만. 국민연금 보험료·청약통장·신용카드·연금계좌·자녀·혼인 공제는 함께 받는다
+  var STANDARD_CREDIT = 130000;
   var MARRIAGE_CREDIT = 500000;                         // 혼인세액공제 (2024~2026년 혼인신고, 1회)
   // 신용카드 등: 총급여 25% 초과분. 공제율 신용 15%, 체크·현금 30%, 전통시장·대중교통 40%
   var CARD_MIN = 25, CARD_RATE = { credit: 15, debit: 30, market: 40 };
@@ -29,7 +31,7 @@
   var CARD_EXTRA = { low: 3000000, high: 2000000 }, CARD_SALARY_LINE = 70000000;
   var SUBSCRIPTION_RATE = 40, SUBSCRIPTION_CAP = 3000000, SUBSCRIPTION_SALARY = 70000000;   // 주택청약종합저축: 납입 300만까지 40% (총급여 7천만 이하 무주택 세대주)
   var LEASE_RATE = 40, HOUSING_CAP = 4000000;           // 전세대출 원리금 40%, 청약과 합쳐 400만
-  // 장기주택저당차입금 이자(소득세법 제52조 제5항): 이자 전액을 소득공제, 한도는 대출 조건별 600·800·1,800·2,000만원(2015년 이후 차입분, 2024년 이후 지급 이자).
+  // 장기주택저당차입금 이자(소득세법 제52조 제5항): 이자 전액을 소득공제, 한도는 대출 조건별 600·800·1,800·2,000만원(2024년 이후 지급 이자. 빌린 때와 무관하고, 2011년 말까지 차입분은 종전 한도와 비교 가능).
   // 청약·전세대출 공제와 합친 금액도 이 한도 안. 한도 값은 입력칸 mortgageCap의 선택지에 있음(pages_tools4.year_end_tax_page)
   var INSURANCE_RATE = 12, INSURANCE_CAP = 1000000;
   var MEDICAL_RATE = 15, MEDICAL_MIN = 3, MEDICAL_OTHER_CAP = 7000000;
@@ -66,13 +68,13 @@
     var special = Math.max(0, i.medSelf - Math.max(0, th - i.medOther));
     return won((other + special) * MEDICAL_RATE / 100);
   }
-  // 기본 공제만 넣은 세금 — 기납부세액을 비웠을 때 회사가 1년 동안 뗀 세금 추정으로 쓴다
-  function base(i) {
+  function base(i, itemized) {
     var g = i.salary, ins = insurance(g), earned = g - earnedDeduction(g);
-    return { ins: ins, earned: earned, deductCommon: PERSONAL * Math.max(1, i.family) + ins.pension + ins.health + ins.employ };
+    var premium = itemized ? ins.health + ins.employ : 0;   // 건강·장기요양·고용보험료는 특별소득공제라 표준세액공제를 받으면 빼지 못한다
+    return { ins: ins, premium: premium, earned: earned, deductCommon: PERSONAL * Math.max(1, i.family) + ins.pension + premium };
   }
   function decide(i, itemized) {
-    var b = base(i), g = i.salary;
+    var b = base(i, itemized), g = i.salary;
     var sub = g <= SUBSCRIPTION_SALARY ? Math.min(i.subscription, SUBSCRIPTION_CAP) * SUBSCRIPTION_RATE / 100 : 0;
     var lease = itemized ? i.lease * LEASE_RATE / 100 : 0;
     var mortgage = itemized ? i.mortgage : 0;
@@ -96,10 +98,16 @@
     var tax = Math.max(0, computed - credits);
     return { b: b, housing: housing, card: card, taxBase: taxBase, computed: computed, c: c, credits: Math.min(credits, computed), tax: tax };
   }
-  function calc(i) {
+  function lower(i) {   // 항목별 공제와 표준세액공제 중 세금이 적은 쪽
     var a = decide(i, false), b = decide(i, true), r = b.tax <= a.tax ? b : a;
-    r.itemized = r === b;
-    var est = decide({ salary: i.salary, family: i.family, kids: 0, kids8: i.kids8, credit: 0, debit: 0, market: 0, subscription: 0, lease: 0, mortgage: 0, mortgageCap: 0, saving: 0, irp: 0, marriage: false }, false).tax;
+    r.itemized = r === b; r.same = a.tax === b.tax;
+    return r;
+  }
+  function calc(i) {
+    var r = lower(i);
+    // 부양가족·자녀와 4대보험료만 넣은 세금 — 기납부세액을 비웠을 때 회사가 1년 동안 뗀 세금 추정으로 쓴다
+    var est = lower({ salary: i.salary, family: i.family, kids: 0, kids8: i.kids8, credit: 0, debit: 0, market: 0, subscription: 0, lease: 0, mortgage: 0, mortgageCap: 0,
+      insurance: 0, medSelf: 0, medOther: 0, edu: 0, donation: 0, rent: 0, saving: 0, irp: 0, marriage: false }).tax;
     r.estimated = !(i.withheld > 0);
     r.withheld = r.estimated ? est : i.withheld;
     r.local = floor10(r.tax * LOCAL_RATE / 100);
@@ -163,7 +171,7 @@
     S.setText('sticky-monthly', !has ? '—' : (refund ? '환급 ' : '추가 납부 ') + S.fmtWon(Math.abs(r.total)) + '원');
     S.setText('out-tax', S.fmtWon(r.tax)); S.setText('out-withheld', S.fmtWon(has ? r.withheld : 0)); S.setText('out-local', S.fmtWon(r.local));
     var set = function (id, v) { S.setText(id, S.fmtWon(v)); };
-    set('out-earned', r.b.earned); set('out-personal', PERSONAL * i.family); set('out-pension-ins', r.b.ins.pension); set('out-health-ins', r.b.ins.health + r.b.ins.employ);
+    set('out-earned', r.b.earned); set('out-personal', PERSONAL * i.family); set('out-pension-ins', r.b.ins.pension); set('out-health-ins', r.b.premium);
     set('out-housing', r.housing); set('out-card', r.card); set('out-base', r.taxBase); set('out-computed', r.computed);
     set('out-c-earned', r.c.earned); set('out-c-child', r.c.child); set('out-c-pension', r.c.pension); set('out-c-insurance', r.c.insurance); set('out-c-medical', r.c.medical);
     set('out-c-edu', r.c.edu); set('out-c-donation', r.c.donation); set('out-c-rent', r.c.rent); set('out-c-marriage', r.c.marriage); set('out-c-standard', r.c.standard);
@@ -171,7 +179,7 @@
     S.setText('rules-date', RULES_DATE);
     S.setText('out-note', !has ? '총급여를 입력하면 바로 계산됩니다. 공제 항목은 아는 것만 넣으세요.' :
       '결정세액 ' + S.fmtKorean(r.tax) + '에서 ' + (r.estimated ? '회사가 뗐을 것으로 추정한 ' : '이미 낸 ') + S.fmtKorean(r.withheld) + '을 비교했습니다(지방소득세 10% 포함). ' +
-      (r.itemized ? '보험·의료·교육·기부·월세·주택자금 공제를 받는 쪽이 세금이 적어 그쪽으로 계산했습니다. ' : '표준세액공제 13만원이 항목별 공제보다 커서 표준세액공제로 계산했습니다. ') +
+      (r.same ? '' : r.itemized ? '건강·고용보험료와 항목별 공제를 받는 쪽이 표준세액공제 13만원보다 세금이 적어 그쪽으로 계산했습니다. ' : '건강·고용보험료와 항목별 공제를 받지 않고 표준세액공제 13만원을 받는 쪽이 세금이 적어 그쪽으로 계산했습니다. ') +
       (r.estimated ? '기납부세액은 급여명세서나 원천징수영수증의 금액을 넣으면 더 정확합니다. ' : '') + '참고용 추정입니다.');
     kidYearsNote();
     last = { i: i, r: r };
