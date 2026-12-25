@@ -32,7 +32,7 @@
       wEnd = S.shiftMonths(end, -endMonths); wEnd = new Date(wEnd.getFullYear(), wEnd.getMonth(), wEnd.getDate() - 1); // 만기 2개월 전 "전날"까지
       if (today < wStart) { status = '아직'; statusText = '갱신 요구 기간 전입니다. ' + S.fmtDate(wStart) + '부터 요구할 수 있습니다.'; }
       else if (today <= wEnd) { status = '가능'; statusText = '지금 갱신을 요구할 수 있는 기간입니다. 문자·내용증명 등 기록이 남는 방법으로 통지하세요.'; }
-      else if (today < end) { status = '지남'; statusText = '갱신 요구 기간이 지났습니다. 임대인도 이 기간에 아무 통지를 하지 않았다면 같은 조건으로 묵시적 갱신됩니다.'; }
+      else if (today < end) { status = '지남'; statusText = '갱신 요구 기간이 지났습니다. 임대인이 이 기간에 아무 통지를 하지 않았고 임차인도 끝내겠다고 알리지 않았다면 같은 조건으로 묵시적 갱신됩니다.'; }
       else { status = '만기'; statusText = '만기가 지났습니다. 그 사이 양쪽 다 통지가 없었다면 묵시적 갱신 상태로 봅니다.'; }
     }
     var convRate = Math.min(CONV_CAP, i.baseRate + CONV_ADD);

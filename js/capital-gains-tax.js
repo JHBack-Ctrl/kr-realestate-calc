@@ -41,6 +41,7 @@
   // 2026-08-03 이전에 계약하고 계약금을 낸 증빙이 있으면 종전대로 3년(계산기는 신주택 취득일로만 가르고 안내함)
   var TEMP_TWO_YEARS_ADJ = 2, TEMP_TWO_ADJ_NEW_FROM = '2026-08-04', TEMP_TWO_ADJ_SALE_FROM = '2026-10-01';
   var TEMP_TWO_GAP_YEARS = 1;                     // 종전주택 취득 후 1년 이상 지나 신주택 취득
+  var ESTIMATED_EXPENSE_RATE_UNREG = 0.3;         // 미등기 양도 자산의 개산공제(소득세법 시행령 제163조 제6항)
   var ESTIMATED_EXPENSE_RATE = 3;                 // 환산취득가액 적용 시 필요경비 개산공제 (취득당시 기준시가의 %)
   var REDUCTIONS = {                               // 감면: [율%, 농특세 과세 여부]
     none: [0, false], move60: [0, true], move: [0, true], farmland: [100, false], exp_cash: [10, true], exp_bond: [15, true], exp_bond3: [30, true], exp_bond5: [40, true], custom: [null, true]
@@ -78,7 +79,7 @@
       giftValue: S.parseMoney(val('giftValue')), debt: S.parseMoney(val('debt')), giftStranger: chk('giftStranger'),
       acqCost: S.parseMoney(val('acqCost')), capex: S.parseMoney(val('capex')), saleCost: S.parseMoney(val('saleCost')),
       homes: val('homes'), adjArea: chk('adjArea'), adjAcquired: chk('adjAcquired'), resMonths: Math.floor(S.parseNonNegative(val('resMonths'))),
-      special: val('special'), newHomeDate: S.parseDate(val('newHomeDate')), newAdj: chk('newAdj'), newPreContract: chk('newPreContract'), heavyExcluded: chk('heavyExcluded'), heavySuspended: chk('heavySuspended'),
+      special: val('special'), newHomeDate: S.parseDate(val('newHomeDate')), newAdj: chk('newAdj'), newOutMetro: chk('newOutMetro'), newPreContract: chk('newPreContract'), heavyExcluded: chk('heavyExcluded'), heavySuspended: chk('heavySuspended'),
       mpDate: S.parseDate(val('mpDate')), mpValue: S.parseMoney(val('mpValue')),
       basicUsed: chk('basicUsed'), reduction: val('reduction'), reductionPct: S.parseNonNegative(val('reductionPct'))
     };
@@ -123,16 +124,17 @@
       } else if (i.donorRel === 'spouse_lineal') notes.push('증여 후 ' + yrs + '년이 지나 이월과세는 적용하지 않습니다.');
     }
     if (i.useEstimated) {
-      if (i.stdAcq > 0 && i.stdSale > 0) { acqPrice = i.salePrice * i.stdAcq / i.stdSale; expenses = i.stdAcq * ESTIMATED_EXPENSE_RATE / 100; notes.push('환산취득가액 = 양도가액 × 취득당시 기준시가 ÷ 양도당시 기준시가. 필요경비는 실제 지출 대신 개산공제 ' + ESTIMATED_EXPENSE_RATE + '%를 적용했습니다.'); }
+      if (i.stdAcq > 0 && i.stdSale > 0) { acqPrice = (i.dealType === 'gift_debt' ? i.giftValue : i.salePrice) * i.stdAcq / i.stdSale; var estRate = i.unregistered ? ESTIMATED_EXPENSE_RATE_UNREG : ESTIMATED_EXPENSE_RATE; expenses = i.stdAcq * estRate / 100; notes.push('환산취득가액 = 양도가액 × 취득당시 기준시가 ÷ 양도당시 기준시가. 필요경비는 실제 지출 대신 개산공제 ' + estRate + '%' + (i.unregistered ? '(미등기 양도)' : '') + '를 적용했습니다.'); }
       else warns.push('환산취득가액을 쓰려면 취득·양도 당시 기준시가가 모두 필요합니다.');
     }
 
     // ---- 양도가액 (부담부증여 안분) ----
-    var salePrice = i.salePrice;
+    var debtShare = 1;   // 부담부증여에서 넘긴 빚의 비율. 매매는 1
+    var salePrice = i.salePrice, wholePrice = salePrice;   // wholePrice: 12억·30억을 견주는 집 전체 값. 부담부증여는 넘긴 빚이 아니라 증여재산가액으로 본다(양도소득세 집행기준 89-156-4)
     if (i.dealType === 'gift_debt') {
       if (i.giftValue <= 0 || i.debt <= 0) { out.reason = '부담부증여는 증여재산가액과 인수 채무액이 필요합니다.'; return out; }
-      var ratio = Math.min(1, i.debt / i.giftValue);
-      salePrice = i.debt; acqPrice = acqPrice * ratio; expenses = expenses * ratio; giftTax = giftTax * ratio;
+      var ratio = debtShare = Math.min(1, i.debt / i.giftValue);
+      wholePrice = i.giftValue; salePrice = i.debt; acqPrice = acqPrice * ratio; expenses = expenses * ratio; giftTax = giftTax * ratio;
       notes.push('부담부증여: 수증자가 인수한 채무 ' + S.fmtWon(i.debt) + '원을 양도가액으로 보고, 취득가액과 필요경비는 채무 비율 ' + S.fmtPct(ratio * 100) + '%만큼만 반영했습니다.');
     }
 
@@ -150,9 +152,14 @@
     // ---- 비과세 판정 (1세대 1주택) ----
     var exempt = false, taxableGain = Math.max(0, gain), oneHome = false, exemptReason = '';
     var homes = parseInt(i.homes, 10) || 1;
+    // 일시적 2주택은 파는 날 두 집을 함께 가진 경우다. 주택 수를 1주택으로 둔 채 골라도 두 채로 보고 판정한다. 새 집을 판 뒤에 샀으면 고른 주택 수 그대로 둔다
+    var temp2 = isHouse && !isOverseas && i.special === 'temp2' && !(i.newHomeDate && i.newHomeDate > i.saleDate);
+    if (temp2) homes = Math.max(2, homes);
     var effHomes = homes;
     if (isHouse && !isOverseas) {
-      if (i.special === 'temp2') {
+      if (i.special === 'temp2' && !temp2) warns.push('신주택 취득일이 양도일보다 뒤라 일시적 2주택으로 보지 않고, 고른 주택 수(' + homes + '주택)로 계산했습니다. ' + (homes > 1 ? '파는 날 이 집 한 채뿐이었다면 주택 수를 1주택으로 고르세요.' : '파는 날 다른 집이 더 있었다면 주택 수를 고쳐 주세요.'));
+      else if (temp2 && homes >= 3) warns.push('세 채 이상이라 일시적 2주택으로 보지 않고 3주택으로 계산했습니다. 상속주택이나 임대주택처럼 특례로 빠지는 집이 있어 두 채로 보는 경우라면 주택 수를 2주택으로 고르세요.');
+      else if (temp2) {
         var tempYears = TEMP_TWO_YEARS, tempNote = '';
         if (i.newAdj && i.adjArea && i.newHomeDate && i.newHomeDate >= S.parseDate(TEMP_TWO_ADJ_NEW_FROM) && i.saleDate >= S.parseDate(TEMP_TWO_ADJ_SALE_FROM)) {
           if (i.newPreContract) tempNote = ' 두 집 모두 조정대상지역이지만 2026년 8월 3일 이전에 신주택을 계약하고 계약금을 냈다고 보고 처분 기한 ' + TEMP_TWO_YEARS + '년을 적용했습니다(계약서·계약금 이체 증빙 필요).';
@@ -169,8 +176,9 @@
         var needRes = i.adjAcquired && i.acqDate >= S.parseDate(ADJ_RESIDENCE_FROM);
         if (holdExempt >= 2 && (!needRes || resYears >= 2)) {
           exempt = true;
-          if (salePrice <= HIGH_PRICE_CAP) { taxableGain = 0; exemptReason = '1세대 1주택 비과세 (양도가액 ' + S.fmtKorean(HIGH_PRICE_CAP) + ' 이하)'; }
-          else { taxableGain = Math.max(0, gain) * (salePrice - HIGH_PRICE_CAP) / salePrice; exemptReason = '1세대 1주택 고가주택: 양도차익 중 ' + S.fmtKorean(HIGH_PRICE_CAP) + ' 초과분 비율 ' + S.fmtPct((salePrice - HIGH_PRICE_CAP) / salePrice * 100) + '%만 과세'; }
+          var wholeName = i.dealType === 'gift_debt' ? '집 전체 가액' : '양도가액';
+          if (wholePrice <= HIGH_PRICE_CAP) { taxableGain = 0; exemptReason = '1세대 1주택 비과세 (' + wholeName + ' ' + S.fmtKorean(HIGH_PRICE_CAP) + ' 이하)'; }
+          else { taxableGain = Math.max(0, gain) * (wholePrice - HIGH_PRICE_CAP) / wholePrice; exemptReason = '1세대 1주택 고가주택: 양도차익 중 ' + (i.dealType === 'gift_debt' ? '집 전체 가액의 ' : '') + S.fmtKorean(HIGH_PRICE_CAP) + ' 초과분 비율 ' + S.fmtPct((wholePrice - HIGH_PRICE_CAP) / wholePrice * 100) + '%만 과세'; }
         } else {
           exemptReason = '1주택이지만 비과세 요건 미충족: ' + (holdExempt < 2 ? '보유 2년 미만' : '조정대상지역 취득 주택의 거주 2년 미만');
         }
@@ -212,14 +220,17 @@
     var ltdAllowed = !isRight && !isOverseas && !i.unregistered && heavy === 0 && holdLtd >= LTD_GENERAL.minYears && taxableGain > 0;
     if (i.kind === 'right_assoc') {
       // 입주권: 관리처분인가 전 주택 보유분 차익에만 공제
-      if (i.mpDate && i.mpValue > 0 && i.mpDate > ltdFrom) { ltdBase = Math.min(taxableGain, Math.max(0, i.mpValue - acqPrice - i.acqCost)); holdLtd = yearsBetween(ltdFrom, i.mpDate); ltdAllowed = ltdAllowed && holdLtd >= LTD_GENERAL.minYears && ltdBase > 0; notes.push('입주권: 관리처분인가일까지 주택으로 보유한 기간(' + S.fmtNum(holdLtd, 1) + '년)과 그때까지의 차익 ' + S.fmtWon(ltdBase) + '원에만 장기보유특별공제를 적용했습니다.'); }
+      if (i.mpDate && i.mpValue > 0 && i.mpDate > ltdFrom) { ltdBase = Math.min(taxableGain, Math.max(0, i.mpValue * debtShare - acqPrice - i.acqCost * debtShare) * (exempt && gain > 0 ? taxableGain / gain : 1)); holdLtd = yearsBetween(ltdFrom, i.mpDate); ltdAllowed = ltdAllowed && holdLtd >= LTD_GENERAL.minYears && ltdBase > 0; notes.push('입주권: 관리처분인가일까지 주택으로 보유한 기간(' + S.fmtNum(holdLtd, 1) + '년)과 그때까지의 ' + (exempt && taxableGain < gain ? '과세 대상 ' : '') + '차익 ' + S.fmtWon(ltdBase) + '원에만 장기보유특별공제를 적용했습니다.'); }
       else { ltdAllowed = false; notes.push('입주권은 관리처분인가일과 당시 평가액을 넣어야 주택 보유분에 장기보유특별공제를 적용할 수 있습니다.'); }
     }
     if (ltdAllowed) {
       var table2 = isHouse && oneHome && exempt && !i.nonresident && holdLtd >= LTD_ONEHOME.minHold && resYears >= LTD_ONEHOME.minRes;
       if (table2) {
         var h = Math.min(LTD_ONEHOME.holdMax, LTD_ONEHOME.holdPerYear * Math.floor(holdLtd));
-        var r = resYears >= 3 ? Math.min(LTD_ONEHOME.resMax, LTD_ONEHOME.resPerYear * Math.floor(resYears)) : LTD_ONEHOME.res2to3;
+        // 거주 공제율은 공제 보유기간 안에서 산 기간만 센다. 증여·상속 전에 산 기간까지 넣으면 「보유 3년 + 거주 10년」처럼 맞지 않는 공제율이 나온다
+        var resLtd = Math.min(resYears, holdLtd);
+        var r = resLtd >= 3 ? Math.min(LTD_ONEHOME.resMax, LTD_ONEHOME.resPerYear * Math.floor(resLtd)) : LTD_ONEHOME.res2to3;
+        if (Math.min(10, Math.floor(resYears)) > Math.min(10, Math.floor(holdLtd))) notes.push('거주 공제율은 공제 보유기간(' + S.fmtNum(holdLtd, 1) + '년) 안에서 산 기간만 셌습니다. ' + (i.kind === 'right_assoc' ? '관리처분인가일 뒤에 산 기간은' : i.acqCause === 'buy' ? '이 집을 사기 전에 산 기간은' : '증여나 상속을 받기 전에 산 기간은') + ' 넣지 않았습니다.');
         ltdRate = h + r; ltdTable = '표2 (1세대 1주택: 보유 ' + h + '% + 거주 ' + r + '%)';
       } else {
         ltdRate = Math.min(LTD_GENERAL.max, LTD_GENERAL.perYear * Math.floor(holdLtd)); ltdTable = '표1 (일반: 연 ' + LTD_GENERAL.perYear + '%, ' + Math.floor(holdLtd) + '년)';
@@ -241,12 +252,14 @@
 
     // ---- 과세표준 ----
     var income = Math.max(0, taxableGain - ltdAmount);
-    var longRes = isHouse && oneHome && !isOverseas && !i.nonresident && !i.unregistered && i.saleDate.getFullYear() >= BASIC_LONG_RES_FROM && i.resMonths >= BASIC_LONG_RES_MONTHS && (i.dealType === 'gift_debt' ? i.giftValue : salePrice) <= BASIC_LONG_RES_PRICE_CAP;
+    var longRes = isHouse && oneHome && !isOverseas && !i.nonresident && !i.unregistered && i.saleDate.getFullYear() >= BASIC_LONG_RES_FROM && i.resMonths >= BASIC_LONG_RES_MONTHS && wholePrice <= BASIC_LONG_RES_PRICE_CAP;
+    if (longRes && Math.floor(out.holdLtd * 12 + 1e-9) < BASIC_LONG_RES_MONTHS) { longRes = false; if (taxableGain - ltdAmount > 0) warns.push('이 집을 가진 기간이 10년이 되지 않아 ' + (i.basicUsed ? '기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '을 넣지 않았고, ' + S.fmtKorean(BASIC_DEDUCTION) + '은 올해 다른 양도에 이미 써서 기본공제 없이 계산했습니다.' : '기본공제는 ' + S.fmtKorean(BASIC_DEDUCTION) + '으로 계산했습니다.') + (i.acqCause === 'buy' ? '' : ' 증여나 상속을 받기 전에 산 기간까지 10년으로 쳐 주는지는 확인되지 않았습니다.')); }
     var longResGift = longRes && i.dealType === 'gift_debt' && !i.giftStranger;   // 부담부증여는 받는 사람이 특수관계인이 아니라고 고르지 않으면 가족으로 보고 250만원만 뺀다
-    if (longResGift) { longRes = false; if (income > 0) notes.push('10년 이상 거주한 1세대 1주택의 기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '은 가족 같은 특수관계인에게 넘기면 받을 수 없어, 부담부증여는 ' + S.fmtKorean(BASIC_DEDUCTION) + '으로 계산했습니다. 받는 사람이 특수관계인이 아니면 입력 칸에서 켜세요.'); }
+    if (longResGift) { longRes = false; if (income > 0) notes.push('10년 이상 거주한 1세대 1주택의 기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '은 가족 같은 특수관계인에게 넘기면 받을 수 없어, 부담부증여는 ' + S.fmtKorean(BASIC_DEDUCTION) + (i.basicUsed ? '으로 보고, 올해 다른 양도에 이미 쓴 금액이라 기본공제 없이 계산했습니다' : '으로 계산했습니다') + '. 받는 사람이 특수관계인이 아니면 입력 칸에서 켜세요.'); }
     var basicCap = (longRes ? BASIC_LONG_RES : BASIC_DEDUCTION) - (i.basicUsed ? BASIC_DEDUCTION : 0);   // 다른 양도에 이미 쓴 250만원은 뺀다
     var basic = i.unregistered ? 0 : Math.min(basicCap, income);   // 미등기 양도는 기본공제도 없음
     if (longRes && income > 0) notes.push(BASIC_LONG_RES_FROM + '년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제가 ' + S.fmtKorean(BASIC_LONG_RES) + '입니다(2026년 12월 22일 공포된 소득세법).' + (i.basicUsed ? ' 올해 다른 양도에 쓴 ' + S.fmtKorean(BASIC_DEDUCTION) + '을 빼고 ' + S.fmtKorean(BASIC_LONG_RES - BASIC_DEDUCTION) + '까지 공제했습니다.' : '') + (i.dealType === 'gift_debt' ? ' 받는 사람이 특수관계인이라면 ' : ' 특수관계인에게 팔았다면 ') + (i.basicUsed ? '이 집에서 더 뺄 기본공제가 없고' : S.fmtKorean(BASIC_DEDUCTION) + '이고') + ', 부부 공동명의는 각자, 그 밖의 공동소유는 지분대로 나눠 적용하는 것으로 정리돼 있습니다.');
+    if (longRes && income > 0 && i.special !== 'none' && (temp2 || i.special !== 'temp2')) warns.push('일시적 2주택 같은 특례로 1주택이 된 경우에도 기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '을 받는지는 시행령에서 정해집니다. 받지 못하면 ' + (i.basicUsed ? '이 집에서 뺄 기본공제가 없습니다.' : '기본공제는 ' + S.fmtKorean(BASIC_DEDUCTION) + '입니다.'));
     var base = Math.max(0, income - basic);
     out.income = income; out.basic = basic; out.base = base;
 
@@ -278,17 +291,19 @@
     var redCap = REDUCTION_CAP_YEAR, moving = i.reduction === 'move60' || i.reduction === 'move';
     if (moving) {
       var mv = MOVE_RELIEF[i.saleDate.getFullYear()], no = !mv ? '2027년 1월 1일부터 2028년 12월 31일까지 파는 집만 대상이라' : i.kind !== 'house' || !oneHome || !exempt ? '비과세 요건을 갖춘 1세대 1주택만 대상이라'
-        : (i.special !== 'none' && i.special !== 'temp2') || (i.special === 'temp2' && i.newAdj) ? '파는 날 세대가 그 집 한 채만 갖고 있어야 해서'
-        : i.dealType === 'gift_debt' && !i.giftStranger ? '특수관계인이 아닌 사람에게 팔아야 해서' : i.resMonths < MOVE_RELIEF_MIN_RES_MONTHS || holdExempt * 12 < MOVE_RELIEF_MIN_RES_MONTHS ? '파는 집을 가진 동안 통산 5년(60개월) 이상 살아야 해서' : '';
-      if (no) { redPct = 0; warns.push('수도권 → 비수도권 이주 감면은 ' + no + ' 넣지 않았습니다.'); }
+        : (i.special !== 'none' && i.special !== 'temp2') || (temp2 && i.newAdj) ? '파는 날 세대가 그 집 한 채만 갖고 있어야 해서'
+        : i.dealType === 'gift_debt' && !i.giftStranger ? '특수관계인이 아닌 사람에게 팔아야 해서' : i.resMonths < MOVE_RELIEF_MIN_RES_MONTHS || holdExempt * 12 < MOVE_RELIEF_MIN_RES_MONTHS ? '파는 집을 가진 동안 통산 5년(60개월) 이상 살아야 해서'
+        : i.special === 'temp2' && i.newAdj ? '새로 산 집을 조정대상지역(지금은 모두 수도권)이라고 표시해'
+        : i.special === 'temp2' && !i.newOutMetro ? '새로 산 집이 비수도권이라는 표시가 없어' : '';   // 새 집을 판 뒤에 샀어도 수도권이면 감면세액을 다시 낸다
+      if (no) { redPct = 0; warns.push('수도권 → 비수도권 이주 감면은 ' + no + ' 넣지 않았습니다.' + (/표시가 없어$/.test(no) ? ' 비수도권 집이면 「신주택이 비수도권에 있음」을 켜세요. 수도권 집이면 원칙적으로 대상이 아닙니다.' : '')); }
       else { redPct = mv[i.reduction][0]; redCap = mv[i.reduction][1]; }
     }
     var reduction = Math.min(computed * redPct / 100, redCap);
     var rural = red[1] ? reduction * RURAL_ON_REDUCTION / 100 : 0;
     if (reduction > 0 && moving) {
       notes.push('수도권 → 비수도권 이주 감면 ' + redPct + '%(한 채당 한도 ' + S.fmtKorean(redCap) + ')를 적용했습니다. 부부가 함께 비수도권으로 옮겨 살아야 하고' + (i.reduction === 'move' ? ', 60세 미만은 비수도권 주택을 사서 이사해야 합니다.' : ', 60세 이상은 전세나 월세로 옮겨도 됩니다.'));
-      warns.push('파는 날까지 2년 이상 이어서 살고 있고, 배우자·자녀 같은 특수관계인이 아닌 사람에게 팔고, 판 날 앞뒤 6개월(정부 자료는 판 뒤 6개월) 안에 이사해야 합니다. 계산기는 이 조건들을 확인하지 않습니다.');
-      if (i.special === 'temp2') warns.push('이주 감면은 파는 날 세대가 그 집 한 채만 갖고 있어야 합니다. 이사 가려고 먼저 산 비수도권 집을 어떻게 볼지는 시행령에 맡겨져 아직 정해지지 않았고, 새로 산 집이 수도권이면 대상이 아닙니다.');
+      warns.push('파는 날까지 2년 이상 이어서 살고 있고, 배우자·자녀 같은 특수관계인이 아닌 사람에게 팔고, 판 날 앞뒤 6개월(정부 자료는 판 뒤 6개월) 안에 이사해야 합니다. 계산기는 이 조건들을 확인하지 않습니다. 비수도권에 광역시와 경기도 인구감소지역이 어떻게 들어가는지는 시행령에서 정해집니다.');
+      if (temp2) warns.push('이주 감면은 파는 날 세대가 그 집 한 채만 갖고 있어야 합니다. 이사 가려고 먼저 산 비수도권 집을 어떻게 볼지는 시행령에 맡겨져 아직 정해지지 않았습니다. 예외로 인정되지 않으면 이 감면은 받을 수 없습니다.');
       warns.push('이 감면에 농어촌특별세가 면제되는지는 확인되지 않아, 원칙대로 감면세액의 ' + RURAL_ON_REDUCTION + '%(' + S.fmtWon(rural) + '원)를 넣었습니다. 판 날부터 5년 안에 수도권 집을 사거나 수도권으로 돌아오면 감면받은 세금에 이자를 더해 내야 합니다.');
     } else if (reduction > 0) notes.push('감면 ' + redPct + '% 적용, 연 ' + S.fmtKorean(REDUCTION_CAP_YEAR) + ' 한도' + (red[1] ? ', 감면세액의 ' + RURAL_ON_REDUCTION + '%는 농어촌특별세.' : ' (자경농지 감면은 농어촌특별세 비과세).'));
     var determined = Math.max(0, computed - reduction);
@@ -312,7 +327,7 @@
     $('estimated-fields').hidden = !i.useEstimated; $('giftdebt-fields').hidden = i.dealType !== 'gift_debt';
     var isHouse = i.kind === 'house' || i.kind === 'right_assoc';
     $('house-fields').hidden = !isHouse; $('assoc-fields').hidden = i.kind !== 'right_assoc'; $('land-fields').hidden = i.kind !== 'land';
-    $('newhome-field').hidden = i.special !== 'temp2'; $('custom-reduction').hidden = i.reduction !== 'custom';
+    $('newhome-field').hidden = i.special !== 'temp2'; $('newout-field').hidden = i.reduction !== 'move60' && i.reduction !== 'move'; $('custom-reduction').hidden = i.reduction !== 'custom';
   }
   function render(i) {
     toggleFields(i);
@@ -346,7 +361,7 @@
     r.warns.forEach(function (w) { judges.push(['확인 필요', w]); });
     $('judge-list').innerHTML = judges.map(function (j) { return '<li><p class="t">' + j[0] + '</p><p class="d">' + j[1] + '</p></li>'; }).join('');
     S.setText('out-note', r.gain <= 0 ? '양도차익이 없어 낼 양도소득세가 없습니다. 세금이 없어도 신고 대상인지 홈택스에서 확인하세요.'
-      : r.exempt && r.taxableGain > 0 && r.base === 0 ? '양도가액 12억원을 넘는 부분은 과세 대상이지만 공제를 빼면 과세표준이 0원이라 낼 세금이 없습니다. 비과세와 달리 예정신고 대상일 수 있으니 홈택스에서 확인하세요.'
+      : r.exempt && r.taxableGain > 0 && r.base === 0 ? (i.dealType === 'gift_debt' ? '집 전체 가액이 12억원을 넘어 일부는' : '양도가액 12억원을 넘는 부분은') + ' 과세 대상이지만 공제를 빼면 과세표준이 0원이라 낼 세금이 없습니다. 비과세와 달리 예정신고 대상일 수 있으니 홈택스에서 확인하세요.'
       : r.total === 0 && r.exempt ? '비과세로 납부할 양도소득세가 없습니다. 비과세라도 신고 의무가 있는 경우(고가주택 등)가 있으니 홈택스에서 확인하세요.'
       : '양도차익 ' + S.fmtKorean(r.gain) + ' 중 과세표준 ' + S.fmtKorean(r.base) + '에 ' + r.rate + '%를 적용했습니다. 실효세율 ' + S.fmtPct(r.effective) + '%. 참고용 추정이며 최종 확인은 홈택스 모의계산과 세무사 상담을 기준으로 하세요.');
     last = { i: i, r: r };

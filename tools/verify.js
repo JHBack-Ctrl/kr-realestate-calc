@@ -398,7 +398,12 @@ function near(label, got, want, tol) {
   // guide-yield-vacancy.html 본문의 '반영 후' 값 — 계산기 PRESETS.small
   await fresh('yield.html');
   await page.click('.chip[data-preset="small"]');
-  expect('상가 총투자', await get('out-cap'), '5.54'); expect('상가 자기자본', await get('out-coc'), '5.96'); expect('상가 순영업', await get('out-noi'), '25,500,000');
+  expect('상가 총투자', await get('out-cap'), '5.34'); expect('상가 자기자본', await get('out-coc'), '5.59'); expect('상가 순영업', await get('out-noi'), '25,500,000');
+  // 예시 버튼의 부대비용은 상가 취득세 4.6% + 중개보수 상한 0.9%(부가세 별도). 글의 공실률 표도 계산기와 대조
+  for (const pre of ['small', 'mid']) { await page.click(`.chip[data-preset="${pre}"]`); const n = async id => Number((await page.inputValue('#' + id)).replace(/,/g, '')); expect(`상가 예시 ${pre} 부대비용 5.5%`, await n('cost'), Math.round(await n('price') * 0.055)); }
+  await page.click('.chip[data-preset="small"]');
+  for (const [v, cap, coc] of [['0', '5.65', '6.13'], ['10', '5.03', '5.05'], ['10.4', '5.00', '5.00'], ['15', '4.71', '4.50'], ['20', '4.40', '3.96'], ['30', '3.77', '2.88']]) { await page.fill('#vacancy', v); await page.dispatchEvent('#vacancy', 'input'); expect(`상가 공실 ${v}% 총투자`, await get('out-cap'), cap); expect(`상가 공실 ${v}% 자기자본`, await get('out-coc'), coc); }
+  { await page.goto(BASE + 'guide-yield-vacancy.html'); const yt = (await page.textContent('main')).replace(/\s+/g, ''); for (const row of ['5.65%6.13%', '5.34%5.59%', '5.03%5.05%', '4.71%4.50%', '4.40%3.96%', '3.77%2.88%']) expect('상가 공실 글 표 ' + row, yt.includes(row), true); }
 
   // guide-prepayment.html 본문 표의 '1년' 행과 같은 값
   await fresh('prepayment.html');
@@ -541,6 +546,14 @@ function near(label, got, want, tol) {
   await cgt('일시적2 조정취득 거주0', { ...t2, adj: true, adjAcq: true, acq: '2018-06-01', newHome: '2024-06-01' }, '118,206,000');
   await cgt('일시적2 조정취득 거주2년', { ...t2, adj: true, adjAcq: true, acq: '2018-06-01', newHome: '2024-06-01', res: '24' }, '0');
   await cgt('일시적2 종전 1.5년 보유', { ...t2, adj: false, acq: '2025-05-01', newHome: '2026-06-01' }, '262,350,000');
+  // 주택 수를 처음 값(1주택)으로 둔 채 골라도 두 채로 보고, 세 채 이상이거나 신주택을 판 뒤에 샀으면 일시적 2주택으로 보지 않는다
+  await cgt('일시적2 넘김, 주택 수 1주택', { ...t2, homes: '1', adj: false, newHome: '2023-06-01' }, '111,166,000');
+  await cgt('일시적2 신주택 취득일 빈칸, 주택 수 1주택', { ...t2, homes: '1', adj: false }, '111,166,000');
+  await cgt('일시적2 3년 안, 3주택', { ...t2, homes: '3', adj: false, newHome: '2025-06-01' }, '111,166,000'); expect('일시적2 3주택 안내', (await page.textContent('#judge-list')).includes('세 채 이상이라'), true);
+  await cgt('신주택이 양도일보다 뒤, 2주택', { ...t2, adj: false, newHome: '2026-12-01' }, '111,166,000'); expect('신주택 뒤 안내', (await page.textContent('#judge-list')).includes('신주택 취득일이 양도일보다 뒤라'), true);
+  await cgt('신주택이 양도일보다 뒤, 1주택', { ...t2, homes: '1', adj: false, newHome: '2026-12-01' }, '0');
+  await cgt('일시적2 2027년 15억 거주10년', { ...t2, adj: false, newHome: '2025-06-01', salePrice: '1500000000', res: '120', sale: '2027-05-03' }, '1,089,000');
+  expect('일시적2 2027년 기본공제는 시행령 확인', (await page.textContent('#judge-list')).includes('특례로 1주택이 된 경우에도'), true);
   // 두 집 모두 조정대상지역이면 처분 기한 2년(2026-10-01 양도분부터, 2026-08-04 이후 신주택 취득분)
   await cgt('일시적2 조정 두 집 2년 넘김', { ...t2, adj: true, newAdj: true, newHome: '2026-09-01', sale: '2028-11-02' }, '190,091,000');
   expect('일시적2 조정 두 집 2년 안내', (await page.textContent('#judge-list')).includes('처분 기한은 2년'), true);
@@ -564,6 +577,32 @@ function near(label, got, want, tol) {
   await cgt2('일반 매매 10억', { acq: '2016-06-01', acqPrice: '500000000', salePrice: '1000000000' }, '146,366,000');
   await cgt2('부담부증여 채무 4억', { deal: 'gift_debt', acq: '2016-06-01', acqPrice: '500000000', salePrice: '1000000000', giftValue: '1000000000', debt: '400000000' }, '43,901,000');
   expect('부담부증여 신고기한 3개월', (await page.textContent('#judge-list')).includes('2027-02-28'), true);
+  // 1주택 부담부증여의 12억원은 빚이 아니라 집 전체 값으로(집행기준 89-156-4). 용어 쪽의 두 금액
+  const gd = { deal: 'gift_debt', acq: '2016-06-01', acqPrice: '900000000', salePrice: '1500000000', giftValue: '1500000000', debt: '500000000', homes: '1' };
+  await cgt2('1주택 부담부증여 15억 빚 5억 거주 10년', { ...gd, res: '120' }, '363,000');
+  await cgt2('1주택 부담부증여 15억 빚 5억 거주 없음', gd, '3,481,500');
+  await cgt2('1주택 부담부증여 12억은 비과세', { ...gd, salePrice: '1200000000', giftValue: '1200000000' }, '0');
+  // 거주 공제율은 공제 보유기간 안에서 산 기간만, 입주권의 인가 전 차익은 과세되는 몫만, 미등기 환산취득가액은 개산공제 0.3%, 이주 감면은 새 집을 판 뒤에 샀어도 비수도권이어야
+  { const jl = async () => page.textContent('#judge-list'), set = async (o) => { for (const [k, v] of Object.entries(o)) await page.evaluate(([k, v]) => { const e = document.getElementById(k); if (typeof v === 'boolean') e.checked = v; else e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [k, v]); };
+    const own = { cause: 'gift', acq: '2023-07-01', acqPrice: '1500000000', salePrice: '2000000000', rel: 'spouse_lineal', donorDate: '2014-03-01', donorPrice: '600000000', homes: '1', res: '150' };
+    await cgt2('증여받은 1주택 거주 공제율은 증여 뒤만', { ...own, sale: '2026-12-01' }, '40,573,500'); expect('증여받은 1주택 거주 공제율 안내', (await jl()).includes('안에서 산 기간만 셌습니다'), true);
+    await cgt2('증여받은 지 4년 된 1주택 2027년 기본공제 250만원', { ...own, sale: '2027-12-01' }, '34,413,500'); expect('증여받은 1주택 기본공제 안내', (await jl()).includes('가진 기간이 10년이 되지 않아'), true);
+    // 동일세대 상속도 공제 보유기간은 상속개시일부터: 거주 공제율 16%, 기본공제 250만원
+    await cgt2('동일세대 상속 1주택 2027년', { cause: 'inherit', acq: '2023-01-01', acqPrice: '1200000000', salePrice: '1500000000', homes: '1', res: '150', sale: '2027-11-01' }, '4,933,500'); await set({ sameHousehold: true, decedentDate: '2010-01-01' });
+    expect('동일세대 상속 1주택 2027년, 합산', await get('out-total'), '4,933,500'); expect('동일세대 상속 안내', (await jl()).includes('상속을 받기 전에 산 기간까지 10년으로'), true); await set({ basicUsed: true }); expect('기본공제를 이미 썼으면 없이 계산했다고', (await jl()).includes('이미 써서 기본공제 없이'), true);
+    const ra = { kind: 'right_assoc', acq: '2010-01-04', acqPrice: '500000000', salePrice: '2000000000', res: '120' }, mp = { mpDate: '2020-01-10', mpValue: '1000000000' };
+    await cgt2('1입주권 20억, 인가일 없음', ra, '236,511,000'); await set(mp); expect('1입주권 20억, 인가 전 차익도 과세분만', await get('out-total'), '163,966,000');
+    await cgt2('1입주권 부담부증여, 인가일 없음', { ...ra, deal: 'gift_debt', giftValue: '2000000000', debt: '1000000000' }, '102,421,000'); await set(mp); expect('1입주권 부담부증여 20억 빚 10억', await get('out-total'), '68,981,000');
+    await cgt2('취득가액 모르는 집', { acq: '2016-01-04', acqPrice: '0', salePrice: '500000000', homes: '1' }, '0'); await set({ unregistered: true, useEstimated: true, stdAcq: '100000000', stdSale: '300000000' }); expect('미등기 환산취득가액', await get('out-total'), '256,435,667'); expect('미등기 개산공제 0.3%', (await jl()).includes('개산공제 0.3%'), true);
+    await cgt2('새 집을 판 뒤에 산 1주택', { acq: '2016-06-01', acqPrice: '900000000', salePrice: '2000000000', sale: '2027-06-15', homes: '1', res: '120' }, '10,296,000');
+    await set({ special: 'temp2', newHomeDate: '2027-08-01', reduction: 'move60' }); expect('이주 감면, 판 뒤에 산 집 표시 없음', await get('out-total'), '10,296,000');
+    await set({ newOutMetro: true }); expect('이주 감면, 판 뒤에 산 집 비수도권', await get('out-total'), '6,084,000'); await set({ newAdj: true }); expect('이주 감면, 판 뒤에 산 집 조정대상지역', await get('out-total'), '10,296,000');
+    await set({ reduction: 'none', special: 'inherit' }); expect('상속주택 특례도 기본공제 2,500만원은 시행령 확인', (await jl()).includes('특례로 1주택이 된 경우에도'), true); await set({ special: 'none' }); expect('특례가 없으면 그 안내 없음', (await jl()).includes('특례로 1주택이 된 경우에도'), false);
+  }
+  await fresh('gift-tax.html'); const gt = {}; for (const a of ['600000000', '1000000000']) { await type('amount', a); gt[a] = Number((await get('out-tax')).replace(/,/g, '')); }
+  await page.goto(BASE + 'term-budambujeungyeo.html');
+  { const t = (await page.textContent('main')).replace(/\s+/g, ' '), w = (n) => { const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4), r = n % 1e4; return [e ? e + '억' : '', m ? m.toLocaleString('en-US') + '만' : '', r ? r.toLocaleString('en-US') : ''].filter(Boolean).join(' ') + '원'; };
+    for (const [k, n] of [['증여세 6억', gt['600000000']], ['양도세 합계', gt['600000000'] + 43901000], ['모두 증여', gt['1000000000']], ['1주택 거주 10년', 363000], ['1주택 거주 없음', 3481500]]) expect('부담부증여 용어 ' + k + ' ' + w(n), t.includes(w(n)), true); }
   await cgt2('이월과세 배우자', { cause: 'gift', acq: '2024-06-01', acqPrice: '600000000', salePrice: '900000000', rel: 'spouse_lineal', donorDate: '2018-06-01', donorPrice: '300000000' }, '192,159,000');
   await cgt2('이월과세 아님', { cause: 'gift', acq: '2024-06-01', acqPrice: '600000000', salePrice: '900000000', rel: 'other', donorDate: '2018-06-01', donorPrice: '300000000' }, '102,421,000');
   await cgt2('분양권 10개월', { kind: 'right_sale', acq: '2026-01-10', acqPrice: '500000000', salePrice: '600000000' }, '75,075,000');
@@ -669,10 +708,10 @@ function near(label, got, want, tol) {
   await page.selectOption('#reduction', 'farmland'); expect('미등기는 감면도 없음', await get('out-total'), '1,155,000,000');
   expect('미등기 감면 안내', (await page.textContent('#judge-list')).includes('제129조'), true);
   // 부담부증여는 특수관계인 양도로 보고 250만원(집값 40억은 30억 기준도 넘음), 공제로 과세표준이 0이면 「비과세」라고 하지 않음, 미등기는 감면도 없음
-  await cgt2('2027 부담부증여 10년 거주는 기본공제 250만원', { deal: 'gift_debt', acq: '2012-06-01', acqPrice: '1000000000', salePrice: '3000000000', giftValue: '3000000000', debt: '1500000000', sale: '2027-11-02', homes: '1', res: '120' }, '4,801,500');
+  await cgt2('2027 부담부증여 10년 거주는 기본공제 250만원', { deal: 'gift_debt', acq: '2012-06-01', acqPrice: '1000000000', salePrice: '3000000000', giftValue: '3000000000', debt: '1500000000', sale: '2027-11-02', homes: '1', res: '120' }, '28,253,500');
   expect('부담부증여 기본공제 안내', (await page.textContent('#judge-list')).includes('부담부증여는 250만원으로 계산했습니다'), true);
   await page.evaluate(() => { const e = document.getElementById('giftStranger'); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); });
-  expect('2027 부담부증여 받는 사람이 남이면 2,500만원', await get('out-total'), '1,089,000');
+  expect('2027 부담부증여 받는 사람이 남이면 2,500만원', await get('out-total'), '19,591,000');
   expect('일반 매매에서는 받는 사람 칸이 안 보임', await page.evaluate(() => { const d = document.getElementById('dealType'); d.value = 'sale'; d.dispatchEvent(new Event('change', { bubbles: true })); return document.getElementById('giftStranger').closest('.field').offsetParent === null; }), true);
   await cgt3('2027 14억 공제로 과세표준 0', { sale: '1400000000', res: '120', acqPrice: '800000000', saleDate: '2027-11-02' }, '0');
   expect('과세표준 0은 비과세라고 하지 않음', (await page.textContent('#out-note')).includes('과세표준이 0원'), true);
@@ -1380,6 +1419,8 @@ function near(label, got, want, tol) {
       expect(`집 팔 때 글 ${p}억 2주택 양도세`, await cgtS({ acqPrice: p * 0.6e8, salePrice: p * 1e8, saleCost: fee }), two);
       expect(`집 팔 때 글 ${p}억 합계`, [fee + stamp + one, fee + stamp + two].join('/'), SUM[p].join('/'));
     }
+    { const s27 = await cgtS({ acqPrice: 9e8, salePrice: 15e8, homes: '1', res: '120', saleCost: 11550000, sale: '2027-01-04' }); expect('집 팔 때 글 15억 1주택 2027년', s27, 0);   // 기본공제 2,500만원
+      expect('집 팔 때 글 2027년 합계', 11550000 + 175000 + s27, 11725000); await page.goto(BASE + 'guide-selling-costs.html'); expect('집 팔 때 글 2027년 문장', (await page.textContent('main')).includes('1,381만 270원에서 1,172만 5,000원으로 줄어듭니다'), true); for (const p of [5, 9]) expect(`집 팔 때 글 ${p}억 2주택 2027년도 같음`, await cgtS({ acqPrice: p * 0.6e8, salePrice: p * 1e8, saleCost: SELL[p][0], sale: '2027-01-04' }), SELL[p][3]); }
     expect('집 팔 때 글 9억 2주택 양도비 없이', await cgtS({ acqPrice: 5.4e8, salePrice: 9e8 }), 97405000);
     await fresh('prepayment.html'); await page.fill('#period', '36'); await page.fill('#start', '2025-03-01'); await page.fill('#pay', '2026-11-02'); await type('amount', '300000000');
     await page.fill('#feeRate', '1.2'); expect('집 팔 때 글 중도상환 1.2%', await get('out-fee'), '1,593,066'); expect('집 팔 때 글 남은 기간 비율', await get('out-ratio'), '44.25');
@@ -1877,6 +1918,10 @@ function near(label, got, want, tol) {
     await page.fill('#saleDate', '2026-12-20'); await moveNote('2026년 양도는 없음', '50,589,000', '2028년 12월 31일까지 파는 집만'); await page.fill('#saleDate', '2029-01-05'); await moveNote('2029년 양도는 없음', '50,589,000', '2028년 12월 31일까지 파는 집만');
     await page.fill('#saleDate', '2027-06-15'); await page.selectOption('#reduction', 'move60'); await page.fill('#resMonths', '59'); expect('이주 감면 거주 59개월은 없음', (await page.textContent('#judge-list')).includes('통산 5년(60개월)'), true);
     await page.fill('#resMonths', '60'); await page.selectOption('#homes', '2'); expect('이주 감면 2주택은 없음', (await page.textContent('#judge-list')).includes('1세대 1주택만 대상이라'), true);
+    await page.selectOption('#special', 'temp2'); await page.fill('#newHomeDate', '2026-01-15');   // 새 집이 비수도권이라는 표시가 있어야 감면
+    await moveNote('일시적 2주택은 새 집이 비수도권이라고 켜야 함', '50,589,000', '비수도권이라는 표시가 없어'); expect('이주 감면 신주택 위치 칸', await page.isVisible('#newout-field'), true);
+    await setChk('newOutMetro', true); await moveNote('일시적 2주택, 새 집이 비수도권', '29,893,500', '시행령에 맡겨져'); await setChk('newAdj', true); await moveNote('새 집이 조정대상지역이면 켜도 없음', '50,589,000', '그 집 한 채만'); await setChk('newAdj', false); await setChk('newOutMetro', false);
+    await page.selectOption('#reduction', 'none'); expect('이주 감면을 안 고르면 신주택 위치 칸은 숨김', await page.isVisible('#newout-field'), false); await page.selectOption('#reduction', 'move60');
     for (const sp of ['inherit', 'marriage', 'care', 'rental']) { await page.selectOption('#special', sp); await moveNote(`특례 ${sp}로 1주택이어도 없음`, '50,589,000', '그 집 한 채만'); }
     await page.selectOption('#special', 'none'); await page.selectOption('#homes', '1'); await page.fill('#acqDate', '2024-06-01'); expect('이주 감면 보유 3년은 거주 60개월을 넣어도 없음', (await page.textContent('#judge-list')).includes('가진 동안 통산 5년(60개월)'), true); await page.fill('#acqDate', '2016-06-01');
     await moveNote('묻지 않는 요건 안내', '29,893,500', '판 날 앞뒤 6개월(정부 자료는 판 뒤 6개월)');
@@ -1925,6 +1970,7 @@ function near(label, got, want, tol) {
       expect('청약 일정 글 요일', ds.length >= 7 && ds.every(m => YO[new Date(2027, m[1] - 1, m[2]).getDay()] === m[3]), true);
       const d11 = new Date(2027, 2, 24 + 11); expect('청약 일정 글 발표 뒤 11일', [d11.getMonth() + 1, d11.getDate()].join('/'), '4/4'); has(t, '청약 일정 글', '11일 뒤가 4월 4일'); }
     for (const v of [6e8 * .1, 6e8 * .6, 6e8 * .3, 6e8 * .2]) has(t, '청약 일정 글 6억원 나눠 내기', krw(String(v)));
+    has(t, '청약 일정 글 규제지역 중도금', krw(String(6e8 * .4)) + '까지'); has(t, '청약 일정 글 규제지역 내 돈', krw(String(6e8 * .1 + 6e8 * .2)) + ' (계약금 ' + krw(String(6e8 * .1)) + ' + 중도금 ' + krw(String(6e8 * .2)) + ')');
     for (const g of ['guide-subscription-schedule.html', 'guide-subscription-same-day.html', 'guide-subscription-unranked.html']) { await page.goto(BASE + g); expect(`${g} 청약 달력 단추`, await page.$$eval('main a[href="subscription-schedule.html"]', a => a.length >= 2), true); }
     // guide-apartment-2026.html — 표 줄을 글에서 읽어 지역마다 2025 → 2026 지수 변동률(소수 둘째 자리)·평균가를 계산기와 대조.
     // 1월에 12월 지수가 들어오면 글을 한 해 숫자로 고쳐 쓰고 이 블록도 바꿀 것
@@ -2261,12 +2307,28 @@ function near(label, got, want, tol) {
   // guide-subscription-points-examples.html — 공고일 2026-12-01. [생년월일, 혼인신고일, 마지막 주택 처분일, 부양가족, 통장 가입일, 무주택, 부양, 통장, 합계]
   for (const [birth, marriage, lastSale, dep, account, h, d, a, tot] of [['1998-03-10', '', '', '0', '2018-03-01', '0', '5', '10', '15'], ['1993-06-15', '', '', '0', '2015-03-01', '8', '5', '13', '26'],
       ['1991-05-10', '2019-10-01', '', '2', '2012-01-01', '16', '15', '16', '47'], ['1991-05-10', '2022-10-01', '', '2', '2012-01-01', '12', '15', '16', '43'], ['1984-03-20', '2012-05-01', '', '3', '2008-01-01', '30', '20', '17', '67'],
-      ['1981-08-05', '2009-04-11', '', '4', '2006-05-01', '32', '25', '17', '74'], ['1984-03-20', '2012-05-01', '2022-06-30', '3', '2008-01-01', '10', '20', '17', '47']]) {
+      ['1981-08-05', '2009-04-11', '', '4', '2006-05-01', '32', '25', '17', '74'], ['1984-03-20', '2012-05-01', '2022-06-30', '3', '2008-01-01', '10', '20', '17', '47'], ['1994-06-01', '', '', '0', '2020-12-01', '6', '5', '8', '19']]) {
     await fresh('subscription.html'); await page.fill('#birth', birth); await setChk('married', !!marriage); if (marriage) await page.fill('#marriage', marriage);
     await setChk('ownedBefore', !!lastSale); if (lastSale) await page.fill('#lastSale', lastSale); await setChk('owner', false); await page.fill('#dependents', dep); await page.fill('#account', account); await page.fill('#notice', '2026-12-01');
     const lab = `가점 예시 글 ${birth}${marriage ? ' 혼인' + marriage : ''}${lastSale ? ' 처분' + lastSale : ''}`;
     expect(lab + ' 무주택', await get('out-homeless'), h); expect(lab + ' 부양', await get('out-dependent'), d); expect(lab + ' 통장', await get('out-account'), a); expect(lab + ' 합계', await get('out-total'), tot);
   }
+  // 좁은 폰에서 결과 칸의 날짜가 「2027-03-」와 「01」로 꺾이지 않는지
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const [f, ids, fill] of [['renewal.html', ['out-end', 'out-wstart', 'out-wend'], [['#end', '2027-03-01']]], ['moving.html', ['out-move', 'out-report', 'out-car'], []]]) {
+    await fresh(f); for (const [q, v] of fill) if (await page.$(q)) await page.fill(q, v);
+    for (const id of ids) expect(`320px ${f} ${id} 날짜 한 줄`, await page.$eval('#' + id, e => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; }), true); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  // 배우자 청약통장(1년 미만 1점, 1년 2점, 2년 이상 3점, 본인과 합쳐 17점). [본인 통장, 배우자 통장, 통장 점수, 합계] 만 35세 기혼 예시
+  await fresh('subscription.html'); await page.fill('#birth', '1991-05-10'); await setChk('married', false); await setChk('ownedBefore', false); await setChk('owner', false); await page.fill('#dependents', '2'); await page.fill('#notice', '2026-12-01');
+  expect('미혼이면 배우자 통장 칸 숨김', await page.isVisible('#spouse-field'), false); await setChk('married', true); await page.fill('#marriage', '2019-10-01'); expect('기혼이면 배우자 통장 칸', await page.isVisible('#spouse-field'), true);
+  for (const [own, sp, a, tot] of [['2012-01-01', '', '16', '47'], ['2012-01-01', '2024-12-01', '17', '48'], ['2020-06-01', '', '8', '39'], ['2020-06-01', '2026-11-30', '9', '40'], ['2020-06-01', '2025-12-02', '9', '40'], ['2020-06-01', '2025-12-01', '10', '41'],
+      ['2020-06-01', '2024-12-02', '10', '41'], ['2020-06-01', '2024-12-01', '11', '42'], ['2020-06-01', '2010-01-01', '11', '42'], ['2020-06-01', '2026-12-02', '8', '39'], ['2010-01-01', '2010-01-01', '17', '48'], ['2026-11-20', '', '1', '32'], ['', '2010-01-01', '0', '31']]) {
+    await page.fill('#account', own); await page.fill('#spouseAccount', sp); const lab = `배우자 통장 본인 ${own || '없음'} 배우자 ${sp || '없음'}`; expect(lab + ' 통장', await get('out-account'), a); expect(lab + ' 합계', await get('out-total'), tot); }
+  await page.fill('#account', '2020-06-01'); await page.fill('#spouseAccount', '2010-01-01'); await setChk('married', false); expect('혼인을 끄면 배우자 통장도 빠짐', await get('out-account'), '8');
+  await setChk('married', true); await page.fill('#marriage', '2027-01-10'); expect('공고일에 혼인신고 전이면 배우자 통장 제외', await get('out-account'), '8'); expect('혼인신고 전 안내', (await get('note-account')).includes('혼인신고일이 기준일보다 뒤라'), true); await page.fill('#marriage', '2019-10-01');
+  await page.fill('#account', '2021-12-01'); await setChk('married', true); await page.fill('#spouseAccount', '2022-12-01'); expect('국토부 예시 본인 5년 + 배우자 4년', await get('out-account'), '10'); expect('배우자 통장 설명', (await get('note-account')).includes('배우자 통장 4년 0개월 3점'), true);
+  for (const [g, ss] of [['guide-subscription-points-examples.html', ['1점만 올라 48점', '통장 8점, 합계 39점', '통장 11점, 합계 42점']], ['guide-subscription-points.html', ['7점에 3점을 더해 10점', '통장 8점으로 19점입니다', '혼인신고 전에 이미 판 집']], ['guide-subscription-same-day.html', ['나이가 많은 사람의 당첨이 남습니다', '재당첨 제한이 없는 민영주택의 일반공급']]]) { await page.goto(BASE + g); const t = (await page.textContent('main')).replace(/\s+/g, ' '); for (const x of ss) expect(`${g} 「${x}」`, t.includes(x), true); }
   // guide-buy-vs-rent-by-price.html — 대출 40%(연 4%), 전세대출 40%(연 3.5%), 보유세 0.15%, 기회비용 3%. [집값, 대출, 취득세율, 중개보수, 보증금, 전세대출, 전세 중개보수]
   for (const [price, loan, acqR, fee, jeonse, jLoan, jFee, rows] of [
       ['500000000', '200000000', '1.1', '0.4', '300000000', '120000000', '0.3', [[4, 0, 3, '80,500,000', '39,300,000', '1,677,083', '818,750', '2.00%'], [4, 1, 3, '60,197,995'], [4, 2, 3, '39,283,920'], [4, 3, 3, '17,745,595'], [8, 0, 3, null, null, null, null, '1.74%']]],
@@ -2619,7 +2681,9 @@ function near(label, got, want, tol) {
   await page.emulateMedia({ media: 'print' });
   expect('인쇄: 영수증 세액공제 안내 보임', await page.isVisible('#receipt-note'), true); expect('인쇄: 입력칸 숨김', await page.isVisible('#form-inputs'), false);
   await page.emulateMedia({ media: 'screen' });
-  await page.goto(BASE + 'form-special-terms.html'); expect('특약 복사 버튼', await page.$$eval('[data-copy]', b => b.length) > 15, true);
+  await page.goto(BASE + 'form-special-terms.html'); expect('특약 복사 버튼', await page.$$eval('[data-copy]', b => b.length), 22);
+  expect('보증보험 특약은 잔금까지 반환', await page.$$eval('.term-list li', a => a.some(l => l.textContent.includes('보증보험 가입 조건부') && l.querySelector('.doc-text').textContent.includes('계약금·중도금·잔금 전액'))), true);
+  await page.goto(BASE + 'form-notice.html'); expect('통지 서식에 지난 연도 없음', /20\d\d년 ○월/.test(await page.textContent('main')), false); expect('종료 통지는 2개월 전까지', (await page.textContent('main')).includes('만기 2개월 전까지 집주인에게 닿아야'), true);
   await page.goto(BASE + 'salary.html?salary=60000000');
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('#image-btn')]);
   expect('연봉 이미지 저장', dl ? dl.suggestedFilename() : 'none', 'salary-result.png');

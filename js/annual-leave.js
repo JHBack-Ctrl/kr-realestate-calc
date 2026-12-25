@@ -37,7 +37,7 @@
   function render(i) {
     var r = calc(i), has = !!r;
     S.setText('out-now', has ? r.now : 0); S.setText('sticky-monthly', has ? r.now + '일' : '—');
-    S.setText('out-service', has ? r.years + '년 ' + (r.months - r.years * 12) + '개월' : '—'); S.setText('out-next', has ? S.fmtDate(r.next) + ' · ' + r.nextDays + '일' : '—');
+    S.setText('out-service', has ? r.years + '년 ' + (r.months - r.years * 12) + '개월' : '—'); $('out-next').innerHTML = has ? '<span class="date">' + S.fmtDate(r.next) + '</span> · ' + r.nextDays + '일' : '—';
     S.setText('out-pay', S.fmtWon(has ? r.pay : 0)); S.setText('out-kind', has ? r.kind : '—'); S.setText('out-daily', S.fmtWon(has ? r.daily : 0)); S.setText('out-unused', has ? r.unused : 0);
     var tb = $('table-body');
     if (tb && !tb.childNodes.length) {
