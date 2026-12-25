@@ -2746,6 +2746,20 @@ function near(label, got, want, tol) {
   expect('회색 글자 대비 4.5:1 이상(종이색 바탕)', ratio >= 4.5, true);
   expect('푸터 링크 누르는 높이 32px 이상', await page.$$eval('.site-footer .footer-links a', a => a.length > 5 && a.every(x => x.getBoundingClientRect().height >= 32)), true);
 
+  // ------------------------------------------------------------ 디자인 규칙 (2026-12-26): 글자 7단계·모서리 3단계·제목이 고정 머리에 가려지지 않음·스위치 손잡이
+  { await page.setViewportSize({ width: 390, height: 844 }); const bad = [];
+    for (const f of ['index.html', 'loan.html', 'year-end-tax.html', 'home-buying-cash.html', 'subscription-schedule.html', 'guides.html', 'guide-cash-to-buy-home.html', 'term-dsr.html', 'form-rent-receipt.html', 'checklist.html', 'policy.html']) { await page.goto(BASE + f);
+      bad.push(...(await page.evaluate(() => { const r = new Set(), big = 'h1, .result-big, .result-big *, .badge-new, .brand, svg *';
+        document.querySelectorAll('body *').forEach(e => { if (!e.getClientRects().length) return; const c = getComputedStyle(e);
+          if (!e.matches(big) && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && ![12, 13, 14, 15, 16, 18, 20].includes(parseFloat(c.fontSize))) r.add('글자 ' + c.fontSize + ' ' + (e.className || e.tagName));
+          if (e.matches('.card, .stat, .tile, .tool-card, .field input[inputmode], .field select, .btn, .chip, .res, .sch') && !['14px', '10px', '999px'].includes(c.borderTopLeftRadius)) r.add('모서리 ' + c.borderTopLeftRadius + ' ' + e.className); }); return [...r]; })).map(x => f + ': ' + x)); }
+    expect('글자·모서리가 정한 단계 안', bad.slice(0, 5).join(', ') || '없음', '없음');
+    const hid = []; for (const w of [390, 1280, 1440]) { await page.setViewportSize({ width: w, height: 844 }); for (const u of ['index.html#c-rent', 'guides.html#t-loan', 'guide-cash-to-buy-home.html#s-3', 'about.html#how']) { await page.goto('about:blank'); await page.goto(BASE + u);
+      const d = await page.evaluate(() => { const t = document.getElementById(location.hash.slice(1)); if (!t) return '없는 자리'; document.documentElement.style.scrollBehavior = 'auto'; t.scrollIntoView(); const gap = t.getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom, end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2; return gap >= 0 && (gap <= 40 || end) ? '' : Math.round(gap) + 'px'; }); if (d) hid.push(`${u}@${w} ${d}`); } }
+    expect('# 주소로 들어온 제목이 고정 머리 바로 아래', hid.join(', ') || '모두', '모두');
+    await page.setViewportSize({ width: 390, height: 844 }); await page.goto(BASE + 'acquisition-tax.html'); const was = await page.isChecked('#large'); await page.click('#large ~ .knob'); expect('스위치 손잡이를 눌러도 바뀜', await page.isChecked('#large'), !was);
+    await page.setViewportSize({ width: 1280, height: 900 }); }
+
   // ------------------------------------------------------------ 서식·이미지
   console.log('--- 서식·이미지 ---');
   await page.goto(BASE + 'form-rent-receipt.html'); await page.fill('#payee', '홍길동'); await type('amount', '600000');
