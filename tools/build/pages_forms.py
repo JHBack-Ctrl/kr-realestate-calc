@@ -237,7 +237,7 @@ def special_terms():
         <li><div class="card-head"><p class="t">{t}</p><button type="button" class="btn btn-ghost btn-sm" data-copy="term-{k}">복사</button></div><p class="doc-text" id="term-{k}">{text}</p>{f'<p class="d" style="margin-top:8px">{note[0]}</p>' if note else ''}</li>'''
         secs += f'''
     <section class="card">
-      <h2>{title}</h2>
+      <h2{' id="sale" style="scroll-margin-top:120px"' if title == '매매' else ''}>{title}</h2>
       <ul class="ref-list term-list">{lis}
       </ul>
     </section>'''

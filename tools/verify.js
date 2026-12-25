@@ -603,7 +603,8 @@ function near(label, got, want, tol) {
     await rt('다른 집을 1년 안에 샀어도', '0', { acqDate: '2023-10-10', acqPrice: e8(5), mpDate: '2025-12-10', mpValue: e8(7), salePrice: e8(10), homes: '2', special: 'temp2', newHomeDate: '2024-03-10' });
     for (const sp of ['inherit', 'marriage', 'care', 'rental']) await rt(`특례 ${sp}는 넣지 않음`, '163,966,000', { ...og, homes: '2', special: sp });
     await rt('2027년 기본공제는 250만원', '163,966,000', { acqDate: '2010-01-04', acqPrice: e8(5), mpDate: '2020-01-10', mpValue: e8(10), salePrice: e8(20), resMonths: '120', saleDate: '2027-11-02' }, '2,500만원');
-    const st = { ...og, homes: '2', salePrice: e8(13) }, est = { useEstimated: true, stdAcq: e8(3), stdSale: e8(6) }; await rt('환산취득가액은 인가일 평가액으로', '334,824,600', { ...st, ...est }); await rt('환산 + 분담금 2억', '242,424,600', { ...st, ...est, settlePaid: e8(2) });
+    const st = { ...og, homes: '2', salePrice: e8(13) }, est = { useEstimated: true, stdAcq: e8(3), stdSale: e8(6) }; await rt('환산취득가액은 인가일 평가액으로', '334,824,600', { ...st, ...est }); await rt('환산 + 분담금 2억', '242,424,600', { ...st, ...est, settlePaid: e8(2) }); await rt('환산 + 양도 비용 1,000만원', '330,204,600', { ...st, ...est, saleCost: '10000000' });
+    await rt('승계, 다른 집 3년 넘어도 비과세 안내 없음', '102,421,000', { ...late, homes: '2', special: 'temp2', newHomeDate: '2020-01-10' }); expect('입주권 승계 안내에 3년 문구 없음', (await jl() + await page.textContent('#out-note')).includes('안에 입주권을 팔아야 비과세'), false);
     await rt('분담금 2억', '208,791,000', { ...st, settlePaid: e8(2) }); await rt('예전 집 자본적 지출 1억', '128,766,000', { ...og, homes: '2', capex: e8(1) }); await rt('인가일이 양도일보다 뒤', '0', { ...og, mpDate: '2027-05-10', homes: '2' }, '관리처분인가일이 양도일보다 뒤입니다');
     expect('입주권은 중과 칸 숨김', await page.isVisible('#heavy-fields'), false); await set({ kind: 'house' }); expect('주택이면 중과 칸 보임', await page.isVisible('#heavy-fields'), true);
     await cgt2('취득가액 모르는 집', { acq: '2016-01-04', acqPrice: '0', salePrice: '500000000', homes: '1' }, '0'); await set({ unregistered: true, useEstimated: true, stdAcq: '100000000', stdSale: '300000000' }); expect('미등기 환산취득가액', await get('out-total'), '256,435,667'); expect('미등기 개산공제 0.3%', (await jl()).includes('개산공제 0.3%'), true);
@@ -2005,19 +2006,20 @@ function near(label, got, want, tol) {
       const fire = `const put = (id, v) => { const e = document.getElementById(id); e.value = String(v); for (const k of ['input', 'change']) e.dispatchEvent(new Event(k, { bubbles: true })); }; const read = id => Number(document.getElementById(id).textContent.replace(/[^0-9]/g, ''));`;
       const need = async (loan, stress) => { await run('dsr.html', { rate: '4.5', years: '30', dsr: '40', stress }, []); return page.evaluate(`(() => { ${fire} let lo = 1000, hi = 30000; while (lo < hi) { const n = (lo + hi) >> 1; put('income', n * 10000); if (read('out-dsr') >= ${loan * 1e8}) hi = n; else lo = n + 1; } return lo; })()`); };
       const reach = async (own, ltv, cap, o) => { await run('home-buying-cash.html', o, []); return krw(await page.evaluate(`(() => { ${fire} let best = 0; for (let p = ${own * 1e8}; p <= 16e8; p += 1e7) { put('loan', Math.round(${cap === 'first80'} ? Math.max(p * 0.7, Math.min(p * 0.8, 6e8)) : Math.min(p * ${ltv}, ${cap === true} ? (p <= 15e8 ? 6e8 : 4e8) : 1e12))); put('price', p); if (read('out-total') <= ${own * 1e8}) best = p; } return best; })()`)); };
-      for (const [p, a, b] of [[5, 2, 3.5], [7, 2.8, 4.9], [10, 4, 7], [15, 6, 10.5]]) has(t, '내 돈 글 연소득', `${p}억원${krw(E8(a))} · ${krw(await need(a, 3) * 1e4)}${krw(E8(b))} · ${krw(await need(b, 0.75) * 1e4)}`);
+      for (const [p, a, b] of [[5, 2, 3.5], [7, 2.8, 4.9], [10, 4, 7], [15, 6, 10.5]]) has(t, '내 돈 글 연소득', `${p}억원${krw(await need(a, 3) * 1e4)}${krw(await need(b, 0.75) * 1e4)}`);
       for (const own of [1, 2, 3, 5]) has(t, '내 돈 글 거꾸로', `${own}억원${await reach(own, 0.4, true, { region: 'metro' })}${await reach(own, 0.7, false, { region: 'other' })}`);
       has(t, '내 돈 글 생애최초 거꾸로', `규제지역에서는 ${await reach(3, 0.7, true, { region: 'metro', firstHome: true })}까지입니다. 수도권 밖에서는 ${await reach(3, 0.8, 'first80', { region: 'other', firstHome: true })}`);
       // guide-repair-reserve-refund.html — 월평균 × 개월(천원 미만 버림)
       t = await gtext('guide-repair-reserve-refund.html');
-      for (const [l, m] of [['5년 이하', 12729], ['5~10년', 17407], ['10~15년', 24831], ['15~20년', 33925], ['20년 넘음', 29565], ['전체 평균', 22373]]) { const k = n => krw(Math.floor(m * n / 1000) * 1000); has(t, '장기수선충당금 글 표', `${l}${krw(m)}${k(24)}${k(48)}`); }
+      for (const [l, m] of [['5년 이하', 12729], ['5~10년', 17407], ['10~15년', 24831], ['15~20년', 33925], ['20년 넘음', 29565], ['전체 평균', 22373]]) { const k = n => krw(Math.floor(m * n / 1000) * 1000); has(t, '장기수선충당금 글 표', `${l}${krw(m)}${k(24)}`); }
       for (const v of [22373 * 24, 33925 * 24]) has(t, '장기수선충당금 글', krw(v));
       // guide-divorce-home-tax.html — 위자료 대신 넘긴 사람, 받은 사람이 팔 때, 이혼 전 증여
       t = await gtext('guide-divorce-home-tax.html');
       const cg = async o => (await run('capital-gains-tax.html', { kind: 'house', acqDate: '2016-05-20', acqPrice: E8(5), saleDate: '2026-12-10', salePrice: E8(9), homes: '1', ...o }, ['out-total']))[0];
       for (const [l, o, want] of [['1세대 1주택 비과세 요건을 갖춤', {}, '0'], ['2주택', { homes: '2' }, '111,166,000'], ['조정대상지역 2주택', { homes: '2', adjArea: true }, '233,816,000']]) { expect(`이혼 글 ${l}`, await cg(o), want); has(t, '이혼 글 표', l + (want === '0' ? '0원' : krw(want))); }
-      for (const [l, a, b, h] of [['받은 지 1년 6개월, 1주택', '0', '64,350,000', '2025-06-10'], ['받은 지 2년 넘음, 2주택', '146,366,000', '20,553,500', '2024-11-20']]) { const homes = l.includes('2주택') ? '2' : '1', v = [await cg({ salePrice: E8(10), homes }), await cg({ salePrice: E8(10), homes, acqDate: h, acqPrice: E8(9) })];
-        expect(`이혼 글 ${l}`, v.join('/'), `${a}/${b}`); has(t, '이혼 글 비교', l + v.map(x => x === '0' ? '0원' : krw(x)).join('')); }
+      for (const [l, a, b, h] of [['1년 6개월 · 1주택', '0', '64,350,000', '2025-06-10'], ['2년 넘음 · 2주택', '146,366,000', '20,553,500', '2024-11-20']]) { const homes = l.includes('2주택') ? '2' : '1', v = [await cg({ salePrice: E8(10), homes }), await cg({ salePrice: E8(10), homes, acqDate: h, acqPrice: E8(9) })];
+        expect(`이혼 글 ${l}`, v.join('/'), `${a}/${b}`); has(t, '이혼 글 비교', l + v.map(x => x === '0' ? '0원' : man(x)).join('')); }
+      expect('이혼 글 조정 2주택 2027년 신고', await cg({ homes: '2', adjArea: true, saleDate: '2027-01-10' }), '168,228,500'); has(t, '이혼 글', krw('168,228,500'));
       expect('이혼 글 배우자 증여 9억', (await run('gift-tax.html', { rel: 'spouse', amount: E8(9) }, ['out-tax']))[0], '48,500,000'); has(t, '이혼 글', krw(48500000));
       expect('이혼 글 증여 뒤 1년 6개월', await cg({ acqCause: 'gift', acqDate: '2025-06-10', acqPrice: E8(6), donorRel: 'spouse_lineal', donorDate: '2016-05-20', donorPrice: E8(5) }), '196,350,000'); has(t, '이혼 글', krw(196350000));
       expect('이혼 글 매매 취득세 9억', (await run('acquisition-tax.html', { price: E8(9) }, ['out-total']))[0], '29,700,000'); for (const v of [9e8 * 0.018, 9e8 * 0.022, 9e8 * 0.038, 29700000]) has(t, '이혼 글 취득세', krw(Math.round(v)));
@@ -2026,7 +2028,7 @@ function near(label, got, want, tol) {
       const ye = async (sal, o) => (await run('year-end-tax.html', { salary: sal * 1e4, ...o }, ['out-tax', 'out-local', 'out-sme', 'out-c-earned'])).map(N), sum = v => v[0] + v[1];
       for (const [sal, a, b] of [[2400, 0, 0], [3000, 0, 53638], [3500, 0, 234989], [4000, 169976, 427552], [4500, 619000, 644730], [5000, 1171468, 1171468], [6000, 2347143, 2347143], [7000, 3566943, 3566943]]) {
         const z = await ye(sal, {}), x = await ye(sal, { smeRate: '90' }), y = await ye(sal, { smeRate: '70' }); expect(`중소기업 감면 결정세액 ${sal}만`, `${x[0]}/${y[0]}`, `${a}/${b}`);
-        has(t, '중소기업 감면 글 표', `${krw(sal * 1e4)}${[sum(z), sum(z) - sum(x), sum(z) - sum(y)].map(krw).join('')}`); }
+        has(t, '중소기업 감면 글 표', `${krw(sal * 1e4)}${[sum(z), sum(z) - sum(x)].map(krw).join('')}`); if (sal <= 4500) has(t, '중소기업 감면 글 70% 표', `${krw(sal * 1e4)}${krw(sum(z) - sum(y))}`); else expect(`중소기업 감면 70%와 90%가 같음 ${sal}만`, sum(y), sum(x)); }
       { const z = await ye(4000, {}), x = await ye(4000, { smeRate: '90' }); expect('중소기업 감면 4천만 감면액·근로소득세액공제', `${x[2]}/${x[3]}`, '2000000/74504'); for (const v of [z[0], x[0], z[0] - x[0], z[3], x[3]]) has(t, '중소기업 감면 글 까닭', krw(v));
         expect('중소기업 감면 절반만 대상', (await ye(4000, { smeRate: '90', smePay: 2e7 }))[0], 858264);
         expect('중소기업 감면과 월세 4천만', (await ye(4000, { smeRate: '90', rent: 72e5 }))[0], 0); has(t, '중소기업 감면 글 월세', krw(72e5 * 0.17));

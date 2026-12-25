@@ -126,13 +126,13 @@
       } else if (i.donorRel === 'spouse_lineal') notes.push('증여 후 ' + yrs + '년이 지나 이월과세는 적용하지 않습니다.');
     }
     // 입주권: 관리처분인가 뒤에 취득했으면(승계조합원) 비과세와 장기보유특별공제가 없다. 이월과세·동일세대 상속은 앞사람 날짜로 본다
-    var assocLate = isAssoc && !!i.mpDate && exemptFrom >= i.mpDate, preExp = i.acqCost + i.capex;   // preExp: 인가 전 차익에서 빼는 비용(예전 집에 든 돈)
+    var assocLate = isAssoc && !!i.mpDate && exemptFrom >= i.mpDate, ltdLate = isAssoc && !!i.mpDate && ltdFrom >= i.mpDate, preExp = i.acqCost + i.capex;   // preExp: 인가 전 차익에서 빼는 비용(예전 집에 든 돈)
     if (i.useEstimated && isAssoc) {
-      if (assocLate) { out.reason = '관리처분인가 뒤에 산 입주권은 산 금액을 「취득가액」 칸에 넣으세요. 기준시가로 환산하지 않습니다.'; return out; }
+      if (ltdLate) { out.reason = '관리처분인가 뒤에 취득한 입주권은 산 금액(상속·증여는 받을 때의 평가액)을 「취득가액」 칸에 넣으세요. 기준시가로 환산하지 않습니다.'; return out; }
       if (!(i.mpValue > 0 && i.stdAcq > 0 && i.stdSale > 0)) { out.reason = '입주권의 취득가액을 환산하려면 취득 당시와 관리처분인가일 당시의 기준시가, 인가일 당시 평가액이 모두 필요합니다.'; return out; }
       var assocEst = i.unregistered ? ESTIMATED_EXPENSE_RATE_UNREG : ESTIMATED_EXPENSE_RATE;
-      acqPrice = i.mpValue * i.stdAcq / i.stdSale; preExp = expenses = i.stdAcq * assocEst / 100;
-      notes.push('입주권의 환산취득가액 = 관리처분인가일 평가액 × 취득 당시 기준시가 ÷ 인가일 당시 기준시가. 필요경비는 실제 지출 대신 개산공제 ' + assocEst + '%를 적용했고, 낸 추가분담금은 따로 뺐습니다.');
+      acqPrice = i.mpValue * i.stdAcq / i.stdSale; preExp = i.stdAcq * assocEst / 100; expenses = preExp + i.saleCost;
+      notes.push('입주권의 환산취득가액 = 관리처분인가일 평가액 × 취득 당시 기준시가 ÷ 인가일 당시 기준시가. 예전 집에 든 비용은 실제 지출 대신 개산공제 ' + assocEst + '%를 적용했고, 양도 비용과 낸 추가분담금은 인가 뒤 차익에서 따로 뺐습니다.');
     } else if (i.useEstimated) {
       if (i.stdAcq > 0 && i.stdSale > 0) { acqPrice = (i.dealType === 'gift_debt' ? i.giftValue : i.salePrice) * i.stdAcq / i.stdSale; var estRate = i.unregistered ? ESTIMATED_EXPENSE_RATE_UNREG : ESTIMATED_EXPENSE_RATE; expenses = i.stdAcq * estRate / 100; notes.push('환산취득가액 = 양도가액 × 취득당시 기준시가 ÷ 양도당시 기준시가. 필요경비는 실제 지출 대신 개산공제 ' + estRate + '%' + (i.unregistered ? '(미등기 양도)' : '') + '를 적용했습니다.'); }
       else warns.push('환산취득가액을 쓰려면 취득·양도 당시 기준시가가 모두 필요합니다.');
@@ -181,10 +181,10 @@
           effHomes = 1;
           if (!assocLate) {
             notes.push('입주권 말고 집이 한 채 더 있어도 그 집을 산 날부터 ' + ASSOC_OTHER_HOME_YEARS + '년 안에 입주권을 팔아 비과세 대상으로 보고 계산했습니다(소득세법 제89조 제1항 제4호).');
-            if (i.newHomeDate < addYears(exemptFrom, TEMP_TWO_GAP_YEARS)) warns.push('예전 집을 산 지 1년이 안 돼 다른 집을 샀습니다. 입주권을 팔 때는 법에 1년 간격 요건이 없지만, 팔기 전에 세무서에 확인하세요.');
+            if (i.newHomeDate < addYears(exemptFrom, TEMP_TWO_GAP_YEARS)) warns.push((i.newHomeDate < exemptFrom ? '다른 집을 예전 집보다 먼저 샀습니다.' : '예전 집을 산 지 1년이 안 돼 다른 집을 샀습니다.') + ' 입주권을 팔 때는 법에 1년 간격 요건이 없지만, 팔기 전에 세무서에 확인하세요.');
           }
-        } else warns.push('입주권 말고 집이 한 채 더 있으면 그 집을 산 날부터 ' + ASSOC_OTHER_HOME_YEARS + '년 안에 입주권을 팔아야 비과세입니다. 이 요건이 확인되지 않아 2주택으로 계산했습니다. 경매나 공매처럼 정해진 사유가 있으면 ' + ASSOC_OTHER_HOME_YEARS + '년이 지나도 인정됩니다.');
-      } else if (isAssoc && i.special !== 'none') warns.push(({ inherit: '상속주택 특례는 입주권을 팔 때 쓸 수 없다고 본 판결과 심판례가 있어', marriage: '혼인 합가 특례를 입주권을 팔 때도 쓸 수 있는지는 해석이 엇갈려', care: '동거봉양 합가 특례를 입주권을 팔 때도 쓸 수 있는지는 해석이 엇갈려', rental: '거주주택 특례를 입주권을 팔 때도 쓸 수 있는지는 확인되지 않아' })[i.special] + ' 넣지 않고 ' + homes + '주택으로 계산했습니다. 받을 수 있다면 세금이 크게 달라지니 팔기 전에 세무서에 확인하세요.');
+        } else if (!assocLate) warns.push('입주권 말고 집이 한 채 더 있으면 그 집을 산 날부터 ' + ASSOC_OTHER_HOME_YEARS + '년 안에 입주권을 팔아야 비과세입니다. 이 요건이 확인되지 않아 2주택으로 계산했습니다. 경매나 공매처럼 정해진 사유가 있으면 ' + ASSOC_OTHER_HOME_YEARS + '년이 지나도 인정됩니다.');
+      } else if (isAssoc && i.special !== 'none') { if (!assocLate) warns.push(({ inherit: '상속주택 특례는 입주권을 팔 때 쓸 수 없다고 본 판결과 심판례가 있어', marriage: '혼인 합가 특례를 입주권을 팔 때도 쓸 수 있는지는 해석이 엇갈려', care: '동거봉양 합가 특례를 입주권을 팔 때도 쓸 수 있는지는 해석이 엇갈려', rental: '거주주택 특례를 입주권을 팔 때도 쓸 수 있는지는 확인되지 않아' })[i.special] + ' 넣지 않고 ' + homes + '주택으로 계산했습니다. 받을 수 있다면 세금이 크게 달라지니 팔기 전에 세무서에 확인하세요.'); }
       else if (i.special === 'temp2' && !temp2) warns.push('신주택 취득일이 양도일보다 뒤라 일시적 2주택으로 보지 않고, 고른 주택 수(' + homes + '주택)로 계산했습니다. ' + (homes > 1 ? '파는 날 이 집 한 채뿐이었다면 주택 수를 1주택으로 고르세요.' : '파는 날 다른 집이 더 있었다면 주택 수를 고쳐 주세요.'));
       else if (temp2 && homes >= 3) warns.push('세 채 이상이라 일시적 2주택으로 보지 않고 3주택으로 계산했습니다. 상속주택이나 임대주택처럼 특례로 빠지는 집이 있어 두 채로 보는 경우라면 주택 수를 2주택으로 고르세요.');
       else if (temp2) {
@@ -212,12 +212,12 @@
           if (wholePrice <= HIGH_PRICE_CAP) { taxableGain = 0; exemptReason = '1세대 1주택 비과세 (' + wholeName + ' ' + S.fmtKorean(HIGH_PRICE_CAP) + ' 이하)'; }
           else { taxableGain = Math.max(0, gain) * (wholePrice - HIGH_PRICE_CAP) / wholePrice; exemptReason = '1세대 1주택 고가주택: 양도차익 중 ' + (i.dealType === 'gift_debt' ? '집 전체 가액의 ' : '') + S.fmtKorean(HIGH_PRICE_CAP) + ' 초과분 비율 ' + S.fmtPct((wholePrice - HIGH_PRICE_CAP) / wholePrice * 100) + '%만 과세'; }
         } else {
-          exemptReason = '1주택이지만 비과세 요건 미충족: ' + (holdExempt < 2 ? (isAssoc && i.mpDate ? '관리처분인가일까지 보유 2년 미만' : '보유 2년 미만') : '조정대상지역 취득 주택의 거주 2년 미만');
-          if (isAssoc && i.mpDate && holdExempt < 2) warns.push('입주권은 예전 집이 관리처분인가일에 비과세 요건(2년 보유)을 갖췄는지로 봅니다. 인가 뒤에도 헐리기 전까지 실제로 살았다면 그 기간을 더해 주니 「인가 뒤에도 살았다면 이사 나간 날」을 넣으세요.');
+          exemptReason = '1주택이지만 비과세 요건 미충족: ' + (holdExempt < 2 ? (isAssoc && i.mpDate ? (stayed ? '관리처분인가 뒤에 산 기간을 더해도 2년 미만' : '관리처분인가일까지 보유 2년 미만') : '보유 2년 미만') : '조정대상지역 취득 주택의 거주 2년 미만');
+          if (isAssoc && i.mpDate && holdExempt < 2 && !stayed) warns.push('입주권은 예전 집이 관리처분인가일에 비과세 요건(2년 보유)을 갖췄는지로 봅니다. 인가 뒤에도 헐리기 전까지 실제로 살았다면 그 기간을 더해 주니 「인가 뒤에도 살았다면 이사 나간 날」을 넣으세요.' + (i.liveUntil ? ' 지금 넣은 날짜는 관리처분인가일보다 뒤가 아니어서 쓰지 않았습니다.' : ''));
         }
       } else if (i.unregistered) exemptReason = '미등기 양도는 비과세·공제가 없습니다';
       else if (i.nonresident) exemptReason = '비거주자는 1세대 1주택 비과세를 받을 수 없습니다';
-      else exemptReason = '세대 기준 ' + homes + '주택이라 비과세 대상이 아닙니다';
+      else exemptReason = assocLate ? '관리처분인가 뒤에 취득한 입주권이라 비과세 대상이 아닙니다' : '세대 기준 ' + homes + '주택이라 비과세 대상이 아닙니다';
     }
     out.exempt = exempt; out.exemptReason = exemptReason; out.oneHome = oneHome; out.taxableGain = taxableGain;
 
@@ -254,9 +254,10 @@
     var ltdAllowed = !isRight && !isOverseas && !i.unregistered && heavy === 0 && holdLtd >= LTD_GENERAL.minYears && taxableGain > 0;
     if (i.kind === 'right_assoc') {
       // 입주권: 관리처분인가 전 주택 보유분 차익에만 공제
-      if (i.mpDate && i.mpValue > 0 && i.mpDate > ltdFrom) { ltdBase = Math.min(taxableGain, Math.max(0, i.mpValue * debtShare - acqPrice - preExp * debtShare) * (exempt && gain > 0 ? taxableGain / gain : 1)); holdLtd = yearsBetween(ltdFrom, i.mpDate); ltdAllowed = ltdAllowed && holdLtd >= LTD_GENERAL.minYears && ltdBase > 0; notes.push('입주권: 관리처분인가일까지 주택으로 보유한 기간(' + S.fmtNum(holdLtd, 1) + '년)과 그때까지의 ' + (exempt && taxableGain < gain ? '과세 대상 ' : '') + '차익 ' + S.fmtWon(ltdBase) + '원에만 장기보유특별공제를 적용했습니다.'); }
-      else if (assocLate) { ltdAllowed = false; notes.push('관리처분인가 뒤에 취득한 입주권에는 몇 년을 갖고 있었어도 장기보유특별공제가 없습니다.'); }
+      if (i.mpDate && i.mpValue > 0 && i.mpDate > ltdFrom) { ltdBase = Math.min(taxableGain, Math.max(0, i.mpValue * debtShare - acqPrice - preExp * debtShare) * (exempt && gain > 0 ? taxableGain / gain : 1)); holdLtd = yearsBetween(ltdFrom, i.mpDate); ltdAllowed = ltdAllowed && holdLtd >= LTD_GENERAL.minYears && ltdBase > 0; if (!ltdAllowed) { if (taxableGain > 0 && !i.unregistered) notes.push('입주권의 장기보유특별공제는 관리처분인가일까지 집을 ' + LTD_GENERAL.minYears + '년 이상 갖고 있었고 그때까지 오른 차익이 있어야 받습니다. ' + (holdLtd < LTD_GENERAL.minYears ? '인가일까지 ' + LTD_GENERAL.minYears + '년이 안 돼' : '인가일까지 오른 차익이 없어') + ' 공제를 넣지 않았습니다.'); } else notes.push('입주권: 관리처분인가일까지 주택으로 보유한 기간(' + S.fmtNum(holdLtd, 1) + '년)과 그때까지의 ' + (exempt && taxableGain < gain ? '과세 대상 ' : '') + '차익 ' + S.fmtWon(ltdBase) + '원에만 장기보유특별공제를 적용했습니다.'); }
+      else if (ltdLate) { ltdAllowed = false; notes.push('관리처분인가 뒤에 취득한 입주권에는 몇 년을 갖고 있었어도 장기보유특별공제가 없습니다.'); }
       else { ltdAllowed = false; notes.push('입주권은 관리처분인가일과 당시 평가액을 넣어야 주택 보유분에 장기보유특별공제를 적용할 수 있습니다.'); }
+      out.holdLtd = i.mpDate && !ltdLate ? yearsBetween(ltdFrom, i.mpDate) : 0;   // 화면의 「공제 ○년」은 인가일까지
     }
     if (ltdAllowed) {
       var table2 = isHouse && oneHome && exempt && !i.nonresident && holdLtd >= LTD_ONEHOME.minHold && resYears >= LTD_ONEHOME.minRes;
@@ -266,6 +267,7 @@
         var resLtd = Math.min(Math.max(0, resYears - postRes), holdLtd);
         var r = resLtd >= 3 ? Math.min(LTD_ONEHOME.resMax, LTD_ONEHOME.resPerYear * Math.floor(resLtd)) : resLtd >= 2 ? LTD_ONEHOME.res2to3 : LTD_ONEHOME.resPerYear * Math.floor(resLtd);
         if (Math.min(10, Math.floor(resYears)) > Math.min(10, Math.floor(resLtd))) notes.push('거주 공제율은 공제 보유기간(' + S.fmtNum(holdLtd, 1) + '년) 안에서 산 기간만 셌습니다. ' + (i.kind === 'right_assoc' ? '관리처분인가일 뒤에 산 기간은' : i.acqCause === 'buy' ? '이 집을 사기 전에 산 기간은' : '증여나 상속을 받기 전에 산 기간은') + ' 넣지 않았습니다.');
+        if (isAssoc && !i.liveUntil) notes.push('거주 기간에 관리처분인가일 뒤에 산 기간이 들어 있다면 「인가 뒤에도 살았다면 이사 나간 날」을 넣으세요. 그 기간은 거주 공제율에서 빠집니다.');
         ltdRate = h + r; ltdTable = '표2 (1세대 1주택: 보유 ' + h + '% + 거주 ' + r + '%)';
       } else {
         ltdRate = Math.min(LTD_GENERAL.max, LTD_GENERAL.perYear * Math.floor(holdLtd)); ltdTable = '표1 (일반: 연 ' + LTD_GENERAL.perYear + '%, ' + Math.floor(holdLtd) + '년)';
@@ -279,7 +281,7 @@
         } else if (isHouse) warns.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 일반 공제율을 쓰는 집(1주택이 아니거나, 1주택이라도 2년 이상 살지 않은 집)의 장기보유특별공제도 줄어드는 것으로 정리돼 있습니다. 2028년은 보유 연 1%(최대 15%)와 거주 연 2%(최대 30%, 2년 이상 거주) 중 높은 쪽, 2029년부터는 거주 공제만 남습니다. 이 계산은 지금의 공제율이라 실제보다 세금이 적게 나올 수 있습니다.');
       }
     } else if (taxableGain > 0) {
-      ltdTable = isRight ? '분양권은 공제 없음' : isOverseas ? '국외 자산은 공제 없음' : i.unregistered ? '미등기는 공제 없음' : heavy ? '중과 대상은 공제 배제' : holdLtd < LTD_GENERAL.minYears ? '보유 3년 미만' : '없음';
+      ltdTable = ltdLate ? '인가 뒤에 취득한 입주권은 공제 없음' : isRight ? '분양권은 공제 없음' : isOverseas ? '국외 자산은 공제 없음' : i.unregistered ? '미등기는 공제 없음' : heavy ? '중과 대상은 공제 배제' : holdLtd < LTD_GENERAL.minYears ? '보유 3년 미만' : '없음';
     }
     out.ltdRate = ltdRate; out.ltdAmount = ltdAmount; out.ltdTable = ltdTable;
     if (isLand && i.nonbusiness && !i.unregistered && taxableGain > 0 && i.saleDate.getFullYear() >= LTD_ONEHOME_REFORM_FROM)   // 가산 세율은 보유기간과 상관없이 오른다
