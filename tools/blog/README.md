@@ -69,12 +69,14 @@
 | | 11 주택담보대출 이자 연말정산, 얼마나 돌려받나 | `guide-mortgage-interest-deduction` |
 | | 12 2027년에 내는 월세 세액공제 1,400만원 | `guide-rent-tax-credit-2027` |
 | | 13 부양가족 소득 기준 300만원, 언제부터 | `guide-dependent-income-limit` |
+| | 14 중소기업 취업자 소득세 감면, 청년은 얼마나 줄어드나 (1월 연말정산 전에) | `guide-sme-tax-reduction` |
 | C. 전세 안전 | 1 계약 전 등기부에서 볼 세 가지 | `guide-jeonse-registry` |
 | | 2 전세가율 몇 %부터 위험한가 | `guide-jeonse-ratio` |
 | | 3 전세보증보험 가입이 안 되는 집 | `guide-jeonse-insurance-fail` |
 | | 4 이사 후 14일, 전입신고와 확정일자 | `guide-moving-14days` |
 | | 5 만기에 보증금을 못 받을 때 | `guide-deposit-return` |
 | | 6 전세 사기 위험 신호 열 가지 | `guide-jeonse-fraud-signs` |
+| | 7 이사 나갈 때 장기수선충당금 돌려받는 법 | `guide-repair-reserve-refund` |
 | D. 갱신·전환 | 1 기준금리 인상, 전환율 상한 5.25% | `guide-conversion` (`guide-base-rate-change`) |
 | | 2 갱신 때 월세로 올리자고 하면 | `guide-renewal-rent-increase` |
 | | 3 갱신 거절, 실거주는 누가 들어와야 하나 | `guide-renewal-refusal` (`guide-renewal-family`) |
@@ -94,6 +96,7 @@
 | | 5 오피스텔은 주택인가 | `guide-officetel` |
 | | 5-1 오피스텔·상가·토지 취득세 4.6% | `guide-officetel-acquisition` |
 | | 6 아파트 계약금 몇 프로, 깨면 얼마 | `guide-down-payment` |
+| | 7 5억·7억·10억 집, 내 돈이 얼마 있어야 하나 | `guide-cash-to-buy-home` (`home-buying-cash`) |
 | G. 집 팔 때 | 1 1세대 1주택 비과세 2년 | `guide-cgt-exemption` |
 | | 2 일시적 2주택 3년 | `guide-temporary-two-homes` |
 | | 3 12억 넘는 집, 거주 기간이 가른다 | `guide-cgt-high-price` (`guide-long-term-deduction`) |
@@ -104,11 +107,13 @@
 | | 8 2027년부터 달라지는 부동산 세금 | `guide-2027-real-estate-tax` |
 | | 9 상가 임대료 5% 상한, 적용되는 가게와 아닌 가게 | `guide-commercial-rent` (`commercial-rent`) |
 | | 10 수도권 집 팔고 지방으로 이사하면 양도세 감면 | `guide-relocation-cgt` |
+| | 11 입주권 팔 때 양도세, 원조합원과 중간에 산 사람 | `guide-redevelopment-right-cgt` |
 | H. 상속·증여 | 1 자녀 증여, 세금 없이 줄 수 있는 돈 | `guide-gift-tax-free` (`guide-family-loan`) |
 | | 2 상속세 얼마부터 | `guide-inheritance-threshold` (`guide-inheritance-spouse`) |
 | | 3 증여와 상속, 세금 차이 | `guide-gift-vs-inheritance` |
 | | 4 상속받은 집 팔 때 양도세 | `guide-inherited-home-cgt` |
 | | 5 증여받은 집, 10년 안에 팔면 | `guide-gifted-home-cgt` |
+| | 6 이혼하면서 집을 나눌 때 세금, 재산분할과 위자료 | `guide-divorce-home-tax` |
 | I. 청약 | 1 청약 가점 예시 | `guide-subscription-points-examples` (`guide-subscription-points`) |
 | | 2 청약 1순위 조건 | `guide-subscription-first-rank` (`guide-subscription-deduction`) |
 | | 3 청약 일정 순서 (청약 달력) | `guide-subscription-schedule` (`subscription-schedule`) |
