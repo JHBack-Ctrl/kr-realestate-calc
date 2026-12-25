@@ -10,8 +10,8 @@
   "published": "2026-09-17"
  },
  "acquisition-tax.html": {
-  "hash": "2b41319c7ca5",
-  "modified": "2026-12-24",
+  "hash": "91aa74c5691d",
+  "modified": "2026-12-25",
   "published": "2026-09-17"
  },
  "annual-leave.html": {
@@ -40,7 +40,7 @@
   "published": "2026-09-17"
  },
  "capital-gains-tax.html": {
-  "hash": "5e037bebf8ff",
+  "hash": "d398a4c7f48e",
   "modified": "2026-12-25",
   "published": "2026-09-17"
  },
@@ -85,7 +85,7 @@
   "published": "2026-09-17"
  },
  "form-special-terms.html": {
-  "hash": "60b0fd5571d0",
+  "hash": "c750cf7fbfae",
   "modified": "2026-12-25",
   "published": "2026-09-17"
  },
@@ -115,8 +115,8 @@
   "published": "2026-10-21"
  },
  "guide-acquisition-tax.html": {
-  "hash": "32a39024acc0",
-  "modified": "2026-12-07",
+  "hash": "1c1a30c61c47",
+  "modified": "2026-12-25",
   "published": "2026-09-20"
  },
  "guide-annual-leave-days.html": {
@@ -250,8 +250,8 @@
   "published": "2026-09-30"
  },
  "guide-down-payment.html": {
-  "hash": "d2a4aac5b8d3",
-  "modified": "2026-12-04",
+  "hash": "0f24ec59b21f",
+  "modified": "2026-12-25",
   "published": "2026-12-04"
  },
  "guide-dsr-ltv.html": {
@@ -509,6 +509,11 @@
   "modified": "2026-12-21",
   "published": "2026-11-05"
  },
+ "guide-redevelopment-right-cgt.html": {
+  "hash": "f96aa25bcdfc",
+  "modified": "2026-12-25",
+  "published": "2026-12-25"
+ },
  "guide-refinance.html": {
   "hash": "d00c43bf85fc",
   "modified": "2026-12-18",
@@ -600,8 +605,8 @@
   "published": "2026-10-27"
  },
  "guide-second-home-acquisition.html": {
-  "hash": "ac2cfe1a7d96",
-  "modified": "2026-12-24",
+  "hash": "271e6ac79b67",
+  "modified": "2026-12-25",
   "published": "2026-11-25"
  },
  "guide-self-registration.html": {
@@ -660,7 +665,7 @@
   "published": "2026-09-20"
  },
  "guide-subscription-same-day.html": {
-  "hash": "1f2353072818",
+  "hash": "7d76a25ec505",
   "modified": "2026-12-25",
   "published": "2026-12-22"
  },
@@ -675,7 +680,7 @@
   "published": "2026-12-22"
  },
  "guide-temporary-two-homes.html": {
-  "hash": "7b3471325e09",
+  "hash": "1029747af642",
   "modified": "2026-12-25",
   "published": "2026-10-23"
  },
@@ -760,8 +765,8 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "22542a9962b1",
-  "modified": "2026-12-24",
+  "hash": "793b8c1b8240",
+  "modified": "2026-12-25",
   "published": "2026-09-17"
  },
  "holding-tax.html": {
@@ -770,8 +775,8 @@
   "published": "2026-12-22"
  },
  "home-buying-cash.html": {
-  "hash": "ddca948fb756",
-  "modified": "2026-12-22",
+  "hash": "2ee9352d9d9a",
+  "modified": "2026-12-25",
   "published": "2026-12-22"
  },
  "hourly-wage.html": {
@@ -785,8 +790,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "252425764204",
-  "modified": "2026-12-24",
+  "hash": "fc9a31230196",
+  "modified": "2026-12-25",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -860,8 +865,8 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "23494035bae4",
-  "modified": "2026-12-24",
+  "hash": "8d7cc8c5451b",
+  "modified": "2026-12-25",
   "published": "2026-09-20"
  },
  "registration-cost.html": {
@@ -920,8 +925,8 @@
   "published": "2026-09-17"
  },
  "table-acquisition-tax.html": {
-  "hash": "fa85f08bd80c",
-  "modified": "2026-12-20",
+  "hash": "8f4d3e60139b",
+  "modified": "2026-12-25",
   "published": "2026-09-17"
  },
  "table-brokerage-fee.html": {
@@ -1025,8 +1030,8 @@
   "published": "2026-09-17"
  },
  "term-ilsijeok-2jutaek.html": {
-  "hash": "6d20fe06d066",
-  "modified": "2026-12-16",
+  "hash": "12bc428fc941",
+  "modified": "2026-12-25",
   "published": "2026-09-17"
  },
  "term-imchagwondeunggi.html": {
@@ -1035,8 +1040,8 @@
   "published": "2026-09-17"
  },
  "term-ipjugwon-bunyanggwon.html": {
-  "hash": "ddfa5c9b6bec",
-  "modified": "2026-10-21",
+  "hash": "bc90136d061e",
+  "modified": "2026-12-25",
   "published": "2026-09-17"
  },
  "term-iwolgwase.html": {

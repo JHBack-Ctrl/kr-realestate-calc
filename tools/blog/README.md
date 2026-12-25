@@ -104,6 +104,7 @@
 | | 8 2027년부터 달라지는 부동산 세금 | `guide-2027-real-estate-tax` |
 | | 9 상가 임대료 5% 상한, 적용되는 가게와 아닌 가게 | `guide-commercial-rent` (`commercial-rent`) |
 | | 10 수도권 집 팔고 지방으로 이사하면 양도세 감면 | `guide-relocation-cgt` |
+| | 11 입주권 팔 때 양도세, 원조합원과 중간에 산 사람 | `guide-redevelopment-right-cgt` |
 | H. 상속·증여 | 1 자녀 증여, 세금 없이 줄 수 있는 돈 | `guide-gift-tax-free` (`guide-family-loan`) |
 | | 2 상속세 얼마부터 | `guide-inheritance-threshold` (`guide-inheritance-spouse`) |
 | | 3 증여와 상속, 세금 차이 | `guide-gift-vs-inheritance` |

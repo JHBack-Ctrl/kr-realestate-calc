@@ -1936,6 +1936,28 @@
   "page": "guide-real-price-multiple.html",
   "title": "물가를 빼면 아파트값·땅값은 올랐을까"
  },
+ "og/guide-redevelopment-right-cgt.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "44f4865aabbe",
+  "keys": [
+   [
+    "4,757만 9,400원",
+    "인가 전부터 살던 1주택 조합원이 15억원에 팔 때"
+   ],
+   [
+    "2억 8,271만 1,000원",
+    "인가 뒤 8억원에 산 사람이 15억원에 팔 때"
+   ],
+   [
+    "3년",
+    "다른 집을 산 날부터 입주권을 팔 기한"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-redevelopment-right-cgt.html",
+  "title": "입주권 팔 때 양도세, 원래 조합원과 중간에 산 사람의 차이"
+ },
  "og/guide-refinance.jpg": {
   "chip": "안내 글 · 대출",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",

@@ -214,6 +214,7 @@
               <div class="field">
                 <label for="acqDate">취득일 (상속·증여는 그 개시일)</label>
                 <input id="acqDate" type="date">
+                <p class="field-help">관리처분인가 뒤에 산 입주권으로 받은 새 아파트는 사용승인일</p>
               </div>              <div class="field">
                 <label for="acqPrice">취득가액 (상속·증여는 당시 평가액)</label>
                 <div class="input-wrap"><input id="acqPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 500,000,000" data-money><span class="suffix">원</span></div>
@@ -247,7 +248,7 @@
               </div>              </div>
               <div class="field">
                 <label class="toggle"><input type="checkbox" id="useEstimated"><span class="knob" aria-hidden="true"></span>취득가액을 몰라 기준시가로 환산</label>
-                <p class="field-help">환산취득가액 = 양도가액 × 취득당시 기준시가 ÷ 양도당시 기준시가</p>
+                <p class="field-help">환산취득가액 = 양도가액 × 취득당시 기준시가 ÷ 양도당시 기준시가. 입주권은 인가일 평가액과 인가일 기준시가로 환산</p>
               </div>              <div id="estimated-fields" hidden>
                 <div class="grid-2">
               <div class="field">
@@ -308,32 +309,36 @@
               <div class="field">
                 <label for="newHomeDate">신주택 취득일</label>
                 <input id="newHomeDate" type="date">
-                <p class="field-help">종전주택 취득 1년 후 취득, 신주택 취득 후 3년 내 양도(두 집 모두 조정대상지역이면 2년)</p>
-              </div>              <div class="field">
+                <p class="field-help"><span id="newhome-help">종전주택 취득 1년 후 취득, 신주택 취득 후 3년 내 양도(두 집 모두 조정대상지역이면 2년)</span></p>
+              </div>              <div id="newadj-fields">
+              <div class="field">
                 <label class="toggle"><input type="checkbox" id="newAdj"><span class="knob" aria-hidden="true"></span>신주택도 조정대상지역</label>
-                <p class="field-help">종전주택(아래 「양도 시점에 조정대상지역」)과 둘 다 조정대상지역이면 2026년 10월 1일 양도분부터 처분 기한 2년</p>
+                <p class="field-help">종전주택(아래 「양도 시점에 조정대상지역」)과 둘 다 조정대상지역이면 2026년 10월 1일 양도분부터 처분 기한 2년. 새로 산 것이 처음부터 입주권·분양권이면 3년 기한이 그대로라고 정리돼 있으니 켜지 마세요</p>
               </div>              <div class="field">
                 <label class="toggle"><input type="checkbox" id="newPreContract"><span class="knob" aria-hidden="true"></span>신주택을 2026년 8월 3일 이전에 계약·계약금 지급</label>
                 <p class="field-help">증빙이 있으면 두 집 모두 조정대상지역이어도 처분 기한 3년</p>
-              </div>              <div id="newout-field" hidden>
+              </div>              </div>
+              <div id="newout-field" hidden>
               <div class="field">
                 <label class="toggle"><input type="checkbox" id="newOutMetro"><span class="knob" aria-hidden="true"></span>신주택이 비수도권에 있음</label>
                 <p class="field-help">아래 「감면」에서 비수도권 이주를 골랐을 때만 씁니다. 서울·인천·경기 밖의 집이면 켜세요. 광역시가 들어가는지 같은 세부 범위는 시행령에서 정해집니다</p>
               </div>              </div>
               </div>
               <div class="field">
-                <label class="toggle"><input type="checkbox" id="adjArea"><span class="knob" aria-hidden="true"></span>양도 시점에 조정대상지역</label>
-                <p class="field-help">다주택 중과 판정에 사용</p>
-              </div>              <div class="field">
                 <label class="toggle"><input type="checkbox" id="adjAcquired"><span class="knob" aria-hidden="true"></span>2017년 8월 3일 이후 조정대상지역에서 취득</label>
                 <p class="field-help">비과세에 2년 거주 요건 추가</p>
+              </div>              <div id="heavy-fields">
+              <div class="field">
+                <label class="toggle"><input type="checkbox" id="adjArea"><span class="knob" aria-hidden="true"></span>양도 시점에 조정대상지역</label>
+                <p class="field-help">다주택 중과 판정에 사용</p>
               </div>              <div class="field">
                 <label class="toggle"><input type="checkbox" id="heavySuspended"><span class="knob" aria-hidden="true"></span>다주택 중과 한시 배제(유예) 적용</label>
                 <p class="field-help">유예는 <span id="suspend-date"></span>에 종료됐습니다. 그 이후 양도분은 기본값이 꺼짐(중과 적용)입니다. 2026년 5월 9일까지 계약 체결·계약금 지급이 증빙되는 경우에만 켜세요.</p>
               </div>              <div class="field">
                 <label class="toggle"><input type="checkbox" id="heavyExcluded"><span class="knob" aria-hidden="true"></span>중과 배제 대상 주택</label>
                 <p class="field-help">수도권·광역시·세종 외 3억 이하 주택, 장기임대주택 등</p>
-              </div>            </fieldset>
+              </div>              </div>
+            </fieldset>
             <div id="assoc-fields" hidden>
             <fieldset>
               <legend>조합원입주권</legend>
@@ -341,11 +346,22 @@
               <div class="field">
                 <label for="mpDate">관리처분인가일</label>
                 <input id="mpDate" type="date">
+                <p class="field-help">그 전에 집이 헐렸으면 헐린 날. 가로주택정비·소규모재건축은 사업시행계획인가일</p>
               </div>              <div class="field">
                 <label for="mpValue">인가일 당시 평가액 (권리가액)</label>
                 <div class="input-wrap"><input id="mpValue" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 700,000,000" data-money><span class="suffix">원</span></div>
               </div>              </div>
-              <p class="field-help">인가 전 주택 보유분 차익에만 장기보유특별공제를 적용합니다.</p>
+              <div class="grid-2">
+              <div class="field">
+                <label for="settlePaid">낸 추가분담금 (청산금)</label>
+                <div class="input-wrap"><input id="settlePaid" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="0" data-money><span class="suffix">원</span></div>
+                <p class="field-help">파는 날까지 낸 금액. 인가 뒤 차익에서 뺍니다</p>
+              </div>              <div class="field">
+                <label for="liveUntil">인가 뒤에도 살았다면 이사 나간 날</label>
+                <input id="liveUntil" type="date">
+                <p class="field-help">비과세 2년 보유가 모자랄 때만 넣으세요</p>
+              </div>              </div>
+              <p class="field-help">인가 뒤에 산 입주권이면 취득일에 입주권을 산 날, 취득가액에 웃돈까지 더한 매매금액을 넣으세요. 비과세와 장기보유특별공제는 인가 전부터 집을 가진 조합원만 받습니다.</p>
             </fieldset>
             </div>
             </div>
@@ -429,7 +445,7 @@
     <section class="calc-about" aria-labelledby="about-title">
       <h2 id="about-title">이 계산기는</h2>
       <p>주택, <a href="term-ipjugwon-bunyanggwon.html">입주권</a>, 분양권, 토지, 상가, 국외 부동산의 양도차익에 <a href="term-ilsegae-iljutaek.html">1세대 1주택 비과세</a>와 고가주택 안분, <a href="term-jangteukgongje.html">장기보유특별공제</a> 두 표, 단기·다주택 중과, 상속·증여 취득과 이월과세, 부담부증여, 감면을 반영해 <a href="term-yangdose.html">양도세</a>와 지방소득세를 계산합니다. 세율과 중과 기한은 기준일과 함께 표시하며, 최종 확인은 홈택스 모의계산을 기준으로 하세요.</p>
-      <p class="calc-next">수도권 집을 팔고 비수도권으로 이사할 때의 감면 요건은 <a href='guide-relocation-cgt.html'>수도권 집 팔고 지방으로 이사하면</a>에 있습니다. 분양권을 팔 때의 70%·60% 세율은 <a href='guide-presale-right-cgt.html'>분양권 팔 때 양도세</a>에, 상속받은 집의 취득가액은 <a href='guide-inherited-home-cgt.html'>상속받은 집 팔 때 양도세</a>에, 증여받은 집을 10년 안에 팔 때의 이월과세는 <a href='guide-gifted-home-cgt.html'>증여받은 집 양도세</a>에 계산 예시로 정리했습니다. 부부 공동명의로 팔 때의 세금 차이는 <a href='guide-joint-ownership-cgt.html'>공동명의 양도세</a>에, 세금 말고 집을 팔 때 빠지는 돈은 <a href='guide-selling-costs.html'>집 팔 때 빠지는 돈</a>에, 2027년 양도분부터 낮아지는 중과는 <a href='guide-2027-real-estate-tax.html'>2027년부터 달라지는 부동산 세금</a>에 있습니다.</p>
+      <p class="calc-next">수도권 집을 팔고 비수도권으로 이사할 때의 감면 요건은 <a href='guide-relocation-cgt.html'>수도권 집 팔고 지방으로 이사하면</a>에 있습니다. 분양권을 팔 때의 70%·60% 세율은 <a href='guide-presale-right-cgt.html'>분양권 팔 때 양도세</a>에, 재개발·재건축 조합원과 중간에 산 사람의 차이는 <a href='guide-redevelopment-right-cgt.html'>입주권 팔 때 양도세</a>에, 상속받은 집의 취득가액은 <a href='guide-inherited-home-cgt.html'>상속받은 집 팔 때 양도세</a>에, 증여받은 집을 10년 안에 팔 때의 이월과세는 <a href='guide-gifted-home-cgt.html'>증여받은 집 양도세</a>에 계산 예시로 정리했습니다. 부부 공동명의로 팔 때의 세금 차이는 <a href='guide-joint-ownership-cgt.html'>공동명의 양도세</a>에, 세금 말고 집을 팔 때 빠지는 돈은 <a href='guide-selling-costs.html'>집 팔 때 빠지는 돈</a>에, 2027년 양도분부터 낮아지는 중과는 <a href='guide-2027-real-estate-tax.html'>2027년부터 달라지는 부동산 세금</a>에 있습니다.</p>
       <p class="calc-terms">이 계산기에 나오는 용어: <a href='term-iwolgwase.html'>이월과세</a></p>
       <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.09.17 · 수정 2026.12.25</p>
     </section>
@@ -450,16 +466,17 @@
 <p>양도가액에서 취득가액과 필요경비를 뺍니다. 상속·증여로 취득했으면 그때 평가액이 취득가액이고, 배우자·직계존비속에게 증여받아 10년 안에 팔면 이월과세로 증여자의 취득가액을 씁니다. 부담부증여는 인수한 채무액만큼을 양도로 보고 취득가와 경비를 그 비율로 안분합니다. 1세대 1주택을 부담부증여할 때 12억원을 넘는지는 넘겨주는 빚이 아니라 집 전체 값으로 봅니다(국세청 양도소득세 집행기준 89-156-4).</p>
 <h3>2. 비과세 판정</h3>
 <p>1세대 1주택이고 2년 이상 보유(조정대상지역 취득은 2년 거주 포함)하면 12억까지 비과세입니다. 12억 초과 고가주택은 초과분 비율만 과세합니다. 일시적 2주택, 상속·혼인·동거봉양 합가, 거주주택 특례는 요건을 갖추면 1주택으로 봅니다. 미등기 양도와 비거주자는 비과세가 없습니다.</p>
+<p>조합원입주권은 예전 집이 관리처분인가일에 이 요건을 갖춘 조합원만 비과세 대상입니다. 입주권 말고 집이 한 채 더 있으면 그 집을 산 날부터 3년 안에 입주권을 팔아야 하고, 파는 날 분양권이 없어야 합니다. 인가 뒤에 입주권을 산 사람은 비과세가 없습니다(<a href='guide-redevelopment-right-cgt.html'>입주권 팔 때 양도세</a>).</p>
 <h3>3. 장기보유특별공제</h3>
-<p>3년 이상 보유하면 일반표(연 2%, 최대 30%)를, 비과세 대상 1세대 1주택의 과세분에는 보유 연 4%와 거주 연 4%를 합쳐 최대 80%인 표2를 적용합니다. 분양권, 국외 자산, 미등기, 중과 대상은 공제가 없습니다. 입주권은 관리처분인가 전 주택 보유분 차익에만 적용합니다.</p>
+<p>3년 이상 보유하면 일반표(연 2%, 최대 30%)를, 비과세 대상 1세대 1주택의 과세분에는 보유 연 4%와 거주 연 4%를 합쳐 최대 80%인 표2를 적용합니다. 분양권, 국외 자산, 미등기, 중과 대상은 공제가 없습니다. 입주권은 관리처분인가 전 주택 보유분 차익에만 적용하고, 인가 뒤에 산 입주권에는 공제가 없습니다.</p>
 <h3>4. 과세표준과 세율</h3>
-<p>양도소득금액에서 기본공제 250만원을 빼면 과세표준입니다. 2027년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 2,500만원입니다(2026년 12월 22일 공포된 소득세법). 같은 해 다른 부동산을 먼저 팔아 250만원을 썼다면 이 집에서는 2,250만원까지 뺍니다. 비거주자이거나 특수관계인에게 판 경우는 250만원이고, 미등기 양도는 기본공제가 없습니다. 기본세율은 6%에서 45%까지 8단계 누진이고, 보유 2년 미만은 단기 세율, 조정대상지역 다주택은 중과 가산, 비사업용 토지는 10%p 가산, 미등기는 70%입니다. 둘 이상 해당하면 세액이 큰 쪽을 냅니다.</p>
+<p>양도소득금액에서 기본공제 250만원을 빼면 과세표준입니다. 2027년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 2,500만원입니다(2026년 12월 22일 공포된 소득세법). 같은 해 다른 부동산을 먼저 팔아 250만원을 썼다면 이 집에서는 2,250만원까지 뺍니다. 비거주자이거나 특수관계인에게 판 경우는 250만원이고, 미등기 양도는 기본공제가 없습니다. 기본세율은 6%에서 45%까지 8단계 누진이고, 보유 2년 미만은 단기 세율, 조정대상지역 다주택은 중과 가산(입주권을 그대로 팔 때는 붙지 않음), 비사업용 토지는 10%p 가산, 미등기는 70%입니다. 둘 이상 해당하면 세액이 큰 쪽을 냅니다.</p>
 <h3>5. 감면과 부가세</h3>
 <p>8년 자경농지는 100%, 공익사업 수용은 10~40%를 감면하되 연 1억원 한도입니다. 2027년과 2028년에 수도권 1주택을 팔고 비수도권으로 이사하면 나이에 따라 15~50%를 한 채당 1억~5억원까지 감면합니다(<a href='guide-relocation-cgt.html'>지방 이주 양도세 감면</a>). 감면세액의 20%는 농어촌특별세로 붙습니다(자경농지 감면은 제외). 결정세액의 10%가 지방소득세입니다.</p>
 <h3>신고와 납부</h3>
 <p>양도일이 속한 달의 말일부터 2개월 안에 예정신고와 납부를 합니다. 부담부증여는 3개월입니다. 지방소득세는 시·군·구에 따로 신고하고(위택스), 기한은 양도소득세 신고기한에 2개월을 더한 날입니다. 같은 해에 두 건 이상 양도했으면 이듬해 5월 확정신고로 합산합니다. 비과세라도 고가주택 등은 신고해야 하는 경우가 있습니다.</p>
 <h3>이 계산기가 다루지 않는 것</h3>
-<ul><li>세대 주택 수 산정 세부(분양권·입주권·주거용 오피스텔·상속주택 포함 여부)는 사용자가 판단해 입력</li><li>같은 해 다른 양도와의 합산(확정신고), 이월결손금</li><li>공동명의 지분별 계산. 12억원을 넘는 1주택을 반씩 나눠 넣으면 비과세로 잘못 나옵니다. 비과세가 아닌 집은 지분대로 나눈 금액을 넣어 각자 계산할 수 있습니다</li><li>국외 자산의 외국납부세액공제</li><li>주식·파생상품 등 부동산 외 자산</li><li>조정대상지역 지정·해제 이력에 따른 시점별 판정</li></ul>
+<ul><li>세대 주택 수 산정 세부(분양권·입주권·주거용 오피스텔·상속주택 포함 여부)는 사용자가 판단해 입력</li><li>같은 해 다른 양도와의 합산(확정신고), 이월결손금</li><li>공동명의 지분별 계산. 12억원을 넘는 1주택을 반씩 나눠 넣으면 비과세로 잘못 나옵니다. 비과세가 아닌 집은 지분대로 나눈 금액을 넣어 각자 계산할 수 있습니다</li><li>국외 자산의 외국납부세액공제</li><li>재개발·재건축에서 청산금을 돌려받은 경우, 완공된 새 집을 팔 때 추가분담금을 낸 부분의 공제를 따로 나누는 계산</li><li>주식·파생상품 등 부동산 외 자산</li><li>조정대상지역 지정·해제 이력에 따른 시점별 판정</li></ul>
       </div>
     </section>
     <section class="card" aria-labelledby="faq-title">
@@ -536,6 +553,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="js/common.js?v=9c8f40eb"></script>
   <script src="js/analytics.js?v=46b9a04d"></script>
-  <script src="js/capital-gains-tax.js?v=e4c4bd97"></script>
+  <script src="js/capital-gains-tax.js?v=5e10f698"></script>
 </body>
 </html>
