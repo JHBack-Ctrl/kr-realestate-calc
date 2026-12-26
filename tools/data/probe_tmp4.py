@@ -23,19 +23,21 @@ for c in codes:
     if len(got[(F.SALE, c)]) < len(yms) or len(got[(F.RENT, c)]) < len(yms): continue
     z = zone(c); sales = [r for ym in yms for r in got[(F.SALE, c)][ym]]; rents = [r for ym in yms for r in got[(F.RENT, c)][ym]]
     for ym in yms: C["month"]["sale" + ym] += len(got[(F.SALE, c)][ym]); C["month"]["rent" + ym] += len(got[(F.RENT, c)][ym])
+    odd = [(r.get("excluUseAr"), r.get("aptNm")) for r in sales + rents if not F.area(r)]
+    if odd: print("ODD", c, len(odd), json.dumps(odd[:3], ensure_ascii=False))
     reg, homes = F.tidy(sales, rents)
     print("REG", c, json.dumps(reg, separators=(",", ":")), len(homes), len({h[0] + h[1] for h in homes}))
     if c in SHOW:
         for k in range(0, len(homes), 60): print("HOME", c, json.dumps(homes[k:k + 60], ensure_ascii=False, separators=(",", ":")))
     pr = collections.defaultdict(lambda: {"b": [], "d": [], "n": [], "r": []})
     for r in sales:
-        a, p = F.num(r.get("excluUseAr", "")), F.num(r.get("dealAmount", "")); C[z]["sale"] += 1
+        a, p = F.area(r), F.num(r.get("dealAmount", "")); C[z]["sale"] += 1
         if not a or not p: continue
         if r.get("cdealType"): C[z]["cancel"] += 1; continue
         if r.get("dealingGbn") == "직거래": C[z]["direct"] += 1; pr[(r.get("aptSeq"), int(a))]["d"].append(p)
         else: pr[(r.get("aptSeq"), int(a))]["b"].append(p)
     for r in rents:
-        a, d, m = F.num(r.get("excluUseAr", "")), F.num(r.get("deposit", "")), F.num(r.get("monthlyRent", "")); C[z]["rent"] += 1
+        a, d, m = F.area(r), F.num(r.get("deposit", "")), F.num(r.get("monthlyRent", "")); C[z]["rent"] += 1
         if not a or d is None: continue
         t = r.get("contractType") or "표시 없음"; C[z][("w:" if m else "j:") + t] += 1
         if m or not d: continue

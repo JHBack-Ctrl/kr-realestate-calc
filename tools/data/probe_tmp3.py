@@ -24,7 +24,7 @@ def lh_all():
     today = datetime.date.today(); t0 = time.monotonic()
     for upp in ("01",):
         rows = []
-        for page in range(1, 6):
+        for page in range(1, 2):
             b = lh("lhLeaseNoticeInfo1/lhLeaseNoticeInfo1", {"PG_SZ": 100, "PAGE": page, "UPP_AIS_TP_CD": upp, "PAN_ST_DT": (today - datetime.timedelta(75)).strftime("%Y%m%d"), "PAN_ED_DT": today.strftime("%Y%m%d")})
             got = b.get("dsList") or []; rows += got
             print("LHLIST", upp, page, b.get("_err"), len(got), got[0].get("ALL_CNT") if got else None, len({x["PAN_ID"] for x in rows}), flush=True)
@@ -32,8 +32,8 @@ def lh_all():
         def one(x):
             return x, lh("lhLeaseNoticeDtlInfo1/getLeaseNoticeDtlInfo1", {k: x.get(k) for k in ("SPL_INF_TP_CD", "CCR_CNNT_SYS_DS_CD", "PAN_ID", "UPP_AIS_TP_CD", "AIS_TP_CD")})
         with concurrent.futures.ThreadPoolExecutor(6) as ex:
-            for x, b in ex.map(one, rows):
-                print("LHD", json.dumps([upp, x["PAN_ID"], x["AIS_TP_CD_NM"], x["SPL_INF_TP_CD"], x["PAN_NM"], x["PAN_NT_ST_DT"], x["CLSG_DT"], x["PAN_SS"], b.get("_err"), sorted(k for k in b if not k.endswith("Nm") and k != "resHeader"), b.get("dsSplScdl")], ensure_ascii=False), flush=True)
+            for x, b in ex.map(one, rows[:60]):
+                print("LHD", json.dumps([upp, x["PAN_ID"], x["AIS_TP_CD_NM"], x["SPL_INF_TP_CD"], x["PAN_NM"], x["PAN_NT_ST_DT"], x["CLSG_DT"], x["PAN_SS"], b.get("_err"), sorted(k for k in b if not k.endswith("Nm") and k != "resHeader"), b.get("dsSplScdl"), {k: b.get(k) for k in ("dsSplScdl01", "dsSplScdl02")}], ensure_ascii=False), flush=True)
         print("LHTIME", upp, f"{time.monotonic() - t0:.0f}초", flush=True)
 
 

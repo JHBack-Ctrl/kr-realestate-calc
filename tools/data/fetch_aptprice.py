@@ -67,6 +67,12 @@ def num(s):
     except ValueError: return None
 
 
+def area(r):
+    """전용면적(㎡). 0 이하거나 터무니없이 크게 적힌 신고는 버린다(2026-12 받은 자료에 있었음)"""
+    a = num(r.get("excluUseAr", ""))
+    return a if a and 5 <= a <= 1000 else None
+
+
 def median(v): return round(statistics.median(v)) if v else None
 
 
@@ -77,7 +83,7 @@ def tidy(sales, rents):
     band = lambda a: next(b for b, lo, hi in BANDS if lo < a <= hi)
     price, dep = {b: [] for b in cnt}, {b: [] for b in cnt}
     for r in sales:
-        a, p = num(r.get("excluUseAr", "")), num(r.get("dealAmount", ""))
+        a, p = area(r), num(r.get("dealAmount", ""))
         if not a or not p: continue
         b = band(a)
         if r.get("cdealType"): cnt[b]["cancel"] += 1; continue
@@ -88,7 +94,7 @@ def tidy(sales, rents):
         day = "-".join((r.get("dealYear", ""), r.get("dealMonth", "").zfill(2), r.get("dealDay", "").zfill(2)))
         if not x["last"] or day > x["last"][0]: x["last"] = (day, p, r.get("floor", ""))
     for r in rents:
-        a, d, m = num(r.get("excluUseAr", "")), num(r.get("deposit", "")), num(r.get("monthlyRent", ""))
+        a, d, m = area(r), num(r.get("deposit", "")), num(r.get("monthlyRent", ""))
         if not a or d is None: continue
         b = band(a)
         if r.get("contractType") == "갱신": cnt[b]["renew"] += 1; continue
