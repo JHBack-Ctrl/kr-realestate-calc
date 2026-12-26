@@ -1,0 +1,20 @@
+# 임시: 새로 신청한 공공데이터의 실제 응답 모양을 한 번 본다. 머지 전에 지운다. 배포하지 않는다
+name: Probe public data (temporary)
+
+on:
+  push:
+    branches: [claude/monthly-rent-calculator-mvp-qiqlyb]
+    paths: ["tools/data/probe_tmp.py", ".github/workflows/probe-tmp.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
+        run: python3 -B tools/data/probe_tmp.py
