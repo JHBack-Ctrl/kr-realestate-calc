@@ -83,6 +83,7 @@ def odcloud(url, conds, key):
         if not isinstance(data, list): raise Failed("응답에 data 목록이 없음")
         out += [x for x in data if isinstance(x, dict)]
         total = num(d.get("matchCount") or d.get("totalCount"))
+        if page == 1 and not data: print(f"{url.rsplit('/', 1)[-1]}: 조건에 맞는 것 {num(d.get('matchCount'))}건, 표 전체 {num(d.get('totalCount'))}건")   # 0건이 표가 빈 것인지 조건이 안 맞는 것인지 기록에 남긴다
         if len(data) < APPLYHOME_PAGE or page * APPLYHOME_PAGE >= total: return out
         page += 1
         if page > MAX_PAGES: raise Failed("쪽 수가 너무 많음")
