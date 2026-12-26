@@ -4,7 +4,7 @@ name: Probe public data (temporary)
 on:
   push:
     branches: [claude/monthly-rent-calculator-mvp-qiqlyb]
-    paths: ["tools/data/probe_tmp.py", ".github/workflows/probe-tmp.yml"]
+    paths: ["tools/data/probe_tmp*.py", ".github/workflows/probe-tmp.yml"]
 
 permissions:
   contents: read
@@ -18,3 +18,11 @@ jobs:
       - env:
           APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
         run: python3 -B tools/data/probe_tmp.py
+  lh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
+        run: python3 -B tools/data/probe_tmp3.py
