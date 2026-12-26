@@ -171,8 +171,10 @@ TABLES = [
      "주택청약 가점표. 무주택기간 1년 미만 2점부터 15년 이상 32점, 부양가족 0명 5점부터 6명 이상 35점, 청약통장 가입기간 6개월 미만 1점부터 15년 이상 17점까지 84점 만점 배점표입니다.", "84점 만점 배점표"),
     ("base-rate-history.html", "기준금리 변동 이력", "한국은행 기준금리 변동 이력 — 2008년부터 현재까지 결정일과 금리",
      "한국은행 기준금리 변동 이력표. 2008년 금융위기 이후 인하, 2021~2023년 인상, 2024~2025년 인하, 2026년 인상까지 결정일별 금리와 변동폭을 정리하고 전월세 전환율과의 관계를 설명합니다.", "결정일별 금리와 변동폭"),
+    ("apt-price.html", "아파트 실거래가", "아파트 실거래가·전세가율 — 시·군·구별 매매·전세 시세와 단지별 가운데값",
+     "아파트 실거래가를 시·군·구별로 정리했습니다. 서울·경기·인천과 그 외 지역의 매매·새 전세 가운데값과 전세가율, 단지와 면적마다 최근 시세를 볼 수 있습니다. 국토교통부에 신고된 계약 기준입니다.", "지역·단지별 매매·전세 시세와 전세가율"),
     ("subscription-schedule.html", "청약 달력", "청약 달력 — 아파트·오피스텔·임대·상가·토지 분양 일정을 날짜별로",
-     "이번 달 청약 일정을 달력으로 정리했습니다. 아파트, 오피스텔·도시형, 무순위·잔여세대, 임대주택, LH 상가·토지 공고를 날짜별로, 서울·경기·인천·그 외 지역별로 볼 수 있습니다. 당첨자 발표일도 나옵니다.", "아파트·오피스텔·상가·토지 일정"),
+     "이번 달 청약 일정을 달력으로 정리했습니다. 아파트, 오피스텔·도시형, 무순위·잔여세대, 임대주택, LH 상가·토지 공고를 날짜별로, 서울·경기·인천·그 외 지역별로 볼 수 있습니다. 당첨자 발표일과 개찰일도 나옵니다.", "아파트·오피스텔·상가·토지 일정"),
     ("subscription-results.html", "청약 경쟁률·당첨 가점", "청약 경쟁률·당첨 가점 — 단지별 1순위 경쟁률과 최저 가점",
      "접수가 끝난 아파트의 청약 경쟁률과 당첨 가점을 단지별로 정리했습니다. 주택형마다 1순위 접수 건수, 경쟁률, 최저·평균 당첨 가점을 서울·경기·인천·그 외 지역으로 나눠 보고 내 가점과 견줘 볼 수 있습니다.", "단지·주택형별 경쟁률과 최저 당첨 가점"),
 ]
@@ -480,22 +482,34 @@ GUIDES = [
      "이혼하면서 재산분할로 집을 넘기면 원칙적으로 양도세가 없고, 위자료 대신 넘기면 판 것으로 봅니다. 재산분할 취득세 1.5%, 받은 집을 나중에 팔 때의 산 값, 이혼 전 증여, 순서를 바꿔 비과세를 놓치는 경우를 정리했습니다."),
     ("guide-sme-tax-reduction.html", "중소기업 취업자 소득세 감면, 청년은 얼마나 줄어드나", "중소기업 취업자 소득세 감면 — 청년 90%·5년, 연봉별 줄어드는 세금, 신청 방법",
      "중소기업 청년은 5년 동안 소득세의 90%를 한 해 200만원까지 감면받습니다. 총급여 4,000만원이면 152만 9,554원이 줄어듭니다. 되는 업종, 이직했을 때 기간, 신청 방법과 놓친 해 돌려받기를 정리했습니다."),
+    ("guide-subscription-calendar.html", "청약 달력 쓰는 법, 이번 주 접수할 곳을 지역과 날짜로 찾기", "청약 일정 한눈에 보기 — 아파트·무순위·임대·상가 달력 쓰는 법",
+     "청약홈과 LH 공고를 한 달력에서 날짜별·지역별로 골라 보는 방법입니다. 아파트·오피스텔·무순위·임대·상가·토지 다섯 종류, 발표일이 겹치는지 보는 법, 접수 시간과 취소 기한을 정리했습니다."),
+    ("guide-subscription-cutoff.html", "당첨 가점 커트라인, 2026년 9~12월 아파트는 몇 점에 끊겼나", "청약 당첨 가점 커트라인 2026 — 서울 57.8점·경기 48.5점, 내 점수로 닿은 곳",
+     "2026년 9~12월 접수분에서 당첨 가점이 나온 141개 주택형의 최저 가점은 평균 46.7점입니다. 지역별 점수, 30~69점별로 닿았던 주택형 수, 가족 수별 최고점, 경쟁률 표의 △ 표시 읽는 법을 정리했습니다."),
+    ("guide-lh-land-store.html", "LH 토지와 상가 공고, 입찰과 추첨과 수의계약의 차이", "LH 토지·상가 분양 — 입찰보증금 5%, 계약금 10%, 취득세 4.6% 순서로 보기",
+     "LH 땅과 상가는 입찰, 추첨, 수의계약으로 팝니다. 5억원에 낙찰됐을 때 단계별로 내는 돈, 무이자할부와 연부취득, 단지내상가와 희망상가의 차이, 필요한 인증서를 정리했습니다."),
+    ("guide-lh-rental.html", "LH 임대주택, 신청하고 당첨자 발표까지 얼마나 걸리나", "LH 임대주택 당첨 발표까지 며칠 — 국민임대·행복주택·영구임대 기간, 2026 소득 기준",
+     "LH 임대주택은 신청 마감부터 당첨자 발표까지 넉 달 가까이 걸리는 공고가 많습니다. 유형별 기간, 서류제출대상자와 당첨의 차이, 예비입주자 순번, 2026년 소득·자산 기준을 정리했습니다."),
+    ("guide-apt-real-price.html", "아파트 실거래가 볼 때 확인할 여섯 가지", "아파트 실거래가 보는 법 — 해제·직거래·등기일자와 신고 기한 30일",
+     "아파트 실거래가에는 취소된 계약과 가족끼리 싸게 넘긴 집이 섞여 있습니다. 신고 기한 30일, 해제 표시, 직거래, 등기일자, 층과 면적, 가운데값까지 시세를 읽기 전에 볼 여섯 가지입니다."),
+    ("guide-jeonse-real-price.html", "전세 시세, 실거래가에서 갱신 계약을 빼고 봐야 하는 이유", "전세 실거래가 보는 법 — 신규·갱신 구분, 같은 면적끼리 전세가율 내기",
+     "전세 실거래가에는 5% 상한에 묶인 갱신 계약이 섞여 있어 평균이 지금 시세와 다릅니다. 새 계약만 골라 보는 법, 목록에 없는 계약, 같은 면적끼리 전세가율을 내는 법을 정리했습니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
 GUIDE_TOPICS = [
-    ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return repair-reserve-refund "
+    ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs jeonse-real-price lh-rental renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return repair-reserve-refund "
                          "renewal-rent-increase commercial-rent jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest jeonse-loan-one-home brokerage brokerage-table"),
     ("loan", "대출", "dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount fixed-vs-variable loan-rate-structure prepayment base-rate-change refinance loan-30-vs-40"),
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs cash-to-buy-home self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
-                           "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price relocation-cgt joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt redevelopment-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition area-84 yield-vacancy yield-leverage"),
+                           "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price relocation-cgt joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt redevelopment-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition lh-land-store area-84 yield-vacancy yield-leverage"),
     ("hold", "보유세·상속·증여", "property-tax property-tax-table jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance divorce-home-tax inheritance-threshold inheritance-spouse"),
-    ("sub", "청약", "subscription-schedule subscription-same-day subscription-unranked subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
+    ("sub", "청약", "subscription-calendar subscription-cutoff subscription-schedule subscription-same-day subscription-unranked subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
     ("pay", "월급·연말정산", "salary-net salary-raise salary-table salary-2027 sme-tax-reduction year-end-2026-changes year-end-missing-items year-end-schedule year-end-correction year-end-december card-deduction mortgage-interest-deduction year-end-dependents dependent-income-limit year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
                           "rent-tax-credit-who rent-tax-credit-2027 rent-credit-refund pension-tax-credit freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
                             "savings-real-rate savings-monthly-table deposit-interest-table deposit-100m"),
-    ("price", "집값·땅값 흐름", "apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
+    ("price", "집값·땅값 흐름", "apt-real-price apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
 ]
 GUIDE_NEW_COUNT = 6      # 「새로 올린 글」과 홈에 먼저 보이는 안내 글 수. 새 글은 GUIDES 맨 뒤에 붙이므로 뒤에서부터 센다
 
@@ -549,11 +563,11 @@ TOOL_GUIDES = {
     "acquisition-tax.html": ["guide-acquisition-tax.html", "guide-first-home-acquisition.html", "guide-second-home-acquisition.html"],
     "capital-gains-tax.html": ["guide-cgt-exemption.html", "guide-long-term-deduction.html", "guide-cgt-heavy.html"],
     "yield.html": ["guide-yield-vacancy.html", "guide-yield-leverage.html", "guide-mixed-use-acquisition.html"],
-    "subscription.html": ["guide-subscription-points.html", "guide-subscription-points-examples.html", "guide-subscription-first-rank.html"],
-    "area.html": ["guide-area-84.html", "guide-officetel.html"],
+    "subscription.html": ["guide-subscription-points.html", "guide-subscription-cutoff.html", "guide-subscription-first-rank.html"],
+    "area.html": ["guide-area-84.html", "guide-officetel.html", "guide-apt-real-price.html"],
     "renewal.html": ["guide-renewal-refusal.html", "guide-renewal-family.html", "guide-renewal-rent-increase.html"],
     "jeonse-insurance.html": ["guide-jeonse-insurance-fail.html", "guide-jeonse-ratio.html", "guide-deposit-return.html"],
-    "jeonse-fraud-check.html": ["guide-jeonse-fraud-signs.html", "guide-jeonse-registry.html", "guide-jeonse-ratio.html"],
+    "jeonse-fraud-check.html": ["guide-jeonse-fraud-signs.html", "guide-jeonse-registry.html", "guide-jeonse-real-price.html"],
     "moving.html": ["guide-moving-14days.html", "guide-repair-reserve-refund.html", "guide-rent-report.html"],
     "rate-compare.html": ["guide-fixed-vs-variable.html", "guide-loan-rate-structure.html", "guide-base-rate-change.html"],
     "buy-vs-rent.html": ["guide-buy-vs-rent.html", "guide-buy-vs-rent-by-price.html", "guide-buying-costs.html"],
@@ -576,7 +590,7 @@ TOOL_GUIDES = {
     "rental-income-tax.html": ["guide-one-home-rental-tax.html", "guide-rental-income-two-homes.html", "guide-jeonse-deemed-rent.html"],
     "income-tax.html": ["guide-freelancer-refund.html", "guide-income-tax-brackets.html", "guide-year-end-dependents.html"],
     "land-multiple.html": ["guide-land-price-lookup.html", "guide-land-index-sido.html", "guide-apartment-vs-land.html"],
-    "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-gyeonggi-apartment.html"],
+    "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-apt-real-price.html"],
     "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-down-payment.html", "guide-buying-costs.html"],
     "holding-tax.html": ["guide-property-tax-table.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
     "commercial-rent.html": ["guide-commercial-rent.html", "guide-yield-vacancy.html", "guide-brokerage-table.html"],
@@ -654,8 +668,9 @@ ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h1
 
 SCHEDULE_PAGE = "subscription-schedule.html"
 RESULT_PAGE = "subscription-results.html"
+APT_PAGE = "apt-price.html"
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
-QUICK_NAV = [("./", "홈"), (SCHEDULE_PAGE, "청약 달력"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료"), ("guides.html", "안내 글")]
+QUICK_NAV = [("./", "홈"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료"), ("guides.html", "안내 글")]
 
 # 홈 타일 아이콘. 24×24 stroke 방식, 색은 CSS가 정한다.
 _P = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg>'
@@ -709,6 +724,7 @@ TILE_ICONS = {
     "table-brokerage-fee.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "table-subscription-points.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "base-rate-history.html": '<path d="M3 18c4-2 5-9 9-9s6 5 9 3"/>',
+    "apt-price.html": '<path d="M5 21V4h9v17M14 10h5v11M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3M16.5 14v.1M16.5 17.5v.1"/>',
     "subscription-schedule.html": _CAL + '<path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/>',
     "subscription-results.html": '<path d="M4 20V11M10 20V5M16 20v-6"/><path d="M3 20h18"/><path d="m18 5 .9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/>',
     "form-rent-receipt.html": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 9h5M9.5 13h5"/>',
@@ -776,6 +792,7 @@ TILE_KEYS = {
     "commercial-rent.html": "상가 임대료 월세 인상 5% 5프로 환산보증금 상가임대차보호법 갱신요구권 10년 권리금 점포 가게",
     "glossary.html": "용어 사전 대항력 확정일자 근저당 우선변제권",
     "base-rate-history.html": "기준금리 한국은행 금리 이력",
+    "apt-price.html": "아파트 실거래가 시세 매매가 전세가 전세가율 단지별 시군구별 국토교통부 실거래 조회 우리 동네 집값",
     "subscription-schedule.html": "청약 달력 청약 일정 분양 일정 청약홈 모집공고 특별공급 1순위 2순위 무순위 줍줍 당첨자 발표 아파트 오피스텔 도시형생활주택 민간임대 LH 임대 행복주택 국민임대 상가 토지 입찰 분양·청약",
     "subscription-results.html": "청약 경쟁률 당첨 가점 커트라인 최저 가점 평균 가점 1순위 경쟁률 무순위 줍줍 결과 몇 대 1 미달",
 }
@@ -848,6 +865,9 @@ def footer(disclaimer="본 계산기는 참고용이며 금융·세무·법률 �
 # 청약 달력(2026-12-22). 자료는 배포할 때마다 tools/data/fetch_applyhome.py가 받아 넣는다. 저장소에는 빈 자료를 두고, 받은 공고가 없으면 검색에서 뺀다.
 APPLYHOME_FILE = os.environ.get("APPLYHOME_FILE") or os.path.join(ROOT, "tools", "data", "applyhome.json")
 APPLYHOME = json.load(open(APPLYHOME_FILE, encoding="utf-8"))
+# 아파트 실거래가(2026-12-27). .github/workflows/aptprice.yml이 날마다 받아 캐시에 두고 배포가 불러온다. 저장소에는 자료 파일이 없다(.gitignore)
+APTPRICE_FILE = os.environ.get("APTPRICE_FILE") or os.path.join(ROOT, "tools", "data", "aptprice.json")
+APTPRICE = json.load(open(APTPRICE_FILE, encoding="utf-8")) if os.path.exists(APTPRICE_FILE) else {"fetched": "", "regions": {}}
 NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html"}   # 카드 목록만 있는 허브와 404
 TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "gaesinyogugwon", "jeonwolse-jeonhwanyul", "junggaebosu", "jungdosanghwan", "chwideukse",
@@ -857,7 +877,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")): return True
+    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == APT_PAGE and not APTPRICE["regions"]): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):

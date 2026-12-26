@@ -37,16 +37,17 @@
     var monthlyActual = limit * pmtPerWon(i.rate, months);
     var dsrAfter = i.income > 0 ? (i.existing + 12 * limit * kStress) / i.income * 100 : 0;
 
-    S.setText('out-limit', S.fmtWon(limit)); S.setText('sticky-monthly', S.fmtWon(limit) + '원');
+    var half = (i.income > 0) !== (i.value > 0);   // 둘 중 하나만 넣은 때. 0원으로 적으면 대출이 안 되는 것으로 읽힌다
+    S.setText('out-limit', half ? '—' : S.fmtWon(limit)); S.setText('sticky-monthly', half ? (i.income > 0 ? '담보 시세를' : '연소득을') + ' 넣어 주세요' : S.fmtWon(limit) + '원');
     S.setText('out-ltv', S.fmtWon(ltvLimit)); S.setText('out-dsr', S.fmtWon(dsrLimit));
     S.setText('out-monthly', S.fmtWon(monthlyActual)); S.setText('out-dsr-after', S.fmtPct(dsrAfter));
-    S.setText('out-binding', i.value > 0 || i.income > 0 ? binding + ' 기준이 더 낮아 한도를 결정합니다' : '');
+    S.setText('out-binding', i.value > 0 && i.income > 0 ? binding + ' 기준이 더 낮아 한도를 결정합니다' : '');
     S.setText('bd-ltv-formula', S.fmtKorean(i.value) + ' × ' + S.fmtRate(i.ltv) + '% − 선순위 ' + S.fmtKorean(i.senior));
     S.setText('bd-dsr-formula', '연소득 ' + S.fmtKorean(i.income) + ' × ' + S.fmtRate(i.dsr) + '% − 기존 연 상환 ' + S.fmtKorean(i.existing) + ' = 신규 연 상환 여력 ' + S.fmtKorean(allowedAnnual));
     S.setText('bd-cap', i.cap > 0 ? S.fmtKorean(i.cap) + (binding === '금액 상한' ? ' — LTV·DSR 한도보다 낮아 이 금액이 한도입니다' : ' — LTV·DSR 한도가 더 낮아 영향 없음') : '입력하지 않음 (수도권·규제지역 주담대는 집값에 따라 6억·4억·2억 상한)');
     S.setText('bd-stress', '스트레스 금리 ' + S.fmtRate(i.rate + i.stress) + '% (실제 ' + S.fmtRate(i.rate) + '% + 가산 ' + S.fmtRate(i.stress) + '%p), ' + i.years + '년 원리금균등 가정');
     S.setText('out-note', i.income > 0 && i.value > 0 ? '한도 중 가장 낮은 ' + S.fmtKorean(limit) + '까지 가능한 것으로 계산됩니다. 실제 금리 ' + S.fmtRate(i.rate) + '% 기준 월 상환액은 약 ' + S.fmtWon(monthlyActual) + '원이며, 이때 DSR은 ' + S.fmtPct(dsrAfter) + '%입니다. 은행별 심사 기준, 신용도, 지역 규제에 따라 실제 한도는 달라집니다.' : '연소득과 담보 시세를 입력하면 바로 계산됩니다.');
-    last = { i: i, limit: limit, ltvLimit: ltvLimit, dsrLimit: dsrLimit, monthlyActual: monthlyActual, dsrAfter: dsrAfter, binding: binding };
+    last = { half: half, i: i, limit: limit, ltvLimit: ltvLimit, dsrLimit: dsrLimit, monthlyActual: monthlyActual, dsrAfter: dsrAfter, binding: binding };
   }
   S.ready(function () {
     $('ltv').value = DEFAULT_LTV; $('dsr').value = DEFAULT_DSR; $('stress').value = DEFAULT_STRESS.toFixed(1); $('rate').value = DEFAULT_RATE.toFixed(1); $('years').value = DEFAULT_YEARS;
@@ -59,9 +60,9 @@
         S.setMoney('income', p.income); S.setMoney('value', p.value); $('ltv').value = p.ltv; $('stress').value = p.stress; S.setMoney('senior', 0); S.setMoney('existing', p.existing);
         if (p.cap) S.setMoney('cap', p.cap); else $('cap').value = '';
       },
-      share: function () { return { title: '대출 한도 계산 결과', text: '[DSR·LTV 한도] 연소득 ' + S.fmtKorean(last.i.income) + ' · 담보 ' + S.fmtKorean(last.i.value) + '\nLTV 한도 ' + S.fmtKorean(last.ltvLimit) + ' · DSR 한도 ' + S.fmtKorean(last.dsrLimit) + ' → 예상 한도 ' + S.fmtKorean(last.limit) }; },
+      share: function () { return { title: '대출 한도 계산 결과', text: '[DSR·LTV 한도] 연소득 ' + S.fmtKorean(last.i.income) + ' · 담보 ' + S.fmtKorean(last.i.value) + '\nLTV 한도 ' + S.fmtKorean(last.ltvLimit) + ' · DSR 한도 ' + S.fmtKorean(last.dsrLimit) + ' → 예상 한도 ' + (last.half ? '— (연소득과 담보 시세를 모두 넣어야 계산됩니다)' : S.fmtKorean(last.limit)) }; },
       card: function () {
-        return { file: 'dsr-result', title: 'DSR·LTV 대출 한도 계산기', kicker: '예상 대출 한도 (' + last.binding + ' 기준)', big: S.fmtWon(last.limit), unit: '원',
+        return { file: 'dsr-result', title: 'DSR·LTV 대출 한도 계산기', kicker: last.half ? '연소득과 담보 시세를 모두 넣어야 계산됩니다' : '예상 대출 한도 (' + last.binding + ' 기준)', big: last.half ? '—' : S.fmtWon(last.limit), unit: last.half ? '' : '원',
           rows: [['LTV 한도', S.fmtWon(last.ltvLimit) + '원'], ['DSR 한도', S.fmtWon(last.dsrLimit) + '원'], ['월 상환액 (실제 금리)', S.fmtWon(last.monthlyActual) + '원'], ['대출 후 DSR', S.fmtPct(last.dsrAfter) + '%']],
           note: '입력한 LTV·DSR 비율과 스트레스 가산에 따른 산술 결과입니다. 실제 한도는 은행 심사에 따라 다릅니다.' };
       }

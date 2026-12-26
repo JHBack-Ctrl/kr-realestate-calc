@@ -38,7 +38,16 @@ jobs:
           key: applyhome-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: applyhome-
 
-      - name: Refresh subscription schedule
+      # 아파트 실거래가는 aptprice.yml이 날마다 받아 캐시에 둔다. 여기서는 가져다 그리기만 한다. 없으면 안내만 있는 쪽으로 나간다
+      - name: Restore apartment prices
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/aptprice.json
+          key: aptprice-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: aptprice-
+
+      - name: Refresh subscription schedule and apartment prices
         id: schedule
         env:
           APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}

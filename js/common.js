@@ -679,7 +679,7 @@
     calcs: calcs, asLib: asLib,
     $: $, $$: $$, parseMoney: parseMoney, parseNonNegative: parseNonNegative, parseNumber: parseNumber,
     fmtWon: fmtWon, fmtRate: fmtRate, fmtPct: fmtPct, fmtNum: fmtNum, fmtKorean: fmtKorean, setText: setText,
-    bindMoneyInputs: bindMoneyInputs, setMoney: setMoney, formatMoneyField: formatMoneyField,
+    fitTables: fitTables, bindMoneyInputs: bindMoneyInputs, setMoney: setMoney, formatMoneyField: formatMoneyField,
     toast: toast, copyText: copyText, buildShareUrl: buildShareUrl, readQuery: readQuery,
     bindShareButton: bindShareButton, bindNativeShare: bindNativeShare, bindImageSave: bindImageSave,
     remember: remember, bindStickySummary: bindStickySummary, ready: ready,

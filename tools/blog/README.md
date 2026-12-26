@@ -89,6 +89,7 @@
 | | 4 DSR과 LTV | `guide-dsr-ltv` |
 | | 5 대출 갈아타기, 수수료를 넘는 금리 차 | `guide-refinance` (`guide-prepayment`) |
 | | 6 1주택자 전세대출, 2027년 1월부터 막히는 경우 (1월 전에) | `guide-jeonse-loan-one-home` |
+| | 7 전세 시세, 갱신 계약을 빼고 봐야 하는 이유 | `guide-jeonse-real-price` |
 | F. 집 살 때 | 1 집값 말고 드는 돈 | `guide-buying-costs` (`guide-registration-cost-table`, `guide-brokerage-table`) |
 | | 2 취득세, 주택 수에 따라 | `guide-acquisition-tax` (`guide-acquisition-6-9`) |
 | | 3 생애최초 취득세 감면 | `guide-first-home-acquisition` |
@@ -119,10 +120,15 @@
 | | 3 청약 일정 순서 (청약 달력) | `guide-subscription-schedule` (`subscription-schedule`) |
 | | 4 당첨자 발표일이 같은 단지, 두 곳에 넣으면 | `guide-subscription-same-day` |
 | | 5 무순위 청약 누가 넣나 | `guide-subscription-unranked` |
+| | 6 청약 달력으로 이번 주 접수할 곳 찾기 | `guide-subscription-calendar` (`subscription-schedule`) |
+| | 7 당첨 가점 커트라인, 2026년 9~12월 아파트 | `guide-subscription-cutoff` (`subscription-results`) |
+| | 8 LH 토지와 상가 공고, 입찰·추첨·수의계약 | `guide-lh-land-store` |
+| | 9 LH 임대주택, 당첨자 발표까지 얼마나 걸리나 | `guide-lh-rental` |
 | J. 집값 흐름 | 1 서울 25개 구 아파트값 | `guide-seoul-apartment-gu` |
 | | 2 경기도 시·군별 아파트값 | `guide-gyeonggi-apartment` |
 | | 3 물가를 빼면 집값은 올랐나 | `guide-real-price-multiple` |
 | | 4 2026년 아파트값, 시·도별로 몇 % (1월에 12월 지수로 고침) | `guide-apartment-2026` |
+| | 5 아파트 실거래가 볼 때 여섯 가지 | `guide-apt-real-price` |
 
 **올리는 순서**(시즌 우선): A1·A2(종부세 12월 15일 마감) → D1·E1(금리 인상) → B4~B7(연말정산, 1월 15일 간소화 전) → A3·A4 →
 B1~B3 → F → G → C → D2~D4 → E2~E5 → H → I → J. 주 3편이면 석 달 남짓.
