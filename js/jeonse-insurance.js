@@ -25,7 +25,7 @@
     var cap = DEPOSIT_CAP[i.region] || DEPOSIT_CAP.other;
     add(i.deposit > 0 ? i.deposit <= cap : null, '보증금 한도 ' + S.fmtKorean(cap) + ' 이하', i.deposit > 0 ? '보증금 ' + S.fmtKorean(i.deposit) : '보증금을 입력하세요');
     var seniorAll = i.senior + i.multi;
-    var byPrice = i.price > 0 ? Math.max(0, i.price * LTV_CAP / 100 - seniorAll) : 0, maxDeposit = Math.min(cap, byPrice);   // 가능 보증금은 집값 기준과 지역 한도(7억·5억) 가운데 낮은 쪽
+    var byPrice = i.price > 0 ? Math.max(0, i.price * LTV_CAP / 100 - seniorAll) : 0, maxDeposit = seniorAll > i.price * SENIOR_CAP / 100 ? 0 : Math.min(cap, byPrice);   // 가능 보증금은 집값 기준과 지역 한도(7억·5억) 가운데 낮은 쪽. 선순위가 60%를 넘으면 보증금을 낮춰도 안 되니 0
     add(i.price > 0 && i.deposit > 0 ? i.deposit + seniorAll <= i.price * LTV_CAP / 100 : null, '보증금 + 선순위채권이 주택가격의 ' + LTV_CAP + '% 이내', i.price > 0 ? '이 기준의 보증금 상한 약 ' + S.fmtWon(byPrice) + '원 (주택가격 ' + S.fmtKorean(i.price) + ' × ' + LTV_CAP + '% − 선순위 ' + S.fmtKorean(seniorAll) + ')' : '주택가격을 입력하세요');
     add(i.price > 0 ? seniorAll <= i.price * SENIOR_CAP / 100 : null, '선순위채권이 주택가격의 ' + SENIOR_CAP + '% 이내', '근저당 채권최고액과 다가구 선순위 보증금을 합해 ' + S.fmtKorean(seniorAll));
     add(i.term > 0 ? i.term >= MIN_TERM_MONTHS : null, '계약기간 ' + MIN_TERM_MONTHS / 12 + '년 이상', i.term > 0 ? i.term + '개월' : '계약기간을 입력하세요');
