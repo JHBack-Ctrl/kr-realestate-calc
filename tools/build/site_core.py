@@ -171,6 +171,8 @@ TABLES = [
      "주택청약 가점표. 무주택기간 1년 미만 2점부터 15년 이상 32점, 부양가족 0명 5점부터 6명 이상 35점, 청약통장 가입기간 6개월 미만 1점부터 15년 이상 17점까지 84점 만점 배점표입니다.", "84점 만점 배점표"),
     ("base-rate-history.html", "기준금리 변동 이력", "한국은행 기준금리 변동 이력 — 2008년부터 현재까지 결정일과 금리",
      "한국은행 기준금리 변동 이력표. 2008년 금융위기 이후 인하, 2021~2023년 인상, 2024~2025년 인하, 2026년 인상까지 결정일별 금리와 변동폭을 정리하고 전월세 전환율과의 관계를 설명합니다.", "결정일별 금리와 변동폭"),
+    ("apt-price.html", "아파트 실거래가", "아파트 실거래가·전세가율 — 시·군·구별 매매·전세 시세와 단지별 가운데값",
+     "아파트 실거래가를 시·군·구별로 정리했습니다. 서울·경기·인천과 그 외 지역의 매매·새 전세 가운데값과 전세가율, 단지와 면적마다 최근 시세를 볼 수 있습니다. 국토교통부에 신고된 계약 기준입니다.", "지역·단지별 매매·전세 시세와 전세가율"),
     ("subscription-schedule.html", "청약 달력", "청약 달력 — 아파트·오피스텔·임대·상가·토지 분양 일정을 날짜별로",
      "이번 달 청약 일정을 달력으로 정리했습니다. 아파트, 오피스텔·도시형, 무순위·잔여세대, 임대주택, LH 상가·토지 공고를 날짜별로, 서울·경기·인천·그 외 지역별로 볼 수 있습니다. 당첨자 발표일도 나옵니다.", "아파트·오피스텔·상가·토지 일정"),
     ("subscription-results.html", "청약 경쟁률·당첨 가점", "청약 경쟁률·당첨 가점 — 단지별 1순위 경쟁률과 최저 가점",
@@ -666,8 +668,9 @@ ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h1
 
 SCHEDULE_PAGE = "subscription-schedule.html"
 RESULT_PAGE = "subscription-results.html"
+APT_PAGE = "apt-price.html"
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
-QUICK_NAV = [("./", "홈"), (SCHEDULE_PAGE, "청약 달력"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료"), ("guides.html", "안내 글")]
+QUICK_NAV = [("./", "홈"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료"), ("guides.html", "안내 글")]
 
 # 홈 타일 아이콘. 24×24 stroke 방식, 색은 CSS가 정한다.
 _P = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg>'
@@ -721,6 +724,7 @@ TILE_ICONS = {
     "table-brokerage-fee.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "table-subscription-points.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "base-rate-history.html": '<path d="M3 18c4-2 5-9 9-9s6 5 9 3"/>',
+    "apt-price.html": '<path d="M5 21V4h9v17M14 10h5v11M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3M16.5 14v.1M16.5 17.5v.1"/>',
     "subscription-schedule.html": _CAL + '<path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/>',
     "subscription-results.html": '<path d="M4 20V11M10 20V5M16 20v-6"/><path d="M3 20h18"/><path d="m18 5 .9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/>',
     "form-rent-receipt.html": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 9h5M9.5 13h5"/>',
@@ -788,6 +792,7 @@ TILE_KEYS = {
     "commercial-rent.html": "상가 임대료 월세 인상 5% 5프로 환산보증금 상가임대차보호법 갱신요구권 10년 권리금 점포 가게",
     "glossary.html": "용어 사전 대항력 확정일자 근저당 우선변제권",
     "base-rate-history.html": "기준금리 한국은행 금리 이력",
+    "apt-price.html": "아파트 실거래가 시세 매매가 전세가 전세가율 단지별 시군구별 국토교통부 실거래 조회 우리 동네 집값",
     "subscription-schedule.html": "청약 달력 청약 일정 분양 일정 청약홈 모집공고 특별공급 1순위 2순위 무순위 줍줍 당첨자 발표 아파트 오피스텔 도시형생활주택 민간임대 LH 임대 행복주택 국민임대 상가 토지 입찰 분양·청약",
     "subscription-results.html": "청약 경쟁률 당첨 가점 커트라인 최저 가점 평균 가점 1순위 경쟁률 무순위 줍줍 결과 몇 대 1 미달",
 }
@@ -860,6 +865,9 @@ def footer(disclaimer="본 계산기는 참고용이며 금융·세무·법률 �
 # 청약 달력(2026-12-22). 자료는 배포할 때마다 tools/data/fetch_applyhome.py가 받아 넣는다. 저장소에는 빈 자료를 두고, 받은 공고가 없으면 검색에서 뺀다.
 APPLYHOME_FILE = os.environ.get("APPLYHOME_FILE") or os.path.join(ROOT, "tools", "data", "applyhome.json")
 APPLYHOME = json.load(open(APPLYHOME_FILE, encoding="utf-8"))
+# 아파트 실거래가(2026-12-27). .github/workflows/aptprice.yml이 날마다 받아 캐시에 두고 배포가 불러온다. 저장소에는 자료 파일이 없다(.gitignore)
+APTPRICE_FILE = os.environ.get("APTPRICE_FILE") or os.path.join(ROOT, "tools", "data", "aptprice.json")
+APTPRICE = json.load(open(APTPRICE_FILE, encoding="utf-8")) if os.path.exists(APTPRICE_FILE) else {"fetched": "", "regions": {}}
 NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html"}   # 카드 목록만 있는 허브와 404
 TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "gaesinyogugwon", "jeonwolse-jeonhwanyul", "junggaebosu", "jungdosanghwan", "chwideukse",
@@ -869,7 +877,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")): return True
+    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == APT_PAGE and not APTPRICE["regions"]): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):

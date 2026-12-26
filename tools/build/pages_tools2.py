@@ -1,6 +1,6 @@
 # 계산기 2차: 갱신 청구권, 세금 달력, 이사 체크리스트, 고정 vs 변동, 매매 vs 전세, 전세보증보험, 전세 사기 체크, 연봉 실수령, 퇴직금
 from site_core import *
-from pages_new import money, num, date, check, seg, form_open, form_close, hero, result_hero, layout, AD_SIDE
+from pages_new import money, apt_load, num, date, check, seg, form_open, form_close, hero, result_hero, layout, AD_SIDE
 from pages_cgt import select
 
 def head_for(path, faq):
@@ -182,7 +182,7 @@ def buy_vs_rent_page():
         ("전세 갱신 때 중개보수는요?", ["같은 집에서 갱신하면 보통 중개보수가 다시 들지 않아 한 번만 넣었습니다. 2년마다 이사한다면 그만큼 더해 보세요. 보증금 인상분에 대한 이자도 별도입니다."]),
     ]
     left = form_open([("flat", "8억 vs 5억 (상승 0%)"), ("up", "8억 vs 5억 (연 3%)"), ("clear", "지우기")]) + '''
-            <fieldset><legend>매매</legend>''' + money("price", "매매가", "800,000,000") + money("loan", "주택담보대출", "400,000,000") + num("loanRate", "대출 금리", "4.0", "%") + \
+            <fieldset><legend>매매</legend>''' + money("price", "매매가", "800,000,000") + apt_load("price", "매매가", jeonse="jeonse") + money("loan", "주택담보대출", "400,000,000") + num("loanRate", "대출 금리", "4.0", "%") + \
         num("acqRate", "취득세 등 (매매가 대비)", "1.1", "%", help_="취득세+지방교육세. <a href='acquisition-tax.html'>취득세 계산기</a> 참고") + num("buyFee", "중개보수 (살 때·팔 때 각각)", "0.4", "%") + \
         num("propTax", "재산세 등 연 보유세 (매매가 대비)", "0.15", "%", step="0.01") + num("growth", "연 가격 변동률 가정", "0", "%", step="0.5", min_="-20") + '''
             </fieldset>
@@ -217,7 +217,7 @@ def jeonse_insurance_page():
     ]
     left = form_open([("ok", "가입 가능 예시"), ("risky", "미충족 예시"), ("clear", "지우기")]) + \
         select("region", "지역", [("metro", "수도권 (서울·경기·인천)"), ("other", "그 외 지역")]) + \
-        money("price", "주택가격 (시세 또는 공시가격 × 인정비율)", "500,000,000", help_="심사에 쓰는 가격은 시세보다 낮을 수 있습니다. 보수적으로 넣으세요") + \
+        money("price", "주택가격 (시세 또는 공시가격 × 인정비율)", "500,000,000", help_="심사에 쓰는 가격은 시세보다 낮을 수 있습니다. 보수적으로 넣으세요") + apt_load("price", "주택가격", region=("region", "capital")) + \
         money("deposit", "전세 보증금", "350,000,000") + money("senior", "선순위 근저당 채권최고액", "0", help_="등기부 을구. 없으면 0") + money("multi", "다가구 선순위 보증금 합계", "0", help_="다가구·다중주택만. 아파트·빌라는 0") + \
         num("term", "계약기간", "24", "개월", step="1") + num("elapsed", "계약 시작 후 경과", "0", "개월", step="1") + \
         check("registered", "전입신고·확정일자 완료 (또는 잔금일에 할 예정)") + check("broker", "공인중개사 날인 계약서") + \
@@ -264,7 +264,7 @@ def jeonse_fraud_check_page():
                 <p class="field-help">{d}</p>
               </div>''' for i, (w, t, d) in enumerate(RISK_ITEMS))
     left = form_open([("safe", "전세가율 60%"), ("risky", "전세가율 100%"), ("clear", "지우기")]) + \
-        money("price", "집 시세 (매매가)", "300,000,000", help_="실거래가나 KB시세. 신축 빌라는 주변 거래와 공시가격을 함께") + money("deposit", "전세 보증금", "180,000,000") + money("senior", "선순위 근저당 채권최고액", "0") + f'''
+        money("price", "집 시세 (매매가)", "300,000,000", help_="실거래가나 KB시세. 신축 빌라는 주변 거래와 공시가격을 함께") + apt_load("price", "집 시세") + money("deposit", "전세 보증금", "180,000,000") + money("senior", "선순위 근저당 채권최고액", "0") + f'''
             <fieldset><legend>위험 신호</legend>{items}
             </fieldset>
 ''' + form_close("위험도 보기")
@@ -414,9 +414,9 @@ TOOLS2_PAGES = {
     "tax-calendar.html": (tax_calendar_page, "js/tax-calendar.js", "다음 기한"),
     "moving.html": (moving_page, "js/moving.js", "이사까지"),
     "rate-compare.html": (rate_compare_page, "js/rate-compare.js", "총 이자 차이"),
-    "buy-vs-rent.html": (buy_vs_rent_page, "js/buy-vs-rent.js", "총비용 차이"),
-    "jeonse-insurance.html": (jeonse_insurance_page, "js/jeonse-insurance.js", "가입 가능 여부"),
-    "jeonse-fraud-check.html": (jeonse_fraud_check_page, "js/jeonse-fraud-check.js", "위험도"),
+    "buy-vs-rent.html": (buy_vs_rent_page, ["js/buy-vs-rent.js", "js/apt-load.js"], "총비용 차이"),
+    "jeonse-insurance.html": (jeonse_insurance_page, ["js/jeonse-insurance.js", "js/apt-load.js"], "가입 가능 여부"),
+    "jeonse-fraud-check.html": (jeonse_fraud_check_page, ["js/jeonse-fraud-check.js", "js/apt-load.js"], "위험도"),
     "salary.html": (salary_page, "js/salary.js", "월 실수령액"),
     "severance.html": (severance_page, "js/severance.js", "예상 퇴직금"),
 }

@@ -10,6 +10,13 @@ def money(id_, label, ph="", val=None, help_=None, unit="원"):
                 <div class="input-wrap"><input id="{id_}" type="text" inputmode="numeric" autocomplete="off"{p}{v} data-money><span class="suffix">{unit}</span></div>{h}
               </div>'''
 
+def apt_load(price, name, large=None, region=None, jeonse=None):
+    """금액 칸 바로 아래의 「실거래가 불러오기」(2026-12-27). 펼치면 js/apt-load.js가 지역·단지 고르기를 그리고, 고른 단지의 매매 가운데값을 price 칸에 넣는다.
+    large: 전용 85㎡ 초과 스위치, region: (지역 칸, "capital" 수도권 여부 | "metro" 특별시·광역시 여부), jeonse: 전세 칸"""
+    d = f' data-price="{price}" data-name="{name}"' + (f' data-large="{large}"' if large else "") + (f' data-region="{region[0]}" data-zone="{region[1]}"' if region else "") + (f' data-jeonse="{jeonse}"' if jeonse else "")
+    return f'''
+              <details class="ld" id="apt-load"{d}><summary>실거래가 불러오기</summary><div class="ld-b field"></div></details>'''
+
 def num(id_, label, val="", unit="", step="0.1", min_="0", help_=None, max_=None):
     h = f'\n                <p class="field-help">{help_}</p>' if help_ else ""
     mx = f' max="{max_}"' if max_ else ""
@@ -308,7 +315,7 @@ def dsr_page():
     ])
     left = form_open([("local", "지방 예시"), ("reg", "서울·규제지역 예시"), ("clear", "지우기")]) + '''            <fieldset>
               <legend>소득과 담보</legend>
-''' + money("income", "연소득 (세전)", "60,000,000") + money("value", "담보 시세 (KB시세·감정가)", "600,000,000") + '''              <div class="grid-2">
+''' + money("income", "연소득 (세전)", "60,000,000") + money("value", "담보 시세 (KB시세·감정가)", "600,000,000") + apt_load("value", "담보 시세") + '''              <div class="grid-2">
 ''' + num("ltv", "적용 LTV", "70", "%", "1", max_="100", help_="규제지역 40%(생애최초 70%), 그 밖은 대체로 70%") + money("senior", "선순위 채권", "0", val="0", help_="기존 담보대출 잔액, 임차보증금 등") + '''              </div>
             </fieldset>
             <fieldset>
@@ -390,7 +397,7 @@ def acquisition_tax_page():
         "<p>세율과 요건은 지방세법 개정으로 바뀝니다. 결과 화면에 기준일을 표시하고, 법이 바뀌면 세율표를 함께 고칩니다. 실제 신고 전에 위택스 계산 결과와 세무사 확인을 거치세요.</p>",
     ])
     sit_opts = "".join(f'<option value="{v}">{t}</option>' for v, t in [("one", "1주택 (또는 일시적 2주택)"), ("nonadj2", "비조정지역 2주택"), ("adj2", "조정대상지역 2주택"), ("nonadj3", "비조정지역 3주택"), ("adj3", "조정대상지역 3주택 이상"), ("nonadj4", "비조정지역 4주택 이상"), ("corp", "법인")])
-    left = form_open([("house7", "주택 7억"), ("mixed12", "상가주택 12억"), ("clear", "지우기")]) + seg("kind", "물건 종류", [("house", "주택"), ("mixed", "상가주택"), ("nonhouse", "토지·상가")]) + money("price", "취득가액", "700,000,000") + f'''            <div id="mixed-fields" hidden>
+    left = form_open([("house7", "주택 7억"), ("mixed12", "상가주택 12억"), ("clear", "지우기")]) + seg("kind", "물건 종류", [("house", "주택"), ("mixed", "상가주택"), ("nonhouse", "토지·상가")]) + money("price", "취득가액", "700,000,000") + apt_load("price", "취득가액", large="large") + f'''            <div id="mixed-fields" hidden>
 {num("houseShare", "주택 부분 비율", "50", "%", step="1", max_="100", help_="취득가액 중 주택 부분 몫입니다. 보통 주택 부분 개별주택가격과 상가 부분 건물·토지 시가표준액의 비율로 나눕니다. 모르면 건축물대장의 면적 비율로 넣어 보세요.")}
             </div>
             <div id="house-fields">
@@ -446,7 +453,7 @@ NEW_PAGES = {
     "conversion.html": (conversion_page, "js/conversion.js", "환산 결과"),
     "subscription.html": (subscription_page, "js/subscription.js", "예상 가점"),
     "rent-tax-credit.html": (rent_tax_credit_page, "js/rent-tax-credit.js", "예상 세액공제"),
-    "dsr.html": (dsr_page, "js/dsr.js", "예상 한도"),
+    "dsr.html": (dsr_page, ["js/dsr.js", "js/apt-load.js"], "예상 한도"),
     "prepayment.html": (prepayment_page, "js/prepayment.js", "예상 수수료"),
-    "acquisition-tax.html": (acquisition_tax_page, "js/acquisition-tax.js", "예상 세금 합계"),
+    "acquisition-tax.html": (acquisition_tax_page, ["js/acquisition-tax.js", "js/apt-load.js"], "예상 세금 합계"),
 }

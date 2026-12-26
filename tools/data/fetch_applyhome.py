@@ -5,6 +5,7 @@
 빌드(pages_schedule.py·pages_results.py)가 이 파일로 subscription-schedule.html, 홈의 「다가오는 분양·청약 일정」, subscription-results.html을 그린다.
   1. 「한국부동산원_청약홈 분양정보 조회 서비스」(api.odcloud.kr) — APT, 무순위·잔여세대, 임의공급, 오피스텔·도시형·민간임대, 공공지원 민간임대
   2. 「한국토지주택공사_분양임대공고문 조회 서비스」(apis.data.go.kr) — LH 토지(01)·상가(22)·임대주택(06)
+     「한국토지주택공사_분양임대공고별 상세정보 조회 서비스」(같은 곳, 활용신청 따로) — 공고마다 신청·서류·개찰·추첨·발표·계약 날짜. 한 건씩 물어야 해서 받은 것은 다시 쓴다
   3. 「한국부동산원_청약홈 청약접수 경쟁률 및 특별공급 신청현황 조회 서비스」(api.odcloud.kr) — 접수가 끝난 아파트·무순위의 경쟁률과 당첨 가점
 
 - 매일 배포 워크플로(.github/workflows/pages.yml)가 돌린다. 인증키는 환경변수 APPLYHOME_API_KEY(저장소 Secrets).
@@ -16,7 +17,7 @@
   화면에 넣을 때는 빌드가 모두 이스케이프한다.
 - 표준 라이브러리만 쓴다(배포 러너에서 따로 설치할 것이 없게).
 """
-import datetime, http.client, json, os, re, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures, datetime, http.client, json, os, re, time, urllib.error, urllib.parse, urllib.request
 
 APPLYHOME_API = "https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1/"
 RESULT_API = "https://api.odcloud.kr/api/ApplyhomeInfoCmpetRtSvc/v1/"
@@ -27,12 +28,17 @@ LH_API = "https://apis.data.go.kr/B552555/lhLeaseNoticeInfo1/lhLeaseNoticeInfo1"
 APPLYHOME_OPS = {"apt": ("getAPTLttotPblancDetail", "%Y-%m-%d"), "remndr": ("getRemndrLttotPblancDetail", "%Y-%m-%d"),
                  "opt": ("getOPTLttotPblancDetail", "%Y%m%d"), "ofc": ("getUrbtyOfctlLttotPblancDetail", "%Y-%m-%d"),
                  "pvt": ("getPblPvtRentLttotPblancDetail", "%Y%m%d")}
+LH_DETAIL_API = "https://apis.data.go.kr/B552555/lhLeaseNoticeDtlInfo1/getLeaseNoticeDtlInfo1"
+LH_ASK = ("SPL_INF_TP_CD", "CCR_CNNT_SYS_DS_CD", "PAN_ID", "UPP_AIS_TP_CD", "AIS_TP_CD")   # 상세를 물을 때 목록에서 그대로 옮겨 넣는 칸
 LH_TYPES = {"lh01": ("01", "토지"), "lh22": ("22", "상가"), "lh06": ("06", "LH 임대")}   # LH 분양주택(05)·신혼희망타운(39)은 청약홈 공고와 겹쳐 받지 않는다
 REQUIRED = ("apt", "remndr")   # 두 달 넘게 0건일 수 없는 표. 청약홈은 가끔 표 하나를 통째로 비워 보내므로 0건도 실패로 본다
 WINDOW_DAYS = 75      # 달력에 넣을 공고: 모집공고일이 이 날수 안
 RESULT_DAYS = 120     # 경쟁률·당첨 가점을 볼 공고: 모집공고일이 이 날수 안
 RESULT_SETTLE_DAYS = 10   # 당첨자 발표 뒤 이 날수가 지나면 결과가 굳은 것으로 보고 다시 묻지 않는다
 SCORE_WAIT_DAYS = 30  # 당첨 가점이 비어 있는 단지는 발표 뒤 이 날수까지 다시 물어본다(국민주택처럼 가점이 없는 단지가 있어 끝을 둔다)
+LH_SECONDS, LH_WORKERS = 200, 6   # LH 상세를 묻는 데 쓰는 시간과 한꺼번에 묻는 수. 넘으면 나머지는 다음 배포 때 받는다(LH가 연결을 자주 끊어 서두르지 않는다)
+LH_AGAIN_DAYS = 3     # 마감 전 공고의 상세는 이 날수가 지나면 다시 묻는다(정정 공고가 새 번호로 올라오지 않는 때)
+LH_FAR_DAYS, LH_CONTRACT_DAYS = 400, 45   # 이보다 먼 날짜(9999.12.31)와 긴 계약 기간(예비입주자 유효기간 1년)은 일정으로 보지 않는다
 RESULT_SECONDS = 240  # 경쟁률을 묻는 데 쓰는 시간. 넘으면 나머지는 다음 배포 때 받는다(배포가 늦어지지 않게)
 KEEP_AFTER_DAYS = 14  # 계약까지 끝난 지 이 날수가 지난 공고는 뺀다(쪽이 길어지지 않게). 이번 달에 걸친 공고는 달력 때문에 남긴다
 APPLYHOME_PAGE, LH_PAGE, MAX_PAGES = 500, 100, 20
@@ -49,10 +55,10 @@ class Failed(Exception):
     """받기 실패. 문구에는 주소나 키를 넣지 않는다"""
 
 
-def get(url, headers=None):
+def get(url, headers=None, wait=40):
     req = urllib.request.Request(url, headers={"Accept": "application/json", **(headers or {})})
     try:
-        with urllib.request.urlopen(req, timeout=40) as r: raw = r.read()
+        with urllib.request.urlopen(req, timeout=wait) as r: raw = r.read()
     except urllib.error.HTTPError as e:
         raise Failed(f"HTTP {e.code}") from None
     except (OSError, ValueError, http.client.HTTPException) as e:   # 중간에 끊긴 응답(IncompleteRead)은 OSError가 아니다. 주소에 키가 들어 있을 수 있어 예외 원문은 찍지 않는다
@@ -87,6 +93,17 @@ def fetch_applyhome(src, since, key):
     return odcloud(APPLYHOME_API + op, {"RCRIT_PBLANC_DE::GTE": since.strftime(fmt)}, key)
 
 
+def lh_box(d):
+    """LH 응답은 [{"dsSch": …}, {"resHeader": …, "dsList": …}] 꼴의 배열이라 한 묶음으로 합친다"""
+    box = {}
+    for part in d if isinstance(d, list) else [d]:
+        if isinstance(part, dict): box.update(part)
+    head = box.get("resHeader") or [{}]
+    code = str((head[0] if isinstance(head, list) else head).get("SS_CODE"))
+    if code != "Y": raise Failed("SS_CODE " + re.sub(r"\W", "", code)[:10])
+    return box
+
+
 def fetch_lh(src, since, today, key):
     """LH 공고 목록. 포털 설명표의 날짜 이름(PAN_NT_ST_DT·CLSG_DT)과 달리 실제로 걸리는 이름은 PAN_ST_DT·PAN_ED_DT이고,
     조건이 안 걸리면 오류 없이 최근 두 달이 온다. 두 달 치라도 쓸 수 있어 막지는 않고 아래에서 게시일로 거른다."""
@@ -94,12 +111,7 @@ def fetch_lh(src, since, today, key):
     for page in range(1, MAX_PAGES + 1):
         q = {"ServiceKey": key, "PG_SZ": LH_PAGE, "PAGE": page, "UPP_AIS_TP_CD": LH_TYPES[src][0],
              "PAN_ST_DT": since.strftime("%Y%m%d"), "PAN_ED_DT": today.strftime("%Y%m%d")}
-        d, box = get(LH_API + "?" + urllib.parse.urlencode(q)), {}
-        for part in d if isinstance(d, list) else [d]:   # 응답은 [{"dsSch": …}, {"resHeader": …, "dsList": …}] 꼴의 배열
-            if isinstance(part, dict): box.update(part)
-        head = box.get("resHeader") or [{}]
-        code = str((head[0] if isinstance(head, list) else head).get("SS_CODE"))
-        if code != "Y": raise Failed("SS_CODE " + re.sub(r"\W", "", code)[:10])
+        box = lh_box(get(LH_API + "?" + urllib.parse.urlencode(q)))
         rows = [x for x in box.get("dsList") or [] if isinstance(x, dict)]
         out += [x for x in rows if text(x.get("UPP_AIS_TP_CD"), 4) in ("", LH_TYPES[src][0])]
         if len(rows) < LH_PAGE or page * LH_PAGE >= num(rows[0].get("ALL_CNT")): return out
@@ -177,6 +189,124 @@ def item(x, src):
     return it
 
 
+LH_DAY = re.compile(r"(?<!\d)(\d{4})[-.]?(\d{2})[-.]?(\d{2})(?!\d)")
+LH_TIME = re.compile(r"(?<!\d)(\d{1,2}):(\d{2})")
+def lh_days(v):
+    """글자 속 날짜를 모두. 「2027.01.05 10:00 ~ 2027.01.06 15:00」「일정: 2026.12.28 (10:00~16:00)」「20270120」이 섞여 온다"""
+    out = []
+    for m in LH_DAY.finditer(str(v or "")):
+        try: out.append(datetime.date(*map(int, m.groups())).isoformat())
+        except ValueError: pass
+    return out
+
+
+def lh_times(v): return [f"{int(h):02d}:{m}" for h, m in LH_TIME.findall(str(v or "")) if int(h) < 24 and int(m) < 60]
+
+
+def lh_rental_time(t, start):
+    """LH 임대는 신청 시간이 공고문보다 몇 분 넉넉하게 적혀 온다(공고문 오후 5시, 자료 17:10. 2026-12-26 공고문과 견줌). 공고문대로 정각에 맞춘다"""
+    h, m = map(int, t.split(":"))
+    if start: return f"{h + 1:02d}:00" if m >= 50 and h < 23 else t
+    return f"{h:02d}:00" if 0 < m <= 15 else t
+
+
+def lh_plan(src, box, it):
+    """상세 응답 → 달력에 쓸 일정. 신청일 끝이 목록의 공고 마감일과 맞을 때만 믿는다(2026-12 공고 308건이 모두 맞았음)"""
+    got = [(k, x) for k in ("dsSplScdl", "dsSplScdl01", "dsSplScdl02") for x in box.get(k) or [] if isinstance(x, dict)]
+    if not got or not it["close"]: return {}
+    lo = datetime.date.fromisoformat(it["notice"] or it["close"]); far = (max(lo, datetime.date.fromisoformat(it["close"])) + datetime.timedelta(days=LH_FAR_DAYS)).isoformat()
+    ok = lambda ds: [d for d in ds if "2020" < d <= far]
+    recs, steps, wins, deals = [], {}, [], []
+    def step(name, *vals):   # 이름마다 날짜와 시간을 모은다. 단지·회차마다 다르면 처음과 끝만 남는다
+        ds = ok([d for v in vals for d in lh_days(v)])
+        if ds: s = steps.setdefault(name, [set(), set()]); s[0].update(ds); s[1].update([t for v in vals for t in lh_times(v)][:1] or [""])
+    for k, x in got:
+        when = next((x[c] for c in ("ACP_DTTM", "RQS_DTTM", "RQS_SCD_3", "RQS_SCD") if lh_days(x.get(c))), "") or f'{x.get("ACP_ST_DTTM") or ""} ~ {x.get("ACP_ED_DTTM") or ""}'
+        if not lh_days(when): when = f'{x.get("SBSC_ACP_ST_DT") or ""} ~ {x.get("SBSC_ACP_CLSG_DT") or ""}'
+        ds, ts = ok(lh_days(when)), lh_times(when)
+        if not ds: continue
+        ts = [ts[0], ts[-1]] if len(ts) > 1 else []
+        if ts and src == "lh06": ts = [lh_rental_time(ts[0], True), lh_rental_time(ts[1], False)]
+        recs.append((min(ds), max(ds), ts, text(x.get("TOY") or x.get("RNK"), 2)))
+        step("서류 대상 발표", x.get("PPR_SBM_OPE_ANC_DT"))
+        step("서류 접수", x.get("PPR_ACP_ST_DT") or x.get("PZWR_PPR_SBM_ST_DT"), x.get("PPR_ACP_CLSG_DT") or x.get("PZWR_PPR_SBM_ED_DT"))
+        step("입찰보증금 마감", f'{x.get("GMY_PYM_CLSG_SCD") or ""} {x.get("GMY_PYM_CLSG_HR") or ""}')
+        step("추첨", x.get("LTR_DTTM"))
+        step("개찰", x.get("OPB_DTTM") or f'{x.get("OPB_ST_SCD") or ""} {x.get("OPB_ST_HR") or ""}')
+        step("결과 발표", x.get("OPB_RSL_NT_DTTM") or x.get("OPB_ED_SCD_2"))
+        wins += ok(lh_days(x.get("PZWR_ANC_DT")) + lh_days(x.get("PZWR_NT_DTTM")))
+        deals += [ok(lh_days(x.get("CTRT_ST_DT")) + lh_days(x.get("CTRT_ED_DT")))]
+    if not recs: return {}
+    b, e = min(r[0] for r in recs), max(r[1] for r in recs)
+    if abs((datetime.date.fromisoformat(e) - datetime.date.fromisoformat(it["close"])).days) > 3: return {}
+    out = {"rcpt": [b, e], "plan": {}}
+    spans = sorted({(r[0], r[1]) for r in recs})
+    # 입찰은 회차마다, 토지는 순위마다 날이 다르면 나눠 적는다. 임대는 단지마다 다른 것이라 처음과 끝만 적고 그렇다고 알린다
+    if src != "lh06" and len(spans) > 1:
+        unit, seen = "회차" if any(k == "dsSplScdl" for k, _ in got) else "순위", {}
+        for r in recs: seen.setdefault((r[3], r[0], r[1]), None)
+        out["plan"]["rcpts"] = [[f"{n}{unit} 신청" if n.isdigit() else "신청", x, y] for n, x, y in sorted(seen, key=lambda z: (z[1], z[0]))][:4]
+    elif len(spans) > 1: out["plan"]["vary"] = True
+    first, last = {r[2][0] for r in recs if r[2]}, {r[2][1] for r in recs if r[2]}
+    if first: out["plan"]["time"] = [min(first), max(last), len({x for s in spans for x in s}) == 1 or all(x == y for x, y in spans)]   # 셋째: 날마다 같은 시간인지(하루짜리)
+    out["plan"]["steps"] = sorted(([n, min(d), max(d), next(iter(t)) if len(t) == 1 else ""] for n, (d, t) in steps.items() if min(d) >= b), key=lambda s: (s[1], s[3], s[0]))
+    if wins and min(wins) >= b:
+        out["winner"] = min(wins)
+        if max(wins) > min(wins): out["plan"]["win"] = [min(wins), max(wins)]   # 단지마다 발표일이 다른 공고
+    deals = [v for v in deals if v and v[0] >= b]
+    if deals:
+        x, y = min(v[0] for v in deals), max(v[-1] for v in deals)
+        if 0 <= (datetime.date.fromisoformat(y) - datetime.date.fromisoformat(x)).days <= LH_CONTRACT_DAYS: out["contract"] = [x, y]
+    return out
+
+
+def same_notice(a, b): return all(a.get(k) == b.get(k) for k in ("id", "name", "notice", "close"))
+
+
+def lh_details(new, raw, old, today, key):
+    """LH 공고마다 상세 일정을 채운다. 지난번에 받은 것을 먼저 옮기고, 처음 보는 공고와 마감 전 공고부터 시간이 되는 만큼 묻는다"""
+    prev, ask, t0 = {it["id"]: it for it in old if it.get("asked")}, [], time.monotonic()
+    for it, x in zip(new, raw):
+        was = prev.get(it["id"])
+        if was and same_notice(was, it):
+            it.update({k: was[k] for k in ("rcpt", "winner", "contract", "plan", "asked") if k in was})
+            if it["close"] < today.isoformat() or (today - datetime.date.fromisoformat(was["asked"])).days < LH_AGAIN_DAYS: continue
+        ask.append((bool(it.get("asked")), it["close"] < today.isoformat(), it["close"], it["id"], it, x))
+    ask.sort(key=lambda a: a[:4]); done, bad = 0, 0
+    def one(a):
+        if time.monotonic() - t0 > LH_SECONDS: return a[4], None, "시간"
+        q = urllib.parse.urlencode({"ServiceKey": key, **{k: text(a[5].get(k), 30) for k in LH_ASK}})
+        for i in range(3):
+            try: return a[4], lh_box(get(LH_DETAIL_API + "?" + q, {"User-Agent": "Mozilla/5.0"}, 20)), ""
+            except Failed as e:
+                err = str(e)
+                if "SERVICE" in err or err in ("HTTP 401", "HTTP 403"): break   # 활용신청 전이거나 열쇠가 다른 것이라 다시 물어도 같다
+                time.sleep(1 + i)
+        return a[4], None, err
+    errs = {}
+    with concurrent.futures.ThreadPoolExecutor(LH_WORKERS) as ex:
+        for it, box, err in ex.map(one, ask):
+            if box is None: bad += 1; errs[err] = errs.get(err, 0) + 1; continue
+            done += 1; it["asked"] = today.isoformat()
+            got = lh_plan(it["src"], box, it)
+            if got or not it.get("plan"): it.update({"rcpt": [], "winner": "", "contract": [], "plan": {}, **got})
+    print(f"LH 상세: {len(new)}건 가운데 {done}건 새로 받음, 못 받음 {bad}건{' ' + str(errs) if errs else ''}, 신청일을 아는 공고 {sum(bool(it['rcpt']) for it in new)}건, {time.monotonic() - t0:.0f}초")
+
+
+LH_FIXED = re.compile(r"^(\s*\[[^\]]*(정정|취소)[^\]]*\])+")
+def lh_latest(items):
+    """정정 공고는 처음 공고를 두고 새 번호로 또 올라온다. 이름과 마감일이 같으면 나중 것만 남기고, 취소한 공고는 처음 공고까지 뺀다"""
+    best, gone = {}, set()
+    for it in items:
+        if it["src"] not in LH_TYPES: continue
+        head = LH_FIXED.match(it["name"]); k = (it["src"], re.sub(r"\s+", "", it["name"][head.end():] if head else it["name"]), it["close"])
+        if head and "취소" in head.group(0): gone.add(k)
+        rank = (it["notice"], bool(head), it["id"])
+        if k not in best or rank > best[k][0]: best[k] = (rank, it["id"])
+    keep = {v[1] for k, v in best.items() if k not in gone}
+    return [it for it in items if it["src"] not in LH_TYPES or it["id"] in keep]
+
+
 AREA = {"01": "local", "02": "etc", "03": "gg"}   # 거주지역 코드: 해당지역, 기타지역, 기타경기
 def score(v):
     try: x = float(str(v).strip())
@@ -246,7 +376,7 @@ def fetch_results(items, old, today, key):
 
 
 def dates(it):
-    ds = [it["notice"], it["winner"], it.get("close", "")] + it["rcpt"] + it["special"] + it["general"] + it["contract"]
+    ds = [it["notice"], it["winner"], it.get("close", "")] + it["rcpt"] + it["special"] + it["general"] + it["contract"] + [d for s in (it.get("plan") or {}).get("steps", []) for d in s[1:3]]
     for r in (it["r1"], it["r2"]):
         for v in r.values(): ds += v
     return sorted(d for d in ds if d)
@@ -292,6 +422,7 @@ def main():
         else:
             got[src] = stamp
             new = [item(x, src) for x in rows]
+            if src in LH_TYPES: lh_details(new, rows, [it for it in old if it["src"] == src], today, key)
             items += new   # 달력에 넣을 것은 아래에서 since로 다시 거른다(아파트·무순위는 결과를 보려고 더 오래된 공고까지 받음)
             if src in RESULT_OPS: ended += [it for it in new if it["name"]]
             print(f"{src}: {len(rows)}건" + (f", 1순위 접수일이 있는 공고 {sum(bool(it['r1']) for it in new)}건" if src == "apt" else ""))
@@ -302,6 +433,7 @@ def main():
         if not it["name"] or not ds or ds[-1] < cut or (it["notice"] and it["notice"] < since.isoformat()): continue
         if (it["src"], it["id"]) in seen: continue
         seen.add((it["src"], it["id"])); uniq.append(it)
+    uniq = lh_latest(uniq)
     uniq.sort(key=first_day)
     if not uniq: raise SystemExit("쓸 수 있는 공고가 한 건도 없음 — 자료를 바꾸지 않습니다")
     results = fetch_results(ended, old_results, today, key)   # 경쟁률 서비스는 활용신청이 따로라 없어도 달력은 그대로 나간다

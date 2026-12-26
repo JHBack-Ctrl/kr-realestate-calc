@@ -1,7 +1,7 @@
 # 계산기 9차(2026-12): 집 살 때 필요한 현금, 보유세(재산세 + 종부세), 상가 임대료(환산보증금·5% 상한)
 # 앞의 둘은 원래 계산기의 스크립트를 "lib:js/…"로 먼저 불러 그 식을 그대로 쓴다. 세율을 여기나 새 js에 다시 적지 말 것.
 from site_core import *
-from pages_new import money, num, date, check, form_open, form_close, hero, result_hero, layout
+from pages_new import money, apt_load, num, date, check, form_open, form_close, hero, result_hero, layout
 from pages_cgt import select
 from pages_tools2 import head_for
 from pages_tax import _breakdown
@@ -36,7 +36,7 @@ def home_buying_cash_page():
         ("전세 낀 집을 사면요?", ["「이어받는 전세보증금」에 넣으면 그만큼 필요한 돈이 줄어듭니다. 나중에 세입자가 나갈 때 돌려줄 돈이라 갚을 돈은 그대로입니다. 토지거래허가구역에서는 직접 들어가 살 사람만 허가받는 것이 원칙입니다. 다만 2026년 5월 12일부터 계속 무주택인 사람은 2026년 10월 1일에 이미 세를 주고 있던 집을 살 수 있고, 들어가 사는 시기를 임대차가 끝날 때까지 미룰 수 있다고 발표됐습니다(2027년 12월 31일까지 신청). 요건은 관할 구청에 확인하세요."]),
     ]
     left = form_open([("p3", "3억, 대출 1억 8,000만"), ("p6", "6억, 대출 2억 4,000만"), ("p9", "9억, 대출 3억 6,000만"), ("clear", "지우기")]) + \
-        money("price", "집값", "600,000,000", help_="계약서에 적을 매매가격입니다") + \
+        money("price", "집값", "600,000,000", help_="계약서에 적을 매매가격입니다") + apt_load("price", "집값", large="large", region=("region", "metro")) + \
         money("loan", "대출받을 금액", "240,000,000", help_="얼마까지 되는지는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>에서 먼저 확인하세요") + \
         money("have", "지금 가진 돈 (선택)", "400,000,000", help_="넣으면 남는지 모자라는지 보여 줍니다") + \
         select("situation", "이 집을 산 뒤 주택 수", [("one", "1주택 (또는 일시적 2주택)"), ("nonadj2", "비조정지역 2주택"), ("adj2", "조정대상지역 2주택"), ("nonadj3", "비조정지역 3주택"), ("adj3", "조정대상지역 3주택 이상"), ("nonadj4", "비조정지역 4주택 이상")]) + \
@@ -226,7 +226,7 @@ def commercial_rent_page():
     return main, head_for(path, faq)
 
 TOOLS5_PAGES = {
-    "home-buying-cash.html": (home_buying_cash_page, ["lib:js/acquisition-tax.js", "lib:js/fee.js", "lib:js/registration-cost.js", "js/home-buying-cash.js"], "필요한 내 돈"),
+    "home-buying-cash.html": (home_buying_cash_page, ["lib:js/acquisition-tax.js", "lib:js/fee.js", "lib:js/registration-cost.js", "js/home-buying-cash.js", "js/apt-load.js"], "필요한 내 돈"),
     "holding-tax.html": (holding_tax_page, ["lib:js/property-tax.js", "lib:js/comprehensive-property-tax.js", "js/holding-tax.js"], "1년 보유세"),
     "commercial-rent.html": (commercial_rent_page, "js/commercial-rent.js", "환산보증금"),
 }

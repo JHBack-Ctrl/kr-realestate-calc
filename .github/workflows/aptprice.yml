@@ -1,0 +1,127 @@
+name: Fetch apartment prices
+
+# 아파트 실거래가(apt-price.html, 계산기의 「실거래가 불러오기」)를 하루 한 번 받아 캐시에 두고, 다 받으면 배포를 한 번 돌린다(2026-12-27).
+# 배포(pages.yml)와 나눈 까닭: 받는 데 몇 분이 걸리고, 깃허브 실행 서버 가운데 일부(AWS)는 apis.data.go.kr에 닿지 못한다.
+# 그래서 서버 넷이 나눠 받고, 못 받은 지역이 남으면 다른 서버를 받을 때까지 다섯 번까지 스스로 다시 돌린다. 못 받은 지역은 지난 값을 그대로 쓴다.
+on:
+  push:   # 임시: 머지 전에 실제 서버에서 한 번 돌려 보려고. 다음 커밋에서 뺀다
+    branches: [claude/monthly-rent-calculator-mvp-qiqlyb]
+  workflow_dispatch:
+    inputs:
+      try:
+        description: 몇 번째 시도인지(스스로 다시 돌 때 쓰는 값)
+        default: "1"
+  schedule:
+    - cron: "43 19 * * *"   # 한국 시간 오전 4시 43분. 오전 6시 17분 배포보다 앞
+
+permissions:
+  contents: read
+  actions: write   # 캐시, 다시 돌리기, 배포 돌리기
+
+concurrency:
+  group: aptprice
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      # 닿지 못하는 서버면 실패로 끝내지 않고 조용히 넘어간다. 날마다 실패 메일이 가지 않게
+      - name: Check that the server can reach apis.data.go.kr
+        id: gate
+        run: |
+          for k in 1 2 3; do
+            c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' https://apis.data.go.kr/ || true)
+            if [ -n "$c" ] && [ "$c" != "000" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 3
+          done
+          echo "::notice::이 서버에서는 apis.data.go.kr에 닿지 않아 건너뜁니다"
+
+      - name: Checkout
+        if: steps.gate.outputs.ok == 'true'
+        uses: actions/checkout@v4
+
+      - name: Restore last prices
+        if: steps.gate.outputs.ok == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/aptprice.json
+          key: aptprice-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: aptprice-
+
+      - name: Fetch
+        if: steps.gate.outputs.ok == 'true'
+        env:
+          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
+        run: python3 -B tools/data/fetch_aptprice.py --shard ${{ matrix.shard }}/4 --have tools/data/aptprice.json --out shard-${{ matrix.shard }}.json || echo "::warning::실거래가를 받지 못했습니다"
+
+      - name: Upload part
+        if: steps.gate.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: aptprice-shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.json
+          retention-days: 1
+          if-no-files-found: ignore
+          overwrite: true
+
+  merge:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore last prices
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/aptprice.json
+          key: aptprice-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: aptprice-
+
+      - name: Download parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: aptprice-shard-*
+          path: parts
+          merge-multiple: true
+
+      - name: Merge
+        id: merge
+        run: |
+          shopt -s nullglob
+          python3 -B tools/data/fetch_aptprice.py --into tools/data/aptprice.json --merge parts/shard-*.json
+
+      - name: Save prices
+        if: steps.merge.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: tools/data/aptprice.json
+          key: aptprice-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # 못 받은 지역이 남았으면 다시 돌리고, 다 받았거나 다섯 번째면 오늘 받은 것으로 배포한다
+      - name: Try again or deploy
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TRY: ${{ inputs.try || '1' }}
+          MISSING: ${{ steps.merge.outputs.missing }}
+          FRESH: ${{ steps.merge.outputs.fresh }}
+        run: |
+          case "$TRY" in ''|*[!0-9]*) TRY=1;; esac
+          if [ "${MISSING:-0}" -gt 0 ] && [ "$TRY" -lt 5 ]; then
+            echo "오늘 자료가 아닌 곳이 $MISSING곳이라 다시 돌립니다($((TRY + 1))번째)"
+            gh workflow run aptprice.yml --ref main -f try=$((TRY + 1))
+          elif [ "${FRESH:-0}" -gt 0 ]; then
+            gh workflow run pages.yml --ref main
+          else
+            echo "::warning::오늘은 실거래가를 한 곳도 받지 못했습니다. 지난 자료를 그대로 씁니다"
+          fi
