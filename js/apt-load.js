@@ -29,7 +29,8 @@
   function find(homes, q, ok) {
     var words = String(q).split(/\s+/).map(norm).filter(Boolean);
     var hit = homes.filter(function (h) { if (ok && !ok(h)) return false; var t = norm(h[DONG]) + ' ' + norm(h[NAME]); return words.every(function (w) { return t.indexOf(w) >= 0; }); });
-    return words.length ? hit : hit.map(function (h, i) { return [h, i]; }).sort(function (a, b) { return b[0][SALE_N] + b[0][JEONSE_N] - a[0][SALE_N] - a[0][JEONSE_N] || a[1] - b[1]; }).map(function (x) { return x[0]; });
+    if (words.length) return hit.sort(function (a, b) { return a[DONG].localeCompare(b[DONG], 'ko') || a[NAME].localeCompare(b[NAME], 'ko', { numeric: true }) || a[AREA] - b[AREA]; });   // 2단지가 10단지보다 앞
+    return hit.map(function (h, i) { return [h, i]; }).sort(function (a, b) { return b[0][SALE_N] + b[0][JEONSE_N] - a[0][SALE_N] - a[0][JEONSE_N] || a[1] - b[1]; }).map(function (x) { return x[0]; });
   }
   var zone = {
     capital: function (sido) { return sido === '서울' || sido === '경기' || sido === '인천'; },

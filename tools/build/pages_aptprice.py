@@ -3,6 +3,7 @@
 # 셈하는 법은 tools/data/fetch_aptprice.py 머리글에 있고 화면에도 그대로 적는다. 특정 단지나 지역을 추천하지 않는다.
 # 저장소에는 자료가 없다(.gitignore). 배포할 때 받은 자료가 있으면 그것으로 그리고, 없으면 안내만 있는 쪽이 되고 검색에서 뺀다.
 import datetime, glob, html, json, sys
+import site_core
 from site_core import *
 
 RT_HOME = "https://rt.molit.go.kr/"
@@ -142,5 +143,5 @@ def write_apt_files():
 APTPRICE_PAGES = {APT_PAGE: aptprice_page}
 
 if __name__ == "__main__":   # verify.js가 가짜 자료로 그린 쪽과 json을 시험할 때 쓴다: python3 pages_aptprice.py < 자료.json, 「files」를 붙이면 apt/ 아래 파일
-    data = json.load(sys.stdin)
+    data = site_core.APTPRICE = json.load(sys.stdin)   # 검색 제외 여부도 넣은 자료로 정하게
     sys.stdout.write(json.dumps(apt_files(data), ensure_ascii=False) if "files" in sys.argv[1:] else aptprice_page(data))

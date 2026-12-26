@@ -235,7 +235,8 @@ def lh_plan(src, box, it):
         step("개찰", x.get("OPB_DTTM") or f'{x.get("OPB_ST_SCD") or ""} {x.get("OPB_ST_HR") or ""}')
         step("결과 발표", x.get("OPB_RSL_NT_DTTM") or x.get("OPB_ED_SCD_2"))
         wins += ok(lh_days(x.get("PZWR_ANC_DT")) + lh_days(x.get("PZWR_NT_DTTM")))
-        deals += [ok(lh_days(x.get("CTRT_ST_DT")) + lh_days(x.get("CTRT_ED_DT")))]
+        c = lh_days(x.get("CTRT_ST_DT")) + lh_days(x.get("CTRT_ED_DT"))
+        if c and c == ok(c): deals.append(c)   # 끝이 9999년인 것은 예비입주자 유효기간이라 시작일도 계약일이 아니다
     if not recs: return {}
     b, e = min(r[0] for r in recs), max(r[1] for r in recs)
     if abs((datetime.date.fromisoformat(e) - datetime.date.fromisoformat(it["close"])).days) > 3: return {}
@@ -253,7 +254,7 @@ def lh_plan(src, box, it):
     if wins and min(wins) >= b:
         out["winner"] = min(wins)
         if max(wins) > min(wins): out["plan"]["win"] = [min(wins), max(wins)]   # 단지마다 발표일이 다른 공고
-    deals = [v for v in deals if v and v[0] >= b]
+    deals = [v for v in deals if v[0] >= b]
     if deals:
         x, y = min(v[0] for v in deals), max(v[-1] for v in deals)
         if 0 <= (datetime.date.fromisoformat(y) - datetime.date.fromisoformat(x)).days <= LH_CONTRACT_DAYS: out["contract"] = [x, y]

@@ -17,6 +17,7 @@
 돌리는 법(.github/workflows/aptprice.yml이 날마다 한 번):
   받기    fetch_aptprice.py --shard 0/4 --have aptprice.json --out shard-0.json   오늘 받은 지역은 건너뛰고 나머지를 나눠 받는다
   합치기  fetch_aptprice.py --into aptprice.json --merge shard-*.json              받은 지역만 바꾸고 못 받은 지역은 지난 값을 둔다
+  가짜    fetch_aptprice.py --raw sample/aptprice_raw_sample.json --out 자료.json  지어낸 계약을 같은 식으로 셈한다(검증과 시안용)
 깃허브 실행 서버 가운데 일부(AWS)는 apis.data.go.kr에 닿지 못해, 못 받은 지역이 남으면 워크플로가 다른 서버로 다시 돌린다.
 """
 import argparse, collections, concurrent.futures, datetime, http.client, json, os, re, statistics, sys, time, urllib.error, urllib.parse, urllib.request
@@ -176,12 +177,24 @@ def merge(old, parts, codes, today):
     return {"fetched": stamp, "regions": regions}, [c for c in codes if regions.get(c, {}).get("at") != today.isoformat()]
 
 
+RAW = {"s": ("aptSeq", "aptNm", "umdNm", "buildYear", "excluUseAr", "dealAmount", "dealingGbn", "cdealType"),
+       "r": ("aptSeq", "aptNm", "umdNm", "buildYear", "excluUseAr", "deposit", "monthlyRent", "contractType")}
+def from_raw(path):
+    """지어낸 계약 목록(칸 이름을 뺀 배열)을 받은 자료와 같은 모양으로 셈한다. 네트워크를 쓰지 않는다"""
+    d = json.load(open(path, encoding="utf-8")); out = {"fetched": d["fetched"], "regions": {}}
+    for c, x in d["regions"].items():
+        g, h = tidy(*([{k: str(v) for k, v in zip(RAW[t], r)} for r in x[t]] for t in "sr"))
+        out["regions"][c] = {"at": x.get("at", d["fetched"][:10]), "from": d["from"], "g": g, "h": h}
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shard", default="0/1"); ap.add_argument("--have", default=""); ap.add_argument("--out", default="")
-    ap.add_argument("--merge", nargs="*"); ap.add_argument("--into", default=""); ap.add_argument("--only", default="")
+    ap.add_argument("--merge", nargs="*"); ap.add_argument("--into", default=""); ap.add_argument("--only", default=""); ap.add_argument("--raw", default="")
     a = ap.parse_args(); now = datetime.datetime.now(KST); today = now.date()
     codes = [c for c in json.load(open(os.path.join(HERE, "sgg.json"), encoding="utf-8")) if not a.only or any(c.startswith(x) for x in a.only.split(","))]
+    if a.raw: save(a.out, from_raw(a.raw)); return 0
     if a.into:
         old = load(a.into); parts = [load(p) for p in a.merge or []]
         d, missing = merge(old, parts, codes, today); new = sum(len(p["regions"]) for p in parts)

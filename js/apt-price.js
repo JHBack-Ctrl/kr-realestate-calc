@@ -18,7 +18,7 @@
       [[1, v[0], v[1]], [2, v[2], v[3]]].forEach(function (x) { td[x[0]].firstChild.textContent = x[1] ? A.won(+x[1]) : '—'; td[x[0]].lastChild.textContent = (+x[2]).toLocaleString('ko-KR') + '건'; });
       td[3].firstChild.textContent = v[4] ? (+v[4]).toFixed(1) + '%' : '—';
     });
-    S.setText('ap-n', n + '곳'); $('ap-sido-f').hidden = state.zone !== 'etc';
+    S.setText('ap-n', n + '곳'); $('ap-sido-f').hidden = state.zone !== 'etc'; S.fitTables();   // 지역마다 이름과 금액 길이가 달라 다시 맞춘다
   }
   function press(id, b) { $$('#' + id + ' .chip').forEach(function (o) { var on = o === b; o.classList.toggle('active', on); o.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
   function wire(id, set) { $(id).addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; press(id, b); set(b.getAttribute('data-v')); }); }
