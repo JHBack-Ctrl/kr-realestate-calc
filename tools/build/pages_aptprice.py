@@ -50,7 +50,7 @@ def price_table(data):
     </section>'''
     at = max(r["at"] for r in regs.values()); start = min(r["from"] for r in regs.values() if r["at"] == at); late = sum(r["at"] < at for r in regs.values())
     others = list(dict.fromkeys(SGG[c][0] for c in SGG if c in regs and SGG[c][0] not in MAIN))
-    note = f"{period(start, at)} 맺은 계약입니다. 매매와 전세는 가운데값이고, 전세는 월세가 없는 계약에서 갱신으로 신고된 것을 뺐습니다. 계약이 {MIN_N}건보다 적으면, 전세가율은 매매와 새 전세가 둘 다 있는 단지·면적이 {MIN_N}곳보다 적으면 「—」로 둡니다."
+    note = f"{period(start, at)} 맺은 계약입니다. 매매와 전세는 가운데값이고, 전세는 월세가 없는 계약에서 갱신으로 신고된 것과 임대 단지로 보이는 것을 뺐습니다. 계약이 {MIN_N}건보다 적으면, 전세가율은 매매와 새 전세가 둘 다 있는 단지·면적이 {MIN_N}곳보다 적으면 「—」로 둡니다."
     if late: note += f" {late}곳은 며칠 먼저 받은 자료입니다."
     return f'''
     <section class="card ap" id="ap-region" data-at="{at}" aria-labelledby="ap-t">
@@ -106,7 +106,7 @@ def aptprice_page(data=None):
           <li><strong>최근 한 달은 덜 찬 자료</strong> — 매매와 전월세 모두 계약하고 30일 안에 신고하면 되어서, 얼마 전 계약은 아직 빠져 있을 수 있습니다.</li>
         </ul>
         <h3>전세가율이 높으면</h3>
-        <p>집을 팔아도 보증금을 돌려주고 남는 돈이 적다는 뜻입니다. 전세보증보험은 보증금과 먼저 잡힌 빚을 더해 집값의 90% 안이어야 가입됩니다. 단지를 고른 뒤 「전세보증보험 되는지」를 누르면 그 값으로 <a href="jeonse-insurance.html">자가진단</a>을 열어 볼 수 있습니다. 심사에 쓰는 집값은 실거래가와 다를 수 있어 결과도 달라질 수 있습니다. 전세가율을 보는 법은 <a href="guide-jeonse-ratio.html">전세가율 안내</a>에 정리했습니다.</p>
+        <p>집을 팔아도 보증금을 돌려주고 남는 돈이 적다는 뜻입니다. 전세보증보험은 보증금과 먼저 잡힌 빚을 더해 집값의 90% 안이어야 가입됩니다. 단지를 고른 뒤 「전세보증보험 되는지」를 누르면 그 값으로 <a href="jeonse-insurance.html">자가진단</a>을 열어 볼 수 있습니다. 전입신고와 확정일자, 공인중개사 계약서는 갖춘 것으로 놓고 여니 아니면 끄세요. 심사에 쓰는 집값은 실거래가와 다를 수 있어 결과도 달라질 수 있습니다. 전세가율을 보는 법은 <a href="guide-jeonse-ratio.html">전세가율 안내</a>에 정리했습니다.</p>
       </div>
       <p class="result-note">빌라와 오피스텔은 들어 있지 않습니다. 지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">아파트 실거래가 보는 법</a>에 있습니다.</p>
     </section>

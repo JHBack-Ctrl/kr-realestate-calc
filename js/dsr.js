@@ -37,10 +37,11 @@
     var monthlyActual = limit * pmtPerWon(i.rate, months);
     var dsrAfter = i.income > 0 ? (i.existing + 12 * limit * kStress) / i.income * 100 : 0;
 
-    S.setText('out-limit', S.fmtWon(limit)); S.setText('sticky-monthly', S.fmtWon(limit) + '원');
+    var half = (i.income > 0) !== (i.value > 0);   // 둘 중 하나만 넣은 때. 0원으로 적으면 대출이 안 되는 것으로 읽힌다
+    S.setText('out-limit', half ? '—' : S.fmtWon(limit)); S.setText('sticky-monthly', half ? (i.income > 0 ? '담보 시세를' : '연소득을') + ' 넣어 주세요' : S.fmtWon(limit) + '원');
     S.setText('out-ltv', S.fmtWon(ltvLimit)); S.setText('out-dsr', S.fmtWon(dsrLimit));
     S.setText('out-monthly', S.fmtWon(monthlyActual)); S.setText('out-dsr-after', S.fmtPct(dsrAfter));
-    S.setText('out-binding', i.value > 0 || i.income > 0 ? binding + ' 기준이 더 낮아 한도를 결정합니다' : '');
+    S.setText('out-binding', i.value > 0 && i.income > 0 ? binding + ' 기준이 더 낮아 한도를 결정합니다' : '');
     S.setText('bd-ltv-formula', S.fmtKorean(i.value) + ' × ' + S.fmtRate(i.ltv) + '% − 선순위 ' + S.fmtKorean(i.senior));
     S.setText('bd-dsr-formula', '연소득 ' + S.fmtKorean(i.income) + ' × ' + S.fmtRate(i.dsr) + '% − 기존 연 상환 ' + S.fmtKorean(i.existing) + ' = 신규 연 상환 여력 ' + S.fmtKorean(allowedAnnual));
     S.setText('bd-cap', i.cap > 0 ? S.fmtKorean(i.cap) + (binding === '금액 상한' ? ' — LTV·DSR 한도보다 낮아 이 금액이 한도입니다' : ' — LTV·DSR 한도가 더 낮아 영향 없음') : '입력하지 않음 (수도권·규제지역 주담대는 집값에 따라 6억·4억·2억 상한)');

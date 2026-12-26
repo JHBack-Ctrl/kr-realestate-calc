@@ -58,7 +58,7 @@ jobs:
         if: steps.gate.outputs.ok == 'true'
         env:
           APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
-        run: python3 -B tools/data/fetch_aptprice.py --shard ${{ matrix.shard }}/4 --out shard-${{ matrix.shard }}.json || echo "::warning::실거래가를 받지 못했습니다"
+        run: python3 -B tools/data/fetch_aptprice.py --shard ${{ matrix.shard }}/4 --have tools/data/aptprice.json --out shard-${{ matrix.shard }}.json || echo "::warning::실거래가를 받지 못했습니다"
 
       - name: Upload part
         if: steps.gate.outputs.ok == 'true'

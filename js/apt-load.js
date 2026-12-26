@@ -41,7 +41,7 @@
 
   var box = $('apt-load'); if (!box) return;
   var SHOW = 6, body = box.querySelector('.ld-b'), to = box.getAttribute('data-price'), toName = box.getAttribute('data-name');
-  var sido, sgg, q, list, note, data = null, picked = null, asked = 0, filled = '';
+  var sido, sgg, q, list, note, data = null, picked = null, asked = 0, filled = '', base = '';
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function option(v, t) { var o = el('option', '', t); o.value = v; return o; }
   function say(t) { note.textContent = t; }
@@ -74,15 +74,16 @@
       b.addEventListener('click', function () { pick(h, b); });
       list.appendChild(b); if (h === picked) mark(b);
     });
-    say(!hits.length ? '신고된 매매가 있는 단지 가운데 맞는 것이 없습니다. 이름 일부나 동 이름으로 찾아보세요.' :
-      period(data.from, data.at) + ' 맺은 계약의 가운데값입니다. 누르면 ' + toName + ' 칸에 들어갑니다.' + (hits.length > SHOW ? ' 맞는 것이 ' + hits.length + '개라 앞의 ' + SHOW + '개만 보입니다. 이름을 더 넣어 좁혀 보세요.' : ''));
+    base = !hits.length ? '신고된 매매가 있는 단지 가운데 맞는 것이 없습니다. 이름 일부나 동 이름으로 찾아보세요.' :
+      period(data.from, data.at) + ' 맺은 계약의 가운데값입니다. 누르면 ' + toName + ' 칸에 들어갑니다.' + (hits.length > SHOW ? ' 맞는 것이 ' + hits.length + '개라 앞의 ' + SHOW + '개만 보입니다. 이름을 더 넣어 좁혀 보세요.' : '');
+    say(base);
   }
   function load() {
     data = null; picked = null; list.textContent = ''; q.value = ''; q.disabled = true;
     if (!sgg.value) { say('시·군·구를 고르세요.'); return; }
     var mine = ++asked; say('불러오는 중입니다.');
     get(sgg.value).then(function (d) { if (mine !== asked) return; data = d; q.disabled = false; draw(); },
-      function () { if (mine === asked) say('실거래가를 불러오지 못했습니다. 잠시 뒤 다시 골라 보세요.'); });
+      function () { if (mine !== asked) return; sgg.value = ''; say('실거래가를 불러오지 못했습니다. 잠시 뒤 시·군·구를 다시 골라 보세요.'); });   // 비워 두어야 같은 곳을 다시 골라도 받는다
   }
   function build(idx) {
     var row = el('div', 'ld-row'), names = [];
@@ -112,8 +113,8 @@
       function (e) { body.textContent = ''; body.appendChild(el('p', 'field-help', e && e.message === '404' ? '실거래가 자료를 아직 받지 못했습니다.' : '실거래가를 불러오지 못했습니다. 접었다 다시 펼쳐 보세요.')); });
   }
   box.addEventListener('toggle', open); open();
-  // 값을 손으로 고치거나 예시·지우기를 누르면 고른 표시를 지운다
-  function clear() { if (list) { picked = null; mark(null); } }
+  // 값을 손으로 고치거나 예시·지우기를 누르면 고른 표시와 「넣었습니다」를 지운다
+  function clear() { if (list && picked) { picked = null; mark(null); say(base); } }
   $(to).addEventListener('input', function (e) { if (e.isTrusted) clear(); });
   S.$$('.chip[data-preset]').forEach(function (c) { c.addEventListener('click', clear); });
 })();

@@ -37,6 +37,8 @@ RESULT_DAYS = 120     # 경쟁률·당첨 가점을 볼 공고: 모집공고일�
 RESULT_SETTLE_DAYS = 10   # 당첨자 발표 뒤 이 날수가 지나면 결과가 굳은 것으로 보고 다시 묻지 않는다
 SCORE_WAIT_DAYS = 30  # 당첨 가점이 비어 있는 단지는 발표 뒤 이 날수까지 다시 물어본다(국민주택처럼 가점이 없는 단지가 있어 끝을 둔다)
 LH_SECONDS, LH_WORKERS = 200, 6   # LH 상세를 묻는 데 쓰는 시간과 한꺼번에 묻는 수. 넘으면 나머지는 다음 배포 때 받는다(LH가 연결을 자주 끊어 서두르지 않는다)
+DROPPED = ("RemoteDisconnected", "ConnectionResetError", "IncompleteRead")   # LH가 받다가 끊은 것. 몇 초 뒤 다시 물으면 대개 된다
+LH_TRIES = 5           # LH 목록을 끊겼을 때 다시 묻는 수. 서버에 아예 닿지 않는 것(시간 초과)은 두 번만 묻는다
 LH_AGAIN_DAYS = 3     # 마감 전 공고의 상세는 이 날수가 지나면 다시 묻는다(정정 공고가 새 번호로 올라오지 않는 때)
 LH_FAR_DAYS, LH_CONTRACT_DAYS = 400, 45   # 이보다 먼 날짜(9999.12.31)와 긴 계약 기간(예비입주자 유효기간 1년)은 일정으로 보지 않는다
 RESULT_SECONDS = 240  # 경쟁률을 묻는 데 쓰는 시간. 넘으면 나머지는 다음 배포 때 받는다(배포가 늦어지지 않게)
@@ -425,18 +427,20 @@ def main():
     items, got, lh_down, ended, listed, home_down = [], {}, False, [], set(), False
     for src in list(APPLYHOME_OPS) + list(LH_TYPES):
         err = "앞에서 LH에 닿지 못해 건너뜀" if src in LH_TYPES and lh_down else ""
-        for attempt in range(0 if err else 2):
+        tries = LH_TRIES if src in LH_TYPES else 2
+        for attempt in range(0 if err else tries):
             try:
                 rows = fetch_lh(src, since, today, key) if src in LH_TYPES else fetch_applyhome(src, today - datetime.timedelta(days=RESULT_DAYS) if src in RESULT_OPS else since, key)
                 if not rows and (src in REQUIRED or home_down and src in APPLYHOME_OPS): raise Failed("0건")   # 아파트가 0건이면 청약홈 표가 통째로 빈 때라 다른 종류의 0건도 믿지 않는다
                 err = ""; break
             except Failed as e:
                 err = str(e)
-                if attempt == 0: time.sleep(5)
+                if attempt == tries - 1 or attempt and err not in DROPPED: break
+                time.sleep(5 * (attempt + 1))
         if err:
             kept = [it for it in old if it["src"] == src]
             if src in REQUIRED and not kept: raise SystemExit(f"{src}: 받지 못함 ({err}). 자료를 바꾸지 않습니다")   # 청약홈이 잠깐 비어 와도(한국 시간 자정 무렵 0건이 온 적이 있음) LH는 새로 받는다
-            if src in LH_TYPES: lh_down = True
+            if src in LH_TYPES and err not in DROPPED: lh_down = True   # 끊긴 것이면 다음 종류는 다시 물어본다
             if src in RESULT_OPS: home_down = True
             if src in old_got: got[src] = old_got[src]
             items += kept
@@ -461,7 +465,7 @@ def main():
     if not uniq: raise SystemExit("쓸 수 있는 공고가 한 건도 없음 — 자료를 바꾸지 않습니다")
     # 상세를 물었지만 달력에 넣지 않은 LH 공고(끝난 공고, 앞선 정정본). 번호만 적어 두고 다시 묻지 않는다. 목록에서 사라지면 지운다
     lh_done = (lh_done | {it["id"] for it in items if it.get("asked")}) - {it["id"] for it in uniq}
-    if not lh_down: lh_done &= listed
+    if all(got.get(src) == stamp for src in LH_TYPES): lh_done &= listed
     # 끝난 단지 목록이 모자라면 경쟁률은 지난 자료를 그대로 둔다
     results = None if home_down else fetch_results(ended, old_results, today, key)   # 경쟁률 서비스는 활용신청이 따로라 없어도 달력은 그대로 나간다
     if results is not None: got["cmpet"] = stamp

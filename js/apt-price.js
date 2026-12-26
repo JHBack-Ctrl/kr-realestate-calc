@@ -49,7 +49,7 @@
     box.appendChild(dl);
     if (h[5]) {
       var p = h[5] * 10000;
-      if (h[7]) go.appendChild(link('전세보증보험 되는지', 'jeonse-insurance.html#v=region=' + (A.zone.capital(home.s) ? 'metro' : 'other') + '&price=' + p + '&deposit=' + h[7] * 10000));
+      if (h[7]) go.appendChild(link('전세보증보험 되는지', 'jeonse-insurance.html#v=region=' + (A.zone.capital(home.s) ? 'metro' : 'other') + '&price=' + p + '&deposit=' + h[7] * 10000 + '&registered=1&broker=1'));
       go.appendChild(link('대출 한도', 'dsr.html#v=value=' + p + loan(home.s, h[5])));
       go.appendChild(link('필요한 현금', 'home-buying-cash.html#v=price=' + p + '&large=' + (h[4] === 'l' ? 1 : 0) + '&region=' + (A.zone.metro(home.s, last) ? 'metro' : 'other')));
       box.appendChild(go);
@@ -65,7 +65,7 @@
   }
   function show(on) { card.hidden = on; $('ap-home').hidden = !on; }
   function toTable() {
-    code = ''; home = null; asked++; show(false); document.title = title; $('ap-h1').textContent = h1; $('ap-sub').textContent = sub;
+    code = ''; home = null; asked++; show(false); document.title = title; $('ap-h1').textContent = h1; $('ap-sub').textContent = sub; S.fitTables();   // 숨어 있던 표라 보이고 나서 폭을 다시 맞춘다
   }
   function openHome(c, user) {
     var tr = rows.filter(function (r) { return r.querySelector('a').getAttribute('href') === '#' + c; })[0]; if (!tr) { toTable(); return; }
@@ -79,7 +79,7 @@
     A.get(c).then(function (d) { if (mine !== asked) return; home = d; if (d.h[0]) $('al-q').placeholder = '예: ' + A.find(d.h, '')[0][1]; stat(); list(); },
       function () { if (mine === asked) S.setText('ah-note', '단지 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.'); });
   }
-  function route(user) { var m = /^#(\d{5})$/.exec(location.hash); if (m) openHome(m[1], user); else if (code) toTable(); }
+  function route(user) { var m = /^#(\d{5})$/.exec(location.hash); if (m) { if (m[1] !== code) openHome(m[1], user); } else if (code && (!location.hash || location.hash === '#list')) toTable(); }   // #main(본문으로 건너뛰기) 같은 자리는 그대로 둔다
 
   wire('ap-zone', function (v) { state.zone = v; paint(); });
   wire('ap-band', function (v) { state.band = v; paint(); });

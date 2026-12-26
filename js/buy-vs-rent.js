@@ -35,7 +35,7 @@
   var last = null;
 
   function render(i) {
-    var ok = i.price > 0 && i.years > 0;
+    var ok = i.price > 0 && i.years > 0 && i.jeonse > 0;   // 전세금이 비면 전세 비용이 0원으로 나와 견줄 수 없다
     var r = ok ? calc(i, i.growth) : null;
     var diff = r ? r.jTotal - r.buyTotal : 0; // 양수면 매매가 덜 든다
     var be = null;
