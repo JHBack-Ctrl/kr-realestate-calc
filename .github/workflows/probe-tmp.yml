@@ -1,28 +1,26 @@
-# 임시: 새로 신청한 공공데이터의 실제 응답 모양을 한 번 본다. 머지 전에 지운다. 배포하지 않는다
+# 임시: 어느 실행 서버에서 공공데이터에 닿는지 확인한다. 머지 전에 지운다. 배포하지 않는다
 name: Probe public data (temporary)
 
 on:
   push:
     branches: [claude/monthly-rent-calculator-mvp-qiqlyb]
-    paths: ["tools/data/probe_tmp*.py", ".github/workflows/probe-tmp.yml"]
+    paths: [".github/workflows/probe-tmp.yml"]
 
 permissions:
   contents: read
 
 jobs:
-  probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+  reach:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm, macos-latest, windows-latest]
+        n: [1, 2]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-      - env:
-          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
-        run: python3 -B tools/data/probe_tmp.py
-  lh:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - env:
-          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
-        run: python3 -B tools/data/probe_tmp3.py
+      - shell: bash
+        run: |
+          for u in https://apis.data.go.kr/ https://api.odcloud.kr/ https://www.code.go.kr/; do
+            echo "REACH ${{ matrix.os }} $u $(curl -s -o /dev/null -m 8 -w '%{http_code} %{time_connect}' $u || true)"
+          done
