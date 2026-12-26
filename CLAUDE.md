@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 238쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 244쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -24,12 +24,12 @@ python3 tools/build/build.py
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 41개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
-- `pages_guides2.py` — 안내 글 132편
+- `pages_guides2.py` — 안내 글 132편, `pages_guides3.py` — 공공자료 글 6편(2026-12-26, 통계는 `tools/data/guide_stats.json`, 아래 「공공자료 안내 글 여섯 편」)
 - `pages_schedule.py` — 청약 달력(`subscription-schedule.html`)과 홈의 「다가오는 분양·청약 일정」(아래 「청약 달력」)
 - `pages_results.py` — 청약 경쟁률·당첨 가점(`subscription-results.html`, 아래 「청약 경쟁률·당첨 가점」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-25 기준 223쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-26 기준 229쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -52,8 +52,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 238쪽 중 15쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 223쪽이고, 청약 자료를 받은 배포본에서는 청약 달력과 경쟁률 쪽이 더해져 225쪽입니다(2026-12-25). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 244쪽 중 15쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 229쪽이고, 청약 자료를 받은 배포본에서는 청약 달력과 경쟁률 쪽이 더해져 231쪽입니다(2026-12-26). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 404, 자료가 비어 있을 때의 청약 달력과 경쟁률·당첨 가점 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -638,6 +638,7 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 고용보
 - **시각**: `.github/workflows/pages.yml`이 날마다 오전 6시 17분·오후 6시 17분(한국 시간)에 다시 배포합니다(머지할 때도). 깃허브 사정으로 늦어질 수 있습니다.
   공개 저장소는 60일 동안 커밋이 없으면 깃허브가 예약 실행을 끕니다. Actions 화면에서 다시 켤 것
 - **일부만 못 받으면**: APT·무순위(`REQUIRED`)는 0건이어도 실패로 봅니다. 나머지는 못 받아도 그 종류만 지난 자료를 두고 갑니다(종류마다 받은 시각은 `got`). LH 신청을 아직 안 했으면 상가·토지 탭만 없습니다
+- **실행 서버에 따라 LH가 막힙니다**(2026-12-26 확인): 깃허브가 AWS(us-west-2) 서버를 주면 `apis.data.go.kr`(LH·국토교통부)에 연결이 되지 않고, Azure 서버에서는 됩니다. 청약홈(`api.odcloud.kr`)은 어디서나 됩니다. 그런 날은 LH만 지난 자료로 나가고 다음 배포 때 채워집니다
 - **못 받으면**: 지난번에 받은 자료(Actions 캐시)로 그리고, 그것도 없으면 저장소에 있는 그대로 배포합니다(`tools/data/refresh_schedule.sh`, 언제나 0으로 끝남). 사흘 넘게 묵은 자료면 화면에 안내가 뜹니다(`STALE_DAYS`)
 - **저장소의 `tools/data/applyhome.json`은 빈 자료로 둡니다**(받은 자료를 커밋하지 않음). 그래서 저장소의 달력은 「자료를 아직 받지 못했습니다」이고 검색 제외입니다.
   러너에서 자료가 들어오면 검색 대상이 되고 사이트맵에 들어갑니다
@@ -650,6 +651,17 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 고용보
 - **달마다 일정 글**: 받은 단지 목록은 배포 실행 기록에 `APPLYHOME {…}` 줄로 남습니다(`gh api repos/…/actions/jobs/<id>/logs`). 글에는 그 기록을 받은 날짜를 적고, 일정은 바뀔 수 있으니 달력으로 잇습니다
 - 안내 글 `guide-subscription-schedule.html`(순서·날짜 예시)·`guide-subscription-same-day.html`(발표일이 같은 단지, 부부 특례, 재당첨 제한)·`guide-subscription-unranked.html`(무순위 무주택 요건, 8억원 단지에 필요한 돈)은
   검색 자료와 모집공고문으로 확인했고 주택공급 규칙 원문은 보지 못했습니다. 규칙이 바뀌면 세 편과 달력 쪽 「접수 전에 볼 것」을 같이 고칠 것. 취득세율이나 LTV가 바뀌면 무순위 글의 표도
+
+### 공공자료 안내 글 여섯 편 (2026-12-26)
+
+`tools/build/pages_guides3.py`. 청약 달력 쓰는 법(`guide-subscription-calendar`)·당첨 가점 커트라인(`guide-subscription-cutoff`)·LH 토지와 상가(`guide-lh-land-store`)·LH 임대 발표까지 걸리는 날(`guide-lh-rental`)·아파트 실거래가 보는 법(`guide-apt-real-price`)·전세 실거래가 보는 법(`guide-jeonse-real-price`).
+
+- 통계는 2026-12-26에 받은 공공데이터를 한 번 셈해 `tools/data/guide_stats.json`에 굳혀 둔 값입니다. 날마다 바뀌는 화면 숫자와 다르고, 글에 받은 날을 적어 두었습니다. verify가 글과 이 파일을 대조합니다. 다시 셈하면 글의 기간 문장과 `guide_keys`, 카드도 같이 고칠 것
+- 실거래가 셈: 매매는 해제·직거래를 따로 세고, 전세는 월세 0원 계약만, 갱신 비교는 같은 단지·같은 면적(전용 ㎡ 정수)에서 가운데값끼리. LH 임대 기간은 정정으로 다시 올라온 공고를 한 번만 세고, 제목에 자격완화·추가모집·선계약이 붙은 공고는 따로 셈
+- 법령·제도 문장(신고 30일, 해제 신고, 저가 양도 기준, 가점제 비율, LH 토지 납부 조건, 2026년 LH 소득·자산 금액 등)은 검색 자료로 확인했고 원문은 보지 못했습니다. `guide-lh-rental`의 소득 금액은 해마다 봄에 새 도시근로자 월평균소득으로 바뀌니 그때 고칠 것
+- LH 임대 표는 공공임대를 10년(2~9일)과 50년(45~114일)으로 나눔. `guide-subscription-calendar`의 「LH 임대와 상가·토지는 지금 공고 마감일에 놓여 있으니」 문장은 달력에 LH 접수일을 넣으면 고칠 것
+- 커트라인 글의 46.7점은 113곳이 아니라 점수가 나온 141개 주택형(52곳)의 평균. 「113곳의 평균」으로 쓰지 말 것
+- LH 보편형 공공임대(2026-12-22 발표)와 오래 빈 집 특례를 통합공공임대로 넓히는 지침 개정(2026-12-24~2027-01-04 행정예고)은 확정 전이라 글에 「넣지 않았다」고만 적어 둠
 
 ## 청약 경쟁률·당첨 가점 (2026-12-22)
 

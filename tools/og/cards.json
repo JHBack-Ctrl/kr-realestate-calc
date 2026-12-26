@@ -338,6 +338,28 @@
   "page": "guide-apartment-vs-land.html",
   "title": "같은 동네, 아파트값과 땅값 중 어느 쪽이 더 올랐나"
  },
+ "og/guide-apt-real-price.jpg": {
+  "chip": "안내 글 · 집값·땅값 흐름",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "bfd83a6db87e",
+  "keys": [
+   [
+    "30일",
+    "매매 계약을 신고하는 기한"
+   ],
+   [
+    "3.2%",
+    "최근 전국 매매 가운데 해제된 계약"
+   ],
+   [
+    "7.9%",
+    "최근 전국 매매 가운데 해제되지 않은 직거래"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-apt-real-price.html",
+  "title": "아파트 실거래가 볼 때 확인할 여섯 가지"
+ },
  "og/guide-area-84.jpg": {
   "chip": "안내 글 · 집 살 때·팔 때",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -1346,6 +1368,28 @@
   "page": "guide-jeonse-ratio.html",
   "title": "전세가율 몇 %부터 위험한가, 집값이 떨어지면"
  },
+ "og/guide-jeonse-real-price.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "2f01584cb4d0",
+  "keys": [
+   [
+    "40.9%",
+    "최근 전국 아파트 전세 가운데 갱신 계약"
+   ],
+   [
+    "5%",
+    "갱신요구권을 쓴 계약의 인상 상한"
+   ],
+   [
+    "71.4%",
+    "매매 7억원 · 전세 5억원의 전세가율"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-jeonse-real-price.html",
+  "title": "전세 시세, 실거래가에서 갱신 계약을 빼고 봐야 하는 이유"
+ },
  "og/guide-jeonse-registry.jpg": {
   "chip": "안내 글 · 전세·월세",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -1499,6 +1543,50 @@
   "kind": "guide",
   "page": "guide-land-price-lookup.html",
   "title": "공시지가 연도별 조회하는 법, 몇 배 올랐는지까지"
+ },
+ "og/guide-lh-land-store.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "4bd430cc1f0c",
+  "keys": [
+   [
+    "2,500만원",
+    "5억원에 낙찰될 때 입찰보증금(5% 이상)"
+   ],
+   [
+    "5,000만원",
+    "계약금 10%"
+   ],
+   [
+    "2,300만원",
+    "취득세 4.6%"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-lh-land-store.html",
+  "title": "LH 토지와 상가 공고, 입찰과 추첨과 수의계약의 차이"
+ },
+ "og/guide-lh-rental.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "fd64f2f003f7",
+  "keys": [
+   [
+    "115일",
+    "신청 마감부터 당첨자 발표까지 가운데값"
+   ],
+   [
+    "343만 2,027원",
+    "국민임대 1인 가구 월소득 기준(2026년)"
+   ],
+   [
+    "3억 4,500만원",
+    "국민임대·통합공공임대 총자산 기준"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-lh-rental.html",
+  "title": "LH 임대주택, 신청하고 당첨자 발표까지 얼마나 걸리나"
  },
  "og/guide-loan-100m-interest.jpg": {
   "chip": "안내 글 · 대출",
@@ -2588,6 +2676,50 @@
   "page": "guide-sme-tax-reduction.html",
   "title": "중소기업 취업자 소득세 감면, 청년은 얼마나 줄어드나"
  },
+ "og/guide-subscription-calendar.jpg": {
+  "chip": "안내 글 · 청약",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "2587c6f7fe6e",
+  "keys": [
+   [
+    "하루 두 번",
+    "청약홈과 LH 공고를 새로 받는 횟수"
+   ],
+   [
+    "오후 5시 30분",
+    "청약홈 접수와 취소가 끝나는 시각"
+   ],
+   [
+    "10개",
+    "청약알리미에 등록할 수 있는 관심 지역"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-subscription-calendar.html",
+  "title": "청약 달력 쓰는 법, 이번 주 접수할 곳을 지역과 날짜로 찾기"
+ },
+ "og/guide-subscription-cutoff.jpg": {
+  "chip": "안내 글 · 청약",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "cd8274d3676c",
+  "keys": [
+   [
+    "46.7점",
+    "최저 당첨 가점 평균(141개 주택형)"
+   ],
+   [
+    "57.8점",
+    "서울 다섯 곳의 최저 가점 평균"
+   ],
+   [
+    "54점",
+    "혼자 사는 사람이 받을 수 있는 최고점"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-subscription-cutoff.html",
+  "title": "당첨 가점 커트라인, 2026년 9~12월 아파트는 몇 점에 끊겼나"
+ },
  "og/guide-subscription-deduction.jpg": {
   "chip": "안내 글 · 청약",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -3194,12 +3326,14 @@
   "big": "88.9%",
   "chip": "전세 사기 위험 체크",
   "foot": "가입 없이 바로 계산 · 참고용",
-  "hash": "e1225890c7e7",
+  "hash": "b3c596196c1f",
   "kind": "tool",
   "lead": "전세가율 80% 집이 2년 뒤 10% 떨어지면",
   "page": "jeonse-fraud-check.html",
   "pre": "전세가율",
-  "src": [],
+  "src": [
+   "guide-jeonse-ratio.html"
+  ],
   "sub": "90% 집은 10%만 떨어져도 100% · 계약 전 위험 신호 점검"
  },
  "og/jeonse-insurance.jpg": {

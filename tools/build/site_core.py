@@ -480,22 +480,34 @@ GUIDES = [
      "이혼하면서 재산분할로 집을 넘기면 원칙적으로 양도세가 없고, 위자료 대신 넘기면 판 것으로 봅니다. 재산분할 취득세 1.5%, 받은 집을 나중에 팔 때의 산 값, 이혼 전 증여, 순서를 바꿔 비과세를 놓치는 경우를 정리했습니다."),
     ("guide-sme-tax-reduction.html", "중소기업 취업자 소득세 감면, 청년은 얼마나 줄어드나", "중소기업 취업자 소득세 감면 — 청년 90%·5년, 연봉별 줄어드는 세금, 신청 방법",
      "중소기업 청년은 5년 동안 소득세의 90%를 한 해 200만원까지 감면받습니다. 총급여 4,000만원이면 152만 9,554원이 줄어듭니다. 되는 업종, 이직했을 때 기간, 신청 방법과 놓친 해 돌려받기를 정리했습니다."),
+    ("guide-subscription-calendar.html", "청약 달력 쓰는 법, 이번 주 접수할 곳을 지역과 날짜로 찾기", "청약 일정 한눈에 보기 — 아파트·무순위·임대·상가 달력 쓰는 법",
+     "청약홈과 LH 공고를 한 달력에서 날짜별·지역별로 골라 보는 방법입니다. 아파트·오피스텔·무순위·임대·상가·토지 다섯 종류, 발표일이 겹치는지 보는 법, 접수 시간과 취소 기한을 정리했습니다."),
+    ("guide-subscription-cutoff.html", "당첨 가점 커트라인, 2026년 9~12월 아파트는 몇 점에 끊겼나", "청약 당첨 가점 커트라인 2026 — 서울 57.8점·경기 48.5점, 내 점수로 닿은 곳",
+     "2026년 9~12월 접수분에서 당첨 가점이 나온 141개 주택형의 최저 가점은 평균 46.7점입니다. 지역별 점수, 30~69점별로 닿았던 주택형 수, 가족 수별 최고점, 경쟁률 표의 △ 표시 읽는 법을 정리했습니다."),
+    ("guide-lh-land-store.html", "LH 토지와 상가 공고, 입찰과 추첨과 수의계약의 차이", "LH 토지·상가 분양 — 입찰보증금 5%, 계약금 10%, 취득세 4.6% 순서로 보기",
+     "LH 땅과 상가는 입찰, 추첨, 수의계약으로 팝니다. 5억원에 낙찰됐을 때 단계별로 내는 돈, 무이자할부와 연부취득, 단지내상가와 희망상가의 차이, 필요한 인증서를 정리했습니다."),
+    ("guide-lh-rental.html", "LH 임대주택, 신청하고 당첨자 발표까지 얼마나 걸리나", "LH 임대주택 당첨 발표까지 며칠 — 국민임대·행복주택·영구임대 기간, 2026 소득 기준",
+     "LH 임대주택은 신청 마감부터 당첨자 발표까지 넉 달 가까이 걸리는 공고가 많습니다. 유형별 기간, 서류제출대상자와 당첨의 차이, 예비입주자 순번, 2026년 소득·자산 기준을 정리했습니다."),
+    ("guide-apt-real-price.html", "아파트 실거래가 볼 때 확인할 여섯 가지", "아파트 실거래가 보는 법 — 해제·직거래·등기일자와 신고 기한 30일",
+     "아파트 실거래가에는 취소된 계약과 가족끼리 싸게 넘긴 집이 섞여 있습니다. 신고 기한 30일, 해제 표시, 직거래, 등기일자, 층과 면적, 가운데값까지 시세를 읽기 전에 볼 여섯 가지입니다."),
+    ("guide-jeonse-real-price.html", "전세 시세, 실거래가에서 갱신 계약을 빼고 봐야 하는 이유", "전세 실거래가 보는 법 — 신규·갱신 구분, 같은 면적끼리 전세가율 내기",
+     "전세 실거래가에는 5% 상한에 묶인 갱신 계약이 섞여 있어 평균이 지금 시세와 다릅니다. 새 계약만 골라 보는 법, 목록에 없는 계약, 같은 면적끼리 전세가율을 내는 법을 정리했습니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
 GUIDE_TOPICS = [
-    ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return repair-reserve-refund "
+    ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs jeonse-real-price lh-rental renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return repair-reserve-refund "
                          "renewal-rent-increase commercial-rent jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest jeonse-loan-one-home brokerage brokerage-table"),
     ("loan", "대출", "dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount fixed-vs-variable loan-rate-structure prepayment base-rate-change refinance loan-30-vs-40"),
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs cash-to-buy-home self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
-                           "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price relocation-cgt joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt redevelopment-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition area-84 yield-vacancy yield-leverage"),
+                           "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price relocation-cgt joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt redevelopment-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition lh-land-store area-84 yield-vacancy yield-leverage"),
     ("hold", "보유세·상속·증여", "property-tax property-tax-table jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance divorce-home-tax inheritance-threshold inheritance-spouse"),
-    ("sub", "청약", "subscription-schedule subscription-same-day subscription-unranked subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
+    ("sub", "청약", "subscription-calendar subscription-cutoff subscription-schedule subscription-same-day subscription-unranked subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
     ("pay", "월급·연말정산", "salary-net salary-raise salary-table salary-2027 sme-tax-reduction year-end-2026-changes year-end-missing-items year-end-schedule year-end-correction year-end-december card-deduction mortgage-interest-deduction year-end-dependents dependent-income-limit year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
                           "rent-tax-credit-who rent-tax-credit-2027 rent-credit-refund pension-tax-credit freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
                             "savings-real-rate savings-monthly-table deposit-interest-table deposit-100m"),
-    ("price", "집값·땅값 흐름", "apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
+    ("price", "집값·땅값 흐름", "apt-real-price apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
 ]
 GUIDE_NEW_COUNT = 6      # 「새로 올린 글」과 홈에 먼저 보이는 안내 글 수. 새 글은 GUIDES 맨 뒤에 붙이므로 뒤에서부터 센다
 
@@ -549,11 +561,11 @@ TOOL_GUIDES = {
     "acquisition-tax.html": ["guide-acquisition-tax.html", "guide-first-home-acquisition.html", "guide-second-home-acquisition.html"],
     "capital-gains-tax.html": ["guide-cgt-exemption.html", "guide-long-term-deduction.html", "guide-cgt-heavy.html"],
     "yield.html": ["guide-yield-vacancy.html", "guide-yield-leverage.html", "guide-mixed-use-acquisition.html"],
-    "subscription.html": ["guide-subscription-points.html", "guide-subscription-points-examples.html", "guide-subscription-first-rank.html"],
-    "area.html": ["guide-area-84.html", "guide-officetel.html"],
+    "subscription.html": ["guide-subscription-points.html", "guide-subscription-cutoff.html", "guide-subscription-first-rank.html"],
+    "area.html": ["guide-area-84.html", "guide-officetel.html", "guide-apt-real-price.html"],
     "renewal.html": ["guide-renewal-refusal.html", "guide-renewal-family.html", "guide-renewal-rent-increase.html"],
     "jeonse-insurance.html": ["guide-jeonse-insurance-fail.html", "guide-jeonse-ratio.html", "guide-deposit-return.html"],
-    "jeonse-fraud-check.html": ["guide-jeonse-fraud-signs.html", "guide-jeonse-registry.html", "guide-jeonse-ratio.html"],
+    "jeonse-fraud-check.html": ["guide-jeonse-fraud-signs.html", "guide-jeonse-registry.html", "guide-jeonse-real-price.html"],
     "moving.html": ["guide-moving-14days.html", "guide-repair-reserve-refund.html", "guide-rent-report.html"],
     "rate-compare.html": ["guide-fixed-vs-variable.html", "guide-loan-rate-structure.html", "guide-base-rate-change.html"],
     "buy-vs-rent.html": ["guide-buy-vs-rent.html", "guide-buy-vs-rent-by-price.html", "guide-buying-costs.html"],
@@ -576,7 +588,7 @@ TOOL_GUIDES = {
     "rental-income-tax.html": ["guide-one-home-rental-tax.html", "guide-rental-income-two-homes.html", "guide-jeonse-deemed-rent.html"],
     "income-tax.html": ["guide-freelancer-refund.html", "guide-income-tax-brackets.html", "guide-year-end-dependents.html"],
     "land-multiple.html": ["guide-land-price-lookup.html", "guide-land-index-sido.html", "guide-apartment-vs-land.html"],
-    "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-gyeonggi-apartment.html"],
+    "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-apt-real-price.html"],
     "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-down-payment.html", "guide-buying-costs.html"],
     "holding-tax.html": ["guide-property-tax-table.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
     "commercial-rent.html": ["guide-commercial-rent.html", "guide-yield-vacancy.html", "guide-brokerage-table.html"],

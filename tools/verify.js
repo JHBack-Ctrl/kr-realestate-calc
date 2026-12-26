@@ -1371,7 +1371,8 @@ function near(label, got, want, tol) {
                  ['guide-mortgage-interest-deduction.html', 0, 'out-total', '825,000'], ['guide-subscription-unranked.html', 0, 'out-first', '1,621,393'], ['guide-commercial-rent.html', 0, 'out-rent-cap', '3,150,000'],
                  ['guide-relocation-cgt.html', 0, 'out-total', '29,893,500'], ['guide-dependent-income-limit.html', 0, 'out-total', '247,500'], ['guide-rent-tax-credit-2027.html', 0, 'out-credit', '2,040,000'],
                  ['guide-redevelopment-right-cgt.html', 0, 'out-total', '47,579,400'], ['guide-cash-to-buy-home.html', 0, 'out-total', '642,319,000'],
-                 ['guide-divorce-home-tax.html', 0, 'out-total', '111,166,000'], ['guide-sme-tax-reduction.html', 0, 'out-tax', '169,976']];
+                 ['guide-divorce-home-tax.html', 0, 'out-total', '111,166,000'], ['guide-sme-tax-reduction.html', 0, 'out-tax', '169,976'],
+                 ['guide-lh-land-store.html', 0, 'out-total', '23,000,000'], ['guide-jeonse-real-price.html', 0, 'out-ratio', '71.43']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';
@@ -2040,6 +2041,28 @@ function near(label, got, want, tol) {
     for (const [rt, want] of [['4', '666,666'], ['4.2', '700,000']]) { await page.fill('#rate', rt); expect(`1주택 전세대출 글 2억 ${rt}%`, await get('out-monthly'), want); has(t, '1주택 전세대출 글 이자', krw(want)); }
     has(t, '1주택 전세대출 글 보증', '1억 6,000만원1억 4,000만원'); has(t, '1주택 전세대출 글 은행 몫', '4,000만원6,000만원');
     { const b = Number(/BASE_RATE_DEFAULT = ([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'js/conversion.js'), 'utf8'))[1]); for (const r of [5, Math.min(10, b + 2)]) has(t, `1주택 전세대출 글 월세 환산 ${r}%`, krw(String(Math.round(2e8 * r / 100 / 12)))); has(t, '1주택 전세대출 글 법정 상한', `${Math.min(10, b + 2).toFixed(2)}%(기준금리 ${b.toFixed(2)}%`); }
+    // 공공자료 글 여섯 편(2026-12-26) — 통계는 tools/data/guide_stats.json에 한 번 셈해 둔 값(날마다 바뀌는 화면 숫자와는 다름), 계산 예시는 계산기와 대조
+    { const S = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'guide_stats.json'), 'utf8')), c = v => Number(v).toLocaleString('en-US'), pc = v => `${v}%`;
+      t = await gtext('guide-subscription-cutoff.html'); const K = S.cutoff;
+      has(t, '커트라인 글', `아파트 ${K.homes}곳을 모아`); has(t, '커트라인 글', `가운데 ${K.scored_homes}곳에서 당첨 가점이 나왔습니다. 점수가 나온 주택형은 ${K.scored}개였고, 최저 당첨 가점의 평균은 ${K.mean}점`); has(t, '커트라인 글', `나오지 않은 ${K.unscored}개는`); expect('커트라인 글 셈', K.types - K.scored, K.unscored); has(t, '커트라인 글', `${K.types}개 주택형 가운데 ${K.short}개는`);
+      for (const z of K.zones) has(t, '커트라인 글 지역', `${z.name} (${z.homes}곳)${z.comp < 1 ? '미달' : `${Math.round(z.comp * 10) / 10} 대 1`}${z.mean}점${z.min}~${z.max}점`);
+      for (const [p, n, m] of K.le) has(t, '커트라인 글 점수', `${p}점${n}개${m}개`);
+      for (let i = 0; i < 7; i++) has(t, '커트라인 글 최고점', `${['본인 1명', '2명', '3명', '4명', '5명', '6명', '7명 이상'][i]}${5 * i + 5}점${32 + 17 + 5 * i + 5}점`);
+      t = await gtext('guide-lh-land-store.html'); has(t, 'LH 토지 글 보증금', `${man(5e8 * 0.05)} 이상`); has(t, 'LH 토지 글 계약금', `계약금${man(5e8 * 0.1)}`); has(t, 'LH 토지 글 잔금', man(5e8 * 0.9));
+      await fresh('acquisition-tax.html'); await radio('kind', 'nonhouse'); await type('price', '500000000'); expect('LH 토지 글 5억 취득세', await get('out-total'), '23,000,000'); has(t, 'LH 토지 글 취득세', `취득세${man(23000000)}`);
+      t = await gtext('guide-lh-rental.html'); const L = S.lh; has(t, 'LH 임대 글', `일반 모집 ${L.n}건의 가운데값이 ${L.median}일`); has(t, 'LH 임대 글', `${L.easy_n}건은 가운데값이 ${L.easy_median}일`);
+      for (const z of L.kinds) has(t, 'LH 임대 글 유형', `${z.name} (${z.n}건)${z.median}일${z.q1}~${z.q3}일`);
+      has(t, 'LH 임대 글 예시', `발표까지 ${Math.round((new Date(2027, 4, 27) - new Date(2027, 0, 6)) / 864e5)}일`);
+      t = await gtext('guide-apt-real-price.html'); const A = S.sale; has(t, '실거래가 글', `매매 ${c(A.all)}건을 셈해 보니 해제된 계약이 ${pc(A.cancel_pct)}, 해제되지 않은 직거래가 ${pc(A.direct_pct)}`);
+      expect('실거래가 글 비율 셈', `${(A.cancel / A.all * 100).toFixed(1)}/${(A.direct / A.all * 100).toFixed(1)}`, `${A.cancel_pct.toFixed(1)}/${A.direct_pct.toFixed(1)}`); for (const [m, n] of A.by_month) has(t, '실거래가 글 달별', `${m}${c(n)}건`);
+      { const five = [95000, 98000, 100000, 102000, 117000]; has(t, '실거래가 글 평균', `평균은 ${man(five.reduce((x, y) => x + y) / 5 * 1e4)}이지만 가운데값은 ${man(five[2] * 1e4)}`); }
+      t = await gtext('guide-jeonse-real-price.html'); const J = S.rent; has(t, '전세 실거래가 글 전세가율 범위', `${J.ratio_low[0]}의 ${J.ratio_low[1]}%부터 ${J.ratio_high[0]}의 ${J.ratio_high[1]}%까지`); has(t, '전세 실거래가 글 서울', `${J.ratio_seoul[0]}~${J.ratio_seoul[1]}%`);
+      { const q = n => Math.round(n / J.up_n * 100); has(t, '전세 실거래가 글 인상률', `갱신 ${c(J.up_n)}건을 보면 ${q(J.up_exact5)}%가 4.9~5% 인상`); has(t, '전세 실거래가 글 인상률', `계약이 ${q(J.up_same)}%, 5%를 넘게 올린 계약이 ${q(J.up_over)}%, 내린 계약이 ${q(J.up_down)}%`); }
+      for (const z of J.zones) has(t, '전세 실거래가 글 지역', `${z.name}${c(z.jeonse)}건${pc(z.renew_pct)}`);
+      expect('전세 실거래가 글 갱신 비율 셈', J.zones.map(z => (z.renew / z.jeonse * 100).toFixed(1)).join('/'), J.zones.map(z => z.renew_pct.toFixed(1)).join('/'));
+      await fresh('jeonse-fraud-check.html'); await type('price', '700000000'); await type('deposit', '500000000'); expect('전세 실거래가 글 전세가율', await get('out-ratio'), '71.43'); has(t, '전세 실거래가 글', '71.4%');
+      await fresh('conversion.html'); await radio('mode', 'm2j'); await type('deposit', '100000000'); await type('rent', '1000000'); await page.fill('#marketRate', '5'); has(t, '전세 실거래가 글 전환', `${man(1e6 * 12 / 0.05)}, 여기에 1억원을 더해 ${man(1e6 * 12 / 0.05 + 1e8)}`);
+      expect('전세 실거래가 글 전환 계산기', (await get('out-market')).replace(/[^\d]/g, ''), '340000000'); }
     // 청약 글 세 편(2026-12-22) — 무순위: 8억원 1주택 취득세·대출 3억 2,000만원 월 상환액. 일정: 예시 날짜의 요일과 발표 뒤 11일, 계약금 비율. 중복 신청: 발표일이 같은 단지끼리 묶음
     t = await gtext('guide-subscription-unranked.html');
     await fresh('acquisition-tax.html'); await type('price', '800000000'); expect('무순위 글 8억 취득세', await get('out-total'), '20,504,000'); has(t, '무순위 글', krw('20,504,000')); has(t, '무순위 글 필요한 돈', krw(String(8e8 - 3.2e8 + 20504000)));
