@@ -424,7 +424,7 @@ def main():
     since = today - datetime.timedelta(days=WINDOW_DAYS)
     cut = min(today - datetime.timedelta(days=KEEP_AFTER_DAYS), today.replace(day=1)).isoformat()
     old, old_got, old_results, lh_done = load_old()
-    items, got, lh_down, ended, listed, home_down = [], {}, False, [], set(), False
+    items, got, lh_down, ended, listed, fresh, home_down = [], {}, False, [], set(), set(), False
     for src in list(APPLYHOME_OPS) + list(LH_TYPES):
         err = "앞에서 LH에 닿지 못해 건너뜀" if src in LH_TYPES and lh_down else ""
         tries = LH_TRIES if src in LH_TYPES else 2
@@ -446,7 +446,7 @@ def main():
             items += kept
             print(f"{src}: 받지 못함 ({err}), 지난 자료 {len(kept)}건을 그대로 둠")
         else:
-            got[src] = stamp
+            got[src] = stamp; fresh.add(src)
             new = [item(x, src) for x in rows]
             if src in LH_TYPES: lh_details(new, rows, [it for it in old if it["src"] == src], lh_done, today, key); listed |= {it["id"] for it in new}
             items += new   # 달력에 넣을 것은 아래에서 since로 다시 거른다(아파트·무순위는 결과를 보려고 더 오래된 공고까지 받음)
@@ -461,11 +461,11 @@ def main():
         seen.add((it["src"], it["id"])); uniq.append(it)
     uniq = lh_latest(uniq)
     uniq.sort(key=first_day)
-    if not any(v == stamp for v in got.values()): raise SystemExit("하나도 새로 받지 못함 — 자료를 바꾸지 않습니다")
+    if not fresh: raise SystemExit("하나도 새로 받지 못함 — 자료를 바꾸지 않습니다")
     if not uniq: raise SystemExit("쓸 수 있는 공고가 한 건도 없음 — 자료를 바꾸지 않습니다")
     # 상세를 물었지만 달력에 넣지 않은 LH 공고(끝난 공고, 앞선 정정본). 번호만 적어 두고 다시 묻지 않는다. 목록에서 사라지면 지운다
     lh_done = (lh_done | {it["id"] for it in items if it.get("asked")}) - {it["id"] for it in uniq}
-    if all(got.get(src) == stamp for src in LH_TYPES): lh_done &= listed
+    if fresh >= set(LH_TYPES): lh_done &= listed
     # 끝난 단지 목록이 모자라면 경쟁률은 지난 자료를 그대로 둔다
     results = None if home_down else fetch_results(ended, old_results, today, key)   # 경쟁률 서비스는 활용신청이 따로라 없어도 달력은 그대로 나간다
     if results is not None: got["cmpet"] = stamp
