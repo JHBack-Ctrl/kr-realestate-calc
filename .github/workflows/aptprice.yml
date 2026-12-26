@@ -60,6 +60,19 @@ jobs:
           APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
         run: python3 -B tools/data/fetch_aptprice.py --shard ${{ matrix.shard }}/4 --have tools/data/aptprice.json --out shard-${{ matrix.shard }}.json || echo "::warning::실거래가를 받지 못했습니다"
 
+      - name: Probe (임시)
+        if: steps.gate.outputs.ok == 'true' && github.ref != 'refs/heads/main'
+        env:
+          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
+        run: |
+          python3 -B tools/data/probe_tmp.py ${{ matrix.shard }}
+          python3 -B - <<'P'
+          import os, sys, urllib.parse; sys.path.insert(0, "tools/data"); import fetch_applyhome as f
+          key = urllib.parse.unquote(os.environ["APPLYHOME_API_KEY"].strip())
+          for op in ("getAPTLttotPblancDetail", "getRemndrLttotPblancDetail"):
+              d = f.get(f.APPLYHOME_API + op + "?page=1&perPage=1&returnType=JSON", {"Authorization": "Infuser " + key}); print("PROBE 청약홈", op, d.get("totalCount"), d.get("matchCount"), len(d.get("data") or []))
+          P
+
       - name: Upload part
         if: steps.gate.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
