@@ -338,6 +338,28 @@
   "page": "guide-apartment-vs-land.html",
   "title": "같은 동네, 아파트값과 땅값 중 어느 쪽이 더 올랐나"
  },
+ "og/guide-apt-price-lookup.jpg": {
+  "chip": "안내 글 · 집값·땅값 흐름",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "baf4d766d083",
+  "keys": [
+   [
+    "2억 1,600만원",
+    "매매 2억 4,000만원 집의 가능 보증금 상한(앞선 빚 없을 때)"
+   ],
+   [
+    "3억 6,000만원",
+    "서울 9억원 집, 연소득 8,000만원의 대출 한도"
+   ],
+   [
+    "5억 7,810만 3,600원",
+    "그 집을 살 때 필요한 현금"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-apt-price-lookup.html",
+  "title": "우리 아파트 시세 찾는 법, 전세가율과 보증보험 한도까지"
+ },
  "og/guide-apt-real-price.jpg": {
   "chip": "안내 글 · 집값·땅값 흐름",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -1345,6 +1367,28 @@
   "kind": "guide",
   "page": "guide-jeonse-loan-vs-rent.html",
   "title": "전세대출 이자 vs 월세, 한 달에 실제로 나가는 돈"
+ },
+ "og/guide-jeonse-ratio-region.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "b14ec7dcef86",
+  "keys": [
+   [
+    "71.8%",
+    "전국 아파트 18,239곳의 전세가율 가운데값"
+   ],
+   [
+    "51.2%",
+    "서울 아파트 2,655곳의 가운데값"
+   ],
+   [
+    "84.4%",
+    "충북 아파트 453곳의 가운데값"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-jeonse-ratio-region.html",
+  "title": "지역별 전세가율, 집값이 비슷하면 수도권과 그 외가 거의 같았다"
  },
  "og/guide-jeonse-ratio.jpg": {
   "chip": "안내 글 · 전세·월세",

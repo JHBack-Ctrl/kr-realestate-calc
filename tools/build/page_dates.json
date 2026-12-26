@@ -20,12 +20,12 @@
   "published": "2026-10-27"
  },
  "apartment-multiple.html": {
-  "hash": "b85b1f610398",
+  "hash": "7f6a06eb8ab8",
   "modified": "2026-12-21",
   "published": "2026-11-03"
  },
  "apt-price.html": {
-  "hash": "d048b4b90051",
+  "hash": "fc2d87427192",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
@@ -40,7 +40,7 @@
   "published": "2026-09-17"
  },
  "buy-vs-rent.html": {
-  "hash": "6db1b6331c60",
+  "hash": "4bc514fc7198",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -149,8 +149,13 @@
   "modified": "2026-12-17",
   "published": "2026-11-05"
  },
+ "guide-apt-price-lookup.html": {
+  "hash": "a4c204d0ead0",
+  "modified": "2026-12-27",
+  "published": "2026-12-27"
+ },
  "guide-apt-real-price.html": {
-  "hash": "848d36107b32",
+  "hash": "7274fcd864b8",
   "modified": "2026-12-27",
   "published": "2026-12-26"
  },
@@ -379,13 +384,18 @@
   "modified": "2026-12-24",
   "published": "2026-10-30"
  },
+ "guide-jeonse-ratio-region.html": {
+  "hash": "de3253db4f20",
+  "modified": "2026-12-27",
+  "published": "2026-12-27"
+ },
  "guide-jeonse-ratio.html": {
-  "hash": "aec49a43b7af",
+  "hash": "3f2dc13f58be",
   "modified": "2026-12-27",
   "published": "2026-10-23"
  },
  "guide-jeonse-real-price.html": {
-  "hash": "9caf3b2aacf4",
+  "hash": "6e7040a69fcc",
   "modified": "2026-12-27",
   "published": "2026-12-26"
  },
@@ -820,8 +830,8 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "6e2cc6f9eecc",
-  "modified": "2026-12-26",
+  "hash": "70734d6ad3cf",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "holding-tax.html": {
@@ -845,7 +855,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "8eafbad64f98",
+  "hash": "3fabefc44ce7",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -920,8 +930,8 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "7139a1b9df4f",
-  "modified": "2026-12-26",
+  "hash": "9c53f19b8d7d",
+  "modified": "2026-12-27",
   "published": "2026-09-20"
  },
  "registration-cost.html": {

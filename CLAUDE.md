@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 245쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 247쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -24,13 +24,13 @@ python3 tools/build/build.py
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 41개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
-- `pages_guides2.py` — 안내 글 132편, `pages_guides3.py` — 공공자료 글 6편(2026-12-26, 통계는 `tools/data/guide_stats.json`, 아래 「공공자료 안내 글 여섯 편」)
+- `pages_guides2.py` — 안내 글 132편, `pages_guides3.py` — 공공자료 글 8편(2026-12-26~27, 통계는 `tools/data/guide_stats.json`, 아래 「공공자료 안내 글」)
 - `pages_schedule.py` — 청약 달력(`subscription-schedule.html`)과 홈의 「다가오는 분양·청약 일정」(아래 「청약 달력」)
 - `pages_results.py` — 청약 경쟁률·당첨 가점(`subscription-results.html`, 아래 「청약 경쟁률·당첨 가점」)
 - `pages_aptprice.py` — 아파트 실거래가·전세가율(`apt-price.html`)과 단지별 값 `apt/<시군구 코드>.json`(아래 「아파트 실거래가」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-26 기준 229쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-27 기준 231쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -53,8 +53,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 245쪽 중 16쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 229쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, 실거래가 쪽이 더해져 232쪽입니다(2026-12-27). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 247쪽 중 16쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 231쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, 실거래가 쪽이 더해져 234쪽입니다(2026-12-27). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, 아파트 실거래가 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -478,7 +478,7 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 고용보
   `guide-renewal-family.html`의 손해배상 예시는 기준금리 3.25%(전환율 5.25%) 기준이고 verify가 전환율 계산기로 대조. `guide-renewal-rent-increase.html`의 예시는 일부러 3.00%·5% 기준으로 두고 「지금 기준금리」 문장과 5.25% 비교 문단을 빌드가 넣음
 - 전월세 신고제(보증금 6천만원·월세 30만원 초과, 30일, 과태료 최대 30만원·거짓 100만원) → 계산기 상수는 없고 `guide-rent-report.html`만 고치면 됨
 - 오피스텔 주택 수 특례(소형 신축, 시가표준액 1억 이하 제외) → 계산기 상수는 없고 `guide-officetel.html`의 「주택 수에서 빠지는 오피스텔」 절만 고치면 됨
-- HUG 전세보증보험 요건 → `js/jeonse-insurance.js`의 `DEPOSIT_CAP`, `LTV_CAP`, `SENIOR_CAP`. 빌라 주택가격은 **공시가격 × 140%**이고 그 90%까지 보증(공시가격 기준 126%, 2023-05부터)이라,
+- HUG 전세보증보험 요건 → `js/jeonse-insurance.js`의 `DEPOSIT_CAP`, `LTV_CAP`, `SENIOR_CAP`. 「가능 보증금 상한」은 집값의 90%에서 앞선 빚을 뺀 값과 지역 한도(7억·5억) 가운데 낮은 쪽(2026-12-27 고침. 전에는 9억원 집이 8억 1,000만원으로 나왔음). 빌라 주택가격은 **공시가격 × 140%**이고 그 90%까지 보증(공시가격 기준 126%, 2023-05부터)이라,
   글에는 「공시가격 × 140% = 주택가격, 상한은 그 90%」로 적음(예전 글이 126%를 주택가격으로 잘못 적었다가 2026-12-16 고침). 보증료율은 HUG 기준 연 0.097~0.211%(계산기 FAQ).
   바뀌면 `guide-jeonse-ratio.html`·`guide-jeonse-insurance-fail.html`의 상한 숫자도 다시 뽑을 것
 - HUG가 담보인정비율을 90%에서 80%로 낮추겠다고 밝힘(2026-10 국감, 시점 미정). 시행되면 위 `LTV_CAP`과 글 2편을 고칠 것
@@ -657,7 +657,7 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 고용보
 - 안내 글 `guide-subscription-schedule.html`(순서·날짜 예시)·`guide-subscription-same-day.html`(발표일이 같은 단지, 부부 특례, 재당첨 제한)·`guide-subscription-unranked.html`(무순위 무주택 요건, 8억원 단지에 필요한 돈)은
   검색 자료와 모집공고문으로 확인했고 주택공급 규칙 원문은 보지 못했습니다. 규칙이 바뀌면 세 편과 달력 쪽 「접수 전에 볼 것」을 같이 고칠 것. 취득세율이나 LTV가 바뀌면 무순위 글의 표도
 
-### 공공자료 안내 글 여섯 편 (2026-12-26)
+### 공공자료 안내 글 (2026-12-26 여섯 편, 12-27 두 편)
 
 `tools/build/pages_guides3.py`. 청약 달력 쓰는 법(`guide-subscription-calendar`)·당첨 가점 커트라인(`guide-subscription-cutoff`)·LH 토지와 상가(`guide-lh-land-store`)·LH 임대 발표까지 걸리는 날(`guide-lh-rental`)·아파트 실거래가 보는 법(`guide-apt-real-price`)·전세 실거래가 보는 법(`guide-jeonse-real-price`).
 
@@ -666,6 +666,9 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 고용보
 - 법령·제도 문장(신고 30일, 해제 신고, 저가 양도 기준, 가점제 비율, LH 토지 납부 조건, 2026년 LH 소득·자산 금액 등)은 검색 자료로 확인했고 원문은 보지 못했습니다. `guide-lh-rental`의 소득 금액은 해마다 봄에 새 도시근로자 월평균소득으로 바뀌니 그때 고칠 것
 - LH 임대 표는 공공임대를 10년(2~9일)과 50년(45~114일)으로 나눔.
 - 커트라인 글의 46.7점은 113곳이 아니라 점수가 나온 141개 주택형(52곳)의 평균. 「113곳의 평균」으로 쓰지 말 것
+- **실거래가 쪽 쓰는 법과 지역별 전세가율**(2026-12-27): `guide-apt-price-lookup`은 `apt-price.html`에서 단지를 찾아 계산기로 넘기는 순서와 「실거래가 불러오기」를 설명하는 글이라, 그 화면의 단추 이름·순서나 불러오기가 있는 계산기가 바뀌면 고칠 것(verify가 계산기 목록을 견줌).
+  `guide-jeonse-ratio-region`은 `guide_stats.json`의 `ratio`로 쓴 통계 글. 배포본의 실거래가 자료(Actions 캐시 `aptprice-…`)를 꺼내 한 번 셈했고, 실거래가 쪽과 같은 규칙이지만 면적을 나누지 않은 값이라 화면의 지역 값과 다릅니다. 짝이 30곳 이상인 시·군·구만 실음.
+  앞서 쓴 `guide-jeonse-real-price`의 범위(40.0~89.3%)는 끝수 보증금을 빼지 않은 셈이라 0.1~0.2%p 다릅니다. LTV·스트레스 금리·HUG 상한·중개보수·채권 할인율이 바뀌면 `guide-apt-price-lookup`의 예시(3억 6,000만원, 5억 7,810만 3,600원, 2억 1,600만원)도 다시 뽑을 것
 - LH 보편형 공공임대(2026-12-22 발표)와 오래 빈 집 특례를 통합공공임대로 넓히는 지침 개정(2026-12-24~2027-01-04 행정예고)은 확정 전이라 글에 「넣지 않았다」고만 적어 둠
 
 ## 아파트 실거래가 (2026-12-27)
