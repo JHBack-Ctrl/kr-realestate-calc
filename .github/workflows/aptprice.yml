@@ -4,8 +4,6 @@ name: Fetch apartment prices
 # 배포(pages.yml)와 나눈 까닭: 받는 데 몇 분이 걸리고, 깃허브 실행 서버 가운데 일부(AWS)는 apis.data.go.kr에 닿지 못한다.
 # 그래서 서버 넷이 나눠 받고, 못 받은 지역이 남으면 다른 서버를 받을 때까지 다섯 번까지 스스로 다시 돌린다. 못 받은 지역은 지난 값을 그대로 쓴다.
 on:
-  push:   # 임시: 머지 전에 실제 서버에서 한 번 돌려 보려고. 다음 커밋에서 뺀다
-    branches: [claude/monthly-rent-calculator-mvp-qiqlyb]
   workflow_dispatch:
     inputs:
       try:
@@ -125,47 +123,3 @@ jobs:
           else
             echo "::warning::오늘은 실거래가를 한 곳도 받지 못했습니다. 지난 자료를 그대로 씁니다"
           fi
-
-  # 임시: 배포하지 않고, 배포 때 도는 스크립트를 실제 자료로 한 번 돌려 본다. 다음 커밋에서 뺀다
-  trial:
-    needs: merge
-    if: always() && github.ref != 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache/restore@v4
-        with:
-          path: tools/data/applyhome.json
-          key: applyhome-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: applyhome-
-      - uses: actions/cache/restore@v4
-        with:
-          path: tools/data/aptprice.json
-          key: aptprice-x-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: aptprice-
-      - env:
-          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
-        run: |
-          curl -s -o /dev/null -m 10 -w 'gate %{http_code}\n' https://apis.data.go.kr/ || true
-          SECONDS=0; bash tools/data/refresh_schedule.sh; echo "TRIAL 걸린 시간 ${SECONDS}초"
-          echo "TRIAL 바뀐 파일: $(git status --porcelain | cut -c4- | tr '\n' ' ')"
-          ls -la tools/data/aptprice.json tools/data/applyhome.json apt-price.html subscription-schedule.html | sed 's/^/TRIAL /'
-          echo "TRIAL apt $(ls apt | wc -l)개 $(du -sh apt | cut -f1), 가장 큰 파일 $(ls -lS apt | sed -n 2p)"
-          python3 - <<'P'
-          import json, collections
-          d = json.load(open("tools/data/aptprice.json", encoding="utf-8")); R = d["regions"]
-          H = [(c, h) for c, r in R.items() for h in r["h"]]
-          print("TRIAL 지역", len(R), "단지·면적", len(H), "받은 날", collections.Counter(r["at"] for r in R.values()))
-          print("TRIAL 긴 이름", sorted({h[0] for _, h in H}, key=len)[-6:])
-          print("TRIAL 이름 속 기호", collections.Counter(ch for _, h in H for ch in h[0] if not ch.isalnum() and ch not in " ()-,.·"))
-          print("TRIAL 전세가율 100 넘음", sum(1 for _, h in H if h[9] and h[9] > 100), "40 미만", sum(1 for _, h in H if h[9] and h[9] < 40), "동이 빈 것", sum(not h[1] for _, h in H), "준공이 빈 것", sum(not h[2] for _, h in H))
-          print("TRIAL 끝수 제외", sum(r["g"][b].get("odd", 0) for r in R.values() for b in "sml"), "새 전세", sum(r["g"][b]["j"] for r in R.values() for b in "sml"), "전세 갱신", sum(r["g"][b]["renew"] for r in R.values() for b in "sml"))
-          print("TRIAL 강서", [h for h in R.get("11500", {}).get("h", []) if "엠밸리" in h[0]][:12])
-          print("TRIAL 목포", R.get("12110", {}).get("g"))
-          print("TRIAL 싼 매매", sorted((h[5], c, h[0], h[3]) for c, h in H if h[5])[:5], "비싼 매매", sorted((h[5], c, h[0], h[3]) for c, h in H if h[5])[-3:])
-          print("TRIAL 5건 미만(60~85)", sum(r["g"]["m"]["s"] < 5 for r in R.values()), sum(r["g"]["m"]["j"] < 5 for r in R.values()), sum(r["g"]["m"]["p"] < 5 for r in R.values()))
-          a = json.load(open("tools/data/applyhome.json", encoding="utf-8")); L = [i for i in a["items"] if i["src"].startswith("lh")]
-          print("TRIAL LH", collections.Counter((i["src"], bool(i.get("rcpt"))) for i in L), "받은 때", a.get("got"))
-          for i in [x for x in L if x.get("plan")][:12]: print("TRIAL LHI", json.dumps({k: i.get(k) for k in ("src", "name", "notice", "close", "rcpt", "winner", "contract", "plan")}, ensure_ascii=False))
-          P

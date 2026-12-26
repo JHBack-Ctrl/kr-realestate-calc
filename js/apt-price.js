@@ -90,7 +90,7 @@
   // 표로 돌아가기: 표에서 들어왔으면 뒤로 가기로 보던 자리까지, 바로 들어왔으면 표를 연다
   var came = false;
   $$('#ap-rows a').forEach(function (a) { a.addEventListener('click', function () { came = true; }); });
-  document.querySelector('.ap-back a').addEventListener('click', function (e) { e.preventDefault(); if (came) { came = false; history.back(); } else { history.replaceState(history.state, '', location.pathname); toTable(); window.scrollTo(0, 0); } });
+  document.querySelector('.ap-back a').addEventListener('click', function (e) { e.preventDefault(); if (came && location.hash === '#' + code) { came = false; history.back(); } else { history.replaceState(history.state, '', location.pathname); toTable(); window.scrollTo(0, 0); } });
   window.addEventListener('hashchange', function () { route(true); });
   $('ap-stale').hidden = S.daysBetween(S.parseDate(card.getAttribute('data-at')), S.today()) <= STALE_DAYS;
   S.setText('ap-n', rows.filter(function (r) { return !r.hidden; }).length + '곳');
