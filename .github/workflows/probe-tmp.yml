@@ -1,26 +1,38 @@
-# 임시: 어느 실행 서버에서 공공데이터에 닿는지 확인한다. 머지 전에 지운다. 배포하지 않는다
+# 임시: 새로 신청한 공공데이터를 한 번 받아 셈한다. 머지 전에 지운다. 배포하지 않는다
 name: Probe public data (temporary)
 
 on:
   push:
     branches: [claude/monthly-rent-calculator-mvp-qiqlyb]
-    paths: [".github/workflows/probe-tmp.yml"]
+    paths: ["tools/data/probe_tmp*.py", ".github/workflows/probe-tmp.yml"]
 
 permissions:
   contents: read
 
 jobs:
-  reach:
+  apt:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm, macos-latest, windows-latest]
-        n: [1, 2]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 3
+        i: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - shell: bash
+      - name: Stop early where the data host is unreachable
         run: |
-          for u in https://apis.data.go.kr/ https://api.odcloud.kr/ https://www.code.go.kr/; do
-            echo "REACH ${{ matrix.os }} $u $(curl -s -o /dev/null -m 8 -w '%{http_code} %{time_connect}' $u || true)"
-          done
+          for k in 1 2 3; do c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' https://apis.data.go.kr/ || true); [ "$c" != "000" ] && exit 0; sleep 3; done; exit 1
+      - uses: actions/checkout@v4
+      - env:
+          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
+        run: python3 -B tools/data/probe_tmp4.py ${{ matrix.i }} 4
+  land:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Stop early where the data host is unreachable
+        run: |
+          for k in 1 2 3; do c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' https://apis.data.go.kr/ || true); [ "$c" != "000" ] && exit 0; sleep 3; done; exit 1
+      - uses: actions/checkout@v4
+      - env:
+          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
+        run: python3 -B tools/data/probe_tmp3.py

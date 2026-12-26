@@ -8,7 +8,7 @@ KEY = urllib.parse.unquote(os.environ.get("APPLYHOME_API_KEY", "").strip())
 LH = "https://apis.data.go.kr/B552555/"
 
 
-def lh(path, q, tries=3):
+def lh(path, q, tries=6):
     for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(LH + path + "?" + urllib.parse.urlencode({"ServiceKey": KEY, **q}), headers={"User-Agent": "Mozilla/5.0"}), timeout=25) as r:
@@ -22,7 +22,7 @@ def lh(path, q, tries=3):
 
 def lh_all():
     today = datetime.date.today(); t0 = time.monotonic()
-    for upp in ("22", "06", "01"):
+    for upp in ("01",):
         rows = []
         for page in range(1, 6):
             b = lh("lhLeaseNoticeInfo1/lhLeaseNoticeInfo1", {"PG_SZ": 100, "PAGE": page, "UPP_AIS_TP_CD": upp, "PAN_ST_DT": (today - datetime.timedelta(75)).strftime("%Y%m%d"), "PAN_ED_DT": today.strftime("%Y%m%d")})
