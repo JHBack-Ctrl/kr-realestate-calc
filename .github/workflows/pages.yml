@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      try:
+        description: 몇 번째 시도인지(LH를 못 받아 스스로 다시 돌 때 쓰는 값)
+        default: "1"
   # 청약 달력 자료를 새로 받으려고 날마다 두 번 다시 배포한다(한국 시간 오전 6시 17분, 오후 6시 17분. 깃허브 사정에 따라 늦어질 수 있음)
   schedule:
     - cron: "17 21 * * *"
@@ -15,13 +19,15 @@ permissions:
   id-token: write
   actions: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # 새 배포가 시작되면 앞의 것은 취소한다. 아래 again까지 취소되지 않게 작업에만 건다
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    outputs:
+      lh: ${{ steps.schedule.outputs.lh }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -93,3 +99,26 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # LH 자료 서버에 닿지 않는 실행 서버가 걸리는 때가 있고, 같은 서버에서는 다시 물어도 안 된다.
+  # 지난 LH 자료로 배포를 마친 뒤 새 서버에서 다시 돈다. 다섯 번째까지 안 되면 다음 배포를 기다린다.
+  again:
+    needs: deploy
+    if: needs.deploy.outputs.lh == 'missed' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Deploy again from another server
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TRY: ${{ inputs.try || '1' }}
+        run: |
+          case "$TRY" in ''|*[!0-9]*) TRY=1;; esac
+          if [ "$TRY" -lt 5 ]; then
+            echo "LH 자료를 받지 못해 다시 돌립니다($((TRY + 1))번째)"
+            gh workflow run pages.yml --ref main -f try=$((TRY + 1))
+          else
+            echo "::warning::다섯 번 돌려도 LH 자료를 받지 못했습니다. 지난 자료를 그대로 씁니다"
+          fi

@@ -37,8 +37,9 @@ RESULT_DAYS = 120     # 경쟁률·당첨 가점을 볼 공고: 모집공고일�
 RESULT_SETTLE_DAYS = 10   # 당첨자 발표 뒤 이 날수가 지나면 결과가 굳은 것으로 보고 다시 묻지 않는다
 SCORE_WAIT_DAYS = 30  # 당첨 가점이 비어 있는 단지는 발표 뒤 이 날수까지 다시 물어본다(국민주택처럼 가점이 없는 단지가 있어 끝을 둔다)
 LH_SECONDS, LH_WORKERS = 200, 6   # LH 상세를 묻는 데 쓰는 시간과 한꺼번에 묻는 수. 넘으면 나머지는 다음 배포 때 받는다(LH가 연결을 자주 끊어 서두르지 않는다)
-DROPPED = ("RemoteDisconnected", "ConnectionResetError", "IncompleteRead")   # LH가 받다가 끊은 것. 몇 초 뒤 다시 물으면 대개 된다
+DROPPED = ("RemoteDisconnected", "ConnectionResetError", "IncompleteRead", "SSLEOFError")   # LH가 받다가 끊은 것. 몇 초 뒤 다시 물으면 대개 된다
 LH_TRIES = 5           # LH 목록을 끊겼을 때 다시 묻는 수. 서버에 아예 닿지 않는 것(시간 초과)은 두 번만 묻는다
+LH_FRESH_HOURS = 8     # LH를 못 받았고 지난 자료도 이보다 오래됐으면 배포가 끝난 뒤 다른 서버에서 다시 돈다(pages.yml의 again)
 LH_AGAIN_DAYS = 3     # 마감 전 공고의 상세는 이 날수가 지나면 다시 묻는다(정정 공고가 새 번호로 올라오지 않는 때)
 LH_FAR_DAYS, LH_CONTRACT_DAYS = 400, 45   # 이보다 먼 날짜(9999.12.31)와 긴 계약 기간(예비입주자 유효기간 1년)은 일정으로 보지 않는다
 RESULT_SECONDS = 240  # 경쟁률을 묻는 데 쓰는 시간. 넘으면 나머지는 다음 배포 때 받는다(배포가 늦어지지 않게)
@@ -64,7 +65,8 @@ def get(url, headers=None, wait=40):
     except urllib.error.HTTPError as e:
         raise Failed(f"HTTP {e.code}") from None
     except (OSError, ValueError, http.client.HTTPException) as e:   # 중간에 끊긴 응답(IncompleteRead)은 OSError가 아니다. 주소에 키가 들어 있을 수 있어 예외 원문은 찍지 않는다
-        raise Failed(type(e).__name__) from None
+        why = getattr(e, "reason", None)   # URLError는 속에 든 까닭(시간 초과인지 끊긴 것인지)을 봐야 다시 물을지 정할 수 있다
+        raise Failed(type(why if isinstance(why, Exception) else e).__name__) from None
     try: return json.loads(raw)
     except ValueError:   # LH 관문은 오류를 XML로 준다(SERVICE_KEY_IS_NOT_REGISTERED_ERROR 등). 오류 이름만 꺼낸다
         m = re.search(rb"\b[A-Z]+(?:_[A-Z]+)+\b", raw)
@@ -424,7 +426,7 @@ def main():
     since = today - datetime.timedelta(days=WINDOW_DAYS)
     cut = min(today - datetime.timedelta(days=KEEP_AFTER_DAYS), today.replace(day=1)).isoformat()
     old, old_got, old_results, lh_done = load_old()
-    items, got, lh_down, ended, listed, fresh, home_down = [], {}, False, [], set(), set(), False
+    items, got, lh_down, ended, listed, fresh, missed, refused, home_down = [], {}, False, [], set(), set(), [], False, False
     for src in list(APPLYHOME_OPS) + list(LH_TYPES):
         err = "앞에서 LH에 닿지 못해 건너뜀" if src in LH_TYPES and lh_down else ""
         tries = LH_TRIES if src in LH_TYPES else 2
@@ -440,6 +442,9 @@ def main():
         if err:
             kept = [it for it in old if it["src"] == src]
             if src in REQUIRED and not kept: raise SystemExit(f"{src}: 받지 못함 ({err}). 자료를 바꾸지 않습니다")   # 청약홈이 잠깐 비어 와도(한국 시간 자정 무렵 0건이 온 적이 있음) LH는 새로 받는다
+            if src in LH_TYPES:
+                refused = refused or "SERVICE" in err or err in ("HTTP 401", "HTTP 403")
+                if not refused: missed.append(src)
             if src in LH_TYPES and err not in DROPPED: lh_down = True   # 끊긴 것이면 다음 종류는 다시 물어본다
             if src in RESULT_OPS: home_down = True
             if src in old_got: got[src] = old_got[src]
@@ -461,6 +466,10 @@ def main():
         seen.add((it["src"], it["id"])); uniq.append(it)
     uniq = lh_latest(uniq)
     uniq.sort(key=first_day)
+    # 배포가 끝난 뒤 다른 서버에서 다시 돌지(pages.yml의 again). 열쇠나 활용신청 때문이면 다시 돌아도 같다
+    late = [src for src in missed if now - datetime.datetime.fromisoformat(got.get(src) or "2000-01-01T00:00+09:00") > datetime.timedelta(hours=LH_FRESH_HOURS)]
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f: f.write(f"lh={'missed' if late else 'ok'}\n")
     if not fresh: raise SystemExit("하나도 새로 받지 못함 — 자료를 바꾸지 않습니다")
     if not uniq: raise SystemExit("쓸 수 있는 공고가 한 건도 없음 — 자료를 바꾸지 않습니다")
     # 상세를 물었지만 달력에 넣지 않은 LH 공고(끝난 공고, 앞선 정정본). 번호만 적어 두고 다시 묻지 않는다. 목록에서 사라지면 지운다
