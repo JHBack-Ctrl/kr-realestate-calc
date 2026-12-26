@@ -86,6 +86,9 @@ def text(v, n=40): return re.sub(r"\s+", " ", v or "").strip()[:n]
 def median(v): return round(statistics.median(v)) if v else None
 
 
+# 새 전세 가운데 보증금이 100만원 단위로 떨어지지 않는 계약(만원 단위 49,920 등)은 뺀다. 자료에는 임대 단지를 가리는 칸이 없는데,
+# 2026-12-27에 시·군·구 32곳을 세어 보니 새 전세의 4%가 이런 계약이고 거의 다 공공임대·장기전세·민간임대 단지이거나 5% 올린 갱신이었다.
+# 그대로 두면 임대 단지가 많은 곳(목포, 서울 강서구 마곡)의 값이 새로 구하는 전세보다 훨씬 낮게 나온다
 def tidy(sales, rents):
     """계약 목록 → (지역 셈, 단지·면적별 셈)"""
     pair = collections.defaultdict(lambda: {"s": [], "j": [], "a": 0})
@@ -105,9 +108,10 @@ def tidy(sales, rents):
         a, d, m = area(r), num(r.get("deposit", "")), num(r.get("monthlyRent", ""))
         if not a or d is None: continue
         b = band(a)
-        if r.get("contractType") == "갱신": cnt[b]["renew"] += 1; continue
         if m: cnt[b]["w"] += 1; continue
         if not d: continue
+        if r.get("contractType") == "갱신": cnt[b]["renew"] += 1; continue   # 전세 갱신만 센다. 월세 갱신은 위에서 빠졌다
+        if d % 100: cnt[b]["odd"] += 1; continue   # 아래 설명
         cnt[b]["j"] += 1; dep[b].append(d)
         k = (r.get("aptSeq", ""), int(a)); x = pair[k]; x["j"].append(d)
         x.update(name=text(r.get("aptNm")), dong=text(r.get("umdNm")), year=text(r.get("buildYear"), 4), a=max(x["a"], a))
@@ -118,7 +122,7 @@ def tidy(sales, rents):
         q = round(j / s * 100, 1) if s and j else None
         if q: ratio[band(x["a"])].append(q)
         homes.append([x["name"], x["dong"], x["year"], a, band(x["a"]), s, len(x["s"]), j, len(x["j"]), q])   # 순서는 js/apt-price.js·js/apt-load.js가 그대로 읽는다
-    region = {b: {"s": cnt[b]["s"], "sm": median(price[b]), "j": cnt[b]["j"], "jm": median(dep[b]), "w": cnt[b]["w"], "renew": cnt[b]["renew"],
+    region = {b: {"s": cnt[b]["s"], "sm": median(price[b]), "j": cnt[b]["j"], "jm": median(dep[b]), "w": cnt[b]["w"], "renew": cnt[b]["renew"], "odd": cnt[b]["odd"],
                   "direct": cnt[b]["direct"], "cancel": cnt[b]["cancel"], "p": len(ratio[b]), "r": round(statistics.median(ratio[b]), 1) if ratio[b] else None} for b in cnt}
     every = [q for b in cnt for q in ratio[b]]
     region["all"] = {"p": len(every), "r": round(statistics.median(every), 1) if every else None}

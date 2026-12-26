@@ -211,6 +211,15 @@ def lh_rental_time(t, start):
     return f"{h:02d}:00" if 0 < m <= 15 else t
 
 
+def lh_runs(pairs):
+    """겹치거나 바로 다음 날로 이어지는 기간만 합친다. 떨어진 날을 한 기간으로 적으면 아무 일도 없는 날이 「오늘 발표」가 된다"""
+    out = []
+    for a, b in sorted(pairs):
+        if out and (datetime.date.fromisoformat(a) - datetime.date.fromisoformat(out[-1][1])).days <= 1: out[-1][1] = max(out[-1][1], b)
+        else: out.append([a, b])
+    return out
+
+
 def lh_plan(src, box, it):
     """상세 응답 → 달력에 쓸 일정. 신청일 끝이 목록의 공고 마감일과 맞을 때만 믿는다(2026-12 공고 308건이 모두 맞았음)"""
     got = [(k, x) for k in ("dsSplScdl", "dsSplScdl01", "dsSplScdl02") for x in box.get(k) or [] if isinstance(x, dict)]
@@ -218,9 +227,9 @@ def lh_plan(src, box, it):
     lo = datetime.date.fromisoformat(it["notice"] or it["close"]); far = (max(lo, datetime.date.fromisoformat(it["close"])) + datetime.timedelta(days=LH_FAR_DAYS)).isoformat()
     ok = lambda ds: [d for d in ds if "2020" < d <= far]
     recs, steps, wins, deals = [], {}, [], []
-    def step(name, *vals):   # 이름마다 날짜와 시간을 모은다. 단지·회차마다 다르면 처음과 끝만 남는다
+    def step(name, *vals):   # 이름마다 기간과 시간을 모은다. 단지·회차마다 날이 다르면 떨어진 기간을 따로 둔다
         ds = ok([d for v in vals for d in lh_days(v)])
-        if ds: s = steps.setdefault(name, [set(), set()]); s[0].update(ds); s[1].update([t for v in vals for t in lh_times(v)][:1] or [""])
+        if ds: s = steps.setdefault(name, [set(), set()]); s[0].add((min(ds), max(ds))); s[1].update([t for v in vals for t in lh_times(v)][:1] or [""])
     for k, x in got:
         when = next((x[c] for c in ("ACP_DTTM", "RQS_DTTM", "RQS_SCD_3", "RQS_SCD") if lh_days(x.get(c))), "") or f'{x.get("ACP_ST_DTTM") or ""} ~ {x.get("ACP_ED_DTTM") or ""}'
         if not lh_days(when): when = f'{x.get("SBSC_ACP_ST_DT") or ""} ~ {x.get("SBSC_ACP_CLSG_DT") or ""}'
@@ -229,8 +238,10 @@ def lh_plan(src, box, it):
         ts = [ts[0], ts[-1]] if len(ts) > 1 else []
         if ts and src == "lh06": ts = [lh_rental_time(ts[0], True), lh_rental_time(ts[1], False)]
         recs.append((min(ds), max(ds), ts, text(x.get("TOY") or x.get("RNK"), 2)))
-        step("서류 대상 발표", x.get("PPR_SBM_OPE_ANC_DT"))
-        step("서류 접수", x.get("PPR_ACP_ST_DT") or x.get("PZWR_PPR_SBM_ST_DT"), x.get("PPR_ACP_CLSG_DT") or x.get("PZWR_PPR_SBM_ED_DT"))
+        papers = x.get("PPR_ACP_ST_DT") or x.get("PZWR_PPR_SBM_ST_DT"), x.get("PPR_ACP_CLSG_DT") or x.get("PZWR_PPR_SBM_ED_DT")
+        told, won = lh_days(x.get("PPR_SBM_OPE_ANC_DT")), lh_days(x.get("PZWR_ANC_DT"))
+        if not (told and won and told[0] >= won[0]): step("서류 대상 발표", x.get("PPR_SBM_OPE_ANC_DT"))   # 당첨자 발표보다 늦으면 잘못 적힌 자료. 서류를 신청 때 같이 받는 공고는 서류 접수보다 늦는 것이 맞다
+        step("서류 접수", *papers)
         step("입찰보증금 마감", f'{x.get("GMY_PYM_CLSG_SCD") or ""} {x.get("GMY_PYM_CLSG_HR") or ""}')
         step("추첨", x.get("LTR_DTTM"))
         step("개찰", x.get("OPB_DTTM") or f'{x.get("OPB_ST_SCD") or ""} {x.get("OPB_ST_HR") or ""}')
@@ -244,17 +255,24 @@ def lh_plan(src, box, it):
     out = {"rcpt": [b, e], "plan": {}}
     spans = sorted({(r[0], r[1]) for r in recs})
     # 입찰은 회차마다, 토지는 순위마다 날이 다르면 나눠 적는다. 임대는 단지마다 다른 것이라 처음과 끝만 적고 그렇다고 알린다
+    runs, one_day = lh_runs(spans), all(x == y for x, y in spans)
     if src != "lh06" and len(spans) > 1:
         unit, seen = "회차" if any(k == "dsSplScdl" for k, _ in got) else "순위", {}
         for r in recs: seen.setdefault((r[3], r[0], r[1]), None)
         out["plan"]["rcpts"] = [[f"{n}{unit} 신청" if n.isdigit() else "신청", x, y] for n, x, y in sorted(seen, key=lambda z: (z[1], z[0]))][:4]
-    elif len(spans) > 1: out["plan"]["vary"] = True
-    first, last = {r[2][0] for r in recs if r[2]}, {r[2][1] for r in recs if r[2]}
-    if first: out["plan"]["time"] = [min(first), max(last), len({x for s in spans for x in s}) == 1 or all(x == y for x, y in spans)]   # 셋째: 날마다 같은 시간인지(하루짜리)
-    out["plan"]["steps"] = sorted(([n, min(d), max(d), next(iter(t)) if len(t) == 1 else ""] for n, (d, t) in steps.items() if min(d) >= b), key=lambda s: (s[1], s[3], s[0]))
-    if wins and min(wins) >= b:
-        out["winner"] = min(wins)
-        if max(wins) > min(wins): out["plan"]["win"] = [min(wins), max(wins)]   # 단지마다 발표일이 다른 공고
+    elif len(spans) > 1:
+        out["plan"]["vary"] = True
+        if len(runs) > 1: out["plan"]["rcpts"] = [["신청", x, y] for x, y in runs]
+    # 시각은 첫날 시작하는 줄과 마지막 날 끝나는 줄에서만 뽑는다. 단지마다 다르면 적지 않는다(늦은 시각을 적으면 신청을 놓친다)
+    if one_day: hours = {tuple(r[2]) for r in recs if r[2]}
+    else: hours = {(x, y) for x in {r[2][0] for r in recs if r[2] and r[0] == b} for y in {r[2][1] for r in recs if r[2] and r[1] == e}}
+    if len(hours) == 1: out["plan"]["time"] = [*hours.pop(), one_day]   # 셋째: 날마다 같은 시간인지(하루짜리)
+    out["plan"]["steps"] = sorted(([n, x, y, next(iter(t)) if len(t) == 1 else ""] for n, (d, t) in steps.items() for x, y in lh_runs(d) if x >= b), key=lambda s: (s[1], s[3], s[0]))
+    wins = sorted({w for w in wins if w >= b})
+    if wins:
+        out["winner"] = wins[0]
+        if len(wins) > 1: out["plan"]["win"] = wins   # 단지마다 발표일이 다른 공고
+    if src == "lh06" and (len(wins) > 1 or len({s[0] for s in out["plan"]["steps"]}) < len(out["plan"]["steps"])): out["plan"]["vary"] = True
     deals = [v for v in deals if v[0] >= b]
     if deals:
         x, y = min(v[0] for v in deals), max(v[-1] for v in deals)
@@ -265,10 +283,11 @@ def lh_plan(src, box, it):
 def same_notice(a, b): return all(a.get(k) == b.get(k) for k in ("id", "name", "notice", "close"))
 
 
-def lh_details(new, raw, old, today, key):
+def lh_details(new, raw, old, done, today, key):
     """LH 공고마다 상세 일정을 채운다. 지난번에 받은 것을 먼저 옮기고, 처음 보는 공고와 마감 전 공고부터 시간이 되는 만큼 묻는다"""
     prev, ask, t0 = {it["id"]: it for it in old if it.get("asked")}, [], time.monotonic()
     for it, x in zip(new, raw):
+        if it["id"] in done: continue   # 물어보고 달력에 넣지 않은 공고. 다시 물으면 남길 공고를 물을 시간만 쓴다
         was = prev.get(it["id"])
         if was and same_notice(was, it):
             it.update({k: was[k] for k in ("rcpt", "winner", "contract", "plan", "asked") if k in was})
@@ -295,7 +314,7 @@ def lh_details(new, raw, old, today, key):
     print(f"LH 상세: {len(new)}건 가운데 {done}건 새로 받음, 못 받음 {bad}건{' ' + str(errs) if errs else ''}, 신청일을 아는 공고 {sum(bool(it['rcpt']) for it in new)}건, {time.monotonic() - t0:.0f}초")
 
 
-LH_FIXED = re.compile(r"^(\s*\[[^\]]*(정정|취소)[^\]]*\])+")
+LH_FIXED = re.compile(r"^(\s*(\[[^\]]*(정정|취소)[^\]]*\]|\([^)]*정정[^)]*\)))+")   # 「[정정공고](11/17 정정) 밀양부북 …」까지
 def lh_latest(items):
     """정정 공고는 처음 공고를 두고 새 번호로 또 올라온다. 이름과 마감일이 같으면 나중 것만 남기고, 취소한 공고는 처음 공고까지 뺀다"""
     best, gone = {}, set()
@@ -391,9 +410,9 @@ def first_day(it):
 def load_old():
     """지난번에 받은 자료. 못 받은 종류를 채우는 데 쓴다"""
     try: d = json.load(open(OUT, encoding="utf-8"))
-    except (OSError, ValueError): return [], {}, []
+    except (OSError, ValueError): return [], {}, [], set()
     got = d.get("got") or {}
-    return ([it for it in d.get("items") or [] if it.get("src") in got], got, d.get("results") or []) if d.get("fetched") else ([], {}, [])
+    return ([it for it in d.get("items") or [] if it.get("src") in got], got, d.get("results") or [], set(d.get("lh_done") or [])) if d.get("fetched") else ([], {}, [], set())
 
 
 def main():
@@ -402,29 +421,30 @@ def main():
     now = datetime.datetime.now(KST); today, stamp = now.date(), now.strftime("%Y-%m-%dT%H:%M+09:00")
     since = today - datetime.timedelta(days=WINDOW_DAYS)
     cut = min(today - datetime.timedelta(days=KEEP_AFTER_DAYS), today.replace(day=1)).isoformat()
-    old, old_got, old_results = load_old()
-    items, got, lh_down, ended = [], {}, False, []
+    old, old_got, old_results, lh_done = load_old()
+    items, got, lh_down, ended, listed, home_down = [], {}, False, [], set(), False
     for src in list(APPLYHOME_OPS) + list(LH_TYPES):
         err = "앞에서 LH에 닿지 못해 건너뜀" if src in LH_TYPES and lh_down else ""
         for attempt in range(0 if err else 2):
             try:
                 rows = fetch_lh(src, since, today, key) if src in LH_TYPES else fetch_applyhome(src, today - datetime.timedelta(days=RESULT_DAYS) if src in RESULT_OPS else since, key)
-                if not rows and src in REQUIRED: raise Failed("0건")
+                if not rows and (src in REQUIRED or home_down and src in APPLYHOME_OPS): raise Failed("0건")   # 아파트가 0건이면 청약홈 표가 통째로 빈 때라 다른 종류의 0건도 믿지 않는다
                 err = ""; break
             except Failed as e:
                 err = str(e)
                 if attempt == 0: time.sleep(5)
         if err:
-            if src in REQUIRED: raise SystemExit(f"{src}: 받지 못함 ({err}). 자료를 바꾸지 않습니다")
-            if src in LH_TYPES: lh_down = True
             kept = [it for it in old if it["src"] == src]
+            if src in REQUIRED and not kept: raise SystemExit(f"{src}: 받지 못함 ({err}). 자료를 바꾸지 않습니다")   # 청약홈이 잠깐 비어 와도(한국 시간 자정 무렵 0건이 온 적이 있음) LH는 새로 받는다
+            if src in LH_TYPES: lh_down = True
+            if src in RESULT_OPS: home_down = True
             if src in old_got: got[src] = old_got[src]
             items += kept
             print(f"{src}: 받지 못함 ({err}), 지난 자료 {len(kept)}건을 그대로 둠")
         else:
             got[src] = stamp
             new = [item(x, src) for x in rows]
-            if src in LH_TYPES: lh_details(new, rows, [it for it in old if it["src"] == src], today, key)
+            if src in LH_TYPES: lh_details(new, rows, [it for it in old if it["src"] == src], lh_done, today, key); listed |= {it["id"] for it in new}
             items += new   # 달력에 넣을 것은 아래에서 since로 다시 거른다(아파트·무순위는 결과를 보려고 더 오래된 공고까지 받음)
             if src in RESULT_OPS: ended += [it for it in new if it["name"]]
             print(f"{src}: {len(rows)}건" + (f", 1순위 접수일이 있는 공고 {sum(bool(it['r1']) for it in new)}건" if src == "apt" else ""))
@@ -437,13 +457,18 @@ def main():
         seen.add((it["src"], it["id"])); uniq.append(it)
     uniq = lh_latest(uniq)
     uniq.sort(key=first_day)
+    if not any(v == stamp for v in got.values()): raise SystemExit("하나도 새로 받지 못함 — 자료를 바꾸지 않습니다")
     if not uniq: raise SystemExit("쓸 수 있는 공고가 한 건도 없음 — 자료를 바꾸지 않습니다")
-    results = fetch_results(ended, old_results, today, key)   # 경쟁률 서비스는 활용신청이 따로라 없어도 달력은 그대로 나간다
+    # 상세를 물었지만 달력에 넣지 않은 LH 공고(끝난 공고, 앞선 정정본). 번호만 적어 두고 다시 묻지 않는다. 목록에서 사라지면 지운다
+    lh_done = (lh_done | {it["id"] for it in items if it.get("asked")}) - {it["id"] for it in uniq}
+    if not lh_down: lh_done &= listed
+    # 끝난 단지 목록이 모자라면 경쟁률은 지난 자료를 그대로 둔다
+    results = None if home_down else fetch_results(ended, old_results, today, key)   # 경쟁률 서비스는 활용신청이 따로라 없어도 달력은 그대로 나간다
     if results is not None: got["cmpet"] = stamp
     else:
         results = old_results
         if "cmpet" in old_got: got["cmpet"] = old_got["cmpet"]
-    out = {"fetched": stamp, "since": since.isoformat(), "got": got, "items": uniq, "results": results}
+    out = {"fetched": stamp, "since": since.isoformat(), "got": got, "items": uniq, "results": results, "lh_done": sorted(lh_done)}
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f: f.write(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     os.replace(tmp, OUT)

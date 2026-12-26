@@ -41,7 +41,7 @@
 
   var box = $('apt-load'); if (!box) return;
   var SHOW = 6, body = box.querySelector('.ld-b'), to = box.getAttribute('data-price'), toName = box.getAttribute('data-name');
-  var sido, sgg, q, list, note, data = null, picked = null, asked = 0;
+  var sido, sgg, q, list, note, data = null, picked = null, asked = 0, filled = '';
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function option(v, t) { var o = el('option', '', t); o.value = v; return o; }
   function say(t) { note.textContent = t; }
@@ -51,11 +51,16 @@
     var also = [], large = box.getAttribute('data-large'), region = box.getAttribute('data-region'), jeonse = box.getAttribute('data-jeonse');
     if (region) { $(region).value = zone[box.getAttribute('data-zone')](data.s, data.n.slice(data.n.lastIndexOf(' ') + 1)) ? 'metro' : 'other'; send(region, 'change'); also.push('지역'); }
     if (large && $(large).checked !== (h[BAND] === 'l')) { $(large).checked = h[BAND] === 'l'; send(large, 'change'); also.push('전용면적'); }
-    if (jeonse && h[JEONSE]) { S.setMoney(jeonse, h[JEONSE] * 10000); send(jeonse, 'input'); }
+    var tail = '';
+    if (jeonse && h[JEONSE]) { S.setMoney(jeonse, h[JEONSE] * 10000); send(jeonse, 'input'); filled = $(jeonse).value; tail = ' 새 전세 ' + won(h[JEONSE]) + '원도 넣었습니다.'; }
+    else if (jeonse) {   // 새 전세가 없는 단지: 앞서 불러온 다른 단지의 전세가 남아 있으면 비운다. 직접 넣은 값은 건드리지 않는다
+      if (filled && $(jeonse).value === filled) { $(jeonse).value = ''; send(jeonse, 'input'); }
+      filled = ''; tail = ' 이 단지는 최근 새 전세가 없어 전세금은 넣지 않았습니다. 직접 넣어 주세요.';
+    }
     S.setMoney(to, h[SALE] * 10000); send(to, 'input');
     picked = h; mark(btn);
-    say(h[NAME] + ' 전용 ' + h[AREA] + '㎡의 매매 ' + won(h[SALE]) + '원을 ' + toName + ' 칸에 넣었습니다.' + (jeonse && h[JEONSE] ? ' 새 전세 ' + won(h[JEONSE]) + '원도 넣었습니다.' : '') +
-      (also.length ? ' ' + also.join('·') + '도 이 단지에 맞췄습니다.' : '') + (h[SALE_N] < 3 ? ' 매매가 ' + h[SALE_N] + '건뿐이라 다른 거래도 함께 보세요.' : ''));
+    say(h[NAME] + ' 전용 ' + h[AREA] + '㎡의 매매 ' + won(h[SALE]) + '원을 ' + toName + ' 칸에 넣었습니다.' + tail +
+      (also.length ? ' ' + also.join('·') + '도 이 단지에 맞췄습니다.' : '') + (h[SALE_N] < 3 ? ' 매매가 ' + h[SALE_N] + '건뿐이라 다른 거래도 함께 보세요.' : '') + (box.getAttribute('data-tail') ? ' ' + box.getAttribute('data-tail') : ''));
   }
   function mark(btn) { [].forEach.call(list.children, function (b) { var on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
   function draw() {

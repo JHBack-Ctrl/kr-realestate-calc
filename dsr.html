@@ -165,7 +165,7 @@
                 <label for="value">담보 시세 (KB시세·감정가)</label>
                 <div class="input-wrap"><input id="value" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 600,000,000" data-money><span class="suffix">원</span></div>
               </div>
-              <details class="ld" id="apt-load" data-price="value" data-name="담보 시세"><summary>실거래가 불러오기</summary><div class="ld-b field"></div></details>              <div class="grid-2">
+              <details class="ld" id="apt-load" data-price="value" data-name="담보 시세" data-tail="규제지역이면 적용 LTV를 40%(생애최초 70%)로, 수도권이나 규제지역이면 금액 상한도 넣으세요."><summary>실거래가 불러오기</summary><div class="ld-b field"></div></details>              <div class="grid-2">
               <div class="field">
                 <label for="ltv">적용 LTV</label>
                 <div class="input-wrap"><input id="ltv" type="number" inputmode="decimal" step="1" min="0" max="100" value="70"><span class="suffix">%</span></div>
@@ -323,6 +323,6 @@
   <script src="js/common.js?v=a293b20a"></script>
   <script src="js/analytics.js?v=46b9a04d"></script>
   <script src="js/dsr.js?v=9176ab6b"></script>
-  <script src="js/apt-load.js?v=3198c31b"></script>
+  <script src="js/apt-load.js?v=b88fea98"></script>
 </body>
 </html>

@@ -53,16 +53,18 @@ def after_rows(it):
     """접수 뒤의 일정. LH는 서류·개찰·추첨이 더 있어 날짜순으로 놓는다"""
     plan = it.get("plan") or {}
     rows = [(n + (f" {t}" if t else ""), [b, e]) for n, b, e, t in plan.get("steps") or []]
-    if it["winner"]: rows.append(("당첨자 발표", plan.get("win") or [it["winner"]] * 2))
+    rows += [("당첨자 발표", [d, d]) for d in win_days(it)]   # LH 임대는 단지마다 발표일이 다르기도 하다
     if it["contract"]: rows.append(("계약", it["contract"]))
     return sorted(rows, key=lambda r: r[1][0]) if plan else rows
+
+def win_days(it): return (it.get("plan") or {}).get("win") or [d for d in [it["winner"]] if d]
 
 def lh_meta(it):
     plan, out = it.get("plan") or {}, []
     if plan.get("time"):
         a, b, same = plan["time"]
         out.append(f"신청&nbsp;시간&nbsp;{esc(a)}~{esc(b)}" if same else f"신청&nbsp;첫날&nbsp;{esc(a)}부터 마지막&nbsp;날&nbsp;{esc(b)}까지")
-    if plan.get("vary"): out.append("단지나&nbsp;대상마다 신청일이&nbsp;다름")
+    if plan.get("vary"): out.append("단지나&nbsp;대상마다 날짜가&nbsp;다름")
     return out
 
 def unit(it): return "실" if it["kind"] in ("오피스텔", "생활숙박시설") else "세대"
@@ -83,7 +85,7 @@ def card(it, results=frozenset()):
     if not is_lh(it) and it["id"] in results: flags += f'<a href="{RESULT_PAGE}#r-{re.sub(r"[^0-9]", "", it["id"].split("-")[0])}">경쟁률 보기</a>'
     url, label = (it["url"], ("LH" if is_lh(it) else site) + " 공고 보기") if it["url"] else (home, site + "에서 찾기")
     sub = f'<span>{esc(it["sub"])}</span>' if is_lh(it) and it["sub"] and it["sub"] != it["kind"] else ""
-    return start, region, f'''<article class="sch" data-cat="{cat_of(it)}"{' data-close' if close_only(it) else ""} data-region="{region}" data-kind="{esc(it["kind"])}" data-start="{start}" data-rend="{rend}" data-win="{it["winner"]}" data-end="{end}">
+    return start, region, f'''<article class="sch" data-cat="{cat_of(it)}"{' data-close' if close_only(it) else ""} data-region="{region}" data-kind="{esc(it["kind"])}" data-start="{start}" data-rend="{rend}" data-win="{" ".join(win_days(it))}" data-end="{end}">
           <p class="sch-tags"><span class="sch-state" hidden></span><span>{region}</span><span>{esc(it["kind"])}</span>{sub}</p>
           <h4>{esc(it["name"])}</h4>
           <p class="sch-meta">{" · ".join(meta)}</p>

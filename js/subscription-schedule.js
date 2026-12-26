@@ -45,7 +45,7 @@
 
   var cards = [].map.call(document.querySelectorAll('.sch'), function (e) {
     var a = function (k) { return e.getAttribute('data-' + k); };
-    var c = { el: e, cat: a('cat'), close: e.hasAttribute('data-close'), region: a('region'), kind: a('kind'), start: a('start'), rend: a('rend'), win: a('win'), end: a('end'), name: e.querySelector('h4').textContent,
+    var c = { el: e, cat: a('cat'), close: e.hasAttribute('data-close'), region: a('region'), kind: a('kind'), start: a('start'), rend: a('rend'), win: a('win').split(' ').filter(Boolean), end: a('end'), name: e.querySelector('h4').textContent,
       meta: e.querySelector('.sch-meta').textContent, url: e.querySelector('.sch-foot a[target="_blank"]').href,
       rows: [].map.call(e.querySelectorAll('.sch-dates li'), function (r) { return { el: r, name: r.firstChild.textContent, b: r.getAttribute('data-b'), e: r.getAttribute('data-e'), rc: r.hasAttribute('data-r') }; }) };
     c.st = status(c);
@@ -73,9 +73,9 @@
     var mine = cards.filter(function (c) { return c.cat === cat; });
     refill('f-sido', sidoAll, function (v) { return mine.some(function (c) { return c.region === v; }); });
     $('kind-field').hidden = refill('f-kind', kindAll, function (v) { return mine.some(function (c) { return c.kind === v; }); }) < 2;
-    $('what-field').hidden = !mine.some(function (c) { return c.win; });
+    $('what-field').hidden = !mine.some(function (c) { return c.win.length; });
     $('f-what').value = 'r'; $('f-what').options[0].textContent = (DAY_WORD[cat] || DAY_BASE)[0];
-    lastYm = mine.reduce(function (m, c) { var x = (c.win || c.rend).slice(0, 7); return x > m ? x : m; }, firstYm);
+    lastYm = mine.reduce(function (m, c) { var x = (c.win[c.win.length - 1] || c.rend).slice(0, 7); return x > m ? x : m; }, firstYm);
     $('cal-key').hidden = cat !== 'apt';
     $('cal-hint').textContent = b.getAttribute('data-hint');
     $('open-h').textContent = cat === 'land' ? '마감 전 공고' : '접수 중 · 접수 예정';
@@ -87,7 +87,7 @@
   var firstYm = today.slice(0, 7), lastYm = firstYm;
 
   function eventsOf(day, list) {
-    if (state.what === 'w') return list.filter(function (c) { return c.win === day; }).map(function (c) { return { c: c, names: ['당첨자 발표'] }; });
+    if (state.what === 'w') return list.filter(function (c) { return c.win.indexOf(day) >= 0; }).map(function (c) { return { c: c, names: ['당첨자 발표'] }; });
     return list.map(function (c) { return { c: c, names: on(c, day) }; }).filter(function (x) { return x.names.length; });
   }
   function drawCal(list) {
@@ -120,7 +120,7 @@
       box.setAttribute('aria-label', md(day) + ' ' + evs.length + '곳');
       // 넓은 화면은 단지 이름, 폰은 칸이 좁아 지역과 곳 수
       var names = el('span', 'cal-names');
-      evs.slice(0, CELL_MAX).forEach(function (x) { names.appendChild(el('span', state.what === 'w' ? 's-et' : stage(x.names[0]), x.c.region + ' ' + x.c.name)); });
+      evs.slice(0, CELL_MAX).forEach(function (x) { names.appendChild(el('span', state.what === 'w' ? 's-et' : stage(x.names[0]), x.c.region + ' ' + (x.c.name.replace(/^(\s*[\[(<][^\])>]*[\])>])+\s*/, '') || x.c.name))); });   // 앞의 「[정정공고]」는 좁은 칸에서 이름을 가려 뺀다
       if (evs.length > CELL_MAX) names.appendChild(el('span', 'more', '+' + (evs.length - CELL_MAX) + '곳'));
       box.appendChild(names);
       var cnt = {}, rs = [], regs = el('span', 'cal-regions');

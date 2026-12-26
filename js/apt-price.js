@@ -29,8 +29,15 @@
     $('ah-t').textContent = BAND_NAME[b];
     S.setText('ah-s', g.s >= 5 ? A.won(g.sm) : '—'); S.setText('ah-j', g.j >= 5 ? A.won(g.jm) : '—'); S.setText('ah-r', g.p >= 5 ? g.r.toFixed(1) + '%' : '—');
     var out = [g.direct ? '직거래 ' + g.direct + '건' : '', g.cancel ? '해제 ' + g.cancel + '건' : ''].filter(Boolean).join('·');
+    var cut = [g.renew ? '전세 갱신 ' + g.renew.toLocaleString('ko-KR') + '건' : '', g.odd ? '보증금이 100만원 단위가 아닌 ' + g.odd.toLocaleString('ko-KR') + '건' : ''].filter(Boolean).join('·');
     S.setText('ah-note', A.period(home.from, home.at) + ' 맺은 계약입니다. 매매 ' + g.s.toLocaleString('ko-KR') + '건' + (g.s < 5 ? few : '') + (out ? '(' + out + ' 제외)' : '') +
-      ', 새 전세 ' + g.j.toLocaleString('ko-KR') + '건' + (g.j < 5 ? few : '') + (g.renew ? '(갱신 ' + g.renew.toLocaleString('ko-KR') + '건 제외)' : '') + '.');
+      ', 새 전세 ' + g.j.toLocaleString('ko-KR') + '건' + (g.j < 5 ? few : '') + (cut ? '(' + cut + ' 제외)' : '') + '.' + (g.s >= 5 && g.j >= 5 && g.p < 5 ? ' 전세가율은 매매와 새 전세가 둘 다 있는 단지가 5곳보다 적어 비웠습니다.' : ''));
+  }
+  // 대출 한도 계산기에 함께 넘기는 규제값(js/dsr.js의 PRESETS와 같은 기준, 2025-10-15 대책). 서울은 모두 규제지역이라 LTV 40%,
+  // 경기는 섞여 있어 LTV를 넘기지 않고 화면에 적어 둔다. 금액 상한은 수도권만, 가산금리는 수도권 3.0·그 밖 0.75%p
+  function loan(sido, v) {
+    if (!A.zone.capital(sido)) return '&stress=0.75';
+    return (sido === '서울' ? '&ltv=40' : '') + '&stress=3.0&cap=' + (v <= 150000 ? 600000000 : v <= 250000 ? 400000000 : 200000000);
   }
   function link(text, href) { var a = el('a', '', text); a.href = href; return a; }
   function cell(name, v, n) { var d = el('div'), dd = el('dd', '', v); d.appendChild(el('dt', '', name)); if (n) dd.appendChild(el('small', '', n)); d.appendChild(dd); return d; }
@@ -43,7 +50,7 @@
     if (h[5]) {
       var p = h[5] * 10000;
       if (h[7]) go.appendChild(link('전세보증보험 되는지', 'jeonse-insurance.html#v=region=' + (A.zone.capital(home.s) ? 'metro' : 'other') + '&price=' + p + '&deposit=' + h[7] * 10000));
-      go.appendChild(link('대출 한도', 'dsr.html#v=value=' + p));
+      go.appendChild(link('대출 한도', 'dsr.html#v=value=' + p + loan(home.s, h[5])));
       go.appendChild(link('필요한 현금', 'home-buying-cash.html#v=price=' + p + '&large=' + (h[4] === 'l' ? 1 : 0) + '&region=' + (A.zone.metro(home.s, last) ? 'metro' : 'other')));
       box.appendChild(go);
     }

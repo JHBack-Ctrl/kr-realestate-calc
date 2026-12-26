@@ -10,10 +10,10 @@ def money(id_, label, ph="", val=None, help_=None, unit="원"):
                 <div class="input-wrap"><input id="{id_}" type="text" inputmode="numeric" autocomplete="off"{p}{v} data-money><span class="suffix">{unit}</span></div>{h}
               </div>'''
 
-def apt_load(price, name, large=None, region=None, jeonse=None):
+def apt_load(price, name, large=None, region=None, jeonse=None, tail=None):
     """금액 칸 바로 아래의 「실거래가 불러오기」(2026-12-27). 펼치면 js/apt-load.js가 지역·단지 고르기를 그리고, 고른 단지의 매매 가운데값을 price 칸에 넣는다.
-    large: 전용 85㎡ 초과 스위치, region: (지역 칸, "capital" 수도권 여부 | "metro" 특별시·광역시 여부), jeonse: 전세 칸"""
-    d = f' data-price="{price}" data-name="{name}"' + (f' data-large="{large}"' if large else "") + (f' data-region="{region[0]}" data-zone="{region[1]}"' if region else "") + (f' data-jeonse="{jeonse}"' if jeonse else "")
+    large: 전용 85㎡ 초과 스위치, region: (지역 칸, "capital" 수도권 여부 | "metro" 특별시·광역시 여부), jeonse: 전세 칸, tail: 값을 넣은 뒤 덧붙이는 말"""
+    d = f' data-price="{price}" data-name="{name}"' + (f' data-large="{large}"' if large else "") + (f' data-region="{region[0]}" data-zone="{region[1]}"' if region else "") + (f' data-jeonse="{jeonse}"' if jeonse else "") + (f' data-tail="{tail}"' if tail else "")
     return f'''
               <details class="ld" id="apt-load"{d}><summary>실거래가 불러오기</summary><div class="ld-b field"></div></details>'''
 
@@ -315,7 +315,7 @@ def dsr_page():
     ])
     left = form_open([("local", "지방 예시"), ("reg", "서울·규제지역 예시"), ("clear", "지우기")]) + '''            <fieldset>
               <legend>소득과 담보</legend>
-''' + money("income", "연소득 (세전)", "60,000,000") + money("value", "담보 시세 (KB시세·감정가)", "600,000,000") + apt_load("value", "담보 시세") + '''              <div class="grid-2">
+''' + money("income", "연소득 (세전)", "60,000,000") + money("value", "담보 시세 (KB시세·감정가)", "600,000,000") + apt_load("value", "담보 시세", tail="규제지역이면 적용 LTV를 40%(생애최초 70%)로, 수도권이나 규제지역이면 금액 상한도 넣으세요.") + '''              <div class="grid-2">
 ''' + num("ltv", "적용 LTV", "70", "%", "1", max_="100", help_="규제지역 40%(생애최초 70%), 그 밖은 대체로 70%") + money("senior", "선순위 채권", "0", val="0", help_="기존 담보대출 잔액, 임차보증금 등") + '''              </div>
             </fieldset>
             <fieldset>

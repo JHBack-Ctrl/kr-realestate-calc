@@ -2340,7 +2340,7 @@ function near(label, got, want, tol) {
     const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'apt-')), 'a.json'), py = (f, a, input) => execFileSync('python3', ['-B', path.join(__dirname, f), ...a], { input, encoding: 'utf8', maxBuffer: 1 << 26 });
     py('data/fetch_aptprice.py', ['--raw', path.join(__dirname, 'data/sample/aptprice_raw_sample.json'), '--out', tmp]); const raw = fs.readFileSync(tmp, 'utf8'), data = JSON.parse(raw);
     const j = data.regions['11110'];
-    expect('실거래가 셈: 직거래·해제·갱신·월세·면적 없는 신고를 뺌', JSON.stringify([j.g.m.s, j.g.m.sm, j.g.m.j, j.g.m.jm, j.g.m.direct, j.g.m.cancel, j.g.m.renew, j.g.m.w]), '[7,100000,6,61000,1,1,1,1]');
+    expect('실거래가 셈: 직거래·해제·갱신·월세·면적 없는 신고를 뺌(월세 갱신은 월세로)', JSON.stringify([j.g.m.s, j.g.m.sm, j.g.m.j, j.g.m.jm, j.g.m.direct, j.g.m.cancel, j.g.m.renew, j.g.m.w, j.g.m.odd]), '[7,100000,6,61000,1,1,1,2,1]');
     expect('실거래가 셈: 85㎡는 60~85㎡, 85.4㎡는 85㎡ 초과', j.h.filter(h => h[3] === 85).map(h => h[4]).join(','), 'l,m');
     expect('실거래가 셈: 전세가율은 같은 단지·면적끼리 짝지어 냄', j.h.map(h => h[9]).filter(Boolean).join(',') + ' ' + j.g.m.r, '70,50,62,58.8 60.4');
     const html = py('build/pages_aptprice.py', [], raw), files = JSON.parse(py('build/pages_aptprice.py', ['files'], raw)); let gone = false;
@@ -2362,9 +2362,9 @@ function near(label, got, want, tol) {
     await chip('ap-zone', '서울'); await chip('ap-band', 'm'); await page.click('#ap-rows tr:not([hidden]) a'); await page.waitForSelector('.ap-home');
     const homes = () => page.$$eval('.ap-home', e => e.map(h => [h.querySelector('h3').textContent, h.querySelector('.m').textContent, ...[...h.querySelectorAll('dd')].map(d => d.textContent)].join('/')));
     expect('단지 화면 제목', [await page.textContent('h1'), (await page.title()).split(' — ')[0]].join(' | '), '서울 종로구 아파트 시세 | 서울 종로구 아파트 실거래가·전세가율');
-    expect('단지 화면 요약', [await get('ah-t'), await get('ah-s'), await get('ah-j'), await get('ah-r'), await get('ah-note')].join(' | '), '전용 60~85㎡ | 10억 | 6억 1,000만 | — | 6월 1일부터 9월 20일까지 맺은 계약입니다. 매매 7건(직거래 1건·해제 1건 제외), 새 전세 6건(갱신 1건 제외).');
+    expect('단지 화면 요약', [await get('ah-t'), await get('ah-s'), await get('ah-j'), await get('ah-r'), await get('ah-note')].join(' | '), '전용 60~85㎡ | 10억 | 6억 1,000만 | — | 6월 1일부터 9월 20일까지 맺은 계약입니다. 매매 7건(직거래 1건·해제 1건 제외), 새 전세 6건(전세 갱신 1건·보증금이 100만원 단위가 아닌 1건 제외). 전세가율은 매매와 새 전세가 둘 다 있는 단지가 5곳보다 적어 비웠습니다.');
     expect('단지 목록은 계약 많은 순서', (await homes())[0], '시험아파트 가/시험동 · 1999년 준공 · 전용 84㎡/10억3건/6억 2,000만3건/62.0%'); expect('단지 이름의 태그는 글자로', (await homes()).filter(x => x.startsWith('시험 <b>굵게</b> 마을')).length + ' ' + await page.$$eval('.ap-home h3 *', e => e.length), '2 0');
-    expect('단지에서 계산기로 가는 링크', (await page.$$eval('.ap-home:first-child .go a', a => a.map(x => x.getAttribute('href')).join(' '))), 'jeonse-insurance.html#v=region=metro&price=1000000000&deposit=620000000 dsr.html#v=value=1000000000 home-buying-cash.html#v=price=1000000000&large=0&region=metro');
+    expect('단지에서 계산기로 가는 링크', (await page.$$eval('.ap-home:first-child .go a', a => a.map(x => x.getAttribute('href')).join(' '))), 'jeonse-insurance.html#v=region=metro&price=1000000000&deposit=620000000 dsr.html#v=value=1000000000&ltv=40&stress=3.0&cap=600000000 home-buying-cash.html#v=price=1000000000&large=0&region=metro');
     expect('매매가 없는 단지는 링크도 없음', await page.$$eval('.ap-home', e => e.find(x => /전세만/.test(x.textContent)).querySelectorAll('a').length), 0);
     await page.fill('#al-q', '견본 하이'); expect('단지 찾기(동과 이름 낱말)', (await homes()).join(' '), '견본하이츠/견본동 · 1988년 준공 · 전용 74㎡/8억1건/5억 6,000만1건/70.0%'); await page.fill('#al-q', '없는단지'); expect('맞는 단지가 없으면 안내', await page.isVisible('#al-none'), true); await page.fill('#al-q', '');
     await chip('al-band', 'l'); expect('단지 85㎡ 초과', [(await homes()).length, await get('ah-t'), await get('ah-s')].join(' '), '1 전용 85㎡ 초과 —');
@@ -2385,6 +2385,10 @@ function near(label, got, want, tol) {
       expect(`${f} 단지 값이 ${name} 칸에`, [await page.inputValue('#' + id), (await note()).startsWith(`시험아파트 가 전용 84㎡의 매매 10억원을 ${name} 칸에 넣었습니다.`)].join(' '), '1,000,000,000 true');
       expect(`${f} 넣은 값으로 다시 계산`, await page.$$eval('.sticky-summary.show', e => e.length), 1); }
     expect('매매 vs 전세는 전세도 넣음', [await page.inputValue('#jeonse'), /새 전세 6억 2,000만원도 넣었습니다/.test(await note())].join(' '), '620,000,000 true');
+    await pick('서울', '11110', '견본타운'); expect('매매 vs 전세: 새 전세가 없는 단지로 바꾸면 앞 단지의 전세를 비움', [await page.inputValue('#price'), await page.inputValue('#jeonse') || '빈칸', /최근 새 전세가 없어/.test(await note())].join(' '), '2,050,000,000 빈칸 true');
+    await page.fill('#jeonse', '700000000'); await pick('서울', '11110', '견본타운'); expect('매매 vs 전세: 직접 넣은 전세는 그대로', (await page.inputValue('#jeonse')).replace(/,/g, ''), '700000000');
+    { const vals = () => page.evaluate(() => ['ltv', 'stress', 'cap'].map(i => document.getElementById(i).value.replace(/,/g, '')).map(Number).join('/')); await go('dsr.html'); await page.click('.chip[data-preset="reg"]'); const reg = await vals(); await go('dsr.html#v=value=1000000000&ltv=40&stress=3.0&cap=600000000'); expect('단지의 「대출 한도」 링크는 DSR 계산기의 규제지역 예시와 같은 규제값', await vals(), reg);
+      await go('dsr.html'); await open(); await pick('서울', '11110', '시험아파트 가'); expect('DSR 불러오기 뒤 LTV 안내', /적용 LTV를 40%/.test(await note()), true); }
     await go('home-buying-cash.html'); await open(); await pick('서울', '11110', '견본타운'); expect('현금 계산기: 지역과 85㎡ 초과를 맞춤', [await page.inputValue('#region'), await page.isChecked('#large'), await page.inputValue('#price')].join(' '), 'metro true 2,050,000,000');
     await pick('경기', '41135', '1단지'); expect('현금 계산기: 경기는 특별시·광역시가 아님, 85㎡ 이하로 되돌림', [await page.inputValue('#region'), await page.isChecked('#large'), await page.inputValue('#price')].join(' '), 'other false 910,000,000');
     await go('jeonse-insurance.html'); await open(); await pick('부산', '26350', ''); expect('전세보증보험: 부산은 수도권 밖', await page.inputValue('#region'), 'other'); await pick('인천', '28185', ''); expect('전세보증보험: 인천은 수도권', await page.inputValue('#region'), 'metro');
@@ -2751,9 +2755,10 @@ function near(label, got, want, tol) {
     expect('LH 상가 입찰: 회차마다 신청, 보증금 마감과 개찰', await card('open', '시험행복주택 단지'), 'D-8 | 공고 게시9/10(목) 1회차 신청9/29(화) 2회차 신청9/30(수) 입찰보증금 마감 16:009/29(화)~30(수) 개찰 17:009/29(화)~30(수) 계약10/12(월)~13(화) | 신청 시간 10:00~16:00');
     expect('LH 상세: 마감일과 어긋난 응답은 쓰지 않음', (await card('open', '희망상가')).split(' | ').slice(0, 2).join(' | '), '마감 D-3 | 공고 게시9/10(목) 공고 마감9/24(목)');
     expect('LH 신청일이 달력 칸에', [await dayCell('2026-09-21'), await dayCell('2026-09-29'), await page.$eval('#cal-day h3', e => e.firstChild.textContent)].join(' / '), '경기 2 / 충남 1,부산 1 / 9월 21일 (월) 신청·마감');
-    await cat('rent'); expect('LH 임대: 단지마다 다른 날은 처음과 끝, 9999년까지인 계약 기간은 뺌', await card('open', '국민임대주택'), '내일 접수 | 공고 게시9/10(목) 신청9/22(화)~25(금) 서류 대상 발표10/6(화) 서류 접수10/12(월)~16(금) 당첨자 발표12/18(금)~21(월) | 신청 첫날 10:00부터 마지막 날 17:00까지 · 단지나 대상마다 신청일이 다름');
+    await cat('rent'); expect('LH 임대: 단지마다 떨어진 날은 따로, 마감 시각은 마지막 날 것, 당첨자 발표보다 늦은 서류 대상 발표와 9999년까지인 계약 기간은 뺌', await card('open', '국민임대주택'), '내일 접수 | 공고 게시9/10(목) 신청9/22(화)~25(금) 서류 대상 발표10/6(화) 서류 접수10/12(월)~16(금) 서류 접수10/21(수)~23(금) 당첨자 발표12/18(금) 당첨자 발표12/21(월) | 신청 첫날 10:00부터 마지막 날 16:00까지 · 단지나 대상마다 날짜가 다름');
     await ctx.clock.setFixedTime(new Date(2026, 8, 28, 9, 0, 0)); await serve(lh); await cat('rent'); expect('LH 임대: 신청이 끝나면 발표를 기다리는 목록으로', (await card('wait', '국민임대주택')).split(' | ')[0], '서류 대상 발표 D-8');
     await ctx.clock.setFixedTime(new Date(2026, 9, 13, 9, 0, 0)); await serve(lh); await cat('rent'); expect('LH 임대: 서류 접수 중', (await card('wait', '국민임대주택')).split(' | ')[0], '오늘 서류 접수');
+    await ctx.clock.setFixedTime(new Date(2026, 9, 19, 9, 0, 0)); await serve(lh); await cat('rent'); expect('LH 임대: 단지마다 떨어진 접수 기간 사이에는 다음 날짜까지', (await card('wait', '국민임대주택')).split(' | ')[0], '서류 접수 D-2'); expect('LH 임대: 단지마다 다른 발표일이 달력에 모두', await page.$$eval('.sch[data-win*=" "]', e => e.map(x => x.dataset.win).join()), '2026-12-18 2026-12-21');
     await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0));
     for (const w of [320, 390, 1280]) for (const c of ['rent', 'land']) { await page.setViewportSize({ width: w, height: 844 }); await serve(lh); await cat(c);
       expect(`LH 상세가 있는 달력 넘침 없음(${c}, ${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.sch, .sch-dates li, .cal-d, .cal-regions span')].every(e => e.scrollWidth <= e.clientWidth + 1 || !e.offsetParent)), true); }

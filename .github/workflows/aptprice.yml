@@ -58,20 +58,7 @@ jobs:
         if: steps.gate.outputs.ok == 'true'
         env:
           APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
-        run: python3 -B tools/data/fetch_aptprice.py --shard ${{ matrix.shard }}/4 --have tools/data/aptprice.json --out shard-${{ matrix.shard }}.json || echo "::warning::실거래가를 받지 못했습니다"
-
-      - name: Probe (임시)
-        if: steps.gate.outputs.ok == 'true' && github.ref != 'refs/heads/main'
-        env:
-          APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
-        run: |
-          python3 -B tools/data/probe_tmp.py ${{ matrix.shard }}
-          python3 -B - <<'P'
-          import os, sys, urllib.parse; sys.path.insert(0, "tools/data"); import fetch_applyhome as f
-          key = urllib.parse.unquote(os.environ["APPLYHOME_API_KEY"].strip())
-          for op in ("getAPTLttotPblancDetail", "getRemndrLttotPblancDetail"):
-              d = f.get(f.APPLYHOME_API + op + "?page=1&perPage=1&returnType=JSON", {"Authorization": "Infuser " + key}); print("PROBE 청약홈", op, d.get("totalCount"), d.get("matchCount"), len(d.get("data") or []))
-          P
+        run: python3 -B tools/data/fetch_aptprice.py --shard ${{ matrix.shard }}/4 --out shard-${{ matrix.shard }}.json || echo "::warning::실거래가를 받지 못했습니다"
 
       - name: Upload part
         if: steps.gate.outputs.ok == 'true'
@@ -173,6 +160,9 @@ jobs:
           print("TRIAL 긴 이름", sorted({h[0] for _, h in H}, key=len)[-6:])
           print("TRIAL 이름 속 기호", collections.Counter(ch for _, h in H for ch in h[0] if not ch.isalnum() and ch not in " ()-,.·"))
           print("TRIAL 전세가율 100 넘음", sum(1 for _, h in H if h[9] and h[9] > 100), "40 미만", sum(1 for _, h in H if h[9] and h[9] < 40), "동이 빈 것", sum(not h[1] for _, h in H), "준공이 빈 것", sum(not h[2] for _, h in H))
+          print("TRIAL 끝수 제외", sum(r["g"][b].get("odd", 0) for r in R.values() for b in "sml"), "새 전세", sum(r["g"][b]["j"] for r in R.values() for b in "sml"), "전세 갱신", sum(r["g"][b]["renew"] for r in R.values() for b in "sml"))
+          print("TRIAL 강서", [h for h in R.get("11500", {}).get("h", []) if "엠밸리" in h[0]][:12])
+          print("TRIAL 목포", R.get("12110", {}).get("g"))
           print("TRIAL 싼 매매", sorted((h[5], c, h[0], h[3]) for c, h in H if h[5])[:5], "비싼 매매", sorted((h[5], c, h[0], h[3]) for c, h in H if h[5])[-3:])
           print("TRIAL 5건 미만(60~85)", sum(r["g"]["m"]["s"] < 5 for r in R.values()), sum(r["g"]["m"]["j"] < 5 for r in R.values()), sum(r["g"]["m"]["p"] < 5 for r in R.values()))
           a = json.load(open("tools/data/applyhome.json", encoding="utf-8")); L = [i for i in a["items"] if i["src"].startswith("lh")]
