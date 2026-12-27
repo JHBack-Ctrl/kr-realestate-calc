@@ -3477,6 +3477,9 @@ function near(label, got, want, tol) {
           if (!e.matches(big) && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && ![12, 13, 14, 15, 16, 18, 20].includes(parseFloat(c.fontSize))) r.add('글자 ' + c.fontSize + ' ' + (e.className || e.tagName));
           if (e.matches('.card, .stat, .tile, .tool-card, .field input[inputmode], .field select, .btn, .chip, .res, .sch') && !['14px', '10px', '999px'].includes(c.borderTopLeftRadius)) r.add('모서리 ' + c.borderTopLeftRadius + ' ' + e.className); }); return [...r]; })).map(x => f + ': ' + x)); }
     expect('글자·모서리가 정한 단계 안', bad.slice(0, 5).join(', ') || '없음', '없음');
+    // 운영 주체는 개인(2026-12-27 운영자 확인): 소개 쪽 문장과 글의 author가 서로 맞는지
+    { const a = fs.readFileSync(path.join(ROOT, 'about.html'), 'utf8').replace(/<[^>]*>/g, ''), org = PAGES.filter(f => /"author":\s*\{\s*"@type":\s*"Organization"/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+      expect('소개 쪽 개인 운영 표시', a.includes('개인 운영자 100lab이 만들고 운영합니다'), true); expect('author가 단체로 적힌 쪽', org.length, 0); }
     const hid = []; for (const w of [390, 1280, 1440]) { await page.setViewportSize({ width: w, height: 844 }); for (const u of ['index.html#c-rent', 'guides.html#t-loan', 'guide-cash-to-buy-home.html#s-3', 'about.html#how']) { await page.goto('about:blank'); await page.goto(BASE + u);
       const d = await page.evaluate(() => { const t = document.getElementById(location.hash.slice(1)); if (!t) return '없는 자리'; document.documentElement.style.scrollBehavior = 'auto'; t.scrollIntoView(); const gap = t.getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom, end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2; return gap >= 0 && (gap <= 40 || end) ? '' : Math.round(gap) + 'px'; }); if (d) hid.push(`${u}@${w} ${d}`); } }
     expect('# 주소로 들어온 제목이 고정 머리 바로 아래', hid.join(', ') || '모두', '모두');

@@ -1346,7 +1346,7 @@ def faq_ld(items):
 def article_ld(title, desc, path):
     return jsonld({"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "url": BASE + path,
                    "datePublished": DATE_PUB, "dateModified": DATE_MOD, "inLanguage": "ko-KR",
-                   "author": {"@type": "Organization", "name": "100lab", "url": BASE + "about.html#how"}, "publisher": {"@type": "Organization", "name": "전국부동산계산기", "url": BASE}})
+                   "author": {"@type": "Person", "name": "100lab", "url": BASE + "about.html#how"}, "publisher": {"@type": "Organization", "name": "전국부동산계산기", "url": BASE}})
 
 def breadcrumb_ld(name, path):
     return jsonld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
