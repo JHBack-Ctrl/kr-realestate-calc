@@ -382,6 +382,15 @@ function near(label, got, want, tol) {
   }
   await type('income', '50000000'); await type('rent', '600000'); await page.fill('#months', '7'); expect('세액공제 7개월', await get('out-credit'), '714,000');
   await page.fill('#months', '12'); await toggle('moved'); expect('세액공제 전입 안 함', await get('out-credit'), '0');
+  { // 같은 글의 해별 표: 그해 공제율·한도로 셈한 공제액과 다섯 해 합계, 지방소득세를 더한 환급
+    const krw = n => { n = Number(String(n).replace(/[^0-9]/g, '')); const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4), w = n % 1e4; return [e ? e + '억' : '', m ? m.toLocaleString('en-US') + '만' : '', w ? w.toLocaleString('en-US') : ''].filter(Boolean).join(' ') + '원'; };
+    await page.goto(BASE + 'guide-rent-credit-refund.html'); const t = (await page.textContent('main')).replace(/\s+/g, ' '), sum = [0, 0];
+    for (const [y, rate, cap, due] of [[2021, 12, 750, 2027], [2022, 17, 750, 2028], [2023, 17, 750, 2029], [2024, 17, 1000, 2030], [2025, 17, 1000, 2031]]) {
+      const c = [60, 70].map((m, i) => { const x = Math.min(m * 12, cap) * rate * 100; sum[i] += x; return krw(x); }); expect(`놓친 월세 글 ${y}년`, t.includes(`${y}년${c.join('')}${due}년 3월 10일`), true);
+    }
+    expect('놓친 월세 글 다섯 해 합계', t.includes(`공제액은 모두 ${krw(sum[0])}, 70만원이면 ${krw(sum[1])}`), true);
+    for (const [label, x] of [['5,000만원 · 40만원', 816000], ['5,000만원 · 60만원', 1224000], ['5,000만원 · 90만원', 1700000], ['7,000만원 · 60만원', 1080000], ['7,000만원 · 90만원', 1500000]]) expect(`놓친 월세 글 ${label} 지방소득세`, t.includes(`${label}${krw(x)}${krw(Math.round(x * 1.1))}`), true);
+  }
 
   // guide-subscription-notice-date.html 본문 숫자 — 공고일만 바꿔 점수 변화
   await fresh('subscription.html');
@@ -1030,6 +1039,17 @@ function near(label, got, want, tol) {
   await type('revenue', '30000000'); expect('종소세 3천 경비', await get('out-expense'), '19,230,000'); expect('종소세 3천 과세표준', await get('out-base'), '9,270,000'); expect('종소세 3천 결정세액', await get('out-tax'), '486,200');
   await type('family', '3'); expect('종소세 3천 부양 2명', await get('out-total'), '653,180'); await type('family', '1');
   await openGroups(); await type('saving', '3000000'); expect('종소세 3천 연금저축 300만', await get('out-total'), '950,180'); await type('saving', '0');
+  { // guide-freelancer-refund.html — 업종별 단순경비율(2025년 귀속 고시)과 수입 2,000만·3,000만원 환급, 2027년 2.2%
+    const krw = n => { n = Number(String(n).replace(/[^0-9]/g, '')); const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4), w = n % 1e4; return [e ? e + '억' : '', m ? m.toLocaleString('en-US') + '만' : '', w ? w.toLocaleString('en-US') : ''].filter(Boolean).join(' ') + '원'; };
+    await page.goto(BASE + 'guide-freelancer-refund.html'); const t = (await page.textContent('main')).replace(/\s+/g, ' ');
+    await fresh('income-tax.html');
+    for (const [code, rate, r2, r3] of [['940903', '61.7', '330,440', '407,660'], ['940909', '64.1', '362,120', '455,180'], ['940913', '73.7', '488,840', '645,260'], ['940918', '79.4', '564,080', '758,120']]) {
+      await page.fill('#rateBase', rate); for (const [v, want] of [['20000000', r2], ['30000000', r3]]) { await type('revenue', v); expect(`프리랜서 글 ${code} 수입 ${Number(v) / 1e4}만`, await get('out-total'), want); }
+      expect(`프리랜서 글 ${code} 표`, t.includes(`(${code})${rate}%${krw(r2)}${krw(r3)}`), true);
+    }
+    expect('프리랜서 글 3.3%와 2.2%', [`떼는 돈이 ${krw(3e7 * .033)}에서 ${krw(3e7 * .022)}으로 ${krw(3e7 * .011)} 줄어`, '2027년 5월에 신고하는 2026년 수입은 3.3%로 뗀 돈'].every(s => t.includes(s)), true);
+    await fresh('income-tax.html'); await type('revenue', '30000000'); await openGroups();
+  }
   await page.selectOption('#method', 'book'); await type('expense', '5000000');
   expect('종소세 장부 경비 500만 결정세액', await get('out-tax'), '2,195,000'); expect('종소세 장부 추가 납부', await get('out-total'), '1,424,500'); expect('종소세 장부 추가 납부 문구', (await get('out-kicker')).includes('더 내는'), true);
   await fresh('income-tax.html'); await page.click('.chip[data-preset="r5"]'); expect('종소세 5천 예시 버튼', await get('out-total'), '161,150');
@@ -1230,6 +1250,10 @@ function near(label, got, want, tol) {
     expect(`결과 글 기납부 ${w}`, await get('out-total'), want); expect(`결과 글 기납부 ${w} 결정세액`, await get('out-tax'), '2,507,466'); expect(`결과 글 기납부 ${w} 추가 납부 여부`, (await get('out-kicker')).includes('더 내는'), add);
   }
   await fresh('year-end-tax.html'); await type('withheld', '2000000'); await type('salary', '50000000'); expect('결과 글 카드 없이 추가 납부', await get('out-total'), '867,580');
+  {   // 검색 설명의 금액도 본문과 같은지(본문만 다시 뽑고 설명에 옛 금액이 남아 있었음, 2026-12)
+    const h = fs.readFileSync(path.join(ROOT, 'guide-year-end-result.html'), 'utf8'), d = h.match(/name="description" content="([^"]*)"/)[1], m = h.match(/<main[\s\S]*?<\/main>/)[0];
+    expect('결과 글 검색 설명의 금액이 본문에 있는지', (d.match(/\d+만 [\d,]+원/g) || ['금액 없음']).filter(x => !m.includes(x)).join(','), '');
+  }
   // guide-year-end-medical.html — 1인, 기납부 비움. 총급여 3천은 의료비가 작으면 표준세액공제 쪽이라 결정세액 그대로
   const ye = async (sal, fields) => { await fresh('year-end-tax.html'); await openGroups(); for (const [k, v] of fields) await type(k, v); await type('salary', sal); };
   for (const [label, sal, fields, tax, total] of [
@@ -1251,7 +1275,7 @@ function near(label, got, want, tol) {
   // guide-parental-leave-pay.html
   await fresh('parental-leave.html');
   for (const [w, m, six, want] of [['800000', '12', false, '9,000,000'], ['1500000', '12', false, '16,200,000'], ['2000000', '12', false, '21,600,000'], ['2500000', '12', false, '23,100,000'], ['5000000', '12', false, '23,100,000'],
-                                   ['3000000', '6', false, '13,500,000'], ['3000000', '6', true, '17,000,000'], ['2000000', '6', true, '12,000,000'], ['3000000', '18', false, '32,700,000'], ['3000000', '12', true, '26,600,000'], ['3000000', '18', true, '36,200,000']]) {
+                                   ['3000000', '6', false, '13,500,000'], ['3000000', '6', true, '17,000,000'], ['2000000', '6', true, '12,000,000'], ['3000000', '18', false, '32,700,000'], ['3000000', '12', true, '26,600,000'], ['3000000', '18', true, '36,200,000'], ['2500000', '6', false, '13,500,000'], ['2500000', '6', true, '15,000,000']]) {
     await setChk('sixsix', six); await type('months', m); await type('wage', w); expect(`육아휴직 글 ${w} ${m}개월${six ? ' 6+6' : ''}`, await get('out-total'), want);
   }
   // guide-unemployment-floor.html — 퇴직일 비움(91일), 8시간
@@ -1340,10 +1364,14 @@ function near(label, got, want, tol) {
 
   // ------------------------------------------------------------ guide-year-end-schedule.html · guide-year-end-correction.html (2026-12)
   // 총급여 5,000만원 1인 기준. 일정 글: 기납부세액별 정산 결과. 경정청구 글: 빠뜨린 부모 기본공제·의료비·기부금
+  {   // 2027년 연말정산 날짜는 이 글과 다른 글·계산기가 같은 말을 한다
+    const day = '1월 15일'; for (const g of ['guide-year-end-schedule.html', 'guide-year-end-december.html', 'guide-year-end-medical.html', 'guide-year-end-missing-items.html', 'guide-year-end-2026-changes.html', 'year-end-tax.html']) {
+      await page.goto(BASE + g); const t = await page.textContent('main'); expect(`간소화 여는 날 ${g}`, t.includes(day) && !/1월 15일 ?(쯤|전후)|1월 중순/.test(t), true); }
+  }
   for (const [label, f, tax, local, total] of [
       ['일정 글 뗀 세금 300만', { salary: '50000000', withheld: '3000000' }, '2,788,716', '278,870', '232,400'],
-      ['일정 글 뗀 세금 200만', { salary: '50000000', withheld: '2000000' }, '2,788,716', '278,870', '867,580'],
-      ['일정 글 뗀 세금 150만', { salary: '50000000', withheld: '1500000' }, '2,788,716', '278,870', '1,417,580'],
+      ['결과 글 뗀 세금 200만(공제 없음)', { salary: '50000000', withheld: '2000000' }, '2,788,716', '278,870', '867,580'],
+      ['결과 글 뗀 세금 150만(공제 없음)', { salary: '50000000', withheld: '1500000' }, '2,788,716', '278,870', '1,417,580'],
       ['경정청구 글 5천 공제 없음', { salary: '50000000' }, '2,788,716', '278,870', null],
       ['경정청구 글 5천 부모 1명', { salary: '50000000', family: '2' }, '2,563,716', '256,370', null],
       ['경정청구 글 5천 부모 의료비 300만', { salary: '50000000', medSelf: '3000000' }, '2,563,716', '256,370', null],
@@ -1717,6 +1745,29 @@ function near(label, got, want, tol) {
     await fresh('salary.html'); await type('family', fam); await type('children', kids); await type('salary', s); expect(`연봉 표 글 ${s} 가족${fam} 자녀${kids}`, await get('out-net'), want);
   }
   await fresh('salary.html'); await type('family', '4'); await type('children', '2'); await type('salary', '40000000'); expect('연봉 표 글 4천 4인 소득세 0', await get('out-tax'), '0');
+  { // 연봉 글 세 편의 표를 글에서 읽어 계산기와 대조(2026-12-27): 보험료·세금, 비과세 수당, 퇴직금 포함 제안, 명세서 표, 성과급 포함
+    const krw = n => { n = Number(String(n).replace(/[^0-9]/g, '')); const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4), w = n % 1e4; return [e ? e + '억' : '', m ? m.toLocaleString('en-US') + '만' : '', w ? w.toLocaleString('en-US') : ''].filter(Boolean).join(' ') + '원'; };
+    const num = async id => Number((await get(id)).replace(/[^0-9]/g, '')), text = {};
+    for (const g of ['net', 'raise', 'table']) { await page.goto(BASE + `guide-salary-${g}.html`); text[g] = (await page.textContent('main')).replace(/\s+/g, ' '); }
+    const has = (g, label, s) => expect(`연봉 ${g} 글 ${label}`, text[g].includes(s), true), sign = d => (d < 0 ? '−' : '+') + krw(Math.abs(d));
+    const base = {}; await fresh('salary.html');
+    for (const s of [24e6, 30e6, 40e6, 50e6, 60e6, 80e6, 100e6]) {
+      await type('salary', String(s)); base[s] = await num('out-net'); if (s === 50e6) continue;
+      let ins = 0; for (const id of ['out-pension', 'out-health', 'out-ltc', 'out-employ']) ins += await num(id);
+      has('table', `${s / 1e4}만 보험료·세금`, `${(s / 1e8 >= 1 ? '1억원' : (s / 1e4).toLocaleString('en-US') + '만원')}${krw(ins)}${krw(await num('out-tax') + await num('out-local'))}`);
+    }
+    for (const s of [30e6, 40e6, 50e6, 60e6, 80e6]) {
+      const d = []; await type('salary', String(s)); for (const e of ['0', '400000']) { await type('exempt', e); d.push(sign(await num('out-net') - base[s])); }
+      has('table', `${s / 1e4}만 비과세 0·40만원`, `${(s / 1e4).toLocaleString('en-US')}만원${d.join('')}`);
+    }
+    await type('salary', '50000000'); await type('exempt', '0'); expect('연봉 net 글 식대까지 과세할 때 고용보험', await get('out-employ'), '37,500'); has('net', '식대가 없을 때', krw(await num('out-net'))); has('net', '고용보험 줄', '3만 7,500원');
+    await fresh('salary.html'); await type('salary', '50000000'); await type('family', '4'); has('net', '4명·자녀 8세 미만', krw(await num('out-net')) + sign(await num('out-net') - base[50e6])); await type('children', '2'); has('net', '4명·자녀 2명', krw(await num('out-net')) + sign(await num('out-net') - base[50e6]));
+    await fresh('salary.html'); await toggle('includeSeverance');
+    for (const [s, label] of [[50e6, '5,000만원'], [54e6, '5,400만원']]) { await type('salary', String(s)); has('raise', `퇴직금 포함 ${label}`, `${label}, 퇴직금 포함${krw(Math.round(s / 13))}${krw(await num('out-net'))}`); if (s === 50e6) has('net', '퇴직금 포함', krw(await num('out-net')) + sign(await num('out-net') - base[s])); }
+    await fresh('salary.html'); await type('salary', '44000000'); has('raise', '성과급 600만원 포함', `${krw(await num('out-net'))}이고, 성과급 없이 5,000만원을 나눠 받는 사람보다 한 달에 ${krw(base[50e6] - await num('out-net'))} 적습니다`);
+    await type('salary', '80000000'); const gap = async () => { let ins = 0; for (const id of ['out-pension', 'out-health', 'out-ltc', 'out-employ']) ins += await num(id); return ins > await num('out-tax') + await num('out-local'); };
+    expect('연봉 table 글 8,000만원까지는 보험료가 많음', await gap(), true); await type('salary', '81000000'); expect('연봉 table 글 8,100만원부터 세금이 많음', await gap(), false);
+  }
   // guide-subscription-deduction.html — 1인, 기납부 비움(청약 없을 때 세금). 줄어드는 세금 = out-total
   for (const [sal, fields, want] of [['30000000', [['subscription', '1200000']], '46,280'], ['30000000', [['subscription', '2400000']], '81,920'], ['30000000', [['subscription', '3000000']], '99,740'],
       ['30000000', [['subscription', '6000000']], '99,740'], ['40000000', [['subscription', '1200000']], '79,200'], ['40000000', [['subscription', '2400000']], '158,400'],

@@ -26,7 +26,7 @@
     var reasons = [];
     if (i.income > INCOME_CAP) reasons.push('총급여가 ' + S.fmtKorean(INCOME_CAP) + '를 넘습니다');
     if (!i.homeless) reasons.push('무주택 세대주(또는 세대원) 요건 미확인');
-    if (!i.housing) reasons.push('주택 요건(전용 85㎡ 이하 또는 기준시가 4억 이하) 미확인');
+    if (!i.housing) reasons.push('주택 요건(전용 85㎡(자녀 3명 이상 100㎡) 이하 또는 기준시가 4억 이하) 미확인');
     if (!i.moved) reasons.push('임대차계약서 주소지로 전입신고 미확인');
     var ok = reasons.length === 0 && annual > 0;
     var credit = ok ? eligible * rate / 100 : 0;

@@ -205,8 +205,8 @@
   "published": "2026-12-27"
  },
  "guide-card-deduction.html": {
-  "hash": "7170f058e51a",
-  "modified": "2026-12-24",
+  "hash": "9307cf3c8db4",
+  "modified": "2026-12-27",
   "published": "2026-11-20"
  },
  "guide-cash-to-buy-home.html": {
@@ -255,8 +255,8 @@
   "published": "2026-11-25"
  },
  "guide-dependent-income-limit.html": {
-  "hash": "af0817c3bcff",
-  "modified": "2026-12-24",
+  "hash": "dc86a3cb266a",
+  "modified": "2026-12-27",
   "published": "2026-12-24"
  },
  "guide-deposit-100m.html": {
@@ -315,8 +315,8 @@
   "published": "2026-09-20"
  },
  "guide-freelancer-refund.html": {
-  "hash": "91afde60b839",
-  "modified": "2026-11-24",
+  "hash": "5de352fd8cf0",
+  "modified": "2026-12-27",
   "published": "2026-10-31"
  },
  "guide-freelancer-withholding.html": {
@@ -355,8 +355,8 @@
   "published": "2026-12-21"
  },
  "guide-income-tax-brackets.html": {
-  "hash": "1bbcae9ac92a",
-  "modified": "2026-12-24",
+  "hash": "c21c6c6acc1e",
+  "modified": "2026-12-27",
   "published": "2026-11-23"
  },
  "guide-inheritance-spouse.html": {
@@ -520,8 +520,8 @@
   "published": "2026-11-25"
  },
  "guide-mortgage-interest-deduction.html": {
-  "hash": "55ac4209a6ac",
-  "modified": "2026-12-24",
+  "hash": "70698a45161f",
+  "modified": "2026-12-27",
   "published": "2026-12-22"
  },
  "guide-mortgage-limit.html": {
@@ -565,8 +565,8 @@
   "published": "2026-12-05"
  },
  "guide-pension-tax-credit.html": {
-  "hash": "d1592d503ac8",
-  "modified": "2026-12-24",
+  "hash": "2650c0ebd085",
+  "modified": "2026-12-27",
   "published": "2026-11-10"
  },
  "guide-policy-loan-compare.html": {
@@ -645,8 +645,8 @@
   "published": "2026-10-21"
  },
  "guide-rent-credit-refund.html": {
-  "hash": "48919621c444",
-  "modified": "2026-12-17",
+  "hash": "62cb182b44ec",
+  "modified": "2026-12-27",
   "published": "2026-10-21"
  },
  "guide-rent-report.html": {
@@ -655,13 +655,13 @@
   "published": "2026-11-10"
  },
  "guide-rent-tax-credit-2027.html": {
-  "hash": "b9a8c9a4c060",
-  "modified": "2026-12-24",
+  "hash": "13d437b3e4f7",
+  "modified": "2026-12-27",
   "published": "2026-12-24"
  },
  "guide-rent-tax-credit-who.html": {
-  "hash": "2cd420313374",
-  "modified": "2026-12-24",
+  "hash": "f56c9d74131f",
+  "modified": "2026-12-27",
   "published": "2026-09-20"
  },
  "guide-rental-income-two-homes.html": {
@@ -685,23 +685,23 @@
   "published": "2026-09-17"
  },
  "guide-salary-2027.html": {
-  "hash": "83f0538265c9",
-  "modified": "2026-12-15",
+  "hash": "4185469d85ee",
+  "modified": "2026-12-27",
   "published": "2026-12-15"
  },
  "guide-salary-net.html": {
-  "hash": "1c9ce76d3b70",
-  "modified": "2026-12-24",
+  "hash": "0c871d0737bf",
+  "modified": "2026-12-27",
   "published": "2026-09-20"
  },
  "guide-salary-raise.html": {
-  "hash": "cb9e73c14fd5",
-  "modified": "2026-10-27",
+  "hash": "63f616a547be",
+  "modified": "2026-12-27",
   "published": "2026-10-21"
  },
  "guide-salary-table.html": {
-  "hash": "4b1991254dd6",
-  "modified": "2026-11-30",
+  "hash": "cd7c487fd4ea",
+  "modified": "2026-12-27",
   "published": "2026-11-10"
  },
  "guide-savings-monthly-table.html": {
@@ -745,7 +745,7 @@
   "published": "2026-10-20"
  },
  "guide-severance.html": {
-  "hash": "92e7b50cbc0e",
+  "hash": "610227d61fe2",
   "modified": "2026-12-27",
   "published": "2026-09-20"
  },
@@ -755,8 +755,8 @@
   "published": "2026-12-27"
  },
  "guide-sme-tax-reduction.html": {
-  "hash": "2f583b111d96",
-  "modified": "2026-12-25",
+  "hash": "152893f56a5d",
+  "modified": "2026-12-27",
   "published": "2026-12-25"
  },
  "guide-subscription-calendar.html": {
@@ -835,57 +835,57 @@
   "published": "2026-11-10"
  },
  "guide-year-end-2026-changes.html": {
-  "hash": "870b1a0174e2",
-  "modified": "2026-12-24",
+  "hash": "1c24a7aaeab9",
+  "modified": "2026-12-27",
   "published": "2026-12-11"
  },
  "guide-year-end-correction.html": {
-  "hash": "045acecf3bd7",
-  "modified": "2026-12-24",
+  "hash": "72a3aae71ad4",
+  "modified": "2026-12-27",
   "published": "2026-12-17"
  },
  "guide-year-end-december.html": {
-  "hash": "b805ca00ba6c",
+  "hash": "d70d542f1c27",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
  "guide-year-end-dependents.html": {
-  "hash": "5369b98d1bcf",
-  "modified": "2026-12-24",
+  "hash": "0af08cd1ea4e",
+  "modified": "2026-12-27",
   "published": "2026-10-31"
  },
  "guide-year-end-dual-income.html": {
-  "hash": "dc266ece16b6",
-  "modified": "2026-12-24",
+  "hash": "535d783aff7b",
+  "modified": "2026-12-27",
   "published": "2026-12-02"
  },
  "guide-year-end-education.html": {
-  "hash": "2f00ce45e42a",
+  "hash": "c83ab04ce76e",
   "modified": "2026-12-27",
   "published": "2026-11-23"
  },
  "guide-year-end-job-change.html": {
-  "hash": "05f450ca618a",
-  "modified": "2026-12-24",
+  "hash": "3a548a1029bb",
+  "modified": "2026-12-27",
   "published": "2026-10-31"
  },
  "guide-year-end-medical.html": {
-  "hash": "c0d3d3505506",
-  "modified": "2026-12-24",
+  "hash": "dc62a7a150c9",
+  "modified": "2026-12-27",
   "published": "2026-10-31"
  },
  "guide-year-end-missing-items.html": {
-  "hash": "d3a35a8f7da7",
-  "modified": "2026-12-24",
+  "hash": "478a3baaac59",
+  "modified": "2026-12-27",
   "published": "2026-12-13"
  },
  "guide-year-end-result.html": {
-  "hash": "4775f7fcc993",
-  "modified": "2026-12-24",
+  "hash": "06ba6c31827b",
+  "modified": "2026-12-27",
   "published": "2026-10-31"
  },
  "guide-year-end-schedule.html": {
-  "hash": "37af2e1455b1",
+  "hash": "46413c84c956",
   "modified": "2026-12-27",
   "published": "2026-12-17"
  },
@@ -900,7 +900,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "3f8897f189ab",
+  "hash": "06d6d7098d20",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -920,12 +920,12 @@
   "published": "2026-10-26"
  },
  "income-tax.html": {
-  "hash": "ba836aed59a2",
+  "hash": "e180a2e5afd1",
   "modified": "2026-12-27",
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "c9fe429ab372",
+  "hash": "8d3a391b950f",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -970,7 +970,7 @@
   "published": "2026-10-27"
  },
  "pension-tax-credit.html": {
-  "hash": "bcd3a05ac537",
+  "hash": "92e96d6ab6fb",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
@@ -1015,7 +1015,7 @@
   "published": "2026-09-17"
  },
  "rent-tax-credit.html": {
-  "hash": "927d080a4e44",
+  "hash": "8b7efd411545",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1030,7 +1030,7 @@
   "published": "2026-10-27"
  },
  "salary.html": {
-  "hash": "243321e521b8",
+  "hash": "d736e6b7b22d",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1295,7 +1295,7 @@
   "published": "2026-10-26"
  },
  "year-end-tax.html": {
-  "hash": "7fb1b166e246",
+  "hash": "2b6f2fd302e2",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
