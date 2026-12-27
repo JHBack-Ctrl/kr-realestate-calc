@@ -60,34 +60,34 @@ def article(path, h1, lead, blocks, cta, related_tools):
 def guide_repayment():
     g = GUIDES[0]
     blocks = [
-        "<p>대출을 받을 때 은행이 묻는 첫 질문 중 하나가 상환 방식입니다. 원리금균등, 원금균등, 만기일시 세 가지가 있고, 같은 금액을 같은 금리로 빌려도 매달 내는 돈과 총 이자가 달라집니다. 숫자로 놓고 비교하면 차이가 분명해집니다.</p>",
+        "<p>3억원을 연 4%로 30년 빌리면 첫 달에 원리금균등은 143만 2,246원, 원금균등은 183만 3,333원을 냅니다. 원금균등이 첫 달에 40만원쯤 더 내는 대신, 30년 총 이자는 약 3,510만원 적습니다. 처음에 많이 내고 이자를 줄일지, 매달 같은 금액으로 고르게 낼지를 정하는 것이 상환 방식입니다. 이자만 내다가 만기에 원금을 한꺼번에 갚는 만기일시까지 세 가지가 있습니다.</p>",
         "<h2>같은 조건, 세 가지 결과</h2>",
-        "<p>1억원을 연 4.5%로 10년간 빌린다고 해봅시다.</p>",
+        "<p>1억원을 연 4.5%로 10년 동안 빌리는 경우입니다.</p>",
         '<div class="table-wrap"><table class="tbl"><thead><tr><th scope="col">방식</th><th scope="col">첫 달</th><th scope="col">총 이자</th></tr></thead><tbody>'
         '<tr><th scope="row">원리금균등</th><td>1,036,384원</td><td>약 2,437만원</td></tr>'
         '<tr><th scope="row">원금균등</th><td>1,208,333원</td><td>약 2,269만원</td></tr>'
         '<tr><th scope="row">만기일시</th><td>375,000원</td><td>4,500만원</td></tr></tbody></table></div>',
         "<p>마지막 달은 원리금균등이 첫 달과 같은 1,036,384원, 원금균등이 836,458원, 만기일시는 원금까지 한 번에 갚아 100,375,000원입니다.</p>",
-        "<p>총 이자만 보면 원금균등이 가장 적고 만기일시가 가장 많습니다. 하지만 첫 달 부담은 정반대입니다. 이 표 하나가 세 방식의 성격을 다 보여줍니다.</p>",
+        "<p>총 이자만 보면 원금균등이 가장 적고 만기일시가 가장 많습니다. 첫 달 부담은 정반대입니다.</p>",
         "<h2>원리금균등: 매달 같은 금액</h2>",
-        "<p>원금과 이자를 합한 총액이 매달 같습니다. 초반에는 그 안에서 이자 비중이 크고, 갚아갈수록 원금 비중이 커집니다. 매달 나가는 돈이 일정해 생활비 계획을 세우기 쉽고, 급여 생활자가 가장 많이 고르는 방식입니다.</p>",
-        "<p>단점은 초반에 원금이 천천히 줄어 총 이자가 원금균등보다 많다는 점입니다. 위 예시에서는 약 170만원 차이입니다.</p>",
+        "<p>원금과 이자를 합한 총액이 매달 같습니다. 초반에는 그 안에서 이자 비중이 크고, 갚아갈수록 원금 비중이 커집니다. 매달 나가는 돈이 일정해 생활비 계획을 세우기 쉽습니다.</p>",
+        "<p>단점은 초반에 원금이 천천히 줄어 총 이자가 원금균등보다 많다는 점입니다. 위 예시에서는 약 168만원 차이입니다.</p>",
         "<h2>원금균등: 처음이 무겁고 갈수록 가벼움</h2>",
         "<p>매달 갚는 원금이 같습니다. 이자는 남은 원금에 붙으니 매달 조금씩 줄어들어 총 납부액도 매달 줄어듭니다. 원금이 빨리 줄어 총 이자가 가장 적습니다.</p>",
-        "<p>첫 달 부담이 원리금균등보다 크다는 점이 부담입니다. 소득이 앞으로 늘어날 사람보다는, 지금 여유가 있고 총 비용을 줄이고 싶은 사람에게 맞습니다.</p>",
+        "<p>대신 첫 달 부담이 원리금균등보다 큽니다. 위 예시에서는 17만 1,949원을 더 냅니다. 갈수록 줄어 57번째 달부터는 원리금균등보다 적게 냅니다.</p>",
         "<h2>만기일시: 이자만 내다 한 번에</h2>",
         "<p>기간 내내 이자만 내고 만기에 원금을 한 번에 갚습니다. 매달 부담이 가장 가볍지만 원금이 전혀 줄지 않아 총 이자가 가장 많습니다. 전세자금대출처럼 만기에 목돈이 돌아오는 상황에 쓰는 방식입니다.</p>",
         "<p>일반 주택담보대출이나 신용대출을 이 방식으로 받으면 만기에 원금을 마련하지 못해 다시 대출을 받는 상황이 생기기 쉽습니다.</p>",
         "<h2>30년 주택담보대출이면 차이가 커진다</h2>",
         "<p>기간이 길수록 두 방식의 차이도 커집니다. 3억원을 연 4%로 30년 빌리는 경우를 <a href='loan.html'>대출이자 계산기</a>에 넣었습니다.</p>",
         '<div class="table-wrap"><table class="tbl"><thead><tr><th scope="col">방식</th><th scope="col">첫 달</th><th scope="col">총 이자</th></tr></thead><tbody>'
-        '<tr><th scope="row">원리금균등</th><td>1,432,246원</td><td>2억 1,561만</td></tr>'
+        '<tr><th scope="row">원리금균등</th><td>1,432,246원</td><td>2억 1,560만</td></tr>'
         '<tr><th scope="row">원금균등</th><td>1,833,333원</td><td>1억 8,050만</td></tr></tbody></table></div>',
-        "<p>원금균등은 첫 달 40만원가량 더 내는 대신 총 이자가 약 3,511만원 적습니다. 원금균등의 월 상환액은 매달 줄어 마지막 달에는 83만 6,111원입니다.</p>",
-        "<p>원리금균등 첫 달 143만 2,246원을 뜯어보면 이자가 100만원, 원금은 43만 2,246원입니다. 갚는 돈의 약 70%가 이자입니다. 초반에 원금이 천천히 줄어드는 이유가 이것이고, 몇 년 뒤 중도상환을 생각한다면 그때 남은 원금을 상환 스케줄에서 미리 확인해 두는 것이 좋습니다. 중도상환수수료는 <a href='guide-prepayment.html'>중도상환수수료 안내 글</a>에 정리했습니다.</p>",
+        "<p>총 이자는 만원 아래를 버린 값입니다. 원금균등의 월 상환액은 매달 2,778원씩 줄어 마지막 달에는 83만 6,111원입니다. 12년쯤 지난 146번째 달부터는 원리금균등보다 적게 냅니다.</p>",
+        "<p>원리금균등 첫 달 143만 2,246원을 뜯어보면 이자가 100만원, 원금은 43만 2,246원입니다. 갚는 돈의 약 70%가 이자입니다. 초반에 원금이 천천히 줄어드는 이유가 이것이고, 몇 년 뒤 중도상환을 생각한다면 그때 남은 원금을 상환 스케줄에서 미리 확인해 두는 것이 좋습니다. 10년을 갚았을 때 남은 원금은 원리금균등이 2억 3,635만원, 원금균등이 2억원입니다. 먼저 갚을 때 드는 돈은 <a href='guide-prepayment.html'>중도상환수수료</a>에 있습니다.</p>",
         "<h2>어떻게 고르나</h2>",
         "<ul><li>매달 지출을 일정하게 유지하는 것이 중요하면 <strong>원리금균등</strong></li><li>초반 부담을 감당할 수 있고 총 이자를 줄이고 싶으면 <strong>원금균등</strong></li><li>만기에 목돈이 들어오는 것이 확실하면 <strong>만기일시</strong></li></ul>",
-        "<p>총 이자 숫자 하나로 정하지 마세요. 원금균등으로 아낀 이자보다 초반에 묶인 현금의 가치가 더 클 수도 있습니다. 반대로 매달 여유가 있는데 원리금균등을 고르면 이자를 더 내는 셈입니다.</p>",
+        "<p>총 이자만 놓고 보면 원금균등이 적지만, 그만큼 초반에 나가는 돈이 많습니다. 3억원·30년이면 첫해에 원리금균등은 1,718만원, 원금균등은 2,181만원을 냅니다. 460만원쯤 되는 이 차이를 첫해에 감당할 수 있는지부터 보면 됩니다.</p>",
         "<h2>거치기간이 있을 때</h2>",
         "<p>거치기간은 원금 상환을 미루고 이자만 내는 기간입니다. 당장 부담은 줄지만 그 기간만큼 원금이 안 줄어 이후 상환액이 커지고 총 이자도 늘어납니다. 거치를 넣을 때는 거치가 끝난 뒤의 월 상환액을 반드시 확인하세요.</p>",
         "<p>처음 예시(1억원, 연 4.5%, 10년, 원리금균등)에 거치 1년을 넣으면 이렇게 바뀝니다. 거치 1년이 전체 10년 안에 들어가, 남은 9년 동안 원금을 갚는 경우입니다.</p>",
@@ -97,8 +97,8 @@ def guide_repayment():
         '<tr><th scope="row">총 이자</th><td>약 2,437만원</td><td>약 2,630만원</td></tr></tbody></table></div>',
         "<p>첫해에는 매달 66만원가량 덜 내지만, 그 뒤 9년 동안은 매달 9만 1,375원을 더 내고, 총 이자는 193만 1,909원 늘어납니다. 상품에 따라 거치기간을 전체 기간에 더해 만기를 늘리기도 하니, 약정서에서 어느 쪽인지 확인하세요.</p>",
     ]
-    return page(g[2], g[3], g[0], article(g[0], g[1], "같은 돈을 빌려도 상환 방식에 따라 매달 내는 돈과 총 이자가 달라집니다. 세 방식을 숫자로 놓고 비교합니다.", blocks,
-                ("내 조건으로 세 방식을 바로 비교해 보세요.", "loan.html", "대출이자 계산기 열기"), ["loan.html", "dsr.html", "prepayment.html", "rent.html"]),
+    return page(g[2], g[3], g[0], article(g[0], g[1], "원리금균등, 원금균등, 만기일시로 갚을 때 첫 달과 마지막 달에 내는 돈, 총 이자를 1억원·10년과 3억원·30년으로 견줍니다.", blocks,
+                ("내 조건으로 세 방식을 바로 비교해 보세요.", "loan.html", "대출이자 계산기 열기"), ["loan.html", "dsr.html", "prepayment.html", "rate-compare.html"]),
                 extra_head=article_ld(g[2], g[3], g[0]) + breadcrumb_ld(g[1], g[0]), og_type="article")
 
 def guide_brokerage():
@@ -430,7 +430,7 @@ def home():
                    "guide-parental-leave-vs-salary.html": "육아휴직 vs 월급", "guide-2027-real-estate-tax.html": "2027 부동산 세금", "guide-year-end-2026-changes.html": "2026 연말정산 달라진 점", "guide-year-end-missing-items.html": "간소화에 없는 것", "guide-year-end-schedule.html": "연말정산 일정·환급 달", "guide-officetel-acquisition.html": "오피스텔 취득세 4.6%", "guide-conversion-table.html": "전환율별 월세 표", "guide-implied-renewal.html": "묵시적 갱신 해지", "guide-apartment-2026.html": "2026 아파트값 변동", "guide-mortgage-interest-deduction.html": "주담대 이자 연말정산", "guide-year-end-correction.html": "놓친 공제 5년 안에", "guide-salary-2027.html": "2027 월급 공제", "guide-rent-tax-credit-2027.html": "2027 월세 공제 한도", "guide-dependent-income-limit.html": "부양가족 소득 300만원", "guide-relocation-cgt.html": "지방 이주 양도세", "guide-jeonse-loan-one-home.html": "1주택자 전세대출",
                    "guide-redevelopment-right-cgt.html": "입주권 양도세", "guide-cash-to-buy-home.html": "집 살 때 내 돈", "guide-repair-reserve-refund.html": "장기수선충당금 받기",
                    "guide-divorce-home-tax.html": "이혼 재산분할 세금", "guide-sme-tax-reduction.html": "중소기업 청년 감면",
-                   "guide-subscription-calendar.html": "청약 달력 쓰는 법", "guide-subscription-cutoff.html": "당첨 가점 커트라인", "guide-lh-land-store.html": "LH 토지·상가",
+                   "guide-subscription-calendar.html": "청약 접수 시간·취소", "guide-subscription-cutoff.html": "당첨 가점 커트라인", "guide-lh-land-store.html": "LH 토지·상가",
                    "guide-lh-rental.html": "LH 임대 발표까지", "guide-apt-real-price.html": "실거래가 보는 법", "guide-jeonse-real-price.html": "전세 실거래가",
                    "guide-apt-price-lookup.html": "우리 아파트 시세 찾기", "guide-jeonse-ratio-region.html": "지역별 전세가율",
                    "guide-freelancer-withholding.html": "3.3%가 2.2%로", "guide-small-tenant-priority.html": "최우선변제금 표", "guide-public-rental-types.html": "공공임대 종류 비교",

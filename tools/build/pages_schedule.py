@@ -206,6 +206,24 @@ def home_upcoming(data=None):
       </div>
     </section>'''
 
+def how_to(data):
+    # 단추·탭 쓰는 법(2026-12-27에 안내 글 guide-subscription-calendar에서 옮김). 자료가 비면 탭도 달력도 없어 내지 않는다
+    if not data["items"]:
+        return ""
+    return '''
+    <section class="card">
+      <h2>달력 보는 법</h2>
+      <div class="prose">
+        <ol>
+          <li><strong>종류</strong>를 고릅니다. 공고가 없는 종류는 탭이 나오지 않습니다</li>
+          <li><strong>지역</strong>을 고릅니다. 서울·경기·인천은 바로 고르고, 다른 곳은 「그 외 지역」을 누른 뒤 시·도를 고릅니다</li>
+          <li><strong>날짜</strong>를 누르면 그날 접수하는 곳이 아래에 나옵니다. 아파트는 특별공급인지 1순위인지도 같이 보입니다</li>
+          <li><strong>목록</strong>은 날짜별과 지역별로 바꿔 봅니다. 「공고 보기」를 누르면 청약홈이나 LH의 원래 공고가 열립니다</li>
+        </ol>
+        <p>「달력에 표시」를 「당첨자 발표일」로 바꾸면 발표일이 겹치는 단지가 한 칸에 모입니다. 접수 시각과 취소, 인증서처럼 넣는 날 막히기 쉬운 것은 <a href="guide-subscription-calendar.html">접수 전날부터 확인할 것</a>에 있습니다.</p>
+      </div>
+    </section>'''
+
 def schedule_page(data=None):
     data = data or APPLYHOME
     f, name, title, desc, _ = next(x for x in TABLES if x[0] == SCHEDULE_PAGE)
@@ -219,8 +237,8 @@ def schedule_page(data=None):
     main = f'''    <section class="hero">
       <p class="eyebrow">Schedule</p>
       <h1>청약 달력</h1>
-      <p class="hero-sub">아파트와 오피스텔, 임대주택, LH 상가와 토지까지 어느 날 어디가 접수하는지 날짜별·지역별로 정리했습니다</p>
-    </section>{schedule_list(data)}{INLINE_AD}
+      <p class="hero-sub">아파트와 오피스텔, 임대주택, LH 상가와 토지까지 어느 날 어디가 접수하는지 날짜와 지역으로 골라 봅니다</p>
+    </section>{schedule_list(data)}{INLINE_AD}{how_to(data)}
     <section class="card">
       <h2>종류마다 신청하는 법이 다릅니다</h2>
       <div class="table-wrap"><table class="tbl nowrap-head"><thead><tr><th scope="col">종류</th><th scope="col">누가, 어떻게 뽑나</th><th scope="col">달력에 놓은 날</th></tr></thead><tbody>
@@ -250,7 +268,7 @@ def schedule_page(data=None):
       <div class="prose">
         <ul>
           <li><strong>당첨자 발표일이 같은 단지는 한 곳만</strong> — 발표일이 같은 주택에 한 사람이 두 건 이상 넣으면 무효로 처리됩니다. 위 목록에서 당첨자 발표일을 견줘 보세요. 발표일이 다르면 먼저 발표된 곳의 당첨이 앞섭니다. <a href="guide-subscription-same-day.html">경우별 표</a>를 보세요.</li>
-          <li><strong>내가 1순위인지</strong> — 통장 가입 기간, 예치금이나 납입 횟수, 세대주 여부를 봅니다. 규제지역은 조건이 더 까다롭습니다. <a href="guide-subscription-first-rank.html">1순위 조건</a>에 지역별로 정리했습니다.</li>
+          <li><strong>내가 1순위인지</strong> — 통장 가입 기간, 예치금이나 납입 횟수, 세대주 여부를 봅니다. 규제지역은 조건이 더 까다롭습니다. <a href="guide-subscription-first-rank.html">1순위 조건</a>에 지역별 표가 있습니다.</li>
           <li><strong>가점은 몇 점인지</strong> — 민영주택은 면적과 지역에 따라 가점제와 추첨제를 섞어 뽑습니다. <a href="subscription.html">청약 가점 계산기</a>에 무주택 기간과 부양가족을 넣으면 84점 만점으로 나옵니다.</li>
           <li><strong>계약금과 잔금을 낼 수 있는지</strong> — 당첨 뒤 계약을 포기해도 당첨 기록은 남고, 지역에 따라 재당첨 제한이 걸립니다. 대출 한도는 <a href="dsr.html">DSR 계산기</a>로 미리 볼 수 있습니다.</li>
         </ul>

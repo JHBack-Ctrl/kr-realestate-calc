@@ -70,7 +70,7 @@
   "published": "2026-09-17"
  },
  "dsr.html": {
-  "hash": "cb575c378899",
+  "hash": "2896494f17da",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -165,7 +165,7 @@
   "published": "2026-09-20"
  },
  "guide-base-rate-change.html": {
-  "hash": "2086c7312c70",
+  "hash": "8675e4fd04ac",
   "modified": "2026-12-27",
   "published": "2026-10-21"
  },
@@ -250,8 +250,8 @@
   "published": "2026-09-17"
  },
  "guide-credit-loan-mortgage-limit.html": {
-  "hash": "0460775eaa6d",
-  "modified": "2026-12-25",
+  "hash": "299c44bdb86b",
+  "modified": "2026-12-27",
   "published": "2026-11-25"
  },
  "guide-dependent-income-limit.html": {
@@ -295,7 +295,7 @@
   "published": "2026-12-04"
  },
  "guide-dsr-ltv.html": {
-  "hash": "9241e447a6a3",
+  "hash": "5065de209f1a",
   "modified": "2026-12-27",
   "published": "2026-09-20"
  },
@@ -310,7 +310,7 @@
   "published": "2026-11-10"
  },
  "guide-fixed-vs-variable.html": {
-  "hash": "36923fd60a49",
+  "hash": "a1fc26ae9310",
   "modified": "2026-12-27",
   "published": "2026-09-20"
  },
@@ -465,18 +465,18 @@
   "published": "2026-12-26"
  },
  "guide-loan-100m-interest.html": {
-  "hash": "6e667d66a58e",
-  "modified": "2026-12-07",
+  "hash": "e8939f626377",
+  "modified": "2026-12-27",
   "published": "2026-11-20"
  },
  "guide-loan-30-vs-40.html": {
-  "hash": "2a218bc9e8a0",
-  "modified": "2026-12-24",
+  "hash": "43812c1ea2b8",
+  "modified": "2026-12-27",
   "published": "2026-11-10"
  },
  "guide-loan-interest-by-amount.html": {
-  "hash": "f1759282312d",
-  "modified": "2026-11-23",
+  "hash": "5f405919e7aa",
+  "modified": "2026-12-27",
   "published": "2026-11-23"
  },
  "guide-loan-overdue-help.html": {
@@ -485,7 +485,7 @@
   "published": "2026-12-27"
  },
  "guide-loan-rate-structure.html": {
-  "hash": "b9f61c616adc",
+  "hash": "2599ccd4d35f",
   "modified": "2026-12-27",
   "published": "2026-09-21"
  },
@@ -525,8 +525,8 @@
   "published": "2026-12-22"
  },
  "guide-mortgage-limit.html": {
-  "hash": "b135b0826614",
-  "modified": "2026-12-24",
+  "hash": "fd815d527d92",
+  "modified": "2026-12-27",
   "published": "2026-10-21"
  },
  "guide-moving-14days.html": {
@@ -575,8 +575,8 @@
   "published": "2026-12-27"
  },
  "guide-prepayment.html": {
-  "hash": "f1b82fa5d3d7",
-  "modified": "2026-12-18",
+  "hash": "e3e6c8a12b6e",
+  "modified": "2026-12-27",
   "published": "2026-09-21"
  },
  "guide-presale-right-cgt.html": {
@@ -615,8 +615,8 @@
   "published": "2026-12-25"
  },
  "guide-refinance.html": {
-  "hash": "d00c43bf85fc",
-  "modified": "2026-12-18",
+  "hash": "d450d6dfbe17",
+  "modified": "2026-12-27",
   "published": "2026-10-23"
  },
  "guide-registration-cost-table.html": {
@@ -680,8 +680,8 @@
   "published": "2026-12-27"
  },
  "guide-repayment.html": {
-  "hash": "9024f0dead65",
-  "modified": "2026-12-07",
+  "hash": "67e2d3d7b584",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "guide-salary-2027.html": {
@@ -760,53 +760,53 @@
   "published": "2026-12-25"
  },
  "guide-subscription-calendar.html": {
-  "hash": "86c54f9ccd3e",
+  "hash": "45ef34ac56c3",
   "modified": "2026-12-27",
   "published": "2026-12-26"
  },
  "guide-subscription-cutoff.html": {
-  "hash": "10f77afda46e",
-  "modified": "2026-12-26",
+  "hash": "ccff45c232b1",
+  "modified": "2026-12-27",
   "published": "2026-12-26"
  },
  "guide-subscription-deduction.html": {
-  "hash": "21024acc43a6",
-  "modified": "2026-12-24",
+  "hash": "e9518c46a49f",
+  "modified": "2026-12-27",
   "published": "2026-11-10"
  },
  "guide-subscription-first-rank.html": {
-  "hash": "9a1ce164f401",
-  "modified": "2026-12-07",
+  "hash": "b6175348ad66",
+  "modified": "2026-12-27",
   "published": "2026-11-10"
  },
  "guide-subscription-notice-date.html": {
-  "hash": "696192afcdd9",
-  "modified": "2026-12-25",
+  "hash": "adad12e5d4c5",
+  "modified": "2026-12-27",
   "published": "2026-10-01"
  },
  "guide-subscription-points-examples.html": {
-  "hash": "17606e4abe3a",
-  "modified": "2026-12-25",
+  "hash": "2d79d0d8e475",
+  "modified": "2026-12-27",
   "published": "2026-11-28"
  },
  "guide-subscription-points.html": {
-  "hash": "31ba54688d78",
-  "modified": "2026-12-25",
+  "hash": "b924fa43f226",
+  "modified": "2026-12-27",
   "published": "2026-09-20"
  },
  "guide-subscription-same-day.html": {
-  "hash": "7d76a25ec505",
-  "modified": "2026-12-25",
+  "hash": "e80e04569d48",
+  "modified": "2026-12-27",
   "published": "2026-12-22"
  },
  "guide-subscription-schedule.html": {
-  "hash": "6f07c60ed57d",
-  "modified": "2026-12-25",
+  "hash": "44f90aef4de2",
+  "modified": "2026-12-27",
   "published": "2026-12-22"
  },
  "guide-subscription-unranked.html": {
-  "hash": "578c425d114b",
-  "modified": "2026-12-25",
+  "hash": "162bd3c685c4",
+  "modified": "2026-12-27",
   "published": "2026-12-22"
  },
  "guide-temporary-two-homes.html": {
@@ -900,7 +900,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "9b7adc847167",
+  "hash": "b11da9d56fd6",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -925,7 +925,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "a138be5da983",
+  "hash": "b03194d8b6ce",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -955,7 +955,7 @@
   "published": "2026-11-02"
  },
  "loan.html": {
-  "hash": "9c196a3aa73c",
+  "hash": "41444b693860",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -980,7 +980,7 @@
   "published": "2026-09-17"
  },
  "prepayment.html": {
-  "hash": "c7122391079c",
+  "hash": "c1392a96f44a",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -995,12 +995,12 @@
   "published": "2026-10-24"
  },
  "rate-compare.html": {
-  "hash": "b44a4f3e1f2e",
+  "hash": "8cec1c9a64ef",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "5ad2b08a4c5f",
+  "hash": "9e07d1f7cc6d",
   "modified": "2026-12-27",
   "published": "2026-09-20"
  },
@@ -1050,12 +1050,12 @@
   "published": "2026-12-22"
  },
  "subscription-schedule.html": {
-  "hash": "18919e223fc3",
+  "hash": "50ce3ba6d3ca",
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
  "subscription.html": {
-  "hash": "8f22d913d450",
+  "hash": "bd901eac9edb",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
