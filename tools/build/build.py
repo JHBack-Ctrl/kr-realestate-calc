@@ -83,7 +83,7 @@ for src, (script, sticky) in OLD_CALC.items():
     ld = extract_ld(html)
     assert 'id="calc-form"' in main, src + ": 계산기 본문이 아닙니다"
     main = with_related_guides(f, patch_calc_main(main))
-    if 'id="rel-title"' not in main: main += related(f)
+    main = re.sub(r'\s*<section class="card related" aria-labelledby="rel-title">.*?</section>', "", main, flags=re.S) + related(f)
     if 'BreadcrumbList' not in ld: ld += breadcrumb_ld(name, f)
     write(f, page(title, desc, f, main, extra_head=ld, scripts=[script], sticky=sticky))
 
@@ -97,10 +97,10 @@ for f, name in DOCS:
     d = re.search(r'<meta name="description" content="(.*?)">', html).group(1)
     # 문서 페이지는 광고 레일 없이 담백하게
     write(f, page(t, d, f, main, with_rails=False, disclaimer="본 사이트는 참고용이며 금융·세무·법률 자문이 아닙니다."))
-# 404
-html = read("404.html"); main = extract_main(html)
-main = main.replace('<a class="tool-card" href="index.html"><p class="t">월세 실부담 계산기</p>', '<a class="tool-card" href="rent.html"><p class="t">월세 실부담 계산기</p>')
-write("404.html", page("페이지를 찾을 수 없습니다 — 전국부동산계산기", "요청하신 페이지가 없습니다. 전국부동산계산기의 계산기 목록에서 원하시는 도구를 찾아보세요.", "404.html", main, noindex=True, with_rails=False))
+# 404: 없는 하위 주소(/foo/bar)에서 떠도 css와 링크가 살아 있게, 주소에 폴더가 있으면 기준 주소를 맨 위로 둔다. 파일로 열 때(검증)는 그대로
+BASE_FIX = """  <script>(function(){if(location.protocol==='file:'||location.pathname.split('/').length<3)return;document.write('<base href="/">');document.addEventListener('DOMContentLoaded',function(){[].forEach.call(document.querySelectorAll('a[href^="#"]'),function(a){a.href=location.pathname+a.getAttribute('href');});});})();</script>
+"""
+write("404.html", page("페이지를 찾을 수 없습니다 — 전국부동산계산기", "요청하신 페이지가 없습니다. 전국부동산계산기의 계산기 목록에서 원하시는 도구를 찾아보세요.", "404.html", extract_main(read("404.html")), noindex=True, with_rails=False).replace("  <meta charset=\"UTF-8\">\n", "  <meta charset=\"UTF-8\">\n" + BASE_FIX, 1))
 
 # ---------- 3) 새 계산기 7개 ----------
 for f, (fn, script, sticky) in NEW_PAGES.items():

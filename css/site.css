@@ -766,7 +766,7 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 .tile-hero .kicker { margin: 0; font-weight: 700; color: var(--accent); }
 /* 2026-12-20: 칸을 줄였다(폰에서 246px → 약 220px). 2026-12-21: 다시 검색창 바로 아래로 올려 위 여백은 검색창 아래 여백(26px)만 쓴다 */
 .facts-sec { margin: 0; }
-.facts-sec[hidden], #principles[hidden] { display: none; }
+.facts-sec[hidden], .reads-sec[hidden], #principles[hidden] { display: none; }
 /* 홈 광고 배너(쿠팡 파트너스, 2026-12-22): 위에 「광고」, 아래에 대가성 문구 */
 .promo { max-width: 720px; }
 .promo[hidden] { display: none; }
@@ -1307,6 +1307,21 @@ a.chip { display: inline-flex; align-items: center; }
 .fact .k { font-size: 12px; font-weight: 500; color: var(--ink-3); line-height: 1.5; }
 .fact .v { font-size: 20px; font-weight: 700; letter-spacing: -.025em; line-height: 1.35; color: var(--ink); }
 .fact .s { font-size: 12px; line-height: 1.45; }
+/* 홈 「지금 읽을 글」(2026-12-27): 제목 · 핵심 숫자 · 한 문장 요약 */
+.reads-sec { margin-top: 28px; }
+.reads { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 720px) { .reads { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+.read { display: grid; grid-template-columns: 1fr; align-content: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; color: var(--ink); text-decoration: none; min-width: 0; }
+.read:hover { background: var(--surface-2); }
+.read .t { font-size: 16px; font-weight: 700; line-height: 1.45; letter-spacing: -.02em; }
+.read .v { font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -.025em; font-variant-numeric: tabular-nums; margin-top: 8px; }
+.read .k { font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.read .d { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
+.menu-top { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 20px; padding: 0; }
+@media (min-width: 720px) { .menu-top { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.menu-top a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; background: var(--fill); border-radius: 10px; color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+.menu-top a:hover, .menu-top a[aria-current="page"] { color: var(--accent); }
+.hero-sub a { color: inherit; }
 
 /* 타일: 그라데이션·떠오르는 그림자 없이 테두리만. 올리면 녹색 선 */
 .tiles { gap: 8px; }

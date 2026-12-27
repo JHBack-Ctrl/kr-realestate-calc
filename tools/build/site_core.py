@@ -501,13 +501,13 @@ GUIDES = [
      "2026년 9~12월 실거래로 셈한 전세가율입니다. 전국 71.8%, 서울 51.2%, 충북 84.4%이고 서울은 구에 따라 41.5~63.9%입니다. 집값대별 비율과 준공 시기별 차이, 부동산원 통계와 다른 까닭을 정리했습니다."),
     # 2026-12-27: 생활 글 네 편과 2027년 원천징수, 금리 글 아홉 편 (pages_guides4.py)
     ("guide-freelancer-withholding.html", "프리랜서 3.3%가 2.2%로, 2027년부터 얼마 더 받나", "3.3% 원천징수 2.2%로 인하 — 2027년 1월 지급분부터, 100만원 받을 때 차이와 5월 환급",
-     "2027년 1월 1일 이후에 받는 돈부터 프리랜서 원천징수가 3.3%에서 2.2%로 내려갑니다. 100만원을 받으면 97만 8,000원이 들어옵니다. 받는 날 기준과 다음 해 5월 환급이 얼마나 줄어드는지 표로 봅니다."),
+     "2027년 1월 1일 이후에 받는 돈부터 프리랜서 원천징수가 3.3%에서 2.2%로 내려갑니다. 100만원을 받으면 97만 8,000원이 들어옵니다. 받는 날 기준과 2028년 5월 신고에서 환급이 얼마나 줄어드는지 표로 봅니다."),
     ("guide-small-tenant-priority.html", "최우선변제금 표, 근저당 잡힌 날짜로 찾기", "소액임차인 최우선변제금 2026년 표 — 서울 5,500만원, 지역별·연도별(근저당 설정일) 금액",
      "보증금이 적은 세입자가 경매에서 은행보다 먼저 받는 돈을 지역별로 정리했습니다. 서울은 보증금 1억 6,500만원 이하일 때 5,500만원. 근저당이 잡힌 날짜별로 2008년부터의 금액과 배당 예시를 봅니다."),
     ("guide-public-rental-types.html", "국민임대·행복주택·영구임대, 무엇이 다른가", "공공임대 종류 비교 2026 — 국민임대·행복주택·영구임대·통합공공임대 소득·자산 기준과 임대료",
-     "공공임대는 소득 기준, 내는 돈, 사는 기간에서 갈립니다. 1인 가구 한 달 소득 266만 9,354원, 435만 9,205원, 457만 6,036원이 어느 유형의 선인지 2026년 금액으로 견주고, 소득이 오르면 임대료가 얼마나 느는지 봅니다."),
+     "공공임대는 소득 기준, 내는 돈, 사는 기간에서 갈립니다. 1인 가구의 한 달 소득은 국민임대 343만 2,027원, 통합공공임대 435만 9,205원, 행복주택 457만 6,036원까지입니다(2026년). 유형별 임대료와 기간을 견주고, 소득이 오르면 임대료가 얼마나 느는지 봅니다."),
     ("guide-policy-loan-compare.html", "디딤돌·신생아 특례·보금자리론, 내 조건엔 어느 것", "디딤돌·신생아 특례·보금자리론 비교 — 소득·집값·한도·금리 표, 버팀목 전세, 2027년 변경",
-     "집 살 때 쓰는 정책대출 세 가지의 소득·집값·한도·금리를 한 표에 놓고, 2억원을 빌렸을 때 월 상환액을 견줍니다. 수도권 아파트에서 5,500만원을 덜 빌려주는 까닭과 전세용 버팀목 네 가지도 봅니다."),
+     "집 살 때 쓰는 정책대출 세 가지의 소득·집값·한도·금리를 한 표에 놓고, 2억원을 빌렸을 때 월 상환액을 견줍니다. 서울 아파트의 디딤돌 한도에서 5,500만원을 먼저 빼는 까닭과 전세용 버팀목 네 가지도 봅니다."),
     ("guide-car-tax-prepay.html", "자동차세 연납, 1월에 내면 얼마 줄어드나", "2027년 자동차세 연납 기간과 할인 — 1월 16일~2월 1일, 배기량·차 나이별 금액표",
      "2027년 1월 자동차세 연납은 1월 16일부터 2월 1일까지입니다. 1,998cc 새 차는 1년 51만 9,480원에서 49만 5,710원으로 줄어듭니다. 배기량과 차 나이별 금액, 낸 뒤 차를 팔 때 돌려받는 법을 봅니다."),
     ("guide-loan-overdue-help.html", "대출 이자를 못 낼 것 같을 때, 밀리기 전에 할 일", "대출 이자 연체 — 30일 연체이자 계산, 기한이익 상실, 원금 유예·신용회복위원회 채무조정",
@@ -705,7 +705,8 @@ SCHEDULE_PAGE = "subscription-schedule.html"
 RESULT_PAGE = "subscription-results.html"
 APT_PAGE = "apt-price.html"
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
-QUICK_NAV = [("./", "홈"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료"), ("guides.html", "안내 글")]
+QUICK_NAV = [("./", "홈"), ("guides.html", "안내 글"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료")]   # 2026-12-27: 맨 끝에 있던 안내 글을 둘째로(폰에서는 끝까지 밀어야 보였음)
+MENU_TOP = [("guides.html", "안내 글"), ("tables.html", "표·자료"), ("glossary.html", "용어 사전"), ("about.html", "사이트 소개")]   # 전체 메뉴 맨 위
 
 # 홈 타일 아이콘. 24×24 stroke 방식, 색은 CSS가 정한다.
 _P = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg>'
@@ -843,6 +844,7 @@ def menu_panel():
     docs = "".join(f'<li><a href="{f}">{n}</a></li>' for f, n in DOCS)
     return f'''      <div id="menu-panel" class="menu-panel" hidden data-nosnippet>
         <div class="container">
+          <ul class="menu-top">{"".join(f'<li><a href="{f}">{n}</a></li>' for f, n in MENU_TOP)}</ul>
           <div class="menu-groups">
             {"".join(groups)}
           </div>
@@ -858,7 +860,7 @@ def header():
         <a class="brand" href="./" aria-label="전국부동산계산기 홈"><span class="brand-mark" aria-hidden="true"></span>전국부동산계산기</a>
         <div class="header-actions">
           <button type="button" id="theme-toggle" class="icon-btn" aria-pressed="false" aria-label="어두운 화면으로 전환">{ICON_SUN}{ICON_MOON}</button>
-          <button type="button" id="menu-toggle" class="icon-btn" aria-expanded="false" aria-controls="menu-panel">{ICON_MENU}<span class="btn-label">전체 계산기</span></button>
+          <button type="button" id="menu-toggle" class="icon-btn" aria-expanded="false" aria-controls="menu-panel">{ICON_MENU}<span class="btn-label">전체 메뉴</span></button>
         </div>
       </div>
       <nav aria-label="빠른 메뉴">
@@ -903,7 +905,7 @@ APPLYHOME = json.load(open(APPLYHOME_FILE, encoding="utf-8"))
 # 아파트 실거래가(2026-12-27). .github/workflows/aptprice.yml이 날마다 받아 캐시에 두고 배포가 불러온다. 저장소에는 자료 파일이 없다(.gitignore)
 APTPRICE_FILE = os.environ.get("APTPRICE_FILE") or os.path.join(ROOT, "tools", "data", "aptprice.json")
 APTPRICE = json.load(open(APTPRICE_FILE, encoding="utf-8")) if os.path.exists(APTPRICE_FILE) else {"fetched": "", "regions": {}}
-NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html"}   # 카드 목록만 있는 허브와 404
+NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html", "policy.html", "checklist.html"}   # 카드 목록만 있는 허브와 404, 바깥 링크 모음(policy)과 숫자·기한이 없는 목록(checklist, 2026-12-27)
 TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "gaesinyogugwon", "jeonwolse-jeonhwanyul", "junggaebosu", "jungdosanghwan", "chwideukse",
                  "kkangtongjeonse", "geunjeodanggwon", "jangteukgongje", "stress-dsr", "wonrigeum-gyundeung",
@@ -1296,7 +1298,7 @@ def faq_ld(items):
 def article_ld(title, desc, path):
     return jsonld({"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "url": BASE + path,
                    "datePublished": DATE_PUB, "dateModified": DATE_MOD, "inLanguage": "ko-KR",
-                   "author": {"@type": "Organization", "name": "100lab", "url": BASE + "about.html"}, "publisher": {"@type": "Organization", "name": "전국부동산계산기", "url": BASE}})
+                   "author": {"@type": "Organization", "name": "100lab", "url": BASE + "about.html#how"}, "publisher": {"@type": "Organization", "name": "전국부동산계산기", "url": BASE}})
 
 def breadcrumb_ld(name, path):
     return jsonld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -1366,6 +1368,7 @@ REMEMBER_TOGGLE = '''            <div class="field" style="margin-top:14px">
 '''
 
 def related(cur):
+    if cur[:-5] in TOOL_FLOW: return ""   # 2026-12-27: 결과 아래 「다음 계산」이 계산기마다 고른 세 개를 보이므로, 분류별로 똑같던 이 상자는 뺀다
     me = [t for t in TOOLS if t[0] == cur]
     same = [t for t in TOOLS if t[0] != cur and me and t[4] == me[0][4]]
     others = [t for t in TOOLS if t[0] != cur and t not in same]
