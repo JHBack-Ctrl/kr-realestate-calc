@@ -10,7 +10,7 @@
   <meta name="google-adsense-account" content="ca-pub-8294238973326626">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/site.css?v=e22be12b">
+  <link rel="stylesheet" href="css/site.css?v=6430910a">
   <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/parental-leave.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -78,7 +78,7 @@
       "name": "몇 개월까지 쓸 수 있나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "자녀 1명당 1년이고, 부모가 각각 3개월 이상 쓰면 각자 1년 6개월까지 늘어납니다. 만 8세 이하(초등 2학년 이하) 자녀가 대상입니다."
+        "text": "자녀 1명당 1년입니다. 부모가 각각 3개월 이상 쓰면 각자 1년 6개월까지 늘어나고, 한부모와 중증 장애아동의 부모는 배우자가 쓰지 않아도 1년 6개월까지입니다. 만 8세 이하이거나 초등학교 2학년 이하인 자녀가 대상입니다."
       }
     },
     {
@@ -86,7 +86,7 @@
       "name": "통상임금은 어떻게 넣나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "기본급과 고정적으로 받는 수당을 더한 월 금액입니다. 성과급이나 연장근로수당처럼 달마다 달라지는 돈은 넣지 않습니다. 급여명세서나 회사 인사팀에 확인하세요."
+        "text": "기본급과 고정 수당에, 해마다 정해진 때 받는 상여금을 열두 달로 나눈 금액을 더합니다. 기본급 250만원에 직책수당 20만원, 1년에 360만원인 정기상여금이 있으면 250 + 20 + 30 = 300만원입니다. 2024년 12월 19일 대법원 전원합의체 판결 뒤로는 「지급일에 다니는 사람에게만 준다」는 조건이 붙은 정기상여금도 통상임금으로 봅니다. 실적에 따라 달라지는 성과급과 연장근로수당은 넣지 않습니다. 회사가 고용센터에 내는 확인서에 적는 금액이 기준이니 인사팀에 먼저 물어보세요."
       }
     },
     {
@@ -168,11 +168,11 @@
               <div class="field">
                 <label for="wage">월 통상임금</label>
                 <div class="input-wrap"><input id="wage" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 3,000,000" data-money><span class="suffix">원</span></div>
-                <p class="field-help">기본급 + 고정 수당. 세전</p>
+                <p class="field-help">기본급 + 고정 수당 + 정기상여금 ÷ 12. 세전</p>
               </div>              <div class="field">
                 <label for="months">쓸 개월 수</label>
                 <div class="input-wrap"><input id="months" type="number" inputmode="decimal" step="1" min="1" max="18" value="12" style="padding-right:50px"><span class="suffix">개월</span></div>
-                <p class="field-help">부모가 각각 3개월 이상 쓰면 18개월까지</p>
+                <p class="field-help">부모가 각각 3개월 이상 쓰거나 한부모면 18개월까지</p>
               </div>              <div class="field">
                 <label class="toggle"><input type="checkbox" id="sixsix"><span class="knob" aria-hidden="true"></span>6+6 부모육아휴직제 (부모 모두, 생후 18개월 안)</label>
               </div>            <div class="field" style="margin-top:14px">
@@ -199,7 +199,7 @@
         <section class="card">
           <h2>달마다 받는 금액</h2>
           <div class="table-wrap"><table class="tbl nowrap-head"><thead><tr><th scope="col">기간</th><th scope="col">기준</th><th scope="col">급여</th></tr></thead><tbody id="table-body"></tbody></table></div>
-          <p class="result-note"><span id="rules-date">2025년 1월 개편 기준, 2026년 적용 (2026-10 확인)</span>. 참고용 추정입니다.</p>
+          <p class="result-note"><span id="rules-date">고용보험법 시행령 95조 2026년 기준 (2026-12 확인)</span>. 참고용 추정입니다.</p>
         </section>
       </div>
     </div>
@@ -219,6 +219,9 @@
       <div class="prose">
 <div class='table-wrap'><table class='tbl'><thead><tr><th scope='col'>기간</th><th scope='col'>지급률</th><th scope='col'>월 상한</th></tr></thead><tbody><tr><th scope='row'>1~3개월</th><td>통상임금 100%</td><td>250만원</td></tr><tr><th scope='row'>4~6개월</th><td>통상임금 100%</td><td>200만원</td></tr><tr><th scope='row'>7개월~</th><td>통상임금 80%</td><td>160만원</td></tr></tbody></table></div>
 <p>통상임금 월 300만원으로 1년을 쓰면 첫 3개월 250만원씩, 다음 3개월 200만원씩, 나머지 6개월 160만원씩 모두 2,310만원입니다. 통상임금이 200만원 이하면 첫 6개월은 통상임금 그대로, 7개월째부터 80%를 받습니다. 6+6을 쓰면 통상임금 500만원인 부모가 첫 6개월에 각자 2,000만원을 받습니다.</p>
+<h3>통상임금별 1년 급여</h3>
+<div class='table-wrap'><table class='tbl' id='wage-table'><thead><tr><th scope='col'>월 통상임금</th><th scope='col'>12개월 합계</th><th scope='col'>6+6 첫 6개월 합계</th></tr></thead><tbody><tr><th scope='row'>200만원</th><td>2,160만원</td><td>1,200만원</td></tr><tr><th scope='row'>250만원</th><td>2,310만원</td><td>1,500만원</td></tr><tr><th scope='row'>300만원</th><td>2,310만원</td><td>1,700만원</td></tr><tr><th scope='row'>450만원</th><td>2,310만원</td><td>2,000만원</td></tr></tbody></table></div>
+<p>통상임금이 250만원을 넘으면 1년 합계는 2,310만원에서 더 늘지 않습니다. 상한에 걸려서입니다. 6+6은 달마다 상한이 올라가 통상임금이 높을수록 차이가 벌어집니다.</p>
 <h3>반영하지 않는 것</h3><ul><li>한부모 근로자 특례(첫 3개월 상한 300만원), 육아기 근로시간 단축 급여</li><li>휴직 중 회사에서 받은 금품에 따른 감액</li><li>공무원·교원 육아휴직 수당(별도 기준)</li></ul>
 <p>육아휴직 급여는 비과세라 세금을 떼지 않습니다. 복직 뒤 월급은 <a href='salary.html'>연봉 실수령액 계산기</a>로, 휴직 중 연차는 <a href='annual-leave.html'>연차휴가 계산기</a>에서 볼 수 있습니다(육아휴직 기간은 출근한 것으로 봅니다).</p>
       </div>
@@ -241,13 +244,14 @@
         <details>
           <summary>몇 개월까지 쓸 수 있나요?</summary>
           <div class="a">
-          <p>자녀 1명당 1년이고, 부모가 각각 3개월 이상 쓰면 각자 1년 6개월까지 늘어납니다. 만 8세 이하(초등 2학년 이하) 자녀가 대상입니다.</p>
+          <p>자녀 1명당 1년입니다. 부모가 각각 3개월 이상 쓰면 각자 1년 6개월까지 늘어나고, 한부모와 중증 장애아동의 부모는 배우자가 쓰지 않아도 1년 6개월까지입니다. 만 8세 이하이거나 초등학교 2학년 이하인 자녀가 대상입니다.</p>
           </div>
         </details>
         <details>
           <summary>통상임금은 어떻게 넣나요?</summary>
           <div class="a">
-          <p>기본급과 고정적으로 받는 수당을 더한 월 금액입니다. 성과급이나 연장근로수당처럼 달마다 달라지는 돈은 넣지 않습니다. 급여명세서나 회사 인사팀에 확인하세요.</p>
+          <p>기본급과 고정 수당에, 해마다 정해진 때 받는 상여금을 열두 달로 나눈 금액을 더합니다. 기본급 250만원에 직책수당 20만원, 1년에 360만원인 정기상여금이 있으면 250 + 20 + 30 = 300만원입니다.</p>
+          <p>2024년 12월 19일 대법원 전원합의체 판결 뒤로는 「지급일에 다니는 사람에게만 준다」는 조건이 붙은 정기상여금도 통상임금으로 봅니다. 실적에 따라 달라지는 성과급과 연장근로수당은 넣지 않습니다. 회사가 고용센터에 내는 확인서에 적는 금액이 기준이니 인사팀에 먼저 물어보세요.</p>
           </div>
         </details>
         <details>
@@ -279,6 +283,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="js/common.js?v=a293b20a"></script>
   <script src="js/analytics.js?v=46b9a04d"></script>
-  <script src="js/parental-leave.js?v=aca1b002"></script>
+  <script src="js/parental-leave.js?v=811f56f0"></script>
 </body>
 </html>

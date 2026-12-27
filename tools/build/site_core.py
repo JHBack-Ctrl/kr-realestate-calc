@@ -268,7 +268,7 @@ GUIDES = [
     ("guide-cgt-high-price.html", "12억 넘는 집을 팔 때 세금, 거주 기간이 가른다", "고가주택 양도세 — 12억 초과 1세대 1주택, 장기보유특별공제 80% 거주기간별 계산",
      "양도가액 12억원을 넘는 1세대 1주택은 초과분 비율만큼만 과세하고 장기보유특별공제를 최대 80%까지 해 줍니다. 15억원에 팔면 거주 10년 480만원, 거주 없음 4,390만원으로 9배 차이 납니다. 20억원에 팔 때와 조정대상지역에서 산 집도 계산했습니다."),
     ("guide-base-rate-change.html", "기준금리 0.25%p, 내 대출 이자는 얼마나 바뀌나", "기준금리 0.25%p 변동 시 대출 이자 — 1억·3억·5억 월 상환액, 대출 한도, 전월세 전환율 상한",
-     "금리가 0.25%p 움직이면 3억원·30년 대출의 월 상환액은 약 4만 3천원, 연봉 5,000만원의 대출 한도는 약 570만~600만원, 보증금 2억원을 월세로 돌리는 상한은 4만 1,667원씩 달라집니다. 바로 바뀌지 않는 까닭도 있습니다."),
+     "금리가 0.25%p 움직이면 3억원·30년 대출의 월 상환액은 약 4만 3천원, 연봉 5,000만원의 대출 한도는 약 572만원, 보증금 2억원을 월세로 돌리는 상한은 4만 1,667원씩 달라집니다. 바로 바뀌지 않는 까닭도 있습니다."),
     ("guide-deposit-return.html", "전세 만기에 보증금을 못 받을 때, 날짜순으로 할 일", "전세 보증금 못 받을 때 — 계약 종료 통지 기한, 임차권등기명령, 보증보험 청구 순서",
      "전세 만기에 보증금을 못 받았다면 이사하기 전에 임차권등기명령부터 신청합니다. 만기 2개월 전까지 할 종료 통지, 이사·전입을 서두르면 안 되는 이유, 보증보험 청구, 지급명령·소송과 지연이자(연 5%·12%)를 날짜순으로 설명합니다."),
     ("guide-renewal-rent-increase.html", "갱신 때 반전세·월세로 올리자고 하면, 5% 상한 계산법", "반전세·월세 계약갱신 5% 상한 계산 — 보증금·월세 섞어 올릴 때 환산 보증금으로 비교하는 법",
@@ -276,7 +276,7 @@ GUIDES = [
     ("guide-rent-credit-refund.html", "월세 세액공제, 놓친 해도 5년 안에 돌려받는다", "월세 세액공제 경정청구 — 연말정산 놓쳤을 때 5년 안에 돌려받는 법, 서류와 기한",
      "연말정산에서 월세 세액공제를 빠뜨렸어도 5년 안에 경정청구로 돌려받을 수 있습니다. 총급여 5,000만원·월세 60만원이면 1년 122만 4,000원입니다. 2021~2025년 해마다 다른 공제율·한도와 청구 마감일, 서류에서 막히는 곳을 적었습니다."),
     ("guide-acquisition-6-9.html", "6억~9억 취득세, 5천만원마다 얼마씩 오르나", "6억 7억 8억 9억 취득세 — 6억 초과 9억 이하 세율 계산식, 1,000만원 차이 표",
-     "6억~9억원 집의 취득세율은 집값 150만원마다 0.01%p씩 오릅니다. 6억 660만원, 7억 1,286만원, 8억 2,050만원, 9억 2,970만원. 계약 가격이 1,000만원 달라질 때의 세금 차이, 발코니 확장비, 공동명의."),
+     "6억~9억원 집의 취득세율은 집값 150만원마다 0.01%p씩 오릅니다. 취득세 등은 6억원이면 660만원, 7억원 1,286만원, 8억원 2,050만원, 9억원 2,970만원입니다. 계약 가격이 1,000만원 달라질 때의 세금 차이, 발코니 확장비, 공동명의."),
     ("guide-salary-raise.html", "연봉이 300만원 오르면 월급은 얼마 늘어나나", "연봉 인상 실수령액 — 연봉 300만원·500만원 오를 때 월급 증가액, 4천·5천·6천·8천·1억 비교",
      "연봉이 300만원 오르면 월 실수령은 25만원이 아니라 17만~19만원 늘어납니다. 연봉 4,000만원부터 1억원까지 손에 남는 비율과, 퇴직금·성과급이 들어 있는 연봉 제안을 견주는 법을 적었습니다."),
     ("guide-refinance.html", "대출 갈아타기, 금리가 얼마나 낮아야 수수료를 넘나", "주택담보대출 갈아타기 손익분기 — 금리 0.25·0.5·1%p 차이별 중도상환수수료 회수 기간",
@@ -490,8 +490,8 @@ GUIDES = [
      "2026년 9~12월 접수분에서 당첨 가점이 나온 141개 주택형의 최저 가점은 평균 46.7점입니다. 지역별 점수, 30~69점별로 닿았던 주택형 수, 가족 수별 최고점, 경쟁률 표의 △ 표시 읽는 법을 봅니다."),
     ("guide-lh-land-store.html", "LH 토지와 상가 공고, 입찰과 추첨과 수의계약의 차이", "LH 토지·상가 분양 — 입찰보증금 5%, 계약금 10%, 취득세 4.6% 순서로 보기",
      "LH 땅과 상가는 입찰, 추첨, 수의계약으로 팝니다. 5억원에 낙찰됐을 때 단계별로 내는 돈, 무이자할부와 연부취득, 단지내상가와 희망상가의 차이, 필요한 인증서까지 봅니다."),
-    ("guide-lh-rental.html", "LH 임대주택, 신청하고 당첨자 발표까지 얼마나 걸리나", "LH 임대주택 당첨 발표까지 며칠 — 국민임대·행복주택·영구임대 기간, 2026 소득 기준",
-     "LH 임대주택은 신청 마감부터 당첨자 발표까지 넉 달 가까이 걸리는 공고가 많습니다. 유형별 기간, 서류제출대상자와 당첨의 차이, 예비입주자 순번, 2026년 소득·자산 기준도 적었습니다."),
+    ("guide-lh-rental.html", "LH 임대주택, 신청하고 당첨자 발표까지 얼마나 걸리나", "LH 임대주택 당첨 발표까지 며칠 — 국민임대·행복주택·영구임대 유형별 기간",
+     "LH 임대주택은 신청 마감부터 당첨자 발표까지 넉 달 가까이 걸리는 공고가 많습니다. 유형별 기간, 서류제출대상자와 당첨의 차이, 예비입주자 순번을 봅니다. 기다리는 동안 지금 집 계약을 어떻게 할지도 적었습니다."),
     ("guide-apt-real-price.html", "아파트 실거래가 볼 때 확인할 여섯 가지", "아파트 실거래가 보는 법 — 해제·직거래·등기일자와 신고 기한 30일",
      "아파트 실거래가에는 취소된 계약과 가족끼리 싸게 넘긴 집이 섞여 있습니다. 신고 기한 30일, 해제 표시, 직거래, 등기일자, 층과 면적, 가운데값까지 시세를 읽기 전에 볼 여섯 가지입니다."),
     ("guide-jeonse-real-price.html", "전세 시세, 실거래가에서 갱신 계약을 빼고 봐야 하는 이유", "전세 실거래가 보는 법 — 신규·갱신 구분, 같은 면적끼리 전세가율 내기",
@@ -644,14 +644,14 @@ TOOL_NEXT = {
     "jeonse-insurance.html": "보증보험과 별개로 이사 뒤 전입신고·확정일자를 늦추면 생기는 일은 <a href='guide-moving-14days.html'>이사 후 14일, 늦으면 순위가 밀린다</a>에 있습니다.",
     "jeonse-fraud-check.html": "계약하고 이사한 뒤 14일 안에 할 일은 <a href='guide-moving-14days.html'>이사 후 14일, 늦으면 순위가 밀린다</a>에 있습니다.",
     "inheritance-tax.html": "살아 있을 때 세금 없이 줄 수 있는 돈은 <a href='guide-gift-tax-free.html'>자녀 증여, 세금 없이 줄 수 있는 돈</a>에, 주는 대신 빌려줄 때의 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
-    "apartment-multiple.html": "2025년 12월부터 2026년 11월까지 시·도와 서울 25개 구 아파트값이 몇 % 움직였는지는 <a href='guide-apartment-2026.html'>2026년 아파트값 변동률</a>에 있습니다. 같은 지역 땅값과 비교한 결과는 <a href='guide-apartment-vs-land.html'>같은 동네 아파트값과 땅값</a>에, 물가 상승률을 뺀 실제 배수는 <a href='guide-real-price-multiple.html'>물가를 빼면 아파트값·땅값은 올랐을까</a>에 있습니다.",
+    "apartment-multiple.html": [("최근 1년 시·도와 서울 25개 구", "guide-apartment-2026.html"), ("같은 지역 땅값과 견주면", "guide-apartment-vs-land.html"), ("물가 상승률을 뺀 배수", "guide-real-price-multiple.html")],
     "subscription.html": "이번 달 접수하는 단지와 당첨자 발표일은 <a href='subscription-schedule.html'>청약 달력</a>에서, 접수부터 계약까지의 순서는 <a href='guide-subscription-schedule.html'>청약 일정 순서</a>에서 볼 수 있습니다. 지난 단지가 몇 점에 당첨됐는지는 <a href='subscription-results.html'>청약 경쟁률·당첨 가점</a>에 있습니다.",
-    "dsr.html": "연봉 3,000만원부터 1억 5,000만원까지의 한도를 수도권·지방으로 나눈 표와, 자기 돈 3억원으로 살 수 있는 집값은 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 정리했습니다. 신용대출이나 마이너스통장이 한도를 얼마나 줄이는지는 <a href='guide-credit-loan-mortgage-limit.html'>신용대출과 주택담보대출 한도</a>에서 볼 수 있습니다. 만기를 40년으로 늘리면 한도가 얼마나 느는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에, 모자란 돈을 부모님께 빌릴 때 증여로 보지 않는 기준은 <a href='guide-family-loan.html'>부모님께 빌린 돈</a>에 있습니다.",
-    "loan.html": "얼마까지 빌릴 수 있는지는 소득이 정합니다. 내 연봉으로 받을 수 있는 한도는 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>로, 연봉 3,000만원부터 1억 5,000만원까지의 한도는 <a href='guide-mortgage-limit.html'>연봉별 주택담보대출 한도 표</a>에 수도권·지방으로 나눠 정리했습니다. 만기를 30년과 40년 중 고를 때 이자와 한도가 얼마나 달라지는지는 <a href='guide-loan-30-vs-40.html'>주담대 30년과 40년 비교</a>에 있습니다. 집을 사며 받은 대출이라면 1년 이자를 연말정산에서 소득공제받을 수 있고, 얼마나 돌려받는지는 <a href='guide-mortgage-interest-deduction.html'>주택담보대출 이자 연말정산</a>에 있습니다.",
-    "year-end-tax.html": "2027년 소득부터 오르는 부양가족 소득 기준은 <a href='guide-dependent-income-limit.html'>부양가족 소득 기준 300만원</a>에 있습니다. 간소화 자료에 없는 월세·안경·교복·예체능 학원비는 <a href='guide-year-end-missing-items.html'>연말정산 간소화에 안 나오는 것</a>에서 받을 서류를 볼 수 있습니다. 병원비가 많았다면 <a href='guide-year-end-medical.html'>연말정산 의료비 공제</a>에서 총급여 3% 문턱을, 부모님·자녀를 누구 쪽에 올릴지는 <a href='guide-year-end-dependents.html'>연말정산 부양가족 공제</a>에서 1명당 줄어드는 세금을 볼 수 있습니다. 학원비·대학 등록금은 <a href='guide-year-end-education.html'>연말정산 교육비 공제</a>에서 1명당 한도를 볼 수 있습니다. 원천징수영수증의 결정세액·기납부세액 읽는 법은 <a href='guide-year-end-result.html'>연말정산 결과 읽는 법</a>에 있습니다. 카드를 얼마나 써야 공제 한도에 닿는지는 <a href='guide-card-deduction.html'>신용카드 소득공제</a>에 총급여별로 있습니다. 간소화 서비스 여는 날과 환급이 들어오는 달은 <a href='guide-year-end-schedule.html'>연말정산 일정과 환급 받는 달</a>에, 지난해 빠뜨린 부양가족·의료비를 돌려받는 법은 <a href='guide-year-end-correction.html'>연말정산에서 놓친 공제</a>에 있습니다. 주택담보대출 이자로 줄어드는 세금과 받을 수 있는 요건은 <a href='guide-mortgage-interest-deduction.html'>주택담보대출 이자 연말정산</a>에 총급여·이자별로 정리했습니다.",
-    "salary.html": "연봉 2,400만원부터 1억원까지의 월 실수령액은 <a href='guide-salary-table.html'>연봉별 실수령액 표</a>에 한 번에 정리했습니다. 1월부터 요율이 올라 연봉별로 얼마가 줄어드는지는 <a href='guide-salary-2027.html'>2027년 1월부터 월급에서 더 빠지는 돈</a>에 있습니다. <a href='guide-sme-tax-reduction.html'>중소기업 취업자 소득세 감면</a>(청년, 60세 이상, 장애인, 경력단절 근로자)을 받는 사람은 소득세가 여기 나온 금액보다 적습니다.",
-    "land-multiple.html": "전국과 17개 시·도의 땅값이 연평균 몇 %씩 올랐는지는 <a href='guide-land-index-sido.html'>시·도별 땅값 상승률</a>에, 내 땅의 개별공시지가를 연도별로 찾는 순서는 <a href='guide-land-price-lookup.html'>공시지가 연도별 조회하는 법</a>에 정리했습니다. 물가 상승률을 뺀 실제 배수는 <a href='guide-real-price-multiple.html'>물가를 빼면 아파트값·땅값은 올랐을까</a>에, 같은 지역 아파트값과의 비교는 <a href='guide-apartment-vs-land.html'>같은 동네 아파트값과 땅값</a>에 있습니다.",
-    "capital-gains-tax.html": "수도권 집을 팔고 이사할 때의 감면 요건은 <a href='guide-relocation-cgt.html'>수도권 집 팔고 비수도권으로 이사하면</a>에 있습니다. 분양권을 팔 때의 70%·60% 세율은 <a href='guide-presale-right-cgt.html'>분양권 팔 때 양도세</a>에, 재개발·재건축 조합원과 중간에 산 사람의 차이는 <a href='guide-redevelopment-right-cgt.html'>입주권 팔 때 양도세</a>에, 상속받은 집의 취득가액은 <a href='guide-inherited-home-cgt.html'>상속받은 집 팔 때 양도세</a>에, 증여받은 집을 10년 안에 팔 때의 이월과세는 <a href='guide-gifted-home-cgt.html'>증여받은 집 양도세</a>에 계산 예시가 있습니다. 이혼하면서 넘기거나 받은 집은 <a href='guide-divorce-home-tax.html'>이혼 재산분할과 위자료의 세금</a>에 있습니다. 부부 공동명의로 팔 때의 세금 차이는 <a href='guide-joint-ownership-cgt.html'>공동명의 양도세</a>에, 세금 말고 집을 팔 때 빠지는 돈은 <a href='guide-selling-costs.html'>집 팔 때 빠지는 돈</a>에, 2027년 양도분부터 낮아지는 중과는 <a href='guide-2027-real-estate-tax.html'>2027년부터 달라지는 부동산 세금</a>에 있습니다.",
+    "dsr.html": [("연봉별 한도와 자기 돈 3억원으로 살 수 있는 집값", "guide-mortgage-limit.html"), ("신용대출이나 마이너스통장이 있다면", "guide-credit-loan-mortgage-limit.html"), ("만기를 40년으로 늘리면", "guide-loan-30-vs-40.html"), ("모자란 돈을 부모님께 빌린다면", "guide-family-loan.html"), ("디딤돌·보금자리론과 견주면", "guide-policy-loan-compare.html")],
+    "loan.html": [("내 연봉으로 빌릴 수 있는 한도", "guide-mortgage-limit.html"), ("만기를 30년과 40년 중 고른다면", "guide-loan-30-vs-40.html"), ("1년 이자를 연말정산에서 공제받으려면", "guide-mortgage-interest-deduction.html"), ("변동금리가 다시 정해지는 날의 상환액", "guide-variable-rate-reset.html"), ("5년 고정이 끝난 뒤의 상환액", "guide-mixed-rate-reset.html"), ("이자를 내기 어려워졌다면", "guide-loan-overdue-help.html")],
+    "year-end-tax.html": [("간소화에 없는 월세·안경·교복·학원비", "guide-year-end-missing-items.html"), ("병원비가 많았다면", "guide-year-end-medical.html"), ("부모님이나 자녀를 올린다면", "guide-year-end-dependents.html"), ("학원비·대학 등록금", "guide-year-end-education.html"), ("카드를 얼마나 써야 하는지", "guide-card-deduction.html"), ("주택담보대출 이자를 냈다면", "guide-mortgage-interest-deduction.html"), ("간소화 여는 날과 환급 받는 달", "guide-year-end-schedule.html"), ("원천징수영수증 읽는 법", "guide-year-end-result.html"), ("지난해 빠뜨린 공제가 있다면", "guide-year-end-correction.html"), ("2027년 소득부터 바뀌는 가족 소득 기준", "guide-dependent-income-limit.html")],
+    "salary.html": [("연봉 2,400만원부터 1억원까지 한 번에", "guide-salary-table.html"), ("2027년 1월부터 줄어드는 금액", "guide-salary-2027.html"), ("중소기업에 다니는 청년·60세 이상·장애인·경력단절 근로자", "guide-sme-tax-reduction.html")],
+    "land-multiple.html": [("시·도별 연평균 상승률", "guide-land-index-sido.html"), ("내 땅의 공시지가를 연도별로 찾기", "guide-land-price-lookup.html"), ("물가 상승률을 뺀 배수", "guide-real-price-multiple.html"), ("같은 지역 아파트값과 견주면", "guide-apartment-vs-land.html")],
+    "capital-gains-tax.html": [("분양권을 팔 때", "guide-presale-right-cgt.html"), ("재개발·재건축 입주권을 팔 때", "guide-redevelopment-right-cgt.html"), ("상속받은 집을 팔 때", "guide-inherited-home-cgt.html"), ("증여받은 집을 10년 안에 팔 때", "guide-gifted-home-cgt.html"), ("부부 공동명의라면", "guide-joint-ownership-cgt.html"), ("이혼하면서 넘기거나 받은 집", "guide-divorce-home-tax.html"), ("수도권 집을 팔고 이사한다면", "guide-relocation-cgt.html"), ("세금 말고 빠지는 돈", "guide-selling-costs.html"), ("2027년에 파는 집", "guide-2027-real-estate-tax.html")],
 }
 DOCS = [
     ("about.html", "사이트 소개"), ("privacy.html", "개인정보처리방침"), ("terms.html", "이용약관"),
@@ -694,7 +694,7 @@ def extra_groups():
 # 이력표 페이지, 전환율·갱신 계산기 기본값, js 상수(build.py가 주입)가 전부 여기서 나온다.
 RATE_HISTORY_CHECKED = "2026년 11월"   # 금통위 결과를 확인한 달. 동결이어도 바꾼다(확인 기준으로 화면에 나옴)
 RATE_HISTORY = [  # (결정일, 금리)
-    ("2008-10-09", 5.00), ("2008-10-27", 4.25), ("2008-11-07", 4.00), ("2008-12-11", 3.00), ("2009-01-09", 2.50), ("2009-02-12", 2.00),
+    ("2008-08-07", 5.25), ("2008-10-09", 5.00), ("2008-10-27", 4.25), ("2008-11-07", 4.00), ("2008-12-11", 3.00), ("2009-01-09", 2.50), ("2009-02-12", 2.00),
     ("2010-07-09", 2.25), ("2010-11-16", 2.50), ("2011-01-13", 2.75), ("2011-03-10", 3.00), ("2011-06-10", 3.25),
     ("2012-07-12", 3.00), ("2012-10-11", 2.75), ("2013-05-09", 2.50), ("2014-08-14", 2.25), ("2014-10-15", 2.00),
     ("2015-03-12", 1.75), ("2015-06-11", 1.50), ("2016-06-09", 1.25), ("2017-11-30", 1.50), ("2018-11-30", 1.75),
@@ -1171,12 +1171,17 @@ def calc_head(main, path=""):
     i = _layout_at(main); j = main.find('\n    </div>', i)
     assert i >= 0 and j >= 0, "계산기 layout을 찾지 못했습니다"
     j += len('\n    </div>')
-    nxt = f"\n      <p class=\"calc-next\">{TOOL_NEXT[path]}</p>" if path in TOOL_NEXT else ""
+    nxt, low = TOOL_NEXT.get(path, ""), ""
+    if isinstance(nxt, list):      # 링크가 셋 이상이면 문장 대신 한 줄에 하나씩(2026-12-27). 바로 아래 「함께 읽는 안내 글」 카드에 나오는 글은 뺀다
+        name = {g[0]: g[1] for g in GUIDES}
+        li = "".join(f'<li>{a}: <a href="{f}">{name[f]}</a></li>' for a, f in nxt if f not in TOOL_GUIDES.get(path, []))
+        nxt, low = "", f'\n      <p class="calc-next-h">상황별 안내</p>\n      <ul class="calc-next">{li}</ul>' if li else ""
+    elif nxt: nxt = f'\n      <p class="calc-next">{nxt}</p>'
     src = sources.line(sources.TOOL_SOURCES[path[:-5]]) if path[:-5] in sources.TOOL_SOURCES else ""
     block = f'''
     <section class="calc-about" aria-labelledby="about-title">
       <h2 id="about-title">이 계산기는</h2>
-      <p>{about}</p>{nxt}{term_row(path)}{src}
+      <p>{about}</p>{nxt}{low}{term_row(path)}{src}
       <p class="calc-date"><a href="about.html#how">100lab 작성</a> · {DATE_LINE}</p>
     </section>'''
     return main[:j] + block + main[j:]

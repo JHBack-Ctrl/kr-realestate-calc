@@ -207,20 +207,45 @@ def base_rate_page():
     rows = []
     hist = list(RATE_HISTORY)
     for i, (d, r) in enumerate(hist):
-        p = hist[i - 1][1] if i > 0 else 5.25
+        p = hist[i - 1][1] if i > 0 else 5.00      # 2008년 3월 기준금리 제도를 시작할 때의 값
         if i > 0 and p and hist[i - 1][0] < LEGAL_CONV_PLUS2_FROM <= d:
             rows.append([LEGAL_CONV_PLUS2_FROM, f"{p:.2f}%", "산정 방식 변경", f"{legal_conv_at(LEGAL_CONV_PLUS2_FROM, p):.2f}%"])
         diff = r - p
         rows.append([d, f"{r:.2f}%", ("+" if diff > 0 else "") + f"{diff:.2f}%p", f"{legal_conv_at(d, r):.2f}%"])
     rows.reverse()
     cur = RATE_HISTORY[-1][1]
+    # 같은 방향으로 이어진 결정을 한 묶음으로 센다. 자료(RATE_HISTORY)만 고치면 표와 문장이 함께 바뀐다
+    runs, prev = [], 5.00
+    for d, r in hist:
+        up = r > prev
+        if runs and runs[-1]["up"] == up: runs[-1].update(end=d, to=r, n=runs[-1]["n"] + 1)
+        else: runs.append({"up": up, "start": d, "end": d, "frm": prev, "to": r, "n": 1})
+        prev = r
+    ym = lambda d: f"{int(d[:4])}년 {int(d[5:7])}월"
+    gap = lambda a, b: (int(b[:4]) - int(a[:4])) * 12 + int(b[5:7]) - int(a[5:7]) - (b[8:] < a[8:])
+    span = lambda a, b: "한 번" if a == b else f"{gap(a, b)}개월"
+    cyc = [[f"{ym(x['start'])}" + ("" if x["start"] == x["end"] else f" ~ {ym(x['end'])}"), f"{'인상' if x['up'] else '인하'} {x['n']}번, {span(x['start'], x['end'])}", f"{x['frm']:.2f}% → {x['to']:.2f}%", f"{'+' if x['up'] else '−'}{man_won(round(abs(x['to'] - x['frm']) * 3e6))}"] for x in runs][::-1]
+    lo, hi = min(hist, key=lambda x: x[1]), max(hist, key=lambda x: x[1]); nx = lambda d: hist[[h[0] for h in hist].index(d) + 1][0]
+    big = max((x for x in runs if x["up"]), key=lambda x: x["to"] - x["frm"])
+    hold = max(zip(hist, hist[1:]), key=lambda z: gap(z[0][0], z[1][0]))
+    conv = lambda r: man_won(conv_monthly(r))
     body = f'''
     <section class="card result-hero">
       <p class="result-kicker">현재 기준금리 ({RATE_HISTORY_CHECKED} 확인 기준)</p>
       <p class="result-big"><span>{cur:.2f}</span><span class="won">%</span></p>
       <div class="stat-row"><div class="stat"><p class="k">마지막 변동</p><p class="v"><span class="date">{RATE_HISTORY[-1][0]}</span></p></div><div class="stat"><p class="k">법정 전월세 전환율</p><p class="v"><span>{min(10, cur + 2):.2f}</span><small>%</small></p></div></div>
       <p class="result-note">{RATE_HISTORY_CHECKED} 이후의 금융통화위원회 결정은 <a href="https://www.bok.or.kr" target="_blank" rel="noopener">한국은행</a>에서 확인하세요. 이 표는 확인 시점 이후 자동으로 갱신되지 않습니다.</p>
-    </section>''' + sec("변동 이력 (최근순)", tbl(["결정일", "기준금리", "변동", "법정 전환율 상한 (그때 기준)"], rows), "2008년 3월 기준금리 제도 개편 이후. 동결 결정은 표시하지 않았습니다. 법정 전환율 상한은 주택임대차보호법 시행령으로 정하고 그때 기준으로 적었습니다: 2013년까지 연 14%, 2013년 12월 개정 뒤 기준금리 × 4, 2016년 11월 개정 뒤 기준금리 + 3.5%p, 2020년 9월 29일부터 기준금리 + 2%p(14% 뒤로는 모두 연 10%와 비교해 낮은 쪽). 2020년 9월 29일 줄은 금리 결정이 아니라 산정 방식이 바뀐 날입니다.") + \
+    </section>''' + sec("변동 이력 (최근순)", tbl(["결정일", "기준금리", "변동", "법정 전환율 상한 (그때 기준)"], rows), "2008년 3월 기준금리 제도를 시작한 뒤의 결정입니다. 시작할 때는 5.00%였습니다. 동결 결정은 표시하지 않았습니다. 법정 전환율 상한은 주택임대차보호법 시행령으로 정하고 그때 기준으로 적었습니다: 2013년까지 연 14%, 2013년 12월 개정 뒤 기준금리 × 4, 2016년 11월 개정 뒤 기준금리 + 3.5%p, 2020년 9월 29일부터 기준금리 + 2%p(14% 뒤로는 모두 연 10%와 비교해 낮은 쪽). 2020년 9월 29일 줄은 금리 결정이 아니라 산정 방식이 바뀐 날입니다.") + \
+    sec("인상기와 인하기로 묶어 보면", tbl(["기간", "결정", "기준금리", "3억원 대출의 1년 이자"], cyc) + f'''<div class="prose">
+        <p>오른쪽 끝 칸은 대출금리가 기준금리와 똑같은 폭으로 움직였다고 놓은 금액입니다. 실제 대출금리는 코픽스와 금융채를 따라 먼저 움직이거나 덜 움직이기도 합니다.</p>
+        <ul>
+          <li><strong>가장 크게 오른 때</strong>: {ym(big["start"])}부터 {gap(big["start"], big["end"])}개월 동안 {big["n"]}번에 걸쳐 {big["to"] - big["frm"]:.2f}%p 올랐습니다. 3억원 대출이라면 1년 이자가 {man_won(round((big["to"] - big["frm"]) * 3e6))} 늘어나는 폭입니다</li>
+          <li><strong>가장 낮았던 때</strong>: {ym(lo[0])}부터 {gap(lo[0], nx(lo[0]))}개월 동안 {lo[1]:.2f}%였습니다. 가장 높았던 때는 {ym(hi[0])}의 {hi[1]:.2f}%입니다</li>
+          <li><strong>가장 오래 그대로였던 때</strong>: {ym(hold[0][0])}부터 {gap(hold[0][0], hold[1][0])}개월 동안 {hold[0][1]:.2f}%였습니다. 한 번 정하면 한 해 넘게 그대로인 때도 있습니다</li>
+        </ul>
+        <p>전월세 전환율 상한도 같이 움직입니다. 전세 보증금 2억원을 월세로 돌릴 때 받을 수 있는 월세 상한은 지금 {conv(cur)}입니다. 같은 식(기준금리 + 2%p)으로 셈하면 기준금리가 0.50%일 때 {conv(0.5)}, 3.50%일 때 {conv(3.5)}입니다.</p>
+        <p>다음 금융통화위원회 날짜와 국내외 기관이 낸 전망은 <a href="guide-base-rate-outlook.html">2027년 기준금리 전망</a>에, 은행 평균 대출금리가 실제로 어떻게 움직였는지는 <a href="guide-loan-rate-trend.html">2026년 대출금리 동향</a>에 있습니다.</p>
+      </div>''') + \
     sec("기준금리가 내 돈에 미치는 것", '''<div class="prose">
         <ul>
           <li><strong>전월세 전환율</strong> — 법정 전환율은 기준금리 + 2%p (상한 10%, 2020년 9월 29일부터). 기준금리가 내리면 보증금을 월세로 돌릴 때 상한이 낮아집니다. <a href="conversion.html">전월세 전환율 계산기</a></li>

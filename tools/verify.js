@@ -177,7 +177,11 @@ function near(label, got, want, tol) {
     expect('조정대상지역 수가 글과 용어에서 같음', [/경기 12곳/.test(jo), /경기 3곳/.test(jo), /경기 15곳/.test(cash), /경기 15곳/.test(strip(raw('term-ltv.html')))].join(' '), 'true true true true');
     for (const f of ['table-acquisition-tax.html', 'table-capital-gains-tax.html', 'table-brokerage-fee.html', 'table-subscription-points.html', 'base-rate-history.html']) expect(`${f} 함께 보는 계산기와 글`, raw(f).includes('함께 보는 계산기와 글'), true);
     expect('세율표의 기준 달', ['table-acquisition-tax.html', 'table-capital-gains-tax.html'].filter(f => /2026년 1월 기준/.test(raw(f))).join(',') || '없음', '없음');
-    const gi = raw('guides.html'); expect('안내 글 목록: 묶음마다 먼저 읽을 글 하나', (gi.match(/먼저 읽을 글 <a /g) || []).length, 8); }
+    const gi = raw('guides.html'); expect('안내 글 목록: 묶음마다 먼저 읽을 글 하나', (gi.match(/먼저 읽을 글 <a /g) || []).length, 9);
+    // 검색 결과에 보이는 설명의 금액은 본문에도 있어야 한다(만원 단위로 줄여 적은 것은 앞자리로 본다)
+    const bad = []; for (const f of PAGES) { const h = raw(f); if (/name="robots" content="noindex/.test(h)) continue; const d = (h.match(/name="description" content="(.*?)"/) || [])[1] || '', b = (h.match(/<main[\s\S]*?<\/main>/) || [''])[0].replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+      for (const x of d.match(/\d[\d,]*(?:억(?: [\d,]+만)?|만)(?: [\d,]+)?원/g) || []) if (!b.includes(x.replace(/원$/, '').replace(/\s/g, ''))) bad.push(`${f} ${x}`); }
+    expect('검색 설명의 금액이 본문에 있음', bad.join(' / '), ''); }
 
   // ------------------------------------------------------------ 계산기 값
   console.log('--- 계산기 ---');
@@ -2359,6 +2363,8 @@ function near(label, got, want, tol) {
       await fresh('rate-compare.html'); await put({ principal: 3e8, years: 30, fixedRate: 4.6, varRate: 4.9, varChange: 0 }); expect('금리 비교 변동이 높을 때', `${await get('out-big')} ${(await get('out-be')).replace('−', '-')}`, '19,528,941 -0.03%p');
       await fresh('buy-vs-rent.html'); { const T = await tb('growth-table'); for (const [i, r] of [-3, 0, 2, 3].entries()) { await put({ price: 8e8, loan: 4e8, loanRate: 4, acqRate: 2.56, buyFee: 0.4, propTax: 0.15, growth: r, jeonse: 5e8, jLoan: 2e8, jRate: 3.5, jFee: 0.3, years: 5, opp: 3 }); expect(`매매 vs 전세 설명 ${r}%`, T[i].slice(1).join('/'), (await g('out-buy-total', 'out-j-total')).join('/')); }
         has(await page.textContent('main'), '매매 vs 전세 설명 손익분기', `해마다 ${(await get('out-be')).replace('+', '')}`); }
+      await fresh('parental-leave.html'); { const T = await tb('wage-table'); for (const [i, w] of [2e6, 2.5e6, 3e6, 4.5e6].entries()) { const o = []; for (const [m, six] of [[12, false], [6, true]]) { await put({ wage: w, months: m }); await setChk('sixsix', six); o.push(...await g('out-total')); } expect(`육아휴직 설명 통상임금 ${w / 1e4}만원`, T[i].slice(1).join('/'), o.join('/')); }
+        has(await page.textContent('main'), '육아휴직 설명 통상임금 예시', `250 + 20 + ${360 / 12} = ${250 + 20 + 360 / 12}만원`); }
       await fresh('severance.html'); { const T = await tb('sev-table'); for (const [i, y] of [2025, 2023, 2021, 2016, 2006].entries()) { await put({ join: `${y}-12-01`, leave: '2026-12-01', monthly: 3000000 }); const net = await page.evaluate(() => [...document.querySelectorAll('.tbl tr.total td')].map(x => x.textContent.trim()).find(x => /원$/.test(x))); expect(`퇴직금 설명 ${T[i][0]}`, T[i].slice(1).join('/'), [krw(await get('out-sev')), krw(net.replace(/원$/, ''))].join('/')); } }
       await fresh('prepayment.html'); { const T = await tb('fee-table'); for (const [i, d] of ['2027-01-15', '2028-01-15', '2028-07-15', '2029-01-15'].entries()) { const o = []; for (const r of [0.6, 1.2]) { await put({ amount: 1e8, feeRate: r, period: 36, start: '2026-01-15', pay: d }); o.push(krw(await get('out-fee')).replace(/^원$/, '0원')); } expect(`중도상환 설명 ${T[i][0]}`, T[i].slice(1).join('/'), o.join('/')); } }
       await fresh('conversion.html'); { await put({ jeonse: 3e8, deposit: 1e8 }); has(await page.textContent('main'), '전환율 설명 월세 상한', `한 달 ${await get('out-big')}원까지`); }

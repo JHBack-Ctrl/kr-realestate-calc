@@ -10,7 +10,7 @@
   "published": "2026-09-17"
  },
  "acquisition-tax.html": {
-  "hash": "f4d903842db8",
+  "hash": "b1192d0ccbea",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -20,7 +20,7 @@
   "published": "2026-10-27"
  },
  "apartment-multiple.html": {
-  "hash": "a8ffed0e7e68",
+  "hash": "182281ae9236",
   "modified": "2026-12-27",
   "published": "2026-11-03"
  },
@@ -35,7 +35,7 @@
   "published": "2026-09-17"
  },
  "base-rate-history.html": {
-  "hash": "9e7cc8ec3a72",
+  "hash": "e3709fd7718a",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -45,7 +45,7 @@
   "published": "2026-09-17"
  },
  "capital-gains-tax.html": {
-  "hash": "2d80111fa242",
+  "hash": "862307933338",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -60,7 +60,7 @@
   "published": "2026-12-22"
  },
  "comprehensive-property-tax.html": {
-  "hash": "442834ec4065",
+  "hash": "c67f031865d3",
   "modified": "2026-12-27",
   "published": "2026-10-24"
  },
@@ -70,7 +70,7 @@
   "published": "2026-09-17"
  },
  "dsr.html": {
-  "hash": "2896494f17da",
+  "hash": "97a83e511c8a",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -80,18 +80,18 @@
   "published": "2026-09-17"
  },
  "form-notice.html": {
-  "hash": "f15baebcfbee",
+  "hash": "94a68103dc0b",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "form-rent-receipt.html": {
-  "hash": "ec8421175724",
-  "modified": "2026-12-22",
+  "hash": "d933f49457e6",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "form-special-terms.html": {
-  "hash": "0146a9c44395",
-  "modified": "2026-12-25",
+  "hash": "fa470871192f",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "forms.html": {
@@ -105,7 +105,7 @@
   "published": "2026-10-24"
  },
  "glossary.html": {
-  "hash": "de9adc3a52bf",
+  "hash": "e08da226a71b",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -460,7 +460,7 @@
   "published": "2026-12-26"
  },
  "guide-lh-rental.html": {
-  "hash": "279d32ffda38",
+  "hash": "c7193d489070",
   "modified": "2026-12-27",
   "published": "2026-12-26"
  },
@@ -900,7 +900,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "bf84cc76f27d",
+  "hash": "9d093dc317dd",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -950,12 +950,12 @@
   "published": "2026-10-26"
  },
  "land-multiple.html": {
-  "hash": "5e8cabd2b714",
+  "hash": "f88dd72ade22",
   "modified": "2026-12-27",
   "published": "2026-11-02"
  },
  "loan.html": {
-  "hash": "41444b693860",
+  "hash": "b4ee5429fc4c",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -965,7 +965,7 @@
   "published": "2026-09-17"
  },
  "parental-leave.html": {
-  "hash": "9904ed5d7b27",
+  "hash": "50716a6124e3",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
@@ -1025,12 +1025,12 @@
   "published": "2026-09-17"
  },
  "rental-income-tax.html": {
-  "hash": "c13975d179cd",
+  "hash": "87392baed84f",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
  "salary.html": {
-  "hash": "d736e6b7b22d",
+  "hash": "33e43d640983",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1100,8 +1100,8 @@
   "published": "2026-09-17"
  },
  "term-choeuseonbyeonje.html": {
-  "hash": "3698d38fc503",
-  "modified": "2026-09-20",
+  "hash": "5f32ad13f9f3",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-chwideukse.html": {
@@ -1195,8 +1195,8 @@
   "published": "2026-09-17"
  },
  "term-jangteukgongje.html": {
-  "hash": "99a0387e3e51",
-  "modified": "2026-12-25",
+  "hash": "269a51af41f6",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-jeonsegayul.html": {
@@ -1295,7 +1295,7 @@
   "published": "2026-10-26"
  },
  "year-end-tax.html": {
-  "hash": "2b6f2fd302e2",
+  "hash": "05dbe0baf572",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },

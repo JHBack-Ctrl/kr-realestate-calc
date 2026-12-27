@@ -1255,6 +1255,9 @@ a.chip { display: inline-flex; align-items: center; }
 .calc-about { margin-top: 32px; padding-top: 20px; }
 .calc-about h2 { font-size: 16px; margin: 0 0 8px; }
 .calc-about .calc-terms { font-size: 14px; }
+.calc-about .calc-next-h { margin-top: 12px; font-weight: 600; color: var(--ink); }
+.calc-about .calc-next:is(ul) { margin: 4px 0 0; padding-left: 18px; color: var(--ink-2); max-width: 70ch; }
+.calc-about .calc-next:is(ul) li { margin: 6px 0; }
 .calc-about .calc-src { font-size: 14px; }
 /* 「직접 확인할 곳」 상자(2026-12-27): 법 조문·공공기관으로 가는 글자 링크 */
 .src-box h2 { font-size: 16px; }

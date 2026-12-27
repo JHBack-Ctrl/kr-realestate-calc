@@ -66,8 +66,8 @@
       recalc: function () { render(readInput()); },
       preset: function (name) {
         if (name === 'clear') { $('price').value = ''; return; }
-        var p = { one15: [1500000000, 'one'], two15: [1500000000, 'two'], three30: [3000000000, 'three'] }[name]; if (!p) return;
-        S.setMoney('price', p[0]); $('kind').value = p[1]; $('age').value = 'a0'; $('hold').value = 'h0';
+        var p = { one15: [1500000000, 'a0', 'h0'], one20: [2000000000, 'a0', 'h0'], one20s: [2000000000, 'a70', 'h15'] }[name]; if (!p) return;
+        S.setMoney('price', p[0]); $('kind').value = 'one'; $('age').value = p[1]; $('hold').value = p[2];
       },
       share: function () { return { title: '종합부동산세 계산 결과', text: '[종부세 추정] 공시가격 합계 ' + S.fmtKorean(last.i.price) + '\n종부세 ' + S.fmtWon(last.r.tax) + '원 + 농특세 ' + S.fmtWon(last.r.rural) + '원 = ' + S.fmtWon(last.r.total) + '원 (참고용)' }; },
       card: function () {

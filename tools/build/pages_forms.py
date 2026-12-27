@@ -8,6 +8,7 @@ def form_page(idx, eyebrow, sub, body, related_paths, scripts=("js/forms.js",)):
       <p class="eyebrow">{eyebrow}</p>
       <h1>{name}</h1>
       <p class="hero-sub">{sub}</p>
+      <p class="meta"><a href="about.html#how">100lab 작성</a> · {DATE_LINE}</p>
     </section>
 {body}{INLINE_AD}
     <section class="card related" aria-labelledby="rel-title">

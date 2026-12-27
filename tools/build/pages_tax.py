@@ -60,7 +60,7 @@ def comprehensive_property_tax_page():
     one_fields = '              <div id="one-fields">\n' + \
         select("age", "나이 (6월 1일 기준, 만)", [("a0", "60세 미만"), ("a60", "60세 이상"), ("a65", "65세 이상"), ("a70", "70세 이상")]) + \
         select("hold", "보유 기간", [("h0", "5년 미만"), ("h5", "5년 이상"), ("h10", "10년 이상"), ("h15", "15년 이상")]) + '\n              </div>'
-    left = form_open([("one15", "1주택 15억"), ("two15", "2주택 합 15억"), ("three30", "3주택 합 30억"), ("clear", "지우기")]) + \
+    left = form_open([("one15", "1주택 15억"), ("one20", "1주택 20억"), ("one20s", "20억, 70세·15년"), ("clear", "지우기")]) + \
         money("price", "주택 공시가격 합계 (본인 명의)", "1,500,000,000", help_="6월 1일 기준 본인 명의 주택 공시가격을 모두 더한 값") + \
         select("kind", "보유 주택", [("one", "1세대 1주택 (12억 공제)"), ("two", "2주택 이하"), ("three", "3주택 이상")]) + one_fields + form_close("종부세 계산")
     right = result_hero("종부세 + 농어촌특별세 (참고용)", "out-total", "원", [("종부세", "out-tax", "원"), ("농특세", "out-rural", "원"), ("실효세율", "out-effective", "%")]) + \
