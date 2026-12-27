@@ -442,8 +442,12 @@ function near(label, got, want, tol) {
     for (const [stay, gap, v, cap] of [[24, 1, '4.0', '5.40'], [24, 3, '11.1', '4.96'], [24, 6, '20.0', '4.40'], [60, 3, '4.8', '5.35'], [60, 6, '9.1', '5.08'], [60, 12, '16.7', '4.61']]) {   // 빈 달을 공실률로 바꾼 표
       expect(`상가 공실 글 ${stay}개월 살고 ${gap}개월 빔`, (gap / (stay + gap) * 100).toFixed(1), v); await fresh('yield.html'); await page.click('.chip[data-preset="small"]'); await page.fill('#vacancy', v); await page.dispatchEvent('#vacancy', 'input'); expect(`상가 공실 ${v}% 총투자`, await get('out-cap'), cap); expect('상가 공실 글 표 ' + v, yt.includes(`${v}%${cap}%`), true); } }
 
+  // 공익사업 수용 감면: 2025년 양도분부터 15·45%와 한 해 2억원, 그 전은 10·40%와 1억원. 자경농지는 1억원 그대로
+  for (const [d, r, want, note] of [['2024-11-02', 'exp_cash', '462,393,150', '감면 10% 적용, 연 1억원'], ['2024-11-02', 'exp_bond5', '413,596,500', '감면 40% 적용, 연 1억원'], ['2026-11-02', 'exp_cash', '427,721,775', '감면 15% 적용, 연 2억원'], ['2026-11-02', 'exp_bond5', '308,048,325', '감면 45% 적용, 연 2억원'], ['2026-11-02', 'farmland', '377,558,500', '감면 100% 적용, 연 1억원']]) {
+    await fresh('capital-gains-tax.html'); await type('salePrice', '3000000000'); await type('acqPrice', '300000000'); await page.fill('#acqDate', '2010-05-01'); await page.fill('#saleDate', d); await page.selectOption('#reduction', r);
+    expect(`감면 ${d} ${r}`, await get('out-total'), want); expect(`감면 ${d} ${r} 안내`, (await page.textContent('#judge-list')).includes(note), true); }
   // guide-prepayment.html 본문 표의 '1년' 행과 같은 값
-  await fresh('prepayment.html');
+  await fresh('prepayment.html'); expect('중도상환 처음 수수료율', await page.inputValue('#feeRate'), '0.6');
   await type('amount', '100000000'); await page.fill('#feeRate', '1.2'); await page.fill('#period', '36');
   await page.fill('#start', '2025-09-21'); await page.fill('#pay', '2026-09-21');
   expect('중도상환 1년 비율', await get('out-ratio'), '66.70'); expect('중도상환 1년 수수료', await get('out-fee'), '800,365');
@@ -712,7 +716,7 @@ function near(label, got, want, tol) {
   await page.fill('#cap', ''); await page.fill('#ltv', '70');
   // 기본값과 예시 버튼
   await fresh('dsr.html'); expect('스트레스 기본값', await page.inputValue('#stress'), '3.0');
-  await page.click('.chip[data-preset="local"]'); expect('지방 예시 가산', await page.inputValue('#stress'), '0.75'); expect('지방 예시 한도', await get('out-limit'), '316,912,037');
+  await page.click('.chip[data-preset="local"]'); expect('그 밖 지역 예시 가산', await page.inputValue('#stress'), '0.75'); expect('그 밖 지역 예시 한도', await get('out-limit'), '316,912,037');
   await page.click('.chip[data-preset="reg"]'); expect('규제지역 예시 LTV', await page.inputValue('#ltv'), '40'); expect('규제지역 예시 상한', await page.inputValue('#cap'), '600,000,000'); expect('규제지역 예시 한도', await get('out-limit'), '381,380,340');
 
   // guide-base-rate-change.html — 30년 원리금균등 월 상환과 총이자, 만기일시 이자
@@ -1052,7 +1056,7 @@ function near(label, got, want, tol) {
   for (const [d, want] of [['8', '873,600'], ['12', '1,310,400']]) { await type('discount', d); expect(`등기비용 계산기 할인율 ${d}%`, await get('out-bond-cost'), want); }
   await type('discount', '10'); await type('acq', '6600000'); expect('등기비용 계산기 6억 + 취득세', await get('out-total'), '7,782,000');
   await page.selectOption('#region', 'other'); await page.fill('#acq', ''); expect('등기비용 계산기 그 밖 지역 4.2억', await get('out-bond-cost'), '882,000');
-  await page.click('[data-preset="l3"]'); await type('acq', '3300000'); expect('등기비용 계산기 지방 3억 + 취득세', await get('out-total'), '3,768,000');
+  await page.click('[data-preset="l3"]'); await type('acq', '3300000'); expect('등기비용 계산기 그 밖 지역 3억 + 취득세', await get('out-total'), '3,768,000');
   await page.selectOption('#region', 'metro'); await page.fill('#acq', ''); expect('등기비용 계산기 광역시 2.1억', await get('out-bond-cost'), '483,000');
   await page.click('[data-preset="s9"]'); await type('acq', '29700000'); expect('등기비용 계산기 9억 + 취득세', await get('out-total'), '31,743,000');
   await fresh('acquisition-tax.html'); await page.selectOption('#situation', 'one'); await type('price', '300000000'); expect('등기비용 계산기 취득세 3억', await get('out-total'), '3,300,000');
@@ -1757,7 +1761,7 @@ function near(label, got, want, tol) {
   for (const [pr, m, first, interest] of [['100000000', '240', '632,649', '51,835,850'], ['80000000', '240', '506,120', '41,468,680'], ['80000000', '172', '631,973', '28,699,283']]) {
     await type('principal', pr); await page.fill('#rate', '4.5'); await page.fill('#months', m); expect(`중도상환 글 ${pr} ${m}개월`, (await get('out-first')) + ' ' + (await get('out-interest')), first + ' ' + interest); }
   { await page.goto(BASE + 'guide-prepayment.html'); const t = (await page.textContent('main')).replace(/\s+/g, ' ');
-    for (const x of ['1년째 → 2년째40만 365원450만원', '하루1,095원1만 2,329원', '196만 2,000원이 남습니다', '수수료는 16만 73원입니다', '63만 2,649원 → 50만 6,120원1,036만 7,170원', '63만 1,973원, 만기 5년 8개월 단축2,313만 6,567원', '고정금리 0.56%, 변동금리 0.55%', '2026년에는 오른 은행이 많았습니다']) expect(`중도상환 글 「${x}」`, t.includes(x), true);
+    for (const x of ['1년째 → 2년째39만 9,635원450만원', '하루1,095원1만 2,329원', '196만 2,000원이 남습니다', '수수료는 16만 73원입니다', '63만 2,649원 → 50만 6,120원1,036만 7,170원', '63만 1,973원, 만기 5년 8개월 단축2,313만 6,567원', '고정금리 0.56%, 변동금리 0.55%', '2026년에는 오른 은행이 많았습니다']) expect(`중도상환 글 「${x}」`, t.includes(x), true);
     expect('중도상환 글 기다리라는 문장 없음', /기다릴수록 유리|몇 달만 기다려도/.test(t), false); }
   // guide-refinance.html — 1년 기다릴 때 더 내는 이자와 줄어드는 수수료(3억, 남은 29년)
   { await fresh('loan.html'); await type('principal', '300000000'); await page.fill('#months', '348'); const y1 = {};
@@ -2417,9 +2421,9 @@ function near(label, got, want, tol) {
       await radio('deal', 'monthly'); await type('deposit', '50000000'); await type('rent', '900000'); has(g, '복비 표 글 어림', `${krw(NB(await get('out-base')))}이 되어 상한이 45만원에서 ${krw(NB(await get('out-fee')))}`);
       // 월세 세액공제와 지방소득세(세 글이 같은 방식): 총급여 5,000만원 17%, 7,000만원 15%
       const tc = async (sal, r) => { await fresh('rent-tax-credit.html'); for (const c of ['homeless', 'housing', 'moved']) await setChk(c, true); await page.fill('#months', '12'); await type('income', String(sal)); await type('rent', String(r)); return NB(await get('out-credit')); };
-      g = await gtext('guide-jeonse-vs-monthly.html'); { const a = await tc(5e7, 6e5), b = await tc(7e7, 6e5); has(g, '전세 월세 비교 글', `세액공제가 ${krw(a)}이고, 함께 줄어드는 지방소득세까지 더하면 ${krw(a * 1.1)}입니다. 한 달로 나누면 ${krw(a * 1.1 / 12)}`); has(g, '전세 월세 비교 글', `세액공제 ${krw(b)}, 지방소득세까지 ${krw(b * 1.1)}`); has(g, '전세 월세 비교 글', `월세 ${krw(6e5 - a * 1.1 / 12)}으로 다시 넣으면`); }
+      g = await gtext('guide-jeonse-vs-monthly.html'); { const a = await tc(5e7, 6e5), b = await tc(7e7, 6e5); has(g, '전세 월세 비교 글', `세액공제가 ${krw(a)}이고, 함께 줄어드는 지방소득세까지 더하면 ${krw(Math.round(a * 1.1))}입니다. 한 달로 나누면 ${krw(Math.round(a * 1.1 / 12))}`); has(g, '전세 월세 비교 글', `세액공제 ${krw(b)}, 지방소득세까지 ${krw(Math.round(b * 1.1))}`); has(g, '전세 월세 비교 글', `월세 ${krw(Math.round(6e5 - a * 1.1 / 12))}으로 다시 넣으면`); }
       for (const w of ['연 3%60만원75만원', '연 4%76만 6,667원76만 6,667원', '연 5%93만 3,333원78만 3,333원', '월세 63만 7,800원', '15만원에서 3만 7,800원']) has(g, '전세 월세 비교 글', w);
-      g = await gtext('guide-deposit-vs-rent.html'); { const a = await tc(5e7, 7e5), b = await tc(5e7, 5.5e5), save = 150000 - (a - b) * 1.1 / 12; has(g, '보증금 월세 글 세액공제', `1년 세액공제${krw(a)}${krw(b)}지방소득세까지 더하면${krw(a * 1.1)}${krw(b * 1.1)}한 달로 나누면${krw(a * 1.1 / 12)}${krw(b * 1.1 / 12)}`);
+      g = await gtext('guide-deposit-vs-rent.html'); { const a = await tc(5e7, 7e5), b = await tc(5e7, 5.5e5), save = 150000 - (a - b) * 1.1 / 12; has(g, '보증금 월세 글 세액공제', `1년 세액공제${krw(a)}${krw(b)}지방소득세까지 더하면${krw(Math.round(a * 1.1))}${krw(Math.round(b * 1.1))}한 달로 나누면${krw(Math.round(a * 1.1 / 12))}${krw(Math.round(b * 1.1 / 12))}`);
         has(g, '보증금 월세 글', `${krw(save)} × 12 ÷ 4,000만원 = 약 ${(save * 12 / 4e7 * 100).toFixed(1)}%`); has(g, '보증금 월세 글', `5만원에서 ${krw(save - 1e5)}으로`); expect('보증금 월세 글 15% 경계', ((150000 * (1 - 0.165)) * 12 / 4e7 * 100).toFixed(1), '3.8'); expect('보증금 월세 글 5만원 ÷ 0.813', Math.round(50000 / 0.813 / 100) * 100, 61500); }
       await fresh('conversion.html'); await type('deposit', '0'); for (const a of [1e7, 2e7, 4e7]) { const v = []; await type('jeonse', String(a)); for (const r of ['3', '4.5', '5.5']) { await type('marketRate', r); v.push(krw(NB(await get('out-market')))); } has(g, '보증금 월세 글 깎을 금액 표', krw(a) + v.join('')); }
       // guide-jeonse-loan-interest.html — 표가 계산기와 같은지 글에서, 대출 비율별 한 달 비용, 날수 이자

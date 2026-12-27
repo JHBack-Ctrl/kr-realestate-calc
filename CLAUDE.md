@@ -464,6 +464,8 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 미리 �
 ### 수시
 
 - **지방세 개정안**(2026-12-29 본회의 예정): 결과가 나오면 `grep -rn "본회의 처리 전" tools/build js`로 나오는 글(생애최초 취득세, 오피스텔 취득세, 재산세 1주택 특례세율 연장 등)을 고칠 것
+- 공익사업 수용 감면(양도세 계산기 감면 칸): 2025년 양도분부터 현금 15%, 채권 20·35·45%, 한 해 한도 2억원(5년 3억원). `js/capital-gains-tax.js`의 `REDUCTIONS`·`EXPRO_*`. 감면율은 해설 여럿으로, 한도 2억원은 한 곳의 요약으로만 확인했고 조특법 77조·133조 원문은 못 봄(2026-12-27)
+- 중도상환수수료 계산기의 처음 요율은 0.6%(`js/prepayment.js` `DEFAULT_FEE_RATE`, 화면 설명과 같게). 글의 1억원·1.2% 예시는 실행일부터 센 날수로 1년째 800,365원, 2년째 400,730원
 - **글끼리 맡은 몫**(2026-12-27 점검에서 나눔. 같은 표를 두 글에 넣지 말 것): 1억원 이자는 `guide-loan-100m-interest`, 1억~6억원 금액별 표는 `guide-loan-interest-by-amount`. 1주택 집값별 취득세 전체 표는 `guide-acquisition-tax`.
   등기 금액은 `guide-registration-cost-table`, 서류와 순서는 `guide-self-registration`(핵심 숫자 60일·1만 5,000원·3개월). 가점 계산법·다섯 경우·공고일 기준은 `guide-subscription-points`·`-examples`·`-notice-date`
 - **중도상환수수료 평균**(고정 0.56%, 변동 0.55%)은 2025년 1월 첫 공시 값이고 해마다 1월에 다시 정함 → `guide-prepayment.html`·`guide-refinance.html`. `guide-selling-costs.html` 기본 예시는 0.6%(3억원, 79만 6,533원, 손에 남는 돈 5억 9,417만 8,467원)

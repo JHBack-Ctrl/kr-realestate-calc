@@ -34,6 +34,8 @@
   var LOCAL_DUE_EXTRA_MONTHS = 2;                 // 지방소득세 신고기한 = 양도소득세 신고기한에 더하는 개월 수 (지방세법 제103조의5)
   var RURAL_ON_REDUCTION = 20;                    // 감면세액에 대한 농어촌특별세 %
   var REDUCTION_CAP_YEAR = 100000000;             // 감면 종합한도 (연 1억, 5년 2억)
+  var EXPRO_NEW_FROM_YEAR = 2025, EXPRO_CAP_YEAR = 200000000;   // 공익사업 수용 감면: 이 해 양도분부터 15·20·35·45%와 한 해 2억원(5년 3억원) 한도(2025-03-14 조세특례제한법 77조·133조). 그 전 양도분은 EXPRO_OLD와 1억원
+  var EXPRO_OLD = { exp_cash: 10, exp_bond: 15, exp_bond3: 30, exp_bond5: 40 };
   var CARRYOVER_YEARS_NEW = 10, CARRYOVER_YEARS_OLD = 5, CARRYOVER_CUTOFF = '2023-01-01'; // 배우자·직계존비속 이월과세
   var ADJ_RESIDENCE_FROM = '2017-08-03';          // 이후 조정대상지역 취득 주택은 2년 거주 요건
   var TEMP_TWO_YEARS = 3;                         // 일시적 2주택: 신주택 취득 후 종전주택 처분 기한(년)
@@ -45,7 +47,7 @@
   var ESTIMATED_EXPENSE_RATE_UNREG = 0.3;         // 미등기 양도 자산의 개산공제(소득세법 시행령 제163조 제6항)
   var ESTIMATED_EXPENSE_RATE = 3;                 // 환산취득가액 적용 시 필요경비 개산공제 (취득당시 기준시가의 %)
   var REDUCTIONS = {                               // 감면: [율%, 농특세 과세 여부]
-    none: [0, false], move60: [0, true], move: [0, true], farmland: [100, false], exp_cash: [10, true], exp_bond: [15, true], exp_bond3: [30, true], exp_bond5: [40, true], custom: [null, true]
+    none: [0, false], move60: [0, true], move: [0, true], farmland: [100, false], exp_cash: [15, true], exp_bond: [20, true], exp_bond3: [35, true], exp_bond5: [45, true], custom: [null, true]
   };
   // 수도권 1주택을 팔고 비수도권으로 이주할 때의 한시 감면 — 2026-12-22 공포 조세특례제한법. 양도 연도별 [감면율 %, 주택 한 채당 한도].
   // move60 = 양도일 현재 60세 이상(전월세로 이주해도 됨), move = 60세 미만(비수도권 주택을 사서 이주). 연 1억원 종합한도 대신 이 한도를 쓴다(133조 적용 여부는 원문 미확인)
@@ -325,8 +327,9 @@
     // ---- 감면 ----
     var red = REDUCTIONS[i.reduction] || REDUCTIONS.none;
     var redPct = red[0] === null ? Math.min(100, i.reductionPct) : red[0];
+    var redCap = REDUCTION_CAP_YEAR, moving = i.reduction === 'move60' || i.reduction === 'move', expro = EXPRO_OLD[i.reduction];
+    if (expro) { if (i.saleDate.getFullYear() >= EXPRO_NEW_FROM_YEAR) redCap = EXPRO_CAP_YEAR; else redPct = expro; }
     if (i.unregistered && redPct > 0) { redPct = 0; notes.push('미등기 양도에는 비과세와 감면을 적용하지 않아(조세특례제한법 제129조) 고른 감면을 빼고 계산했습니다.'); }
-    var redCap = REDUCTION_CAP_YEAR, moving = i.reduction === 'move60' || i.reduction === 'move';
     if (moving) {
       var mv = MOVE_RELIEF[i.saleDate.getFullYear()], no = !mv ? '2027년 1월 1일부터 2028년 12월 31일까지 파는 집만 대상이라' : i.kind !== 'house' || !oneHome || !exempt ? '비과세 요건을 갖춘 1세대 1주택만 대상이라'
         : (i.special !== 'none' && i.special !== 'temp2') || (temp2 && i.newAdj) ? '파는 날 세대가 그 집 한 채만 갖고 있어야 해서'
@@ -343,7 +346,7 @@
       warns.push('파는 날까지 2년 이상 이어서 살고 있고, 배우자·자녀 같은 특수관계인이 아닌 사람에게 팔고, 판 날 앞뒤 6개월(정부 자료는 판 뒤 6개월) 안에 이사해야 합니다. 계산기는 이 조건들을 확인하지 않습니다. 비수도권에 광역시와 경기도 인구감소지역이 어떻게 들어가는지는 시행령에서 정해집니다.');
       if (temp2) warns.push('이주 감면은 파는 날 세대가 그 집 한 채만 갖고 있어야 합니다. 이사 가려고 먼저 산 비수도권 집을 어떻게 볼지는 시행령에 맡겨져 아직 정해지지 않았습니다. 예외로 인정되지 않으면 이 감면은 받을 수 없습니다.');
       warns.push('이 감면에 농어촌특별세가 면제되는지는 확인되지 않아, 원칙대로 감면세액의 ' + RURAL_ON_REDUCTION + '%(' + S.fmtWon(rural) + '원)를 넣었습니다. 판 날부터 5년 안에 수도권 집을 사거나 수도권으로 돌아오면 감면받은 세금에 이자를 더해 내야 합니다.');
-    } else if (reduction > 0) notes.push('감면 ' + redPct + '% 적용, 연 ' + S.fmtKorean(REDUCTION_CAP_YEAR) + ' 한도' + (red[1] ? ', 감면세액의 ' + RURAL_ON_REDUCTION + '%는 농어촌특별세.' : ' (자경농지 감면은 농어촌특별세 비과세).'));
+    } else if (reduction > 0) notes.push('감면 ' + redPct + '% 적용, 연 ' + S.fmtKorean(redCap) + ' 한도' + (red[1] ? ', 감면세액의 ' + RURAL_ON_REDUCTION + '%는 농어촌특별세.' : ' (자경농지 감면은 농어촌특별세 비과세).'));
     var determined = Math.max(0, computed - reduction);
     var local = determined * LOCAL_TAX_RATE / 100;
     var total = determined + local + rural;
