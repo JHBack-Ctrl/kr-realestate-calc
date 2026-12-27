@@ -776,6 +776,11 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 .promo-link { display: block; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); }
 .promo-link img { display: block; width: 100%; height: auto; }
 .promo-note { margin: 6px 0 0; line-height: 1.5; color: var(--ink-3); }
+/* 띠 모양 배너(728x90): 폰에서 높이가 40px 안팎이라 누르는 자리를 위아래 6px씩 넓힌다. 테두리는 링크 대신 그림에 */
+.promo-strip .promo-link { border: 0; border-radius: 0; overflow: visible; padding: 6px 0; }
+.promo-strip .promo-link img { border: 1px solid var(--line); border-radius: var(--radius-sm); box-sizing: border-box; }
+.promo-strip .promo-label { margin-bottom: 0; }
+.promo-strip .promo-note { margin-top: 0; }
 @media (max-width: 899px) { .promo-top { display: none !important; } }
 @media (min-width: 900px) {
   .promo-low { display: none !important; }
@@ -784,6 +789,8 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
   .tile-hero > .promo-top { flex: 0 0 300px; margin: 0; position: relative; }
   .promo-top .promo-label { position: absolute; top: 6px; left: 6px; z-index: 1; margin: 0; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, .92); color: #333; }
   .promo-top .promo-note { font-size: 12px; }
+  .tile-hero > .promo-top.promo-strip { flex-basis: 400px; }
+  .promo-top.promo-strip .promo-label { position: static; padding: 0; background: none; color: var(--ink-3); }
 }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 620px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

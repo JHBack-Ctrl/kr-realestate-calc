@@ -709,7 +709,8 @@
     var d = new Date(), ymd = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     [].forEach.call(document.querySelectorAll('.promo[data-until]'), function (p) {
       var off = function () { p.setAttribute('data-off', ''); p.hidden = true; };
-      if (ymd > p.getAttribute('data-until')) return off();
+      var until = p.getAttribute('data-until');   // 비어 있으면 기한 없는 배너
+      if (until && ymd > until) return off();
       var img = p.querySelector('img');
       if (img) img.addEventListener('error', off);
       p.hidden = false;
