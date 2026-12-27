@@ -10,7 +10,7 @@
   "published": "2026-09-17"
  },
  "acquisition-tax.html": {
-  "hash": "44bdd7bfdf5e",
+  "hash": "f4d903842db8",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -30,7 +30,7 @@
   "published": "2026-12-27"
  },
  "area.html": {
-  "hash": "46999591eba1",
+  "hash": "5c6db5baeda1",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -40,7 +40,7 @@
   "published": "2026-09-17"
  },
  "buy-vs-rent.html": {
-  "hash": "849cc78e5cd3",
+  "hash": "7271cea8635a",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -55,7 +55,7 @@
   "published": "2026-09-17"
  },
  "commercial-rent.html": {
-  "hash": "4a78f77847a0",
+  "hash": "12848a9d9c05",
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
@@ -75,7 +75,7 @@
   "published": "2026-09-17"
  },
  "fee.html": {
-  "hash": "400ad1573166",
+  "hash": "521b643925ad",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -115,13 +115,13 @@
   "published": "2026-12-05"
  },
  "guide-acquisition-6-9.html": {
-  "hash": "e59e31f34829",
-  "modified": "2026-12-07",
+  "hash": "75e6d05f2d87",
+  "modified": "2026-12-27",
   "published": "2026-10-21"
  },
  "guide-acquisition-tax.html": {
-  "hash": "1c1a30c61c47",
-  "modified": "2026-12-25",
+  "hash": "9a591337407e",
+  "modified": "2026-12-27",
   "published": "2026-09-20"
  },
  "guide-annual-leave-days.html": {
@@ -160,8 +160,8 @@
   "published": "2026-12-26"
  },
  "guide-area-84.html": {
-  "hash": "269ae49ea620",
-  "modified": "2026-12-25",
+  "hash": "94244961ab74",
+  "modified": "2026-12-27",
   "published": "2026-09-20"
  },
  "guide-base-rate-change.html": {
@@ -185,8 +185,8 @@
   "published": "2026-09-17"
  },
  "guide-buy-vs-rent-by-price.html": {
-  "hash": "4c68c7393af5",
-  "modified": "2026-12-25",
+  "hash": "4417612014ac",
+  "modified": "2026-12-27",
   "published": "2026-11-28"
  },
  "guide-buy-vs-rent.html": {
@@ -195,8 +195,8 @@
   "published": "2026-09-30"
  },
  "guide-buying-costs.html": {
-  "hash": "9010cd17cd14",
-  "modified": "2026-12-07",
+  "hash": "065e9429ee6f",
+  "modified": "2026-12-27",
   "published": "2026-10-21"
  },
  "guide-car-tax-prepay.html": {
@@ -210,8 +210,8 @@
   "published": "2026-11-20"
  },
  "guide-cash-to-buy-home.html": {
-  "hash": "40d0e8ac0f36",
-  "modified": "2026-12-25",
+  "hash": "e04955a41842",
+  "modified": "2026-12-27",
   "published": "2026-12-25"
  },
  "guide-cgt-exemption.html": {
@@ -235,8 +235,8 @@
   "published": "2026-10-21"
  },
  "guide-commercial-rent.html": {
-  "hash": "70bd1e3b5471",
-  "modified": "2026-12-22",
+  "hash": "035cdc1a3a41",
+  "modified": "2026-12-27",
   "published": "2026-12-22"
  },
  "guide-conversion-table.html": {
@@ -290,8 +290,8 @@
   "published": "2026-12-25"
  },
  "guide-down-payment.html": {
-  "hash": "72eb8fd0c29a",
-  "modified": "2026-12-25",
+  "hash": "454bfbe5c08e",
+  "modified": "2026-12-27",
   "published": "2026-12-04"
  },
  "guide-dsr-ltv.html": {
@@ -305,8 +305,8 @@
   "published": "2026-11-20"
  },
  "guide-first-home-acquisition.html": {
-  "hash": "2cdddebbaf17",
-  "modified": "2026-12-24",
+  "hash": "fe5fb0f34812",
+  "modified": "2026-12-27",
   "published": "2026-11-10"
  },
  "guide-fixed-vs-variable.html": {
@@ -455,7 +455,7 @@
   "published": "2026-11-03"
  },
  "guide-lh-land-store.html": {
-  "hash": "b5951697c20b",
+  "hash": "f855cfa3cb27",
   "modified": "2026-12-27",
   "published": "2026-12-26"
  },
@@ -510,8 +510,8 @@
   "published": "2026-12-27"
  },
  "guide-mixed-use-acquisition.html": {
-  "hash": "3a5aafd2c8ff",
-  "modified": "2026-12-24",
+  "hash": "a075dcb55ac8",
+  "modified": "2026-12-27",
   "published": "2026-10-30"
  },
  "guide-monthly-to-hourly.html": {
@@ -535,12 +535,12 @@
   "published": "2026-09-22"
  },
  "guide-officetel-acquisition.html": {
-  "hash": "37a57f15f6c3",
-  "modified": "2026-12-24",
+  "hash": "d448719254da",
+  "modified": "2026-12-27",
   "published": "2026-12-21"
  },
  "guide-officetel.html": {
-  "hash": "9a0130a2d9a3",
+  "hash": "a4f7201f76a6",
   "modified": "2026-12-27",
   "published": "2026-09-21"
  },
@@ -620,8 +620,8 @@
   "published": "2026-10-23"
  },
  "guide-registration-cost-table.html": {
-  "hash": "b59fbf8c0e4f",
-  "modified": "2026-12-07",
+  "hash": "99a94273eeec",
+  "modified": "2026-12-27",
   "published": "2026-12-04"
  },
  "guide-relocation-cgt.html": {
@@ -715,18 +715,18 @@
   "published": "2026-10-27"
  },
  "guide-second-home-acquisition.html": {
-  "hash": "271e6ac79b67",
-  "modified": "2026-12-25",
+  "hash": "394096e0383f",
+  "modified": "2026-12-27",
   "published": "2026-11-25"
  },
  "guide-self-registration.html": {
-  "hash": "98094c042b1a",
-  "modified": "2026-10-30",
+  "hash": "4cd611e7b75b",
+  "modified": "2026-12-27",
   "published": "2026-10-30"
  },
  "guide-selling-costs.html": {
-  "hash": "1d2a8b2ce0e4",
-  "modified": "2026-12-25",
+  "hash": "d0c55cdb0c98",
+  "modified": "2026-12-27",
   "published": "2026-12-05"
  },
  "guide-seoul-apartment-gu.html": {
@@ -890,17 +890,17 @@
   "published": "2026-12-17"
  },
  "guide-yield-leverage.html": {
-  "hash": "95835ebe1fb3",
-  "modified": "2026-12-25",
+  "hash": "026d830ba424",
+  "modified": "2026-12-27",
   "published": "2026-11-25"
  },
  "guide-yield-vacancy.html": {
-  "hash": "260a6987f066",
-  "modified": "2026-12-25",
+  "hash": "bbab98abf25f",
+  "modified": "2026-12-27",
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "f4d0e37e4a0e",
+  "hash": "7cf8347402be",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -910,7 +910,7 @@
   "published": "2026-12-22"
  },
  "home-buying-cash.html": {
-  "hash": "d2a0f2619492",
+  "hash": "42094e76a62d",
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
@@ -925,7 +925,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "ba453b675a92",
+  "hash": "7abe2ed0be49",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1000,12 +1000,12 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "87efc44581d8",
+  "hash": "ea8364adc80e",
   "modified": "2026-12-27",
   "published": "2026-09-20"
  },
  "registration-cost.html": {
-  "hash": "e22e25432bf0",
+  "hash": "3b2a7d44cc6b",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
@@ -1300,7 +1300,7 @@
   "published": "2026-10-27"
  },
  "yield.html": {
-  "hash": "77c6c6911ef3",
+  "hash": "8828b282944f",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  }
