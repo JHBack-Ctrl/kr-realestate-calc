@@ -1698,7 +1698,7 @@ function near(label, got, want, tol) {
     await page.fill('#resMonths', '170'); expect('2029년 양도 안내(거주와 보유가 같은 1주택은 참고)', /참고\s*2028년 양도분부터 1세대 1주택 장기보유특별공제를 거주기간 중심으로 바꾸는 개정/.test(await page.textContent('#judge-list')), true);
     await cgtG('비사업용 토지 보유 2년 7개월 2028년 양도', { kind: 'land', acq: '2026-01-02', acqPrice: 3, sale: '2028-08-02', salePrice: 5 }, '60,621,000');
     await setChk('nonbusiness', true); expect('비사업용 토지 가산 10%p(지금 규정)', await get('out-total'), '82,346,000');
-    expect('비사업용 토지 2028년 가산 안내', (await page.textContent('#judge-list')).includes('10%p에서 20%p로 오르는'), true);
+    expect('비사업용 토지 2028년 가산 안내', (await page.textContent('#judge-list')).includes('10%p에서 20%p로 오른다고'), true);
     await cgtG('2주택 2027년 양도', { acq: '2016-06-01', acqPrice: 5, sale: '2027-11-02', salePrice: 9 }, '107,646,000');
     { const j = await page.textContent('#judge-list'); expect('2027년 양도에는 개편 안내 없음', j.includes('거주 공제만 남습니다'), false);
       expect('지방소득세 신고기한', j.includes('예정신고 2028-01-31') && j.includes('2028-03-31까지'), true); }
@@ -1896,7 +1896,7 @@ function near(label, got, want, tol) {
     const has = async (g, yes, no) => { const t = await txt(g); for (const x of yes) expect(`${g} 「${x}」`, t.includes(x), true); for (const x of no) expect(`${g} 「${x}」 없음`, t.includes(x), false); };
     await has('guide-dsr-ltv.html', ['6,700만원3억 1,940만원3억 1,940만원 (DSR)', '6,800만원3억 2,417만원3억 2,000만원 (LTV)', '시행 예정이고, 2026년 12월 현재 확정 전입니다'], ['대부분 DSR', '지방']);
     await has('guide-loan-30-vs-40.html', ['7,000만원 · 0.75%p4억 4,730만원5억 97만원', '한도가 3,833만원, 7,000만원이면 5,367만원'], ['1.5%p', '지방']);
-    await has('guide-base-rate-change.html', ['4%에서 2억 1,560만원, 4.25%에서 2억 3,129만원으로 1,568만 6,563원 차이', '약 572만원 감소', '약 595만원 증가', '약 570만~600만원'], ['700만원대']);
+    await has('guide-base-rate-change.html', ['4%에서 2억 1,560만원, 4.25%에서 2억 3,129만원으로 1,568만 6,563원 차이', '약 572만원 감소', '약 595만원 증가', '약 572만원,'], ['700만원대']);
     await has('guide-loan-rate-structure.html', ['5만 2,368원', '약 1,885만원', '약 6,415만원'], ['2,400만원이 넘습니다', '유리합니다']);
     await has('guide-fixed-vs-variable.html', ['고정금리가 더 높게 시작하는 때도 있고, 변동금리가 더 높게 시작하는 때도 있습니다'], ['지금 당장은 변동이']);
     for (const g of ['guide-mortgage-limit.html', 'guide-credit-loan-mortgage-limit.html', 'guide-refinance.html']) { const t = await txt(g); expect(`${g} 「지방」이라고 부르지 않음`, t.includes('지방'), false); }
@@ -2416,7 +2416,7 @@ function near(label, got, want, tol) {
       g = await gtext('guide-brokerage-table.html'); await fresh('fee.html'); await radio('deal', 'jeonse'); await type('price', '250000000'); has(g, '복비 표 글 어림', `2억 5,000만원 전세는 ${krw(NB(await get('out-fee')))}`); await radio('deal', 'sale'); await type('price', '650000000'); has(g, '복비 표 글 어림', `더한 ${krw(NB(await get('out-fee')))}`);
       await radio('deal', 'monthly'); await type('deposit', '50000000'); await type('rent', '900000'); has(g, '복비 표 글 어림', `${krw(NB(await get('out-base')))}이 되어 상한이 45만원에서 ${krw(NB(await get('out-fee')))}`);
       // 월세 세액공제와 지방소득세(세 글이 같은 방식): 총급여 5,000만원 17%, 7,000만원 15%
-      const tc = async (sal, r) => { await fresh('rent-tax-credit.html'); await page.fill('#months', '12'); await type('income', String(sal)); await type('rent', String(r)); return NB(await get('out-credit')); };
+      const tc = async (sal, r) => { await fresh('rent-tax-credit.html'); for (const c of ['homeless', 'housing', 'moved']) await setChk(c, true); await page.fill('#months', '12'); await type('income', String(sal)); await type('rent', String(r)); return NB(await get('out-credit')); };
       g = await gtext('guide-jeonse-vs-monthly.html'); { const a = await tc(5e7, 6e5), b = await tc(7e7, 6e5); has(g, '전세 월세 비교 글', `세액공제가 ${krw(a)}이고, 함께 줄어드는 지방소득세까지 더하면 ${krw(a * 1.1)}입니다. 한 달로 나누면 ${krw(a * 1.1 / 12)}`); has(g, '전세 월세 비교 글', `세액공제 ${krw(b)}, 지방소득세까지 ${krw(b * 1.1)}`); has(g, '전세 월세 비교 글', `월세 ${krw(6e5 - a * 1.1 / 12)}으로 다시 넣으면`); }
       for (const w of ['연 3%60만원75만원', '연 4%76만 6,667원76만 6,667원', '연 5%93만 3,333원78만 3,333원', '월세 63만 7,800원', '15만원에서 3만 7,800원']) has(g, '전세 월세 비교 글', w);
       g = await gtext('guide-deposit-vs-rent.html'); { const a = await tc(5e7, 7e5), b = await tc(5e7, 5.5e5), save = 150000 - (a - b) * 1.1 / 12; has(g, '보증금 월세 글 세액공제', `1년 세액공제${krw(a)}${krw(b)}지방소득세까지 더하면${krw(a * 1.1)}${krw(b * 1.1)}한 달로 나누면${krw(a * 1.1 / 12)}${krw(b * 1.1 / 12)}`);
@@ -2597,7 +2597,7 @@ function near(label, got, want, tol) {
     // 실거래가 쪽 쓰는 법·지역별 전세가율(2026-12-27) — 통계는 guide_stats.json의 ratio, 예시는 계산기와 대조
     { const Q = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'guide_stats.json'), 'utf8')).ratio, c = v => Number(v).toLocaleString('en-US'), f1 = v => `${Number(v).toFixed(1)}%`, sd = Object.fromEntries(Q.sido.map(x => [x.name, x])), bd = Object.fromEntries(Q.bands.map(x => [x.name, x]));
       t = await gtext('guide-jeonse-ratio-region.html'); const L = '지역별 전세가율 글';
-      has(t, L, `단지·면적 ${c(Q.pairs)}곳을 짝지어 전세가율을`); has(t, L, `전국 ${f1(Q.r)}, 서울 ${f1(sd['서울'].r)}, 충북 ${f1(sd['충북'].r)}입니다`); has(t, L, `30곳 이상 나온 ${Q.regions}곳만`);
+      has(t, L, `둘 다 있던 ${c(Q.pairs)}곳을 짝지어`); has(t, `${L} 핵심 숫자`, `${f1(Q.r)}전국 단지·면적 ${c(Q.pairs)}곳`); for (const n of ['서울', '충북']) has(t, `${L} 핵심 숫자`, `${f1(sd[n].r)}${n} 단지·면적 ${c(sd[n].pairs)}곳`); has(t, L, `30곳 이상 나온 ${Q.regions}곳만`);
       for (const x of Q.sido) has(t, `${L} 시·도`, `${x.name} (${c(x.pairs)}곳)${f1(x.r)}${x.low[0]} ${f1(x.low[1])}${x.n > 1 ? ` ~ ${x.high[0]} ${f1(x.high[1])}` : ''}`);
       for (const [n, v, k] of [...Q.seoul, ...Q.low, ...Q.high]) has(t, `${L} 시·군·구`, `${n}${f1(v)}${k}곳`);
       has(t, L, `서울은 구에 따라 ${f1(Q.seoul[0][1])}에서 ${f1(Q.seoul[Q.seoul.length - 1][1])}까지`); has(t, L, `${Q.seoul_out[0][0]}는 짝이 ${Q.seoul_out[0][1]}곳뿐`); expect(`${L} 서울 구 수`, Q.seoul.length + Q.seoul_out.length, 25);
