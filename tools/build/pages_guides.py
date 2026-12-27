@@ -427,7 +427,8 @@ def home():
                    "guide-redevelopment-right-cgt.html": "입주권 양도세", "guide-cash-to-buy-home.html": "집 살 때 내 돈", "guide-repair-reserve-refund.html": "장기수선충당금 받기",
                    "guide-divorce-home-tax.html": "이혼 재산분할 세금", "guide-sme-tax-reduction.html": "중소기업 청년 감면",
                    "guide-subscription-calendar.html": "청약 달력 쓰는 법", "guide-subscription-cutoff.html": "당첨 가점 커트라인", "guide-lh-land-store.html": "LH 토지·상가",
-                   "guide-lh-rental.html": "LH 임대 발표까지", "guide-apt-real-price.html": "실거래가 보는 법", "guide-jeonse-real-price.html": "전세 실거래가"}
+                   "guide-lh-rental.html": "LH 임대 발표까지", "guide-apt-real-price.html": "실거래가 보는 법", "guide-jeonse-real-price.html": "전세 실거래가",
+                   "guide-apt-price-lookup.html": "우리 아파트 시세 찾기", "guide-jeonse-ratio-region.html": "지역별 전세가율"}
     gtile = lambda g: (f'<a class="tile" href="{g[0]}" data-k="{g[1]}" data-pub="{PAGE_DATES.get(g[0], {}).get("published", "")}">'
                        f'{tile_icon(g[0])}<span class="t">{GUIDE_SHORT.get(g[0], g[1])}</span></a>')
     # 안내 글은 새 글 몇 편만 먼저 보이고 나머지는 접어 둔다(2026-11: 타일 78개가 폰에서 화면 4개 분량이었다).

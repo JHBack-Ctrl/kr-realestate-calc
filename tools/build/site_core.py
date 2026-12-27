@@ -494,11 +494,15 @@ GUIDES = [
      "아파트 실거래가에는 취소된 계약과 가족끼리 싸게 넘긴 집이 섞여 있습니다. 신고 기한 30일, 해제 표시, 직거래, 등기일자, 층과 면적, 가운데값까지 시세를 읽기 전에 볼 여섯 가지입니다."),
     ("guide-jeonse-real-price.html", "전세 시세, 실거래가에서 갱신 계약을 빼고 봐야 하는 이유", "전세 실거래가 보는 법 — 신규·갱신 구분, 같은 면적끼리 전세가율 내기",
      "전세 실거래가에는 5% 상한에 묶인 갱신 계약이 섞여 있어 평균이 지금 시세와 다릅니다. 새 계약만 골라 보는 법, 목록에 없는 계약, 같은 면적끼리 전세가율을 내는 법을 정리했습니다."),
+    ("guide-apt-price-lookup.html", "우리 아파트 시세 찾는 법, 전세가율과 보증보험 한도까지", "아파트 시세 조회 방법 — 단지별 실거래가·전세가율 찾고 보증보험·대출 한도 보기",
+     "시·군·구를 고르고 단지를 찾아 최근 매매와 새 전세 가운데값, 전세가율을 보는 순서입니다. 그 값을 전세보증보험·대출 한도·필요한 현금 계산기로 넘기는 법과 단지가 안 나올 때 볼 것을 정리했습니다."),
+    ("guide-jeonse-ratio-region.html", "지역별 전세가율, 집값이 비슷하면 수도권과 그 외가 거의 같았다", "지역별 전세가율 2026년 9~12월 — 서울 51.2%·경기 70.7%, 서울 구별·시도별 표",
+     "2026년 9~12월 실거래로 셈한 전세가율입니다. 전국 71.8%, 서울 51.2%, 충북 84.4%이고 서울은 구에 따라 41.5~63.9%입니다. 집값대별 비율과 준공 시기별 차이, 부동산원 통계와 다른 까닭을 정리했습니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
 GUIDE_TOPICS = [
-    ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs jeonse-real-price lh-rental renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return repair-reserve-refund "
+    ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs jeonse-real-price jeonse-ratio-region lh-rental renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return repair-reserve-refund "
                          "renewal-rent-increase commercial-rent jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest jeonse-loan-one-home brokerage brokerage-table"),
     ("loan", "대출", "dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount fixed-vs-variable loan-rate-structure prepayment base-rate-change refinance loan-30-vs-40"),
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs cash-to-buy-home self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
@@ -509,7 +513,7 @@ GUIDE_TOPICS = [
                           "rent-tax-credit-who rent-tax-credit-2027 rent-credit-refund pension-tax-credit freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
                             "savings-real-rate savings-monthly-table deposit-interest-table deposit-100m"),
-    ("price", "집값·땅값 흐름", "apt-real-price apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
+    ("price", "집값·땅값 흐름", "apt-price-lookup apt-real-price apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
 ]
 GUIDE_NEW_COUNT = 6      # 「새로 올린 글」과 홈에 먼저 보이는 안내 글 수. 새 글은 GUIDES 맨 뒤에 붙이므로 뒤에서부터 센다
 
@@ -570,7 +574,7 @@ TOOL_GUIDES = {
     "jeonse-fraud-check.html": ["guide-jeonse-fraud-signs.html", "guide-jeonse-registry.html", "guide-jeonse-real-price.html"],
     "moving.html": ["guide-moving-14days.html", "guide-repair-reserve-refund.html", "guide-rent-report.html"],
     "rate-compare.html": ["guide-fixed-vs-variable.html", "guide-loan-rate-structure.html", "guide-base-rate-change.html"],
-    "buy-vs-rent.html": ["guide-buy-vs-rent.html", "guide-buy-vs-rent-by-price.html", "guide-buying-costs.html"],
+    "buy-vs-rent.html": ["guide-buy-vs-rent.html", "guide-buy-vs-rent-by-price.html", "guide-jeonse-ratio-region.html"],
     "tax-calendar.html": ["guide-property-tax.html", "guide-cgt-filing.html", "guide-down-payment.html"],
     "property-tax.html": ["guide-property-tax-table.html", "guide-property-tax.html", "guide-jongbuse-threshold.html"],
     "comprehensive-property-tax.html": ["guide-jongbuse-payment.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
@@ -590,7 +594,7 @@ TOOL_GUIDES = {
     "rental-income-tax.html": ["guide-one-home-rental-tax.html", "guide-rental-income-two-homes.html", "guide-jeonse-deemed-rent.html"],
     "income-tax.html": ["guide-freelancer-refund.html", "guide-income-tax-brackets.html", "guide-year-end-dependents.html"],
     "land-multiple.html": ["guide-land-price-lookup.html", "guide-land-index-sido.html", "guide-apartment-vs-land.html"],
-    "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-apt-real-price.html"],
+    "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-apt-price-lookup.html"],
     "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-down-payment.html", "guide-buying-costs.html"],
     "holding-tax.html": ["guide-property-tax-table.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
     "commercial-rent.html": ["guide-commercial-rent.html", "guide-yield-vacancy.html", "guide-brokerage-table.html"],

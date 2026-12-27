@@ -7,7 +7,8 @@
   var RULES_DATE = '2026년 기준 HUG 전세보증금반환보증 안내';
   var DEPOSIT_CAP = { metro: 700000000, other: 500000000 }; // 보증금 한도: 수도권 7억, 그 외 5억
   var LTV_CAP = 90;            // 담보인정비율: 보증금 + 선순위채권 ≤ 주택가격 × 90%
-  var SENIOR_CAP = 60;         // 선순위채권 ≤ 주택가격 × 60%
+  var SENIOR_CAP = 60;         // 선순위채권(근저당) ≤ 주택가격 × 60%
+  var MULTI_CAP = 80;          // 단독·다중·다가구: 선순위채권 + 다른 세입자 보증금 ≤ 주택가격 × 80%. 근저당만은 60% 그대로
   var MIN_TERM_MONTHS = 12;    // 계약기간 1년 이상
   var APPLY_BEFORE_HALF = true; // 계약기간 1/2 경과 전 신청
   var HUG_URL = 'https://www.khug.or.kr';
@@ -25,9 +26,11 @@
     var cap = DEPOSIT_CAP[i.region] || DEPOSIT_CAP.other;
     add(i.deposit > 0 ? i.deposit <= cap : null, '보증금 한도 ' + S.fmtKorean(cap) + ' 이하', i.deposit > 0 ? '보증금 ' + S.fmtKorean(i.deposit) : '보증금을 입력하세요');
     var seniorAll = i.senior + i.multi;
-    var maxDeposit = i.price > 0 ? Math.max(0, i.price * LTV_CAP / 100 - seniorAll) : 0;
-    add(i.price > 0 && i.deposit > 0 ? i.deposit + seniorAll <= i.price * LTV_CAP / 100 : null, '보증금 + 선순위채권이 주택가격의 ' + LTV_CAP + '% 이내', i.price > 0 ? '가능 보증금 상한 약 ' + S.fmtWon(maxDeposit) + '원 (주택가격 ' + S.fmtKorean(i.price) + ' × ' + LTV_CAP + '% − 선순위 ' + S.fmtKorean(seniorAll) + ')' : '주택가격을 입력하세요');
-    add(i.price > 0 ? seniorAll <= i.price * SENIOR_CAP / 100 : null, '선순위채권이 주택가격의 ' + SENIOR_CAP + '% 이내', '근저당 채권최고액과 다가구 선순위 보증금을 합해 ' + S.fmtKorean(seniorAll));
+    var byPrice = i.price > 0 ? Math.max(0, i.price * LTV_CAP / 100 - seniorAll) : 0, seniorOk = i.senior <= i.price * SENIOR_CAP / 100, multiOk = seniorAll <= i.price * MULTI_CAP / 100;
+    var maxDeposit = seniorOk && multiOk ? Math.min(cap, byPrice) : 0;   // 가능 보증금은 집값 기준과 지역 한도(7억·5억) 가운데 낮은 쪽. 선순위 한도를 넘으면 보증금을 낮춰도 안 되니 0
+    add(i.price > 0 && i.deposit > 0 ? i.deposit + seniorAll <= i.price * LTV_CAP / 100 : null, '보증금 + 선순위채권이 주택가격의 ' + LTV_CAP + '% 이내', i.price > 0 ? '이 기준의 보증금 상한 약 ' + S.fmtWon(byPrice) + '원 (주택가격 ' + S.fmtKorean(i.price) + ' × ' + LTV_CAP + '% − 선순위 ' + S.fmtKorean(seniorAll) + ')' : '주택가격을 입력하세요');
+    add(i.price > 0 ? seniorOk : null, '선순위 근저당이 주택가격의 ' + SENIOR_CAP + '% 이내', '근저당 채권최고액 ' + S.fmtKorean(i.senior));
+    if (i.multi > 0) add(i.price > 0 ? multiOk : null, '다가구: 근저당 + 다른 세입자 보증금이 주택가격의 ' + MULTI_CAP + '% 이내', '합해서 ' + S.fmtKorean(seniorAll));
     add(i.term > 0 ? i.term >= MIN_TERM_MONTHS : null, '계약기간 ' + MIN_TERM_MONTHS / 12 + '년 이상', i.term > 0 ? i.term + '개월' : '계약기간을 입력하세요');
     add(i.term > 0 ? i.elapsed * 2 < i.term : null, '계약기간 절반이 지나기 전 신청', i.term > 0 ? '경과 ' + i.elapsed + '개월 / 계약 ' + i.term + '개월 (절반 ' + (i.term / 2) + '개월)' : '');
     add(i.registered ? true : false, '전입신고와 확정일자', i.registered ? '완료' : '잔금·입주 후 바로 하세요. 대항력이 있어야 가입할 수 있습니다');

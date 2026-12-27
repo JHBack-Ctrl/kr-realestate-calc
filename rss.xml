@@ -8,6 +8,20 @@
   <lastBuildDate>Sun, 27 Dec 2026 00:00:00 +0900</lastBuildDate>
   <atom:link href="https://xn--989anm2s84p8on6teba611m.com/rss.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>아파트 시세 조회 방법 — 단지별 실거래가·전세가율 찾고 보증보험·대출 한도 보기</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/guide-apt-price-lookup.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-apt-price-lookup.html</guid>
+    <description>시·군·구를 고르고 단지를 찾아 최근 매매와 새 전세 가운데값, 전세가율을 보는 순서입니다. 그 값을 전세보증보험·대출 한도·필요한 현금 계산기로 넘기는 법과 단지가 안 나올 때 볼 것을 정리했습니다.</description>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>지역별 전세가율 2026년 9~12월 — 서울 51.2%·경기 70.7%, 서울 구별·시도별 표</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/guide-jeonse-ratio-region.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-jeonse-ratio-region.html</guid>
+    <description>2026년 9~12월 실거래로 셈한 전세가율입니다. 전국 71.8%, 서울 51.2%, 충북 84.4%이고 서울은 구에 따라 41.5~63.9%입니다. 집값대별 비율과 준공 시기별 차이, 부동산원 통계와 다른 까닭을 정리했습니다.</description>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
     <title>아파트 실거래가 보는 법 — 해제·직거래·등기일자와 신고 기한 30일</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-apt-real-price.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-apt-real-price.html</guid>
@@ -64,6 +78,13 @@
     <pubDate>Sun, 27 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
+    <title>전세보증보험 가입 조건 — 담보인정비율 90%, 선순위 60%, 신청 시기와 거절되는 경우</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/guide-jeonse-insurance-fail.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-jeonse-insurance-fail.html</guid>
+    <description>HUG 전세보증금 반환보증에 가입이 안 되는 이유를 요건별로 설명합니다. 보증금 + 선순위 채권이 시세의 90%를 넘는 경우, 선순위가 60%를 넘는 경우, 계약 기간 절반이 지난 경우, 수도권 7억 한도, 빌라 시세 산정 방식까지 예시 숫자로 정리합니다.</description>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
     <title>취득세 계산기 — 주택 취득세·상가 취득세·상가주택, 지방교육세·농특세 포함</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/acquisition-tax.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/acquisition-tax.html</guid>
@@ -82,6 +103,13 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/dsr.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/dsr.html</guid>
     <description>DSR·LTV 대출 한도 계산기. 연소득, 담보 시세, 기존 대출 상환액, 스트레스 금리를 넣으면 LTV 한도와 DSR 한도 중 낮은 값으로 주택담보대출 가능 금액을 추정합니다.</description>
+    <pubDate>Sun, 27 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>안내 글 — 부동산 숫자 읽는 법</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/guides.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guides.html</guid>
+    <description>월세, 대출, 전월세 전환, 중개보수를 이해하는 데 필요한 개념을 설명하는 안내 글 모음입니다.</description>
     <pubDate>Sun, 27 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -110,13 +138,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-subscription-cutoff.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-subscription-cutoff.html</guid>
     <description>2026년 9~12월 접수분에서 당첨 가점이 나온 141개 주택형의 최저 가점은 평균 46.7점입니다. 지역별 점수, 30~69점별로 닿았던 주택형 수, 가족 수별 최고점, 경쟁률 표의 △ 표시 읽는 법을 정리했습니다.</description>
-    <pubDate>Sat, 26 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>안내 글 — 부동산 숫자 읽는 법</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/guides.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guides.html</guid>
-    <description>월세, 대출, 전월세 전환, 중개보수를 이해하는 데 필요한 개념을 설명하는 안내 글 모음입니다.</description>
     <pubDate>Sat, 26 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -348,13 +369,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-dsr-ltv.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-dsr-ltv.html</guid>
     <description>LTV는 집값 기준, DSR은 소득 기준 대출 한도입니다. 둘 중 낮은 쪽이 실제 한도가 되는데 요즘은 대부분 DSR이 먼저 걸립니다. 규제지역 LTV 40%와 수도권 스트레스 금리 3.0%p가 한도를 어떻게 줄이는지 예시 숫자로 설명합니다.</description>
-    <pubDate>Fri, 25 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>전세보증보험 가입 조건 — 담보인정비율 90%, 선순위 60%, 신청 시기와 거절되는 경우</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/guide-jeonse-insurance-fail.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-jeonse-insurance-fail.html</guid>
-    <description>HUG 전세보증금 반환보증에 가입이 안 되는 이유를 요건별로 설명합니다. 보증금 + 선순위 채권이 시세의 90%를 넘는 경우, 선순위가 60%를 넘는 경우, 계약 기간 절반이 지난 경우, 수도권 7억 한도, 빌라 시세 산정 방식까지 예시 숫자로 정리합니다.</description>
     <pubDate>Fri, 25 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>

@@ -451,7 +451,7 @@ function near(label, got, want, tol) {
   const ins = async (label, dep, sen, verdict, max) => { await type('deposit', dep); await type('senior', sen); expect(label + ' 판정', await get('out-big'), verdict); if (max) expect(label + ' 상한', await get('out-max'), max); };
   await ins('보험 근저당2.4억 보증금2억', '200000000', '240000000', '가입 가능성 높음', '210,000,000');
   await ins('보험 근저당2.4억 보증금2.5억', '250000000', '240000000', '가입 어려움');
-  await ins('보험 근저당3.2억', '200000000', '320000000', '가입 어려움', '130,000,000');
+  await ins('보험 근저당3.2억', '200000000', '320000000', '가입 어려움', '0');
   await ins('보험 4.5억', '450000000', '0', '가입 가능성 높음', '450,000,000');
   await ins('보험 4.6억', '460000000', '0', '가입 어려움');
   // guide-jeonse-ratio.html — 주택가격 3억 기준 상한, 집값 하락, 빌라 공시가격 2억 × 140%(상한은 그 90%)
@@ -1372,7 +1372,9 @@ function near(label, got, want, tol) {
                  ['guide-relocation-cgt.html', 0, 'out-total', '29,893,500'], ['guide-dependent-income-limit.html', 0, 'out-total', '247,500'], ['guide-rent-tax-credit-2027.html', 0, 'out-credit', '2,040,000'],
                  ['guide-redevelopment-right-cgt.html', 0, 'out-total', '47,579,400'], ['guide-cash-to-buy-home.html', 0, 'out-total', '642,319,000'],
                  ['guide-divorce-home-tax.html', 0, 'out-total', '111,166,000'], ['guide-sme-tax-reduction.html', 0, 'out-tax', '169,976'],
-                 ['guide-lh-land-store.html', 0, 'out-total', '23,000,000'], ['guide-jeonse-real-price.html', 0, 'out-ratio', '71.43']];
+                 ['guide-lh-land-store.html', 0, 'out-total', '23,000,000'], ['guide-jeonse-real-price.html', 0, 'out-ratio', '71.43'],
+                 ['guide-apt-price-lookup.html', 0, 'out-max', '216,000,000'], ['guide-apt-price-lookup.html', 1, 'out-limit', '360,000,000'], ['guide-apt-price-lookup.html', 2, 'out-total', '578,103,600'],
+                 ['guide-jeonse-ratio-region.html', 0, 'out-max', '144,000,000']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';
@@ -2063,6 +2065,30 @@ function near(label, got, want, tol) {
       await fresh('jeonse-fraud-check.html'); await type('price', '700000000'); await type('deposit', '500000000'); expect('전세 실거래가 글 전세가율', await get('out-ratio'), '71.43'); has(t, '전세 실거래가 글', '71.4%');
       await fresh('conversion.html'); await radio('mode', 'm2j'); await type('deposit', '100000000'); await type('rent', '1000000'); await page.fill('#marketRate', '5'); has(t, '전세 실거래가 글 전환', `${man(1e6 * 12 / 0.05)}, 여기에 1억원을 더해 ${man(1e6 * 12 / 0.05 + 1e8)}`);
       expect('전세 실거래가 글 전환 계산기', (await get('out-market')).replace(/[^\d]/g, ''), '340000000'); }
+    // 실거래가 쪽 쓰는 법·지역별 전세가율(2026-12-27) — 통계는 guide_stats.json의 ratio, 예시는 계산기와 대조
+    { const Q = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'guide_stats.json'), 'utf8')).ratio, c = v => Number(v).toLocaleString('en-US'), f1 = v => `${Number(v).toFixed(1)}%`, sd = Object.fromEntries(Q.sido.map(x => [x.name, x])), bd = Object.fromEntries(Q.bands.map(x => [x.name, x]));
+      t = await gtext('guide-jeonse-ratio-region.html'); const L = '지역별 전세가율 글';
+      has(t, L, `단지·면적 ${c(Q.pairs)}곳을 짝지어 전세가율을`); has(t, L, `전국 ${f1(Q.r)}, 서울 ${f1(sd['서울'].r)}, 충북 ${f1(sd['충북'].r)}입니다`); has(t, L, `30곳 이상 나온 ${Q.regions}곳만`);
+      for (const x of Q.sido) has(t, `${L} 시·도`, `${x.name} (${c(x.pairs)}곳)${f1(x.r)}${x.low[0]} ${f1(x.low[1])}${x.n > 1 ? ` ~ ${x.high[0]} ${f1(x.high[1])}` : ''}`);
+      for (const [n, v, k] of [...Q.seoul, ...Q.low, ...Q.high]) has(t, `${L} 시·군·구`, `${n}${f1(v)}${k}곳`);
+      has(t, L, `서울은 구에 따라 ${f1(Q.seoul[0][1])}에서 ${f1(Q.seoul[Q.seoul.length - 1][1])}까지`); has(t, L, `${Q.seoul_out[0][0]}는 짝이 ${Q.seoul_out[0][1]}곳뿐`); expect(`${L} 서울 구 수`, Q.seoul.length + Q.seoul_out.length, 25);
+      for (const x of [...Q.bands, ...Q.years]) has(t, `${L} 집값대·준공`, `${x.name}${f1(x.cap)}${f1(x.etc)}`);
+      expect(`${L} 짝의 합`, [Q.sido.reduce((a, x) => a + x.pairs, 0), Q.bands.reduce((a, x) => a + x.n, 0), Q.years.reduce((a, x) => a + x.n, 0), Q.bands.reduce((a, x) => a + x.cap_n + x.etc_n, 0), Q.cap.pairs + Q.etc.pairs].every(v => v === Q.pairs), true);
+      expect(`${L} 비싼 집일수록 낮음`, ['cap', 'etc'].every(k => Q.bands.every((x, i) => !i || x[k] < Q.bands[i - 1][k])), true); expect(`${L} 7억원 아래 차이 2%p 이내`, Q.bands.slice(0, 5).every(x => Math.abs(x.cap - x.etc) <= 2), true);
+      expect(`${L} 1980년대까지가 가장 낮음`, ['cap', 'etc'].every(k => Q.years.slice(1).every(x => x[k] > Q.years[0][k])), true); has(t, L, `그 외 지역이 ${bd['15억원 이상'].etc_n}곳뿐`); has(t, L, `세종은 ${Q.sejong.band}인 집만 봐도 ${f1(Q.sejong.r)}(${Q.sejong.n}곳)로, 그 외 지역 전체의 ${f1(bd[Q.sejong.band].etc)}보다`); has(t, L, `수도권은 ${man(Q.cap.price * 1e4)}, 그 외 지역은 ${man(Q.etc.price * 1e4)}`);
+      const nv = Q.naive; expect(`${L} 그냥 나눈 값`, f1(nv.jm / nv.sm * 100), f1(nv.naive)); has(t, L, `매매 ${nv.s}건의 가운데값이 ${man(nv.sm * 1e4)}, 새 전세 ${nv.j}건의 가운데값이 ${man(nv.jm * 1e4)}입니다. 그냥 나누면 ${f1(nv.naive)}`); has(t, L, `짝지으면 ${f1(nv.r)}입니다`);
+      has(t, L, `단지 ${c(Q.two[0])}개를 보면 비율이 가장 높은 면적과 가장 낮은 면적의 차이가 가운데값으로 ${Q.two[1]}%p였고, ${c(Q.two[2])}개 단지는 10%p 이상`); has(t, L, `전체의 ${f1(Q.over90 / Q.pairs * 100)}였지만, 1억원 미만인 집에서는 ${f1(bd['1억원 미만'].over90)}, 1억원대에서는 ${f1(bd['1억~2억원'].over90)}`);
+      has(t, L, `이 글은 전국 ${f1(Q.r)}, 수도권 ${f1(Q.cap.r)}, 서울 ${f1(sd['서울'].r)}`); const meta = f => (fs.readFileSync(path.join(ROOT, f), 'utf8').match(/<title>(.*?)<\/title>[\s\S]*?name="description" content="(.*?)"/) || []).slice(1).join(' ');
+      for (const w of [`서울 ${f1(sd['서울'].r)}·경기 ${f1(sd['경기'].r)}`, `전국 ${f1(Q.r)}, 서울 ${f1(sd['서울'].r)}, 충북 ${f1(sd['충북'].r)}`, `${Q.seoul[0][1]}~${Q.seoul[Q.seoul.length - 1][1]}%`]) has(meta('guide-jeonse-ratio-region.html'), `${L} 제목·설명`, w);
+      const ins = async (region, price, deposit, senior, multi = 0) => { await fresh('jeonse-insurance.html'); await page.selectOption('#region', region); await type('price', String(price)); await type('deposit', String(deposit)); await type('senior', String(senior)); await type('multi', String(multi)); for (const k of ['registered', 'broker']) if (!(await page.isChecked('#' + k))) await toggle(k); return [Number((await get('out-max')).replace(/\D/g, '')), await get('out-big')].join('/'); };
+      expect(`${L} 1억 6,000만 상한`, await ins('other', 16e7, 14e7, 0), '144000000/가입 가능성 높음'); expect(`${L} 근저당 500만`, await ins('other', 16e7, 14e7, 5e6), '139000000/가입 어려움'); has(t, L, `전세가율은 ${f1(14 / 16 * 100)}입니다`); has(t, L, `상한이 ${man(144e6)}이라`); has(t, L, `상한이 ${man(139e6)}으로`);
+      // 보증금 상한은 집값의 90%와 지역 한도(수도권 7억·그 밖 5억) 가운데 낮은 쪽(2026-12-27 고침)
+      expect('보증보험 상한: 수도권 9억 집', await ins('metro', 9e8, 48e7, 0), '700000000/가입 가능성 높음'); expect('보증보험 상한: 수도권 밖 9억 집', await ins('other', 9e8, 48e7, 0), '500000000/가입 가능성 높음'); expect('보증보험 상한: 한도 초과 보증금', await ins('metro', 9e8, 75e7, 0), '700000000/가입 어려움'); expect('보증보험 상한: 선순위 60% 초과', await ins('other', 3e8, 1e8, 19e7), '0/가입 어려움'); expect('보증보험 다가구: 합계 66.7%는 80% 안', await ins('other', 3e8, 5e7, 1e8, 1e8), '70000000/가입 가능성 높음'); expect('보증보험 다가구: 합계 83.3%', await ins('other', 3e8, 1e7, 1e8, 15e7), '0/가입 어려움'); expect('보증보험 다가구: 근저당만 63.3%', await ins('other', 3e8, 1e7, 19e7, 1e7), '0/가입 어려움');
+      t = await gtext('guide-apt-price-lookup.html'); const M = '시세 찾는 법 글';
+      has(t, M, `${c(Q.pairs)}곳을 보면 ${Q.one_pct}%가`); has(t, M, `${Q.over100}곳 있었습니다`); has(t, M, `비율이 ${Q.over100_one_pct}%로`);
+      for (const [name, pr, se, ok] of [['매매 2억 4,000만원', 24e7, 0, 1], ['여기에 근저당 3,000만원', 24e7, 3e7, 0], ['매매 2억 2,000만원', 22e7, 0, 0]]) { const w = pr * .9 - se; expect(`${M} 보증보험 ${name}`, await ins('other', pr, 2e8, se), `${w}/${ok ? '가입 가능성 높음' : '가입 어려움'}`); has(t, M, `${name}${man(w)}${ok ? '요건 안' : '넘음'}`); }
+      await fresh('dsr.html'); await type('income', '80000000'); await type('value', '900000000'); await page.fill('#ltv', '40'); await page.fill('#stress', '3.0'); await type('cap', '600000000'); expect(`${M} 대출 한도`, `${await get('out-limit')}/${await get('out-monthly')}`, '360,000,000/1,824,067'); has(t, M, `한도는 ${man(36e7)}이고`); has(t, M, krw('1,824,067')); has(t, M, krw('578,103,600'));
+      expect(`${M} 불러오기가 있는 계산기`, (await page.goto(BASE + 'guide-apt-price-lookup.html'), await page.$$eval('.tbl tbody th a', a => a.map(x => x.getAttribute('href')).sort().join(' '))), PAGES.filter(f => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('id="apt-load"')).sort().join(' ')); }
     // 청약 글 세 편(2026-12-22) — 무순위: 8억원 1주택 취득세·대출 3억 2,000만원 월 상환액. 일정: 예시 날짜의 요일과 발표 뒤 11일, 계약금 비율. 중복 신청: 발표일이 같은 단지끼리 묶음
     t = await gtext('guide-subscription-unranked.html');
     await fresh('acquisition-tax.html'); await type('price', '800000000'); expect('무순위 글 8억 취득세', await get('out-total'), '20,504,000'); has(t, '무순위 글', krw('20,504,000')); has(t, '무순위 글 필요한 돈', krw(String(8e8 - 3.2e8 + 20504000)));
