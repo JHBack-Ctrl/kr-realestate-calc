@@ -49,7 +49,7 @@ def article(path, h1, lead, blocks, cta, related_tools):
         <div class="prose">
 {body}
         </div>{cta_html}
-      </section>{INLINE_AD}{promo_block("promo", "promo-page", "      ")}
+      </section>{sources.card(sources.GUIDE_SOURCES[path[6:-5]])}{INLINE_AD}{promo_block("promo", "promo-page", "      ")}
       <section class="card related" aria-labelledby="rel-title">
         <h2 id="rel-title">이 글과 함께 쓰는 계산기</h2>
         <div class="tool-grid">{rel}</div>
@@ -428,7 +428,12 @@ def home():
                    "guide-divorce-home-tax.html": "이혼 재산분할 세금", "guide-sme-tax-reduction.html": "중소기업 청년 감면",
                    "guide-subscription-calendar.html": "청약 달력 쓰는 법", "guide-subscription-cutoff.html": "당첨 가점 커트라인", "guide-lh-land-store.html": "LH 토지·상가",
                    "guide-lh-rental.html": "LH 임대 발표까지", "guide-apt-real-price.html": "실거래가 보는 법", "guide-jeonse-real-price.html": "전세 실거래가",
-                   "guide-apt-price-lookup.html": "우리 아파트 시세 찾기", "guide-jeonse-ratio-region.html": "지역별 전세가율"}
+                   "guide-apt-price-lookup.html": "우리 아파트 시세 찾기", "guide-jeonse-ratio-region.html": "지역별 전세가율",
+                   "guide-freelancer-withholding.html": "3.3%가 2.2%로", "guide-small-tenant-priority.html": "최우선변제금 표", "guide-public-rental-types.html": "공공임대 종류 비교",
+                   "guide-policy-loan-compare.html": "디딤돌·보금자리론 비교", "guide-car-tax-prepay.html": "자동차세 연납", "guide-loan-overdue-help.html": "이자가 밀리기 전에",
+                   "guide-deposit-rate-rise.html": "예금 깨고 다시 넣기", "guide-repay-or-deposit.html": "대출 갚기 vs 예금", "guide-overdraft-interest.html": "마이너스통장 이자",
+                   "guide-rate-cut-request.html": "금리인하요구권", "guide-mixed-rate-reset.html": "5년 고정이 끝나면", "guide-variable-rate-reset.html": "변동금리 언제 오르나",
+                   "guide-loan-rate-trend.html": "대출금리 1년 동향", "guide-base-rate-outlook.html": "2027 기준금리 전망"}
     gtile = lambda g: (f'<a class="tile" href="{g[0]}" data-k="{g[1]}" data-pub="{PAGE_DATES.get(g[0], {}).get("published", "")}">'
                        f'{tile_icon(g[0])}<span class="t">{GUIDE_SHORT.get(g[0], g[1])}</span></a>')
     # 안내 글은 새 글 몇 편만 먼저 보이고 나머지는 접어 둔다(2026-11: 타일 78개가 폰에서 화면 4개 분량이었다).

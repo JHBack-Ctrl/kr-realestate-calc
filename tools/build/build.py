@@ -13,6 +13,7 @@ NEW_PAGES.update(CGT_PAGES); NEW_PAGES.update(TOOLS2_PAGES); NEW_PAGES.update(TA
 from pages_guides import guide_repayment, guide_brokerage, guide_conversion, guide_jeonse_vs_monthly, guides_index, home, tables_index, forms_index, refs_index
 from pages_guides2 import GUIDES2
 from pages_guides3 import GUIDES3
+from pages_guides4 import GUIDES4
 from pages_tables import TABLE_PAGES
 from pages_schedule import SCHEDULE_PAGES
 from pages_results import RESULT_PAGES
@@ -113,7 +114,7 @@ write("guide-repayment.html", guide_repayment())
 write("guide-brokerage.html", guide_brokerage())
 write("guide-conversion.html", guide_conversion())
 write("guide-jeonse-vs-monthly.html", guide_jeonse_vs_monthly())
-for f, fn in GUIDES2 + GUIDES3: write(f, fn())
+for f, fn in GUIDES2 + GUIDES3 + GUIDES4: write(f, fn())
 write("guides.html", guides_index())
 write("tables.html", tables_index()); write("forms.html", forms_index()); write("refs.html", refs_index())
 write("index.html", home())
@@ -139,6 +140,10 @@ write("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
 # ads.txt — 애드센스 게시자 ID는 site_core.ADSENSE_PUB 한 곳에서. 파일에는 "ca-" 없이 pub-만 쓴다.
 # f08c47fec0942fa0는 구글의 공인 인증기관 ID(고정값).
 write("ads.txt", "google.com, " + ADSENSE_PUB.replace("ca-", "", 1) + ", DIRECT, f08c47fec0942fa0\n")
+
+# 「직접 확인할 곳」이 빠진 안내 글·계산기·용어가 있으면 멈춘다(tools/build/sources.py)
+import sources
+sources.check([g[0][6:-5] for g in GUIDES], [t[0][:-5] for t in TOOLS], [t[0] for t in TERMS])
 
 # ---------- 4c) 공유 카드: 숫자가 본문에 있는지 확인하고 카드 명세를 쓴다(그림은 tools/og/make_cards.py) ----------
 from og_cards import check_og_cards, write_specs

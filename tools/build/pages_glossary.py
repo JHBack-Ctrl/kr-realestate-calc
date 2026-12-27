@@ -479,7 +479,7 @@ def term_page(t):
         <div class="prose">
 {body}
         </div>
-      </section>{INLINE_AD}
+      </section>{sources.card(sources.TERM_SOURCES[slug])}{INLINE_AD}
       <section class="card related" aria-labelledby="rel-title">
         <h2 id="rel-title">관련 계산기·자료</h2>
         <div class="tool-grid">{rel}</div>

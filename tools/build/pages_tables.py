@@ -8,8 +8,9 @@ def table_page(idx, eyebrow, sub, body_sections, related_paths):
       <p class="eyebrow">{eyebrow}</p>
       <h1>{name}</h1>
       <p class="hero-sub">{sub}</p>
+      <p class="meta"><a href="about.html#how">100lab 작성</a> · {DATE_LINE}</p>
     </section>
-{body_sections}{INLINE_AD}
+{body_sections}{sources.card(sources.TABLE_SOURCES[f[:-5]], "    ")}{INLINE_AD}
     <section class="card related" aria-labelledby="rel-title">
       <h2 id="rel-title">이 표를 쓰는 계산기</h2>
       <div class="tool-grid">{rel}</div>

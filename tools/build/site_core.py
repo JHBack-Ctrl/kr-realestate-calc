@@ -1,4 +1,5 @@
 # 전국부동산계산기 사이트 빌더 — 공통 틀(헤더·메뉴·레일·푸터)과 페이지 등록부
+import sources
 import json, re, os, hashlib, datetime
 import html as html_mod
 
@@ -498,19 +499,49 @@ GUIDES = [
      "시·군·구를 고르고 단지를 찾아 최근 매매와 새 전세 가운데값, 전세가율을 보는 순서입니다. 그 값을 전세보증보험·대출 한도·필요한 현금 계산기로 넘기는 법과 단지가 안 나올 때 볼 것을 정리했습니다."),
     ("guide-jeonse-ratio-region.html", "지역별 전세가율, 집값이 비슷하면 수도권과 그 외가 거의 같았다", "지역별 전세가율 2026년 9~12월 — 서울 51.2%·경기 70.7%, 서울 구별·시도별 표",
      "2026년 9~12월 실거래로 셈한 전세가율입니다. 전국 71.8%, 서울 51.2%, 충북 84.4%이고 서울은 구에 따라 41.5~63.9%입니다. 집값대별 비율과 준공 시기별 차이, 부동산원 통계와 다른 까닭을 정리했습니다."),
+    # 2026-12-27: 생활 글 네 편과 2027년 원천징수, 금리 글 아홉 편 (pages_guides4.py)
+    ("guide-freelancer-withholding.html", "프리랜서 3.3%가 2.2%로, 2027년부터 얼마 더 받나", "3.3% 원천징수 2.2%로 인하 — 2027년 1월 지급분부터, 100만원 받을 때 차이와 5월 환급",
+     "2027년 1월 1일 이후에 받는 돈부터 프리랜서 원천징수가 3.3%에서 2.2%로 내려갑니다. 100만원을 받으면 97만 8,000원이 들어옵니다. 받는 날 기준과 다음 해 5월 환급이 얼마나 줄어드는지 표로 봅니다."),
+    ("guide-small-tenant-priority.html", "최우선변제금 표, 근저당 잡힌 날짜로 찾기", "소액임차인 최우선변제금 2026년 표 — 서울 5,500만원, 지역별·연도별(근저당 설정일) 금액",
+     "보증금이 적은 세입자가 경매에서 은행보다 먼저 받는 돈을 지역별로 정리했습니다. 서울은 보증금 1억 6,500만원 이하일 때 5,500만원. 근저당이 잡힌 날짜별로 2008년부터의 금액과 배당 예시를 봅니다."),
+    ("guide-public-rental-types.html", "국민임대·행복주택·영구임대, 무엇이 다른가", "공공임대 종류 비교 2026 — 국민임대·행복주택·영구임대·통합공공임대 소득·자산 기준과 임대료",
+     "공공임대는 소득 기준, 내는 돈, 사는 기간에서 갈립니다. 1인 가구 한 달 소득 266만 9,354원, 435만 9,205원, 457만 6,036원이 어느 유형의 선인지 2026년 금액으로 견주고, 소득이 오르면 임대료가 얼마나 느는지 봅니다."),
+    ("guide-policy-loan-compare.html", "디딤돌·신생아 특례·보금자리론, 내 조건엔 어느 것", "디딤돌·신생아 특례·보금자리론 비교 — 소득·집값·한도·금리 표, 버팀목 전세, 2027년 변경",
+     "집 살 때 쓰는 정책대출 세 가지의 소득·집값·한도·금리를 한 표에 놓고, 2억원을 빌렸을 때 월 상환액을 견줍니다. 수도권 아파트에서 5,500만원을 덜 빌려주는 까닭과 전세용 버팀목 네 가지도 봅니다."),
+    ("guide-car-tax-prepay.html", "자동차세 연납, 1월에 내면 얼마 줄어드나", "2027년 자동차세 연납 기간과 할인 — 1월 16일~2월 1일, 배기량·차 나이별 금액표",
+     "2027년 1월 자동차세 연납은 1월 16일부터 2월 1일까지입니다. 1,998cc 새 차는 1년 51만 9,480원에서 49만 5,710원으로 줄어듭니다. 배기량과 차 나이별 금액, 낸 뒤 차를 팔 때 돌려받는 법을 봅니다."),
+    ("guide-loan-overdue-help.html", "대출 이자를 못 낼 것 같을 때, 밀리기 전에 할 일", "대출 이자 연체 — 30일 연체이자 계산, 기한이익 상실, 원금 유예·신용회복위원회 채무조정",
+     "주택담보대출 3억원을 한 번 밀리면 30일에 1만 원쯤이지만, 두 달을 넘기면 30일에 197만 2,603원으로 뜁니다. 밀리기 전에 은행에 물어볼 원금 유예와 밀린 날수별 신용회복위원회 채무조정을 정리했습니다."),
+    ("guide-deposit-rate-rise.html", "금리가 올랐는데 예금을 깨고 다시 넣을까", "예금 중도해지 재예치 계산 — 금리가 몇 % 올라야 이자가 많아지나, 6개월 두 번 vs 1년",
+     "연 2.6%로 넣은 1년 예금을 석 달 만에 깨고 다시 넣는다면 새 금리가 연 3.19%는 넘어야 이자가 같아집니다. 지난 달수별로 같아지는 금리와 6개월 두 번·1년 한 번의 차이를 세금까지 넣어 계산했습니다."),
+    ("guide-repay-or-deposit.html", "여윳돈으로 대출 갚기와 예금, 이자가 같아지는 금리", "대출 상환 vs 예금 — 연 5% 대출은 예금 5.91%와 같다, 중도상환수수료까지 넣은 표",
+     "연 5% 대출이 있다면 세전 연 5.91% 예금이라야 이자가 같아집니다. 3,000만원을 1년 놓고 본 이자 차이, 중도상환수수료를 메우는 달수, 일부만 갚으면 줄어드는 기간과 이자를 표로 봅니다."),
+    ("guide-overdraft-interest.html", "마이너스통장 이자, 하루에 얼마씩 붙나", "마이너스통장 이자 계산 — 3,000만원 30일 이자, 금액·금리별 표와 이자에 붙는 이자",
+     "마이너스통장 이자는 쓴 돈 × 금리 × 쓴 날수 ÷ 365입니다. 3,000만원을 연 6.5%로 30일 쓰면 16만 274원. 금액·금리별 한 달 이자와 며칠만 쓸 때, 이자를 채우지 않을 때 5년 뒤 차이를 봅니다."),
+    ("guide-rate-cut-request.html", "금리인하요구권, 되면 이자가 얼마나 줄어드나", "금리인하요구권 신청 방법과 효과 — 대출금별 줄어드는 이자, 되는 대출, 수용률",
+     "빌린 뒤 소득이나 신용이 좋아졌다면 금리를 다시 정해 달라고 할 수 있습니다. 신용대출 5,000만원에서 0.3%p 내려가면 1년에 15만원 줄어듭니다. 되는 대출과 안 되는 대출, 신청 순서, 받아들여지는 비율을 봅니다."),
+    ("guide-mixed-rate-reset.html", "5년 고정이 끝나면 한 달에 얼마를 더 내나", "혼합형 주담대 5년 뒤 — 2021년에 받은 대출의 새 월 상환액 계산과 표, 갈아타기 전 확인",
+     "2021년에 3억원을 연 2.7%로 빌렸다면 5년 뒤 연 5%로 바뀔 때 한 달 121만 6,793원이 155만 554원이 됩니다. 처음 금리와 바뀐 금리별 표, 은행에 물어볼 것, 상환액을 낮추는 방법을 봅니다."),
+    ("guide-variable-rate-reset.html", "변동금리 대출, 내 이자는 언제 얼마나 오르나", "변동금리 언제 오르나 — 코픽스 월별 표로 보는 6개월·12개월 변경일과 늘어나는 이자",
+     "6개월마다 금리가 바뀌는 대출은 다음 변경일에 여섯 달 치가 한꺼번에 들어옵니다. 코픽스는 2026년 5월분 2.90%에서 11월분 3.74%로 올랐습니다. 대출금별로 한 달 이자가 얼마나 느는지 표로 봅니다."),
+    ("guide-loan-rate-trend.html", "대출금리 1년 동향, 3.98%에서 4.98%로", "2026년 대출금리 동향 — 은행 주담대 평균금리 월별 표, 고정·변동 순서가 바뀐 까닭",
+     "새 주택담보대출의 은행 평균금리는 2025년 10월 연 3.98%에서 2026년 10월 연 4.98%로 올랐습니다. 3억원이면 한 달 17만 8,011원 차이입니다. 월별 표와 고정·변동의 순서가 바뀐 까닭을 봅니다."),
+    ("guide-base-rate-outlook.html", "2027년 기준금리 전망, 한은과 기관들은 뭐라고 했나", "2027년 기준금리 전망 모음 — 3.25%·3.50%·3.75%, 한은 점도표와 기관별 표, 이자 차이",
+     "2026년 12월 27일까지 나온 2027년 기준금리 전망을 날짜를 붙여 모았습니다. 3.25%에서 멈춘다, 3.50%, 3.75%로 갈립니다. 갈래마다 3억원 대출의 월 상환액이 얼마나 달라지는지도 계산했습니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
 GUIDE_TOPICS = [
-    ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs jeonse-real-price jeonse-ratio-region lh-rental renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return repair-reserve-refund "
+    ("rent", "전세·월세", "conversion conversion-table jeonse-vs-monthly jeonse-registry jeonse-fraud-signs jeonse-real-price jeonse-ratio-region small-tenant-priority lh-rental public-rental-types renewal-refusal jeonse-insurance-fail moving-14days deposit-vs-rent deposit-return repair-reserve-refund "
                          "renewal-rent-increase commercial-rent jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest jeonse-loan-one-home brokerage brokerage-table"),
-    ("loan", "대출", "dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount fixed-vs-variable loan-rate-structure prepayment base-rate-change refinance loan-30-vs-40"),
+    ("rate", "금리", "loan-rate-trend base-rate-outlook variable-rate-reset mixed-rate-reset fixed-vs-variable loan-rate-structure base-rate-change rate-cut-request repay-or-deposit overdraft-interest deposit-rate-rise loan-overdue-help"),
+    ("loan", "대출", "policy-loan-compare dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount prepayment refinance loan-30-vs-40"),
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs cash-to-buy-home self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
                            "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price relocation-cgt joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt redevelopment-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition lh-land-store area-84 yield-vacancy yield-leverage"),
-    ("hold", "보유세·상속·증여", "property-tax property-tax-table jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance divorce-home-tax inheritance-threshold inheritance-spouse"),
+    ("hold", "보유세·상속·증여", "property-tax property-tax-table car-tax-prepay jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance divorce-home-tax inheritance-threshold inheritance-spouse"),
     ("sub", "청약", "subscription-calendar subscription-cutoff subscription-schedule subscription-same-day subscription-unranked subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
     ("pay", "월급·연말정산", "salary-net salary-raise salary-table salary-2027 sme-tax-reduction year-end-2026-changes year-end-missing-items year-end-schedule year-end-correction year-end-december card-deduction mortgage-interest-deduction year-end-dependents dependent-income-limit year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
-                          "rent-tax-credit-who rent-tax-credit-2027 rent-credit-refund pension-tax-credit freelancer-refund income-tax-brackets"),
+                          "rent-tax-credit-who rent-tax-credit-2027 rent-credit-refund pension-tax-credit freelancer-withholding freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
                             "savings-real-rate savings-monthly-table deposit-interest-table deposit-100m"),
     ("price", "집값·땅값 흐름", "apt-price-lookup apt-real-price apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
@@ -557,13 +588,13 @@ def topic_guides(path, n=3):
 # 2026-10 네이버 애널리틱스에서 평균 체류 39초, 방문당 1.63쪽이라 계산 뒤 다음 쪽으로 이어지게 넣었다.
 # 새 안내 글을 쓰면 관련 계산기 줄에 더할 것. 없는 글을 적으면 빌드가 멈춘다(related_guides).
 TOOL_GUIDES = {
-    "rent.html": ["guide-jeonse-vs-monthly.html", "guide-deposit-vs-rent.html", "guide-jeonse-loan-vs-rent.html"],
+    "rent.html": ["guide-jeonse-vs-monthly.html", "guide-deposit-vs-rent.html", "guide-public-rental-types.html"],
     "conversion.html": ["guide-conversion.html", "guide-renewal-rent-increase.html", "guide-deposit-vs-rent.html"],
     "rent-tax-credit.html": ["guide-rent-tax-credit-who.html", "guide-rent-tax-credit-2027.html", "guide-rent-credit-refund.html"],
     "fee.html": ["guide-brokerage-table.html", "guide-brokerage.html", "guide-buying-costs.html"],
-    "loan.html": ["guide-loan-100m-interest.html", "guide-loan-interest-by-amount.html", "guide-repayment.html"],
+    "loan.html": ["guide-loan-interest-by-amount.html", "guide-mixed-rate-reset.html", "guide-repay-or-deposit.html"],
     "dsr.html": ["guide-dsr-ltv.html", "guide-mortgage-limit.html", "guide-credit-loan-mortgage-limit.html"],
-    "prepayment.html": ["guide-prepayment.html", "guide-refinance.html", "guide-selling-costs.html"],
+    "prepayment.html": ["guide-prepayment.html", "guide-refinance.html", "guide-repay-or-deposit.html"],
     "acquisition-tax.html": ["guide-acquisition-tax.html", "guide-first-home-acquisition.html", "guide-second-home-acquisition.html"],
     "capital-gains-tax.html": ["guide-cgt-exemption.html", "guide-long-term-deduction.html", "guide-cgt-heavy.html"],
     "yield.html": ["guide-yield-vacancy.html", "guide-yield-leverage.html", "guide-mixed-use-acquisition.html"],
@@ -571,11 +602,11 @@ TOOL_GUIDES = {
     "area.html": ["guide-area-84.html", "guide-officetel.html", "guide-apt-real-price.html"],
     "renewal.html": ["guide-renewal-refusal.html", "guide-renewal-family.html", "guide-renewal-rent-increase.html"],
     "jeonse-insurance.html": ["guide-jeonse-insurance-fail.html", "guide-jeonse-ratio.html", "guide-deposit-return.html"],
-    "jeonse-fraud-check.html": ["guide-jeonse-fraud-signs.html", "guide-jeonse-registry.html", "guide-jeonse-real-price.html"],
+    "jeonse-fraud-check.html": ["guide-jeonse-fraud-signs.html", "guide-jeonse-registry.html", "guide-small-tenant-priority.html"],
     "moving.html": ["guide-moving-14days.html", "guide-repair-reserve-refund.html", "guide-rent-report.html"],
-    "rate-compare.html": ["guide-fixed-vs-variable.html", "guide-loan-rate-structure.html", "guide-base-rate-change.html"],
+    "rate-compare.html": ["guide-fixed-vs-variable.html", "guide-variable-rate-reset.html", "guide-base-rate-outlook.html"],
     "buy-vs-rent.html": ["guide-buy-vs-rent.html", "guide-buy-vs-rent-by-price.html", "guide-jeonse-ratio-region.html"],
-    "tax-calendar.html": ["guide-property-tax.html", "guide-cgt-filing.html", "guide-down-payment.html"],
+    "tax-calendar.html": ["guide-property-tax.html", "guide-cgt-filing.html", "guide-car-tax-prepay.html"],
     "property-tax.html": ["guide-property-tax-table.html", "guide-property-tax.html", "guide-jongbuse-threshold.html"],
     "comprehensive-property-tax.html": ["guide-jongbuse-payment.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
     "gift-tax.html": ["guide-gift-tax-free.html", "guide-family-loan.html", "guide-gift-vs-inheritance.html"],
@@ -583,7 +614,7 @@ TOOL_GUIDES = {
     "severance.html": ["guide-severance-table.html", "guide-severance.html", "guide-severance-tax.html"],
     "inheritance-tax.html": ["guide-inheritance-threshold.html", "guide-inheritance-spouse.html", "guide-gift-vs-inheritance.html"],
     "jeonse-loan.html": ["guide-jeonse-loan-one-home.html", "guide-jeonse-loan-interest.html", "guide-jeonse-loan-vs-rent.html"],
-    "savings.html": ["guide-savings-monthly-table.html", "guide-deposit-interest-table.html", "guide-deposit-100m.html"],
+    "savings.html": ["guide-savings-monthly-table.html", "guide-deposit-interest-table.html", "guide-deposit-rate-rise.html"],
     "unemployment-benefit.html": ["guide-unemployment-days.html", "guide-unemployment-floor.html", "guide-severance.html"],
     "hourly-wage.html": ["guide-hourly-wage-table.html", "guide-monthly-to-hourly.html", "guide-weekly-holiday-pay.html"],
     "year-end-tax.html": ["guide-year-end-2026-changes.html", "guide-year-end-result.html", "guide-sme-tax-reduction.html"],
@@ -592,10 +623,10 @@ TOOL_GUIDES = {
     "parental-leave.html": ["guide-parental-leave-pay.html", "guide-parental-leave-vs-salary.html"],
     "annual-leave.html": ["guide-annual-leave-days.html", "guide-annual-leave-pay.html", "guide-minimum-wage-2027.html"],
     "rental-income-tax.html": ["guide-one-home-rental-tax.html", "guide-rental-income-two-homes.html", "guide-jeonse-deemed-rent.html"],
-    "income-tax.html": ["guide-freelancer-refund.html", "guide-income-tax-brackets.html", "guide-year-end-dependents.html"],
+    "income-tax.html": ["guide-freelancer-withholding.html", "guide-freelancer-refund.html", "guide-income-tax-brackets.html"],
     "land-multiple.html": ["guide-land-price-lookup.html", "guide-land-index-sido.html", "guide-apartment-vs-land.html"],
     "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-apt-price-lookup.html"],
-    "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-down-payment.html", "guide-buying-costs.html"],
+    "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-policy-loan-compare.html", "guide-down-payment.html"],
     "holding-tax.html": ["guide-property-tax-table.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
     "commercial-rent.html": ["guide-commercial-rent.html", "guide-yield-vacancy.html", "guide-brokerage-table.html"],
 }
@@ -1096,10 +1127,11 @@ def calc_head(main, path=""):
     assert i >= 0 and j >= 0, "계산기 layout을 찾지 못했습니다"
     j += len('\n    </div>')
     nxt = f"\n      <p class=\"calc-next\">{TOOL_NEXT[path]}</p>" if path in TOOL_NEXT else ""
+    src = sources.line(sources.TOOL_SOURCES[path[:-5]]) if path[:-5] in sources.TOOL_SOURCES else ""
     block = f'''
     <section class="calc-about" aria-labelledby="about-title">
       <h2 id="about-title">이 계산기는</h2>
-      <p>{about}</p>{nxt}{term_row(path)}
+      <p>{about}</p>{nxt}{term_row(path)}{src}
       <p class="calc-date"><a href="about.html#how">100lab 작성</a> · {DATE_LINE}</p>
     </section>'''
     return main[:j] + block + main[j:]
@@ -1411,6 +1443,7 @@ def today_kst():
 def page_dates(path, s):
     m = re.search(r"<main[^>]*>(.*)</main>", s, re.S)
     body = re.sub(re.escape(TOPIC_OPEN) + ".*?" + re.escape(TOPIC_CLOSE), "", m.group(1) if m else s, flags=re.S)   # 자동으로 붙는 「같은 주제의 안내 글」은 수정으로 치지 않는다
+    body = re.sub(re.escape(sources.OPEN) + ".*?" + re.escape(sources.CLOSE), "", body, flags=re.S)   # 「직접 확인할 곳」도 틀이라 수정으로 치지 않는다(2026-12-27)
     body = re.sub(SCHEDULE_HOME_RE, "", body, flags=re.S)   # 홈 「다가오는 청약 일정」은 날마다 바뀌는 자료라 홈의 수정으로 치지 않는다(2026-12-22)
     body = re.sub(PROMO_RE, "", body, flags=re.S)   # 광고 배너를 넣고 빼는 것도 수정으로 치지 않는다(2026-12-22)
     h = hashlib.sha1(body.encode("utf-8")).hexdigest()[:12]

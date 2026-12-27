@@ -405,9 +405,9 @@
   "title": "84㎡가 34평이 아닌 이유"
  },
  "og/guide-base-rate-change.jpg": {
-  "chip": "안내 글 · 대출",
+  "chip": "안내 글 · 금리",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
-  "hash": "73003220e6cc",
+  "hash": "ed2e5e0dbe55",
   "keys": [
    [
     "약 4만 3천원",
@@ -425,6 +425,28 @@
   "kind": "guide",
   "page": "guide-base-rate-change.html",
   "title": "기준금리 0.25%p, 내 대출 이자는 얼마나 바뀌나"
+ },
+ "og/guide-base-rate-outlook.jpg": {
+  "chip": "안내 글 · 금리",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "216f4fba048e",
+  "keys": [
+   [
+    "3.25%",
+    "멈춘다는 전망"
+   ],
+   [
+    "3.50%",
+    "한 번 더 올린다는 전망"
+   ],
+   [
+    "3.75%",
+    "두 번 더 올린다는 전망"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-base-rate-outlook.html",
+  "title": "2027년 기준금리 전망, 한은과 기관들은 뭐라고 했나"
  },
  "og/guide-brokerage-table.jpg": {
   "chip": "안내 글 · 전세·월세",
@@ -535,6 +557,28 @@
   "kind": "guide",
   "page": "guide-buying-costs.html",
   "title": "집 살 때 집값 말고 드는 돈"
+ },
+ "og/guide-car-tax-prepay.jpg": {
+  "chip": "안내 글 · 보유세·상속·증여",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "bd69ef35a6f9",
+  "keys": [
+   [
+    "2월 1일",
+    "2027년 1월 연납 마감"
+   ],
+   [
+    "49만 5,710원",
+    "1,998cc 새 차, 1월에 내면"
+   ],
+   [
+    "4.58%",
+    "1월에 줄어드는 비율"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-car-tax-prepay.html",
+  "title": "자동차세 연납, 1월에 내면 얼마 줄어드나"
  },
  "og/guide-card-deduction.jpg": {
   "chip": "안내 글 · 월급·연말정산",
@@ -822,6 +866,28 @@
   "page": "guide-deposit-interest-table.html",
   "title": "예금 이자 표, 1,000만~1억원 맡기면 세후 얼마 받나"
  },
+ "og/guide-deposit-rate-rise.jpg": {
+  "chip": "안내 글 · 금리",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "7c39ab8d1057",
+  "keys": [
+   [
+    "3.19%",
+    "석 달 지난 연 2.6% 예금과 같아지는 새 금리"
+   ],
+   [
+    "3.88%",
+    "여섯 달이 지났을 때"
+   ],
+   [
+    "5.54%",
+    "아홉 달이 지났을 때"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-deposit-rate-rise.html",
+  "title": "금리가 올랐는데 예금을 깨고 다시 넣을까"
+ },
  "og/guide-deposit-return.jpg": {
   "chip": "안내 글 · 전세·월세",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -977,9 +1043,9 @@
   "title": "생애최초 취득세 감면, 집값별로 얼마 줄어드나"
  },
  "og/guide-fixed-vs-variable.jpg": {
-  "chip": "안내 글 · 대출",
+  "chip": "안내 글 · 금리",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
-  "hash": "6a2f79143015",
+  "hash": "6cd16b0d2746",
   "keys": [
    [
     "0.16%p",
@@ -1015,6 +1081,28 @@
   "kind": "guide",
   "page": "guide-freelancer-refund.html",
   "title": "프리랜서 3.3% 환급, 수입별로 얼마나 돌려받나"
+ },
+ "og/guide-freelancer-withholding.jpg": {
+  "chip": "안내 글 · 월급·연말정산",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "296500ec56a2",
+  "keys": [
+   [
+    "2.2%",
+    "2027년에 받는 돈에서 떼는 세금(2026년까지 3.3%)"
+   ],
+   [
+    "97만 8,000원",
+    "100만원에서 떼고 들어오는 돈"
+   ],
+   [
+    "1만 1,000원",
+    "100만원마다 더 들어오는 돈"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-freelancer-withholding.html",
+  "title": "프리랜서 3.3%가 2.2%로, 2027년부터 얼마 더 받나"
  },
  "og/guide-gift-tax-free.jpg": {
   "chip": "안내 글 · 보유세·상속·증여",
@@ -1694,10 +1782,32 @@
   "page": "guide-loan-interest-by-amount.html",
   "title": "2억·3억·5억 대출 이자, 금리별로 한 달에 얼마인가"
  },
- "og/guide-loan-rate-structure.jpg": {
-  "chip": "안내 글 · 대출",
+ "og/guide-loan-overdue-help.jpg": {
+  "chip": "안내 글 · 금리",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
-  "hash": "ed6026765e4e",
+  "hash": "6bea1cada9a5",
+  "keys": [
+   [
+    "1만 589원",
+    "3억원 대출 한 달치를 밀린 30일 연체이자"
+   ],
+   [
+    "197만 2,603원",
+    "원금 전체에 붙을 때의 30일 이자"
+   ],
+   [
+    "30일",
+    "넘기기 전에 상담"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-loan-overdue-help.html",
+  "title": "대출 이자를 못 낼 것 같을 때, 밀리기 전에 할 일"
+ },
+ "og/guide-loan-rate-structure.jpg": {
+  "chip": "안내 글 · 금리",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "bd5c27ed277f",
   "keys": [
    [
     "1,432,246원",
@@ -1715,6 +1825,28 @@
   "kind": "guide",
   "page": "guide-loan-rate-structure.html",
   "title": "대출금리는 어떻게 정해지나"
+ },
+ "og/guide-loan-rate-trend.jpg": {
+  "chip": "안내 글 · 금리",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "aed1089ae835",
+  "keys": [
+   [
+    "3.98%",
+    "2025년 10월 새 주담대 평균금리"
+   ],
+   [
+    "4.98%",
+    "2026년 10월"
+   ],
+   [
+    "17만 8,011원",
+    "3억원 30년, 한 달 차이"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-loan-rate-trend.html",
+  "title": "대출금리 1년 동향, 3.98%에서 4.98%로"
  },
  "og/guide-long-term-deduction.jpg": {
   "chip": "안내 글 · 집 살 때·팔 때",
@@ -1759,6 +1891,28 @@
   "kind": "guide",
   "page": "guide-minimum-wage-2027.html",
   "title": "2027년 최저임금 10,700원, 주휴수당 포함 월급"
+ },
+ "og/guide-mixed-rate-reset.jpg": {
+  "chip": "안내 글 · 금리",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "ae3072435125",
+  "keys": [
+   [
+    "121만 6,793원",
+    "3억원, 연 2.7% 때 월 상환액"
+   ],
+   [
+    "155만 554원",
+    "5년 뒤 연 5%로 바뀌면"
+   ],
+   [
+    "2억 6,524만원",
+    "그때 남은 원금"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-mixed-rate-reset.html",
+  "title": "5년 고정이 끝나면 한 달에 얼마를 더 내나"
  },
  "og/guide-mixed-use-acquisition.jpg": {
   "chip": "안내 글 · 집 살 때·팔 때",
@@ -1936,6 +2090,28 @@
   "page": "guide-one-home-rental-tax.html",
   "title": "집 한 채 월세 놓으면 세금 내나"
  },
+ "og/guide-overdraft-interest.jpg": {
+  "chip": "안내 글 · 금리",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "2757dee4c7bd",
+  "keys": [
+   [
+    "16만 274원",
+    "3,000만원을 연 6.5%로 30일 쓴 이자"
+   ],
+   [
+    "6.5%",
+    "예시 금리"
+   ],
+   [
+    "365",
+    "날수로 나누는 수"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-overdraft-interest.html",
+  "title": "마이너스통장 이자, 하루에 얼마씩 붙나"
+ },
  "og/guide-parental-leave-pay.jpg": {
   "chip": "안내 글 · 퇴직·휴가·저축",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -2001,6 +2177,28 @@
   "kind": "guide",
   "page": "guide-pension-tax-credit.html",
   "title": "연금저축·IRP 세액공제, 900만원 넣으면 얼마 돌려받나"
+ },
+ "og/guide-policy-loan-compare.jpg": {
+  "chip": "안내 글 · 대출",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "c128338356c4",
+  "keys": [
+   [
+    "93만 1,915원",
+    "2억원, 연 3.80% 30년 월 상환액"
+   ],
+   [
+    "109만 8,222원",
+    "2억원, 연 5.20% 30년 월 상환액"
+   ],
+   [
+    "1억 9,000만원",
+    "서울 3억 5,000만원 아파트의 디딤돌 한도"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-policy-loan-compare.html",
+  "title": "디딤돌·신생아 특례·보금자리론, 내 조건엔 어느 것"
  },
  "og/guide-prepayment.jpg": {
   "chip": "안내 글 · 대출",
@@ -2089,6 +2287,50 @@
   "kind": "guide",
   "page": "guide-property-tax.html",
   "title": "재산세·종부세, 6월 1일이 가르는 것"
+ },
+ "og/guide-public-rental-types.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "18f545edde22",
+  "keys": [
+   [
+    "266만 9,354원",
+    "영구임대·작은 국민임대, 1인 가구 월소득"
+   ],
+   [
+    "435만 9,205원",
+    "통합공공임대, 1인 가구"
+   ],
+   [
+    "457만 6,036원",
+    "행복주택, 1인 가구"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-public-rental-types.html",
+  "title": "국민임대·행복주택·영구임대, 무엇이 다른가"
+ },
+ "og/guide-rate-cut-request.jpg": {
+  "chip": "안내 글 · 금리",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "b573aa52395c",
+  "keys": [
+   [
+    "15만원",
+    "신용대출 5,000만원, 0.3%p 내려갈 때 1년"
+   ],
+   [
+    "19.1%",
+    "2026년 상반기 은행이 받아들인 비율"
+   ],
+   [
+    "10영업일",
+    "답을 받는 기한"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-rate-cut-request.html",
+  "title": "금리인하요구권, 되면 이자가 얼마나 줄어드나"
  },
  "og/guide-real-price-multiple.jpg": {
   "chip": "안내 글 · 집값·땅값 흐름",
@@ -2394,6 +2636,28 @@
   "page": "guide-repair-reserve-refund.html",
   "title": "이사 나갈 때 장기수선충당금 돌려받는 법"
  },
+ "og/guide-repay-or-deposit.jpg": {
+  "chip": "안내 글 · 금리",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "f5c2fd91c97c",
+  "keys": [
+   [
+    "5.91%",
+    "연 5% 대출과 이자가 같아지는 예금 금리(세전)"
+   ],
+   [
+    "150만원",
+    "3,000만원, 연 5% 대출의 1년 이자"
+   ],
+   [
+    "91만 3,680원",
+    "3,000만원, 연 3.6% 예금의 세후 이자"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-repay-or-deposit.html",
+  "title": "여윳돈으로 대출 갚기와 예금, 이자가 같아지는 금리"
+ },
  "og/guide-repayment.jpg": {
   "chip": "안내 글 · 대출",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -2698,6 +2962,28 @@
   "page": "guide-severance.html",
   "title": "퇴직금은 언제부터 생기나"
  },
+ "og/guide-small-tenant-priority.jpg": {
+  "chip": "안내 글 · 전세·월세",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "9e48ce0ce539",
+  "keys": [
+   [
+    "5,500만원",
+    "서울 최우선변제금(근저당이 2023년 2월 21일 이후)"
+   ],
+   [
+    "1억 6,500만원",
+    "서울에서 받을 수 있는 보증금 상한"
+   ],
+   [
+    "3,700만원",
+    "근저당이 2019년이면"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-small-tenant-priority.html",
+  "title": "최우선변제금 표, 근저당 잡힌 날짜로 찾기"
+ },
  "og/guide-sme-tax-reduction.jpg": {
   "chip": "안내 글 · 월급·연말정산",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -2997,6 +3283,28 @@
   "kind": "guide",
   "page": "guide-unemployment-floor.html",
   "title": "실업급여, 월급이 달라도 하루 6만 6천원인 이유"
+ },
+ "og/guide-variable-rate-reset.jpg": {
+  "chip": "안내 글 · 금리",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "1c1ad1d56356",
+  "keys": [
+   [
+    "0.84%포인트",
+    "2026년 5월분에서 11월분까지 코픽스 상승"
+   ],
+   [
+    "7만원",
+    "1억원에 한 달 늘어나는 이자"
+   ],
+   [
+    "21만원",
+    "3억원에 한 달 늘어나는 이자"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-variable-rate-reset.html",
+  "title": "변동금리 대출, 내 이자는 언제 얼마나 오르나"
  },
  "og/guide-weekly-holiday-pay.jpg": {
   "chip": "안내 글 · 퇴직·휴가·저축",
@@ -3578,12 +3886,14 @@
   "big": "253만 8,000원",
   "chip": "예금·적금 이자 계산기",
   "foot": "가입 없이 바로 계산 · 참고용",
-  "hash": "a5d0dd6af495",
+  "hash": "f5cf9b02d9cb",
   "kind": "tool",
   "lead": "1억원을 연 3% 정기예금에 1년 넣으면",
   "page": "savings.html",
   "pre": "세후 이자",
-  "src": [],
+  "src": [
+   "guide-deposit-100m.html"
+  ],
   "sub": "이자소득세 15.4%(46만 2,000원)를 뗀 금액"
  },
  "og/severance.jpg": {

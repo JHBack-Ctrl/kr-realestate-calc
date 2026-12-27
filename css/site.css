@@ -1255,6 +1255,13 @@ a.chip { display: inline-flex; align-items: center; }
 .calc-about { margin-top: 32px; padding-top: 20px; }
 .calc-about h2 { font-size: 16px; margin: 0 0 8px; }
 .calc-about .calc-terms { font-size: 14px; }
+.calc-about .calc-src { font-size: 14px; }
+/* 「직접 확인할 곳」 상자(2026-12-27): 법 조문·공공기관으로 가는 글자 링크 */
+.src-box h2 { font-size: 16px; }
+.src-box .src-links { margin: 8px 0 0; font-size: 15px; line-height: 1.8; }
+.src-box .hint { margin: 8px 0 0; }
+.hero > .meta { margin: 8px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink-3); }
+.hero > .meta a { color: var(--ink-2); }
 .calc-about .calc-date a { color: var(--ink-2); }   /* 안내 글의 날짜 줄과 같은 색 */
 
 /* 관련 카드 */

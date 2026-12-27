@@ -1374,7 +1374,8 @@ function near(label, got, want, tol) {
                  ['guide-divorce-home-tax.html', 0, 'out-total', '111,166,000'], ['guide-sme-tax-reduction.html', 0, 'out-tax', '169,976'],
                  ['guide-lh-land-store.html', 0, 'out-total', '23,000,000'], ['guide-jeonse-real-price.html', 0, 'out-ratio', '71.43'],
                  ['guide-apt-price-lookup.html', 0, 'out-max', '216,000,000'], ['guide-apt-price-lookup.html', 1, 'out-limit', '360,000,000'], ['guide-apt-price-lookup.html', 2, 'out-total', '578,103,600'],
-                 ['guide-jeonse-ratio-region.html', 0, 'out-max', '144,000,000']];
+                 ['guide-jeonse-ratio-region.html', 0, 'out-max', '144,000,000'],
+                 ['guide-variable-rate-reset.html', 0, 'out-monthly', 'X'], ['guide-mixed-rate-reset.html', 0, 'out-monthly', 'X']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';
@@ -1915,6 +1916,68 @@ function near(label, got, want, tol) {
     for (const [p, want] of [[1e8, '300,000'], [2e8, '600,000'], [3e8, '900,000'], [5e8, '1,500,000']]) { await type('price', String(p)); expect(`묵시적 갱신 글 전세 ${p / 1e8}억 복비`, await get('out-fee'), want); has(t, '묵시적 갱신 글', krw(want)); }
     await radio('deal', 'monthly');
     for (const [d, r, want] of [[1e7, 6e5, '280,000'], [5e7, 1e6, '450,000']]) { await type('deposit', String(d)); await type('rent', String(r)); expect(`묵시적 갱신 글 월세 ${d / 1e4}/${r / 1e4} 복비`, await get('out-fee'), want); has(t, '묵시적 갱신 글', krw(want)); }
+    // 생활·금리 글 열네 편(2026-12-27, pages_guides4.py) — 글은 파이썬 식으로 숫자를 만들므로 여기서 계산기(js/loan.js·prepayment.js·savings.js·income-tax.js)와 따로 맞춰 본다
+    const tables = async g => { await page.goto(BASE + g); return page.$$eval('main .tbl', ts => ts.map(x => [...x.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent.trim())))); };
+    const NW = {}; for (const g of ['variable-rate-reset', 'mixed-rate-reset', 'repay-or-deposit', 'overdraft-interest', 'deposit-rate-rise', 'loan-rate-trend', 'base-rate-outlook', 'rate-cut-request', 'loan-overdue-help', 'freelancer-withholding', 'policy-loan-compare', 'small-tenant-priority', 'public-rental-types', 'car-tax-prepay'])
+      NW[g] = { tb: await tables(`guide-${g}.html`), t: (await page.textContent('main')).replace(/\s+/g, ' ') };
+    const wonR = x => krw(String(Math.round(x))), manR = x => krw(String(Math.round(x / 1e4) * 1e4)), eok = P => krw(String(P));
+    await page.goto(BASE + 'loan.html');
+    const LS = (P, r, n, k = 0, m = 'annuity') => page.evaluate(([P, r, n, k, m]) => { const s = window.LoanSchedule(P, r, n, 0, m); return { pay: s.rows[0].pay, bal: k ? s.rows[k - 1].balance : P, int: s.totalInterest, y1: s.rows.slice(0, 12).reduce((a, x) => a + x.interest, 0) }; }, [P, r, n, k, m]);
+    { const G = NW['variable-rate-reset'], C = (a, b) => (b - a).toFixed(2);   // 오른 폭 = 새 값 − 여섯 달 전 값, 이자만 내는 대출은 원금 × 폭 ÷ 12
+      for (const r of G.tb[0]) expect(`변동금리 글 ${r[0]} 오른 폭`, r[3], `+${C(parseFloat(r[1]), parseFloat(r[2]))}%p`);
+      for (const [i, r] of G.tb[1].entries()) { expect(`변동금리 글 ${r[0]} 지금 쓰는 값은 앞 표의 새 값`, r[1], G.tb[0][i][2]); expect(`변동금리 글 ${r[0]} 앞으로 폭`, r[2], `+${C(parseFloat(r[1]), 3.74)}%p`); }
+      for (const [i, P] of [5e7, 1e8, 2e8, 3e8, 5e8].entries()) expect(`변동금리 글 ${eok(P)} 한 달 이자`, G.tb[2][i].slice(1).join('/'), [0.5, 0.84, 1].map(d => wonR(P * d / 1200)).join('/'));
+      const a = await LS(3e8, 4.06, 360, 6), b = await LS(a.bal, 4.90, 354); for (const x of [a.pay, b.pay, b.pay - a.pay]) has(G.t, '변동금리 글 3억 예시', wonR(x)); }
+    { const G = NW['mixed-rate-reset'];
+      for (const [i, r0] of [2.5, 2.7, 3, 3.5].entries()) { const a = await LS(3e8, r0, 360, 60), got = [`${r0}% (${manR(a.pay)})`];
+        for (const r1 of [4.5, 5, 5.5]) { const b = await LS(a.bal, r1, 300); got.push(`${manR(b.pay)} (+${Math.round(b.pay / 1e4) - Math.round(a.pay / 1e4)}만원)`); } expect(`혼합형 글 표 ${r0}%`, G.tb[0][i].join('/'), got.join('/')); }
+      for (const [i, P] of [1e8, 2e8, 3e8, 5e8].entries()) { const a = await LS(P, 2.7, 360, 60), b = await LS(a.bal, 5, 300); expect(`혼합형 글 ${eok(P)}`, G.tb[1][i].join('/'), [eok(P), manR(a.bal), wonR(a.pay), wonR(b.pay), '+' + wonR(Math.round(b.pay) - Math.round(a.pay))].join('/')); }   // 차이는 화면에 보이는 두 금액의 뺄셈
+      const a = await LS(3e8, 2.7, 360, 60), keep = await LS(a.bal, 5, 300), long = await LS(a.bal, 5, 360), cut = await LS(a.bal - 3e7, 5, 300), wait = await LS(a.bal, 5, 288);
+      expect('혼합형 글 방법별 월 상환액', G.tb[2].map(r => r[1]).join('/'), [keep.pay, long.pay, cut.pay, a.bal * 5 / 1200].map(wonR).join('/'));
+      for (const [i, x] of [keep, long, cut].entries()) has(G.tb[2][i][2], '혼합형 글 총이자', manR(x.int)); has(G.tb[2][3][2], '혼합형 글 이자만 낸 뒤', wonR(wait.pay)); }
+    { const G = NW['repay-or-deposit'], N = 0.846;
+      for (const r of G.tb[0]) { const x = parseFloat(r[0].replace('연 ', '')); expect(`대출 갚기 글 ${r[0]}`, r.slice(1).join('/'), `연 ${(x / N).toFixed(2)}%/${eok(x * 1e5)}`); }
+      await page.goto(BASE + 'loan.html');
+      const base = await LS(3e8, 5, 360), P0 = 3e8;   // 3억원·연 5%·30년을 막 빌렸을 때 일부를 갚는 경우
+      for (const [i, c] of [1e7, 3e7, 5e7].entries()) { const same = await LS(P0 - c, 5, 360), n = Math.ceil(Math.log(base.pay / (base.pay - (P0 - c) * 5 / 1200)) / Math.log(1 + 5 / 1200) - 1e-9), less = 360 - n;
+        const it = await page.evaluate(([b, p]) => { let s = 0; while (b > 0.5) { const x = b * 5 / 1200; s += x; b = b + x - p; } return s; }, [P0 - c, base.pay]);
+        expect(`대출 갚기 글 일부 상환 ${eok(c)}`, G.tb[2][i].join('/'), [eok(c), `${Math.floor(less / 12)}년 ${less % 12}개월`, manR(base.int - it), wonR(base.pay - same.pay), manR(base.int - same.int)].join('/')); } }
+    { const G = NW['overdraft-interest'];
+      for (const [i, P] of [5e6, 1e7, 3e7, 5e7, 1e8].entries()) expect(`마이너스통장 글 30일 ${eok(P)}`, G.tb[0][i].slice(1).join('/'), [5.5, 6.5, 7.5].map(r => wonR(P * r / 100 * 30 / 365)).join('/'));
+      for (const [i, P] of [1e6, 5e6, 1e7, 3e7].entries()) expect(`마이너스통장 글 며칠 ${eok(P)}`, G.tb[1][i].slice(1).join('/'), [5, 10, 20].map(d => wonR(P * 0.065 * d / 365)).join('/'));
+      for (const [i, y] of [1, 3, 5].entries()) { const s = 3e7 * 0.065 * y, c = 3e7 * (Math.pow(1 + 0.065 / 12, 12 * y) - 1); expect(`마이너스통장 글 ${y}년`, G.tb[2][i].slice(1).join('/'), [s, c, c - s].map(wonR).join('/')); } }
+    { const G = NW['deposit-rate-rise'];   // 세금은 두 쪽에 같이 붙으므로 세전으로 견준다
+      for (const r of G.tb[0]) { const m = parseInt(r[0], 10), brk = parseFloat(r[1].replace('연 ', '')), first = 1 + brk / 100 * m / 12 * 0.846, need = ((1 + 0.026 * 0.846) / first - 1) / 0.846 * 12 / (12 - m) * 100; expect(`예금 다시 넣기 글 ${r[0]}`, Math.abs(parseFloat(r[2].replace('연 ', '')) - need) < 0.006, true); }
+      for (const r of G.tb[1]) { const [y, h] = r.slice(0, 2).map(x => parseFloat(x.replace('연 ', '')) / 100), need = ((1 + y * 0.846) / (1 + h / 2 * 0.846) - 1) / 0.846 * 2 * 100; expect(`예금 6개월 두 번 글 ${r[0]}·${r[1]}`, Math.abs(parseFloat(r[2].replace('연 ', '')) - need) < 0.006, true); }
+      await fresh('savings.html'); await page.check('input[name="kind"][value="deposit"]', { force: true }); await type('amount', '50000000'); await page.fill('#months', '12'); await page.fill('#rate', '3.6'); has(G.t, '예금 다시 넣기 글 5,000만원 세후 이자', krw(await get('out-net'))); }
+    { const G = NW['loan-rate-trend'];
+      for (const r of G.tb[0]) expect(`대출금리 동향 글 ${r[0]} 폭`, r[3], `+${(parseFloat(r[2]) - parseFloat(r[1])).toFixed(2)}%p`);
+      await page.goto(BASE + 'loan.html'); for (const r of G.tb[1]) expect(`대출금리 동향 글 ${r[0]}`, r[2], wonR((await LS(3e8, parseFloat(r[1]), 360)).pay)); }
+    { const G = NW['base-rate-outlook'], now = parseFloat(/지금 기준금리는 연 ([\d.]+)%/.exec(G.t)[1]), conv = (await gtext('guide-conversion.html')).match(/지금 기준금리[^%]*?([\d.]+)%/);
+      expect('전망 글의 지금 기준금리가 다른 글과 같음(금통위 뒤 OUTLOOK_BASE와 표를 고칠 것)', String(now), conv ? String(parseFloat(conv[1])) : '못 읽음');
+      await page.goto(BASE + 'loan.html'); const b = (await LS(3e8, 5, 360)).pay;
+      for (const r of G.tb[2]) { const v = parseFloat(r[0]), p = (await LS(3e8, 5 + v - now, 360)).pay, d = p - b; expect(`전망 글 ${r[0]}`, r.slice(1).join('/'), [wonR(p), Math.round(d) === 0 ? '그대로' : (d > 0 ? '+' : '−') + wonR(Math.abs(d)), (v + 2).toFixed(2) + '%'].join('/')); } }
+    { const G = NW['rate-cut-request']; for (const [i, P] of [1e7, 3e7, 5e7, 1e8, 3e8].entries()) expect(`금리인하요구권 글 ${eok(P)}`, G.tb[0][i].slice(1).join('/'), [0.1, 0.3, 0.5].map(d => wonR(P * d / 100)).join('/')); }
+    { const G = NW['loan-overdue-help'], p = (await LS(3e8, 5, 360)).pay; has(G.t, '연체 글 월 상환액', wonR(p)); expect('연체 글 30일 이자', G.tb[0].map(r => r[2]).join('/'), [p, 2 * p, 3e8].map(x => wonR(x * 0.08 * 30 / 365)).join('/')); }
+    { const G = NW['policy-loan-compare']; for (const r of G.tb[1]) expect(`정책대출 글 ${r[0]}`, r[1], wonR((await LS(2e8, parseFloat(r[0].replace('연 ', '')), 360)).pay)); has(G.t, '정책대출 글 서울 3억 5천', '1억 9,000만원'); }
+    { const G = NW['freelancer-withholding'];
+      for (const [i, P] of [5e5, 1e6, 2e6, 3e6, 5e6].entries()) expect(`2.2% 글 ${eok(P)}`, G.tb[0][i].join('/'), [eok(P), wonR(P * 0.967), wonR(P * 0.978), wonR(P * 0.011)].join('/'));
+      await fresh('income-tax.html'); await page.evaluate(() => document.querySelectorAll('main details').forEach(d => { d.open = true; }));   // 계산기의 기납부세액 칸은 지방소득세를 뺀 금액(수입의 3%·2%)
+      for (const [i, R] of [1e7, 2e7, 3e7, 4e7, 5e7].entries()) { await type('revenue', String(R)); const tax = krw(String(Number((await get('out-tax')).replace(/,/g, '')) + Number((await get('out-local')).replace(/,/g, '')))); expect(`2.2% 글 1년 세금 ${eok(R)}`, G.tb[2][i][1], tax);
+        for (const [c, w] of [[2, 0.03], [3, 0.02]]) { await type('paid', String(R * w)); expect(`2.2% 글 5월 ${eok(R)} ${w * 100}%`, G.tb[2][i][c].replace(/^(환급|더 냄) /, ''), krw(await get('out-total'))); } } }
+    { const G = NW['small-tenant-priority'], num = x => { const m = /(?:(\d+)억)?\s*(?:([\d,]+)만)?원/.exec(x); return (Number(m[1] || 0) * 1e4 + Number((m[2] || '0').replace(/,/g, ''))); };
+      // 앞 표(지금)와 날짜 표 첫 줄이 같고, 구간이 하루도 비지 않고 이어지며, 금액은 뒤로 갈수록 줄거나 같다
+      expect('최우선변제 글 지금 표 = 날짜 표 첫 줄', G.tb[0].map(r => `${r[1]} 이하 / ${r[2]}`).join('|'), [...G.tb[1][0].slice(1), ...G.tb[2][0].slice(1)].join('|'));
+      const day = s => { const [y, m, d] = s.trim().split('.').map(Number); return Date.UTC(y, m - 1, d) / 864e5; }, sp = G.tb[1].map(r => r[0].split('~'));
+      expect('최우선변제 글 날짜가 이어짐', sp.slice(1).every((x, i) => day(x[1]) + 1 === day(sp[i][0])), true); expect('최우선변제 글 두 표의 날짜가 같음', G.tb[1].map(r => r[0]).join() === G.tb[2].map(r => r[0]).join(), true);
+      expect('최우선변제 글 금액이 줄어드는 순서', [G.tb[1], G.tb[2]].every(tb => [1, 2].every(c => tb.slice(1).every((r, i) => [0, 1].every(k => num(r[c].split('/')[k]) <= num(tb[i][c].split('/')[k]))))), true);
+      const term = await gtext('term-choeuseonbyeonje.html'); for (const r of G.tb[0].slice(0, 2)) for (const x of [r[1], r[2]]) expect(`최우선변제 용어 쪽에도 ${x}`, term.includes(x.replace(/원$/, '')), true);
+      for (const r of G.tb[3]) expect(`최우선변제 배당 예시 ${r[0]}`, num(r[2]) + num(r[3]) + 100, 24600); }
+    { const G = NW['public-rental-types'], AVG = [3813363, 5866270, 8168429, 8802202]; for (const [i, a] of AVG.entries()) expect(`공공임대 글 ${i + 1}인 소득`, G.tb[1][i].slice(1).join('/'), [50, 70, 100].map(p => wonR(Math.floor(a * (p + (i === 0 ? 20 : i === 1 ? 10 : 0)) / 100 + 0.5))).join('/')); has(await gtext('guide-lh-rental.html'), 'LH 임대 글과 국민임대 1인 소득이 같음', '343만 2,027원'); }
+    { const G = NW['car-tax-prepay'], f10 = x => Math.floor(x / 10 + 1e-7) * 10, tax = (cc, age = 1) => { const m = f10(cc * (cc <= 1000 ? 80 : cc <= 1600 ? 140 : 200) * (1 - Math.min(Math.max(age - 2, 0), 10) * 0.05)), k = m - f10(m * 334 / 365 * 0.05); return [m + f10(m * 0.3), k + f10(k * 0.3)]; };
+      for (const [i, cc] of [998, 1598, 1998, 2497, 3342].entries()) { const [a, b] = tax(cc); expect(`자동차세 글 ${cc}cc`, G.tb[0][i].slice(1).join('/'), [a, b, a - b].map(wonR).join('/')); }
+      for (const [i, y] of [1, 3, 5, 7, 10, 12].entries()) { const [a, b] = tax(1998, y); expect(`자동차세 글 차 나이 ${y}`, G.tb[1][i].slice(1).join('/'), [a, b, a - b].map(wonR).join('/')); }
+      expect('자동차세 글 달마다 비율', G.tb[2].map(r => r[2]).join('/'), [334 / 365, 275 / 365, 184 / 365, 92 / 184 / 2].map(x => (x * 5).toFixed(2) + '%').join('/')); }
     // 2027년 글 네 편(2026-12-24) — 글의 표를 계산기 값과 대조
     const man = v => krw(String(Math.floor(Number(String(v).replace(/\D/g, '')) / 10000) * 10000));   // 만원 미만 버림
     // guide-relocation-cgt.html — 비수도권 이주 감면. 감면세액은 산출세액 × 율, 농어촌특별세 20%
@@ -2593,11 +2656,11 @@ function near(label, got, want, tol) {
   expect('홈 검색 중 즐겨찾기 숨김', await page.isHidden('#fav-sec'), true);
   await page.fill('#q', ''); await page.dispatchEvent('#q', 'input'); expect('홈 검색 지우면 다시 접힘', await page.$eval('#more-guides', d => d.open), false);
   await page.click('#more-guides summary'); expect('홈 「모두 보기」 펼침', await page.isVisible('#more-guides .tile[href="guide-repayment.html"]'), true);
-  // 안내 글 목록 (2026-11): 주제 묶음 8개에 모든 글이 한 번씩, 맨 위는 새로 올린 글
+  // 안내 글 목록 (2026-11): 주제 묶음 9개에 모든 글이 한 번씩, 맨 위는 새로 올린 글
   await page.goto(BASE + 'guides.html');
-  expect('안내 글 목록 주제 묶음', await page.$$eval('.guide-topic[id^="t-"]', s => s.length), 8);
+  expect('안내 글 목록 주제 묶음', await page.$$eval('.guide-topic[id^="t-"]', s => s.length), 9);
   expect('안내 글 목록: 주제 묶음에 모든 글 한 번씩', await page.$$eval('.guide-topic[id^="t-"] .tool-card', a => a.length + '/' + new Set(a.map(x => x.getAttribute('href'))).size), guideCount + '/' + guideCount);
-  expect('안내 글 목록 바로가기', await page.$$eval('.guide-jump a', a => a.every(x => document.querySelector(x.getAttribute('href'))) && a.length), 8);
+  expect('안내 글 목록 바로가기', await page.$$eval('.guide-jump a', a => a.every(x => document.querySelector(x.getAttribute('href'))) && a.length), 9);
   // 화면 정리 (2026-11): 계산기 첫 화면·결과 막대·빈 결과·버튼, 경로, 홈 기준 띠, 안내 글 상자·차례, 목록 접기, 데스크톱 입력 카드
   expect('영어 머리말(eyebrow)이 남은 쪽', PAGES.filter(f => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('class="eyebrow"')).join(',') || '없음', '없음');
   { const noCrumb = PAGES.filter(f => f !== 'index.html' && f !== '404.html' && !fs.readFileSync(path.join(ROOT, f), 'utf8').includes('<nav class="crumbs"'));
