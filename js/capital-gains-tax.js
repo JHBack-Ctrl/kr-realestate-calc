@@ -20,7 +20,7 @@
   var HEAVY_SUSPENDED_UNTIL = '2026-05-09';       // 다주택 중과 한시 배제 종료일. 2026-05-10부터 중과 재개 (2026-09 확인)
   // 다주택 중과 한시 완화 — 2026-12-22 공포 소득세법(법률 제22151호). 2년 이상 보유한 조정대상지역 주택, 양도일 기준. 2029년부터 원래 가산(HEAVY_ADD)
   var HEAVY_RELIEF = [{ year: 2027, add: { 2: 5, 3: 10 } }, { year: 2028, add: { 2: 10, 3: 15 } }];
-  var HEAVY_RELIEF_MIN_HOLD = 2;                  // 완화 대상 최소 보유기간(년)
+  var HEAVY_RELIEF_MIN_HOLD = 2;                  // 완화 대상 최소 보유기간(년). 법은 시행령에 맡겼고 2년은 정부 자료 기준. 지방소득세 가산(지방세법 103조의3)은 따로라 국세의 10%는 어림값
   var LTD_ONEHOME_REFORM_FROM = 2028;             // 이 해 양도분부터 장기보유특별공제가 거주 중심으로 바뀜(1주택·그 밖의 주택·비사업용 토지, 2026-12-22 공포, 시행령 확정 뒤 반영. 지금은 안내만)
   var BASIC_DEDUCTION = 2500000;                  // 양도소득 기본공제 (연 1회)
   // 2027년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제 2,500만원 — 2026-12-22 공포 소득세법(법률 제22151호).
@@ -234,7 +234,7 @@
           heavy = HEAVY_ADD[lvl];
           if (relief && holdRate >= HEAVY_RELIEF_MIN_HOLD) {
             heavy = relief.add[lvl];
-            heavyNote = '조정대상지역 ' + who + ' 중과(' + saleYear + '년 양도분 한시 완화): 기본세율에 ' + heavy + '%p 가산(원래 ' + HEAVY_ADD[lvl] + '%p), 장기보유특별공제 배제. 2026년 12월 22일 공포된 개정 소득세법 기준입니다.';
+            heavyNote = '조정대상지역 ' + who + ' 중과(' + saleYear + '년 양도분 한시 완화): 기본세율에 ' + heavy + '%p 가산(원래 ' + HEAVY_ADD[lvl] + '%p), 장기보유특별공제 배제. 2026년 12월 22일 공포된 소득세법 기준이고, 대상 주택은 시행령에서 정해집니다. 지방소득세는 국세의 10%로 어림한 값입니다. 지방세법 개정 전이라 실제로는 이보다 많을 수 있습니다.';
           } else {
             heavyNote = '조정대상지역 ' + who + ' 중과: 기본세율에 ' + heavy + '%p 가산, 장기보유특별공제 배제.';
             if (relief) heavyNote += ' 보유 ' + HEAVY_RELIEF_MIN_HOLD + '년 미만이라 ' + saleYear + '년 한시 완화(' + relief.add[lvl] + '%p)는 적용하지 않았습니다.';
@@ -278,25 +278,25 @@
         if (isHouse && table2) {
           if (Math.min(10, Math.floor(resYears)) >= Math.min(10, Math.floor(holdLtd))) notes.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 1세대 1주택 장기보유특별공제를 거주기간 중심으로 바꾸는 개정이 2026년 12월 22일 공포됐습니다. 이 계산기는 시행령이 확정될 때까지 지금의 공제율로 계산합니다.');
           else warns.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 1세대 1주택 장기보유특별공제가 거주기간 중심으로 바뀝니다(2028년 거주 연 6% + 보유 연 2%, 2029년부터 거주 연 8%). 이 계산은 지금의 공제율이라, 산 기간이 가진 기간보다 짧은 이 경우에는 실제보다 세금이 적게 나올 수 있습니다.');
-        } else if (isHouse) warns.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 일반 공제율을 쓰는 집(1주택이 아니거나, 1주택이라도 2년 이상 살지 않은 집)의 장기보유특별공제도 줄어드는 것으로 정리돼 있습니다. 2028년은 보유 연 1%(최대 15%)와 거주 연 2%(최대 30%, 2년 이상 거주) 중 높은 쪽, 2029년부터는 거주 공제만 남습니다. 이 계산은 지금의 공제율이라 실제보다 세금이 적게 나올 수 있습니다.');
+        } else if (isHouse) warns.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 일반 공제율을 쓰는 집(1주택이 아니거나, 1주택이라도 2년 이상 살지 않은 집)의 장기보유특별공제도 줄어듭니다(2026년 12월 22일 공포된 소득세법 제95조). 2028년은 보유 연 1%(최대 15%)와 거주 연 2%(최대 30%, 2년 이상 거주) 중 높은 쪽, 2029년부터는 거주 공제만 남습니다. 이 계산은 지금의 공제율이라 실제보다 세금이 적게 나올 수 있습니다.');
       }
     } else if (taxableGain > 0) {
       ltdTable = ltdLate ? '인가 뒤에 취득한 입주권은 공제 없음' : isRight ? '분양권은 공제 없음' : isOverseas ? '국외 자산은 공제 없음' : i.unregistered ? '미등기는 공제 없음' : heavy ? '중과 대상은 공제 배제' : holdLtd < LTD_GENERAL.minYears ? '보유 3년 미만' : '없음';
     }
     out.ltdRate = ltdRate; out.ltdAmount = ltdAmount; out.ltdTable = ltdTable;
     if (isLand && i.nonbusiness && !i.unregistered && taxableGain > 0 && i.saleDate.getFullYear() >= LTD_ONEHOME_REFORM_FROM)   // 가산 세율은 보유기간과 상관없이 오른다
-      warns.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 비사업용 토지는 장기보유특별공제가 없어지고 가산 세율이 10%p에서 20%p로 오르는 것으로 정리돼 있습니다. 이 계산은 지금 규정이라 실제보다 세금이 적게 나옵니다.');
+      warns.push(LTD_ONEHOME_REFORM_FROM + '년 양도분부터 비사업용 토지는 장기보유특별공제가 없어집니다(2026년 12월 22일 공포된 소득세법 제95조). 가산 세율도 10%p에서 20%p로 오른다고 세무 자료에 나와 있으니 신고 전에 홈택스 세율표로 확인하세요. 이 계산은 지금 규정이라 실제보다 세금이 적게 나옵니다.');
 
     // ---- 과세표준 ----
     var income = Math.max(0, taxableGain - ltdAmount);
     var longRes = isHouse && oneHome && !isOverseas && !i.nonresident && !i.unregistered && i.saleDate.getFullYear() >= BASIC_LONG_RES_FROM && i.resMonths >= BASIC_LONG_RES_MONTHS && wholePrice <= BASIC_LONG_RES_PRICE_CAP;
-    if (longRes && isAssoc) { longRes = false; if (income > 0 && !assocLate) warns.push('10년 이상 거주한 1세대 1주택의 기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '을 입주권으로 팔 때도 받는지는 확인되지 않아 ' + (i.basicUsed ? '넣지 않았습니다.' : S.fmtKorean(BASIC_DEDUCTION) + '으로 계산했습니다.')); }
-    if (longRes && Math.floor(out.holdLtd * 12 + 1e-9) < BASIC_LONG_RES_MONTHS) { longRes = false; if (taxableGain - ltdAmount > 0) warns.push('이 집을 가진 기간이 10년이 되지 않아 ' + (i.basicUsed ? '기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '을 넣지 않았고, ' + S.fmtKorean(BASIC_DEDUCTION) + '은 올해 다른 양도에 이미 써서 기본공제 없이 계산했습니다.' : '기본공제는 ' + S.fmtKorean(BASIC_DEDUCTION) + '으로 계산했습니다.') + (i.acqCause === 'buy' ? '' : ' 증여나 상속을 받기 전에 산 기간까지 10년으로 쳐 주는지는 확인되지 않았습니다.')); }
+    if (longRes && isAssoc) { longRes = false; if (income > 0 && !assocLate) warns.push('10년 이상 거주한 1세대 1주택의 기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '을 입주권으로 팔 때도 받는지는 시행령이 나와야 알 수 있어 ' + (i.basicUsed ? '넣지 않았습니다.' : S.fmtKorean(BASIC_DEDUCTION) + '으로 계산했습니다.')); }
+    if (longRes && Math.floor(out.holdLtd * 12 + 1e-9) < BASIC_LONG_RES_MONTHS) { longRes = false; if (taxableGain - ltdAmount > 0) warns.push('이 집을 가진 기간이 10년이 되지 않아 ' + (i.basicUsed ? '기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '을 넣지 않았고, ' + S.fmtKorean(BASIC_DEDUCTION) + '은 올해 다른 양도에 이미 써서 기본공제 없이 계산했습니다.' : '기본공제는 ' + S.fmtKorean(BASIC_DEDUCTION) + '으로 계산했습니다.') + (i.acqCause === 'buy' ? '' : ' 증여나 상속을 받기 전에 산 기간까지 10년으로 쳐 주는지는 시행령이 나온 뒤 세무서에 확인하세요.')); }
     var longResGift = longRes && i.dealType === 'gift_debt' && !i.giftStranger;   // 부담부증여는 받는 사람이 특수관계인이 아니라고 고르지 않으면 가족으로 보고 250만원만 뺀다
     if (longResGift) { longRes = false; if (income > 0) notes.push('10년 이상 거주한 1세대 1주택의 기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '은 가족 같은 특수관계인에게 넘기면 받을 수 없어, 부담부증여는 ' + S.fmtKorean(BASIC_DEDUCTION) + (i.basicUsed ? '으로 보고, 올해 다른 양도에 이미 쓴 금액이라 기본공제 없이 계산했습니다' : '으로 계산했습니다') + '. 받는 사람이 특수관계인이 아니면 입력 칸에서 켜세요.'); }
     var basicCap = (longRes ? BASIC_LONG_RES : BASIC_DEDUCTION) - (i.basicUsed ? BASIC_DEDUCTION : 0);   // 다른 양도에 이미 쓴 250만원은 뺀다
     var basic = i.unregistered ? 0 : Math.min(basicCap, income);   // 미등기 양도는 기본공제도 없음
-    if (longRes && income > 0) notes.push(BASIC_LONG_RES_FROM + '년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제가 ' + S.fmtKorean(BASIC_LONG_RES) + '입니다(2026년 12월 22일 공포된 소득세법).' + (i.basicUsed ? ' 올해 다른 양도에 쓴 ' + S.fmtKorean(BASIC_DEDUCTION) + '을 빼고 ' + S.fmtKorean(BASIC_LONG_RES - BASIC_DEDUCTION) + '까지 공제했습니다.' : '') + (i.dealType === 'gift_debt' ? ' 받는 사람이 특수관계인이라면 ' : ' 특수관계인에게 팔았다면 ') + (i.basicUsed ? '이 집에서 더 뺄 기본공제가 없고' : S.fmtKorean(BASIC_DEDUCTION) + '이고') + ', 부부 공동명의는 각자, 그 밖의 공동소유는 지분대로 나눠 적용하는 것으로 정리돼 있습니다.');
+    if (longRes && income > 0) notes.push(BASIC_LONG_RES_FROM + '년 양도분부터 10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)은 기본공제가 ' + S.fmtKorean(BASIC_LONG_RES) + '입니다(2026년 12월 22일 공포된 소득세법).' + (i.basicUsed ? ' 올해 다른 양도에 쓴 ' + S.fmtKorean(BASIC_DEDUCTION) + '을 빼고 ' + S.fmtKorean(BASIC_LONG_RES - BASIC_DEDUCTION) + '까지 공제했습니다.' : '') + (i.dealType === 'gift_debt' ? ' 받는 사람이 특수관계인이라면 ' : ' 특수관계인에게 팔았다면 ') + (i.basicUsed ? '이 집에서 더 뺄 기본공제가 없고' : S.fmtKorean(BASIC_DEDUCTION) + '이고') + ', 부부 공동명의는 각자 적용합니다. 그 밖의 공동소유는 지분대로 나눈다고 세무 자료에 나와 있습니다.');
     if (longRes && income > 0 && i.special !== 'none' && (temp2 || i.special !== 'temp2')) warns.push('일시적 2주택 같은 특례로 1주택이 된 경우에도 기본공제 ' + S.fmtKorean(BASIC_LONG_RES) + '을 받는지는 시행령에서 정해집니다. 받지 못하면 ' + (i.basicUsed ? '이 집에서 뺄 기본공제가 없습니다.' : '기본공제는 ' + S.fmtKorean(BASIC_DEDUCTION) + '입니다.'));
     var base = Math.max(0, income - basic);
     out.income = income; out.basic = basic; out.base = base;
