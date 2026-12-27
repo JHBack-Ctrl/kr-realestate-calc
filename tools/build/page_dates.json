@@ -35,7 +35,7 @@
   "published": "2026-09-17"
  },
  "base-rate-history.html": {
-  "hash": "675b6d7de96d",
+  "hash": "9e7cc8ec3a72",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -80,8 +80,8 @@
   "published": "2026-09-17"
  },
  "form-notice.html": {
-  "hash": "d69a8d6a7633",
-  "modified": "2026-12-25",
+  "hash": "f15baebcfbee",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "form-rent-receipt.html": {
@@ -105,8 +105,8 @@
   "published": "2026-10-24"
  },
  "glossary.html": {
-  "hash": "9358c88ee200",
-  "modified": "2026-09-20",
+  "hash": "de9adc3a52bf",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "guide-2027-real-estate-tax.html": {
@@ -900,7 +900,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "db70f8dc3917",
+  "hash": "bf84cc76f27d",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1045,8 +1045,8 @@
   "published": "2026-09-17"
  },
  "subscription-results.html": {
-  "hash": "f2a732ec2681",
-  "modified": "2026-12-22",
+  "hash": "545bd8e789b1",
+  "modified": "2026-12-27",
   "published": "2026-12-22"
  },
  "subscription-schedule.html": {
@@ -1060,22 +1060,22 @@
   "published": "2026-09-17"
  },
  "table-acquisition-tax.html": {
-  "hash": "5101ac36bc1b",
+  "hash": "b7a4f93c3918",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "table-brokerage-fee.html": {
-  "hash": "d56971c408b0",
+  "hash": "5dd9c72b2d55",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "table-capital-gains-tax.html": {
-  "hash": "0e80260a3bac",
+  "hash": "10bb7118e884",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "table-subscription-points.html": {
-  "hash": "14da1bd25f00",
+  "hash": "904076f45a09",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1090,8 +1090,8 @@
   "published": "2026-09-17"
  },
  "term-budambujeungyeo.html": {
-  "hash": "6baf00dd44d4",
-  "modified": "2026-12-25",
+  "hash": "0635bea2eb6c",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-cheongyak-gajeom.html": {
@@ -1105,13 +1105,13 @@
   "published": "2026-09-17"
  },
  "term-chwideukse.html": {
-  "hash": "796872a5bcdc",
-  "modified": "2026-10-16",
+  "hash": "e55c0a687403",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-daehangryeok.html": {
-  "hash": "7ac579da9196",
-  "modified": "2026-12-25",
+  "hash": "4058f4827cd4",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-deunggibu.html": {
@@ -1120,7 +1120,7 @@
   "published": "2026-09-17"
  },
  "term-dsr.html": {
-  "hash": "5e1dccf3764f",
+  "hash": "5a2689a616b6",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1135,27 +1135,27 @@
   "published": "2026-09-17"
  },
  "term-gaesinyogugwon.html": {
-  "hash": "4610a480dab1",
-  "modified": "2026-10-16",
+  "hash": "1aa1c37bba02",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-geochigigan.html": {
-  "hash": "8da2efc606c5",
-  "modified": "2026-10-20",
+  "hash": "d1314761bfcb",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-geunjeodanggwon.html": {
-  "hash": "566eaebd9cd4",
+  "hash": "e5bc4a0a0012",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-gwallibi.html": {
-  "hash": "857826183bd9",
-  "modified": "2026-12-25",
+  "hash": "3dc2aebaf581",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-hwakjeongilja.html": {
-  "hash": "8ea119b4cc00",
+  "hash": "c32b301c00f0",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1165,8 +1165,8 @@
   "published": "2026-09-17"
  },
  "term-ilsijeok-2jutaek.html": {
-  "hash": "12bc428fc941",
-  "modified": "2026-12-25",
+  "hash": "9ceffc31dfdf",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-imchagwondeunggi.html": {
@@ -1175,13 +1175,13 @@
   "published": "2026-09-17"
  },
  "term-ipjugwon-bunyanggwon.html": {
-  "hash": "35dcb90a16fa",
-  "modified": "2026-12-25",
+  "hash": "d68dccf3b137",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-iwolgwase.html": {
-  "hash": "002d3ff0842d",
-  "modified": "2026-12-24",
+  "hash": "a76480a155cf",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-jaesanse.html": {
@@ -1220,8 +1220,8 @@
   "published": "2026-09-17"
  },
  "term-jojeongdaesangjiyeok.html": {
-  "hash": "b098f0e6d90e",
-  "modified": "2026-10-21",
+  "hash": "d5bb01788cee",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-jongbuse.html": {
@@ -1245,13 +1245,13 @@
   "published": "2026-09-17"
  },
  "term-ltv.html": {
-  "hash": "f18639609fb8",
-  "modified": "2026-12-25",
+  "hash": "c3bf26059db3",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-muksijeokgaesin.html": {
-  "hash": "c81a78fb27f2",
-  "modified": "2026-12-25",
+  "hash": "5e1035ccb00b",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-sintak.html": {
@@ -1260,7 +1260,7 @@
   "published": "2026-09-17"
  },
  "term-stress-dsr.html": {
-  "hash": "6b29e91b8795",
+  "hash": "19123af18aa5",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1270,8 +1270,8 @@
   "published": "2026-09-17"
  },
  "term-useonbyeonjegwon.html": {
-  "hash": "fb23329fccf0",
-  "modified": "2026-12-25",
+  "hash": "e304e66e9b6b",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "term-wonrigeum-gyundeung.html": {
