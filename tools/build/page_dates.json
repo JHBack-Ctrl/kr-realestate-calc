@@ -40,7 +40,7 @@
   "published": "2026-09-17"
  },
  "buy-vs-rent.html": {
-  "hash": "7271cea8635a",
+  "hash": "de6205e536d6",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -55,7 +55,7 @@
   "published": "2026-09-17"
  },
  "commercial-rent.html": {
-  "hash": "12848a9d9c05",
+  "hash": "88408da7b3c9",
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
@@ -65,7 +65,7 @@
   "published": "2026-10-24"
  },
  "conversion.html": {
-  "hash": "d72013c58032",
+  "hash": "a6e381a3bf70",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -75,7 +75,7 @@
   "published": "2026-09-17"
  },
  "fee.html": {
-  "hash": "521b643925ad",
+  "hash": "6cd18f4f40dc",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -175,13 +175,13 @@
   "published": "2026-12-27"
  },
  "guide-brokerage-table.html": {
-  "hash": "ff16139dc67d",
-  "modified": "2026-12-07",
+  "hash": "abe55a44917f",
+  "modified": "2026-12-27",
   "published": "2026-12-04"
  },
  "guide-brokerage.html": {
-  "hash": "8d42e1c34bf4",
-  "modified": "2026-10-06",
+  "hash": "414db1b656a3",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "guide-buy-vs-rent-by-price.html": {
@@ -235,18 +235,18 @@
   "published": "2026-10-21"
  },
  "guide-commercial-rent.html": {
-  "hash": "035cdc1a3a41",
+  "hash": "48b2e7038cc2",
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
  "guide-conversion-table.html": {
-  "hash": "779ad75f8ee4",
-  "modified": "2026-12-21",
+  "hash": "9aa24d22528f",
+  "modified": "2026-12-27",
   "published": "2026-12-21"
  },
  "guide-conversion.html": {
-  "hash": "e6adf0aa57d5",
-  "modified": "2026-12-07",
+  "hash": "3c67c4f1125b",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "guide-credit-loan-mortgage-limit.html": {
@@ -275,13 +275,13 @@
   "published": "2026-12-27"
  },
  "guide-deposit-return.html": {
-  "hash": "23fb9ff17965",
-  "modified": "2026-12-25",
+  "hash": "a11a065ff8a7",
+  "modified": "2026-12-27",
   "published": "2026-10-21"
  },
  "guide-deposit-vs-rent.html": {
-  "hash": "c9cf92810292",
-  "modified": "2026-12-07",
+  "hash": "88e263cebccd",
+  "modified": "2026-12-27",
   "published": "2026-09-30"
  },
  "guide-divorce-home-tax.html": {
@@ -305,7 +305,7 @@
   "published": "2026-11-20"
  },
  "guide-first-home-acquisition.html": {
-  "hash": "fe5fb0f34812",
+  "hash": "0861e3bec956",
   "modified": "2026-12-27",
   "published": "2026-11-10"
  },
@@ -350,8 +350,8 @@
   "published": "2026-11-23"
  },
  "guide-implied-renewal.html": {
-  "hash": "428c25c1315f",
-  "modified": "2026-12-21",
+  "hash": "162c2b0a7194",
+  "modified": "2026-12-27",
   "published": "2026-12-21"
  },
  "guide-income-tax-brackets.html": {
@@ -380,53 +380,53 @@
   "published": "2026-11-20"
  },
  "guide-jeonse-fraud-signs.html": {
-  "hash": "7a67d6d1f64a",
-  "modified": "2026-12-25",
+  "hash": "21db6b4f895a",
+  "modified": "2026-12-27",
   "published": "2026-12-05"
  },
  "guide-jeonse-insurance-fail.html": {
-  "hash": "7efbb6d2f050",
+  "hash": "929bd9f4d1d9",
   "modified": "2026-12-27",
   "published": "2026-09-20"
  },
  "guide-jeonse-loan-interest.html": {
-  "hash": "fc637821232f",
-  "modified": "2026-12-25",
+  "hash": "3ebb1d53c98c",
+  "modified": "2026-12-27",
   "published": "2026-11-25"
  },
  "guide-jeonse-loan-one-home.html": {
-  "hash": "dd7e60ba03cf",
-  "modified": "2026-12-25",
+  "hash": "e04d1ef9e8f9",
+  "modified": "2026-12-27",
   "published": "2026-12-24"
  },
  "guide-jeonse-loan-vs-rent.html": {
-  "hash": "7fe112cc3aaa",
-  "modified": "2026-12-24",
+  "hash": "6fe82798e068",
+  "modified": "2026-12-27",
   "published": "2026-10-30"
  },
  "guide-jeonse-ratio-region.html": {
-  "hash": "45f0c59c9750",
+  "hash": "c6d3abc718ef",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
  "guide-jeonse-ratio.html": {
-  "hash": "25a243907936",
+  "hash": "d5527dbe50f0",
   "modified": "2026-12-27",
   "published": "2026-10-23"
  },
  "guide-jeonse-real-price.html": {
-  "hash": "6e7040a69fcc",
+  "hash": "97505311014a",
   "modified": "2026-12-27",
   "published": "2026-12-26"
  },
  "guide-jeonse-registry.html": {
-  "hash": "0704685507fd",
-  "modified": "2026-12-25",
+  "hash": "6695032de761",
+  "modified": "2026-12-27",
   "published": "2026-09-20"
  },
  "guide-jeonse-vs-monthly.html": {
-  "hash": "90b3635c8ed3",
-  "modified": "2026-12-07",
+  "hash": "65fe6d914e07",
+  "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "guide-joint-ownership-cgt.html": {
@@ -460,7 +460,7 @@
   "published": "2026-12-26"
  },
  "guide-lh-rental.html": {
-  "hash": "908e88dccaa7",
+  "hash": "279d32ffda38",
   "modified": "2026-12-27",
   "published": "2026-12-26"
  },
@@ -530,8 +530,8 @@
   "published": "2026-10-21"
  },
  "guide-moving-14days.html": {
-  "hash": "a1b9f84c795f",
-  "modified": "2026-12-25",
+  "hash": "634c2be6e912",
+  "modified": "2026-12-27",
   "published": "2026-09-22"
  },
  "guide-officetel-acquisition.html": {
@@ -630,18 +630,18 @@
   "published": "2026-12-24"
  },
  "guide-renewal-family.html": {
-  "hash": "1b5e1d351033",
-  "modified": "2026-12-18",
+  "hash": "2bcfca9f2aa0",
+  "modified": "2026-12-27",
   "published": "2026-10-30"
  },
  "guide-renewal-refusal.html": {
-  "hash": "387984235d00",
-  "modified": "2026-12-25",
+  "hash": "8cd9448670c7",
+  "modified": "2026-12-27",
   "published": "2026-09-20"
  },
  "guide-renewal-rent-increase.html": {
-  "hash": "322cea7ba8fd",
-  "modified": "2026-12-18",
+  "hash": "9a246d0a689c",
+  "modified": "2026-12-27",
   "published": "2026-10-21"
  },
  "guide-rent-credit-refund.html": {
@@ -650,7 +650,7 @@
   "published": "2026-10-21"
  },
  "guide-rent-report.html": {
-  "hash": "1c7c3d0093e7",
+  "hash": "a711bc38f772",
   "modified": "2026-12-27",
   "published": "2026-11-10"
  },
@@ -670,8 +670,8 @@
   "published": "2026-10-30"
  },
  "guide-repair-reserve-refund.html": {
-  "hash": "bcf2152741df",
-  "modified": "2026-12-25",
+  "hash": "fc951e66a7c5",
+  "modified": "2026-12-27",
   "published": "2026-12-25"
  },
  "guide-repay-or-deposit.html": {
@@ -900,7 +900,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "7cf8347402be",
+  "hash": "9b7adc847167",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -925,7 +925,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "7abe2ed0be49",
+  "hash": "a138be5da983",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -935,17 +935,17 @@
   "published": "2026-10-26"
  },
  "jeonse-fraud-check.html": {
-  "hash": "fcf83b1e10ab",
+  "hash": "01a89c88d6db",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "jeonse-insurance.html": {
-  "hash": "3d9ea81ae118",
+  "hash": "75ebc6e6db87",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "jeonse-loan.html": {
-  "hash": "218a4001072c",
+  "hash": "d06af79095ac",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },
@@ -960,7 +960,7 @@
   "published": "2026-09-17"
  },
  "moving.html": {
-  "hash": "dcbf4f5e40dd",
+  "hash": "3c128b98b428",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1000,7 +1000,7 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "ea8364adc80e",
+  "hash": "5ad2b08a4c5f",
   "modified": "2026-12-27",
   "published": "2026-09-20"
  },
@@ -1010,7 +1010,7 @@
   "published": "2026-10-27"
  },
  "renewal.html": {
-  "hash": "95213cbcacb3",
+  "hash": "c1ca9cd29cc8",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1020,7 +1020,7 @@
   "published": "2026-09-17"
  },
  "rent.html": {
-  "hash": "763bd1064e88",
+  "hash": "4f3f03b2afcf",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },

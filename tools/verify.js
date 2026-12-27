@@ -179,7 +179,7 @@ function near(label, got, want, tol) {
   expect('묵시적 갱신 해지 효력일', await get('out-terminate'), '2026-12-21');   // term-muksijeokgaesin.html (시계 9/21 + 3개월)
   await type('deposit', '10000000'); await type('rent', '500000'); expect('갱신 월세 50만 상한', await get('out-rent-cap'), '525,000');   // term-gwallibi.html
   await type('deposit', '300000000'); await type('rent', '0'); expect('전세 3억 갱신 상한', await get('out-dep-cap'), '315,000,000');
-  // guide-renewal-rent-increase.html — 기준금리 3%(전환율 5%)에서 보증금·월세를 섞어 바꿀 때의 환산 보증금
+  // 계약갱신 계산기: 기준금리 3%(전환율 5%)에서 보증금·월세를 섞어 바꿀 때의 환산 보증금. guide-renewal-rent-increase.html은 지금 기준금리로 빌드가 계산하므로 아래 「전세·월세 글」 블록에서 대조
   await page.fill('#baseRate', '3');
   await type('rent', '62500'); expect('전세3억+월6.25만 환산', await get('out-equiv'), '315,000,000');
   await type('rent', '100000'); expect('전세3억+월10만 환산', await get('out-equiv'), '324,000,000');
@@ -254,10 +254,11 @@ function near(label, got, want, tol) {
   }
   await page.fill('#rate', '3'); await page.fill('#jeonseRate', '3'); expect('같아지는 전세금 3%', await get('cv-needed-jeonse'), '260,000,000');
   await page.fill('#jeonseRate', '3.75'); expect('혼합 금리 전세', await get('cv-jeonse-total'), '725,000');
-  await type('rent', '498000'); await page.fill('#rate', '3.32'); await page.fill('#jeonseRate', '3.32');
-  expect('세액공제 반영 갈림길 3.32% 전세', await get('cv-jeonse-total'), '653,333'); expect('세액공제 반영 갈림길 3.32% 월세', await get('cv-rent-total'), '653,333');
+  await type('rent', '487800'); await page.fill('#rate', '3'); await page.fill('#jeonseRate', '3'); expect('세액공제 반영 월세 3%', await get('cv-rent-total'), '637,800');
+  await page.fill('#rate', '3.252'); await page.fill('#jeonseRate', '3.252');
+  expect('세액공제 반영 갈림길 3.252% 전세', await get('cv-jeonse-total'), '642,000'); expect('세액공제 반영 갈림길 3.252% 월세', await get('cv-rent-total'), '642,000');
 
-  // guide-conversion.html 본문 표 — 전세 3억 → 보증금 1억, 기준금리별 법정 상한
+  // 전월세 전환율 계산기 — 전세 3억 → 보증금 1억, 기준금리별 법정 상한(guide-conversion.html은 지금 기준금리로 빌드가 계산, 아래 「전세·월세 글」 블록에서 대조)
   await fresh('conversion.html');
   await type('jeonse', '300000000'); await type('deposit', '100000000'); await page.fill('#marketRate', '6');
   for (const [br, want] of [['2.5', '750,000'], ['3', '833,333'], ['3.5', '916,667']]) { await page.fill('#baseRate', br); expect(`전환 기준 ${br}% 법정`, await get('out-big'), want); }
@@ -266,7 +267,7 @@ function near(label, got, want, tol) {
   expect('역전환 5%', await get('out-big'), '316,000,000');
   await page.fill('#marketRate', '6'); expect('역전환 시장 6%', (await get('out-market')).replace(/[^\d,]/g, ''), '280,000,000');
 
-  // guide-brokerage.html 본문 — 구간 경계, 70배 환산, 오피스텔
+  // 중개보수 계산기 — 구간 경계, 70배 환산, 오피스텔(금액별 표는 guide-brokerage-table.html, 6억 부가세 포함 264만원은 guide-brokerage.html)
   await fresh('fee.html');
   for (const [v, want] of [['600000000', '2,400,000'], ['890000000', '3,560,000'], ['900000000', '4,500,000'], ['1200000000', '7,200,000'], ['1500000000', '10,500,000']]) { await type('price', v); expect(`복비 매매 ${v}`, await get('out-fee'), want); }
   await radio('deal', 'jeonse');
@@ -740,14 +741,18 @@ function near(label, got, want, tol) {
   await cgt3('고가 조정취득 거주0', { sale: '1500000000', res: '0', acq: '2018-06-01', adj: true }, '347,391,000');
   await cgt3('고가 조정취득 거주2년', { sale: '1500000000', res: '24', acq: '2018-06-01', adj: true }, '28,253,500');
 
-  // guide-deposit-return.html — 날짜
+  // guide-deposit-return.html — 날짜(2025-11-01 시작 2년, 계약서 만기일이 하루 앞일 때)
   await fresh('renewal.html');
+  for (const [s, end, wend] of [['2025-11-01', '2027-11-01', '2027-08-31'], ['2025-10-31', '2027-10-31', '2027-08-30']]) { await page.fill('#start', s); await page.fill('#months', '24'); expect(`보증금 반환 글 ${s} 만기`, await get('out-end'), end); expect(`보증금 반환 글 ${s} 통지 기한`, await get('out-wend'), wend); }
   await page.fill('#start', '2024-11-15'); await page.fill('#months', '24'); await type('deposit', '200000000'); await type('rent', '0');
   expect('만기 지난 계약 상태', await get('out-status'), '지남'); expect('묵시적 갱신 해지일', await get('out-terminate'), '2026-12-21');
   await fresh('moving.html'); await page.fill('#moveDate', '2027-03-01'); expect('2027-03-01 이사 전입기한', await get('out-report'), '2027-03-15');
   // guide-renewal-family.html — 2025-05-20 시작 2년의 거절 기간, 손해배상 예시(기준금리 3.25% → 전환율 5.25%), 전세 2.4억 중개보수
   await fresh('renewal.html'); await page.fill('#start', '2025-05-20'); await page.fill('#months', '24');
   expect('실거주 거절 만기', await get('out-end'), '2027-05-20'); expect('실거주 거절 시작', await get('out-wstart'), '2026-11-20'); expect('실거주 거절 마감', await get('out-wend'), '2027-03-19');
+  await page.fill('#start', '2025-05-19'); expect('실거주 거절 하루 앞 만기', [await get('out-end'), await get('out-wstart'), await get('out-wend')].join(' '), '2027-05-19 2026-11-19 2027-03-18');
+  // guide-renewal-refusal.html — 2025-10-01 시작 2년과 만기일이 하루 앞(9월 30일)일 때의 요구 기간
+  for (const [s, w] of [['2025-10-01', '2027-10-01 2027-04-01 2027-07-31'], ['2025-09-30', '2027-09-30 2027-03-30 2027-07-29']]) { await page.fill('#start', s); expect(`거절 사유 글 요구 기간 ${s}`, [await get('out-end'), await get('out-wstart'), await get('out-wend')].join(' '), w); }
   await fresh('conversion.html'); await page.fill('#baseRate', '3.25'); await type('deposit', '0');
   for (const [j, want] of [['240000000', '1,050,000'], ['300000000', '1,312,500']]) { await type('jeonse', j); expect(`환산월차임 전세 ${j}`, await get('out-big'), want); }
   await fresh('fee.html'); await radio('deal', 'jeonse'); await type('price', '240000000'); expect('복비 전세 2.4억', await get('out-fee'), '720,000');
@@ -830,7 +835,7 @@ function near(label, got, want, tol) {
   expect('전세대출 빈 화면', await get('sticky-monthly'), '—');
   await type('deposit', '300000000'); expect('전세대출 3억 월 이자', await get('out-monthly'), '800,000'); expect('전세대출 2년 이자', await get('out-total'), '19,200,000');
   expect('전세대출 월 주거비', await get('out-housing'), '950,000'); expect('전세대출 소득공제 대상', await get('out-deduct'), '3,840,000');
-  await type('cap', '200000000'); expect('전세대출 상한 2억 월 이자', await get('out-monthly'), '666,666'); expect('상한 2억 월 주거비', await get('out-housing'), '916,666');
+  await type('cap', '200000000'); expect('전세대출 상한 2억 월 이자', await get('out-monthly'), '666,667'); expect('상한 2억 월 주거비', await get('out-housing'), '916,667'); expect('상한 2억 2년 이자(달마다 반올림한 값을 더하지 않음)', await get('out-total'), '16,000,000'); expect('상한 2억 1년 이자', await get('out-yearly'), '8,000,000');
   await page.fill('#cap', ''); await type('rate', '4.5'); expect('전세대출 4.5%', await get('out-monthly'), '900,000');
   // 예금·적금: 적금 단리 n(n+1)/2, 월복리, 이자소득세 14% + 지방 1.4%(10원 미만 버림)
   await fresh('savings.html');
@@ -1366,7 +1371,7 @@ function near(label, got, want, tol) {
     const tryLinks = {};
     for (const f of PAGES.filter(f => f.startsWith('guide-'))) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<p class="try"><a href='([^']+)'/g)) (tryLinks[f] = tryLinks[f] || []).push(m[1].replace(/&amp;/g, '&'));
     const TRY = [['guide-jongbuse-threshold.html', 0, 'out-total', '691,200'], ['guide-officetel.html', 0, 'out-total', '67,200,000'], ['guide-renewal-rent-increase.html', 0, 'out-dep-cap', '315,000,000'],
-                 ['guide-renewal-rent-increase.html', 1, 'out-equiv-cap', '336,000,000'], ['guide-mortgage-limit.html', 0, 'out-dsr', '238,362,712'], ['guide-cgt-high-price.html', 0, 'out-total', '4,801,500'],
+                 ['guide-renewal-rent-increase.html', 1, 'out-equiv-cap', Math.round((2e8 + 5e5 * 1200 / Math.min(10, Number(/BASE_RATE_DEFAULT = ([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'js/conversion.js'), 'utf8'))[1]) + 2)) * 1.05).toLocaleString('en-US')], ['guide-mortgage-limit.html', 0, 'out-dsr', '238,362,712'], ['guide-cgt-high-price.html', 0, 'out-total', '4,801,500'],
                  ['guide-year-end-2026-changes.html', 0, 'out-tax', '1,863,716'], ['guide-year-end-missing-items.html', 0, 'out-total', '1,346,400'],
                  ['guide-year-end-schedule.html', 0, 'out-total', '232,400'], ['guide-year-end-correction.html', 0, 'out-tax', '2,563,716'],
                  ['guide-officetel-acquisition.html', 0, 'out-total', '13,800,000'], ['guide-conversion-table.html', 0, 'out-market', '1,000,000원 / 월'], ['guide-implied-renewal.html', 0, 'out-fee', '600,000'],
@@ -1846,15 +1851,16 @@ function near(label, got, want, tol) {
   }
   // guide-jeonse-loan-interest.html — [보증금, 비율, 상한, 금리, 대출금, 월 이자, 2년 이자, 1년 이자, 소득공제, 자기자금]
   for (const [dep, ratio, cap, r, loan, mon, tot, yr, ded, own] of [
-      ['100000000', '100', '', '3', null, '250,000', null, null, null, null], ['100000000', '100', '', '4', null, '333,333', '7,999,992', '3,999,996', '1,599,998', null], ['100000000', '100', '', '5', null, '416,666', null, null, null, null],
+      ['100000000', '100', '', '3', null, '250,000', null, null, null, null], ['100000000', '100', '', '4', null, '333,333', '8,000,000', '4,000,000', '1,600,000', null], ['100000000', '100', '', '5', null, '416,667', null, null, null, null],
       ['150000000', '100', '', '3', null, '375,000', null, null, null, null], ['150000000', '100', '', '4', null, '500,000', '12,000,000', '6,000,000', null, null], ['150000000', '100', '', '5', null, '625,000', null, null, null, null],
-      ['200000000', '100', '', '3', null, '500,000', null, null, null, null], ['200000000', '100', '', '3.5', null, '583,333', null, null, null, null], ['200000000', '100', '', '4', null, '666,666', '15,999,984', '7,999,992', '3,199,996', null],
-      ['200000000', '100', '', '5', null, '833,333', null, null, null, null], ['250000000', '100', '', '4', null, null, null, '9,999,996', '3,999,998', null],
+      ['200000000', '100', '', '3', null, '500,000', null, null, null, null], ['200000000', '100', '', '3.5', null, '583,333', null, null, null, null], ['200000000', '100', '', '4', null, '666,667', '16,000,000', '8,000,000', '3,200,000', null],
+      ['200000000', '100', '', '5', null, '833,333', null, null, null, null], ['250000000', '100', '', '4', null, null, null, '10,000,000', '4,000,000', null],
       ['300000000', '100', '', '3', null, '750,000', null, null, null, null], ['300000000', '100', '', '3.5', null, '875,000', null, null, null, null], ['300000000', '100', '', '4', null, '1,000,000', '24,000,000', '12,000,000', '4,000,000', null],
       ['300000000', '100', '', '4.5', null, '1,125,000', null, null, null, null], ['300000000', '100', '', '5', null, '1,250,000', null, null, null, null],
-      ['400000000', '100', '', '3', null, '1,000,000', null, null, null, null], ['400000000', '100', '', '4', null, '1,333,333', '31,999,992', '15,999,996', null, null], ['400000000', '100', '', '5', null, '1,666,666', null, null, null, null],
+      ['400000000', '100', '', '3', null, '1,000,000', null, null, null, null], ['400000000', '100', '', '4', null, '1,333,333', '32,000,000', '16,000,000', null, null], ['400000000', '100', '', '5', null, '1,666,667', null, null, null, null],
       ['300000000', '80', '', '4', '240,000,000', '800,000', null, null, null, '60,000,000'], ['500000000', '80', '', '4', '400,000,000', '1,333,333', null, null, null, null],
-      ['400000000', '80', '200000000', '4', '200,000,000', '666,666', null, null, null, '200,000,000']]) {
+      ['400000000', '80', '200000000', '4', '200,000,000', '666,667', null, null, null, '200,000,000'],
+      ['300000000', '60', '', '4', '180,000,000', '600,000', null, null, null, '120,000,000'], ['300000000', '40', '', '4', '120,000,000', '400,000', null, null, null, '180,000,000'], ['300000000', '100', '', '4.5', null, null, null, '13,500,000', null, null]]) {
     await fresh('jeonse-loan.html'); await type('ratio', ratio); await type('rate', r); await type('months', '24'); if (cap) await type('cap', cap); await type('deposit', dep);
     const lab = `전세대출 이자 글 ${dep} ${ratio}% ${r}%`;
     if (loan) expect(lab + ' 대출금', await get('out-loan'), loan); if (mon) expect(lab + ' 월', await get('out-monthly'), mon); if (tot) expect(lab + ' 2년', await get('out-total'), tot);
@@ -2048,6 +2054,71 @@ function near(label, got, want, tol) {
       await fresh('area.html'); for (const r of await tb('size-table')) { const m = parseFloat(r[0]); expect(`평수 표 ${r[0]}`, r[1], `${(m * 121 / 400).toFixed(1)}평`); }
       // 가점 계산기: 만 19세 전 가입 기간은 2023년까지 2년, 2024년 이후를 더해 5년까지
       for (const [birth, acc, notice, pt, note] of [['1996-03-10', '2006-05-10', '2026-12-01', '15', '만 19세 전 기간 8년 10개월 가운데 2년만'], ['1996-03-10', '2014-03-10', '2026-12-01', '14', ''], ['2008-06-01', '2018-06-01', '2026-12-01', '6', '가운데 4년 11개월만']]) { await fresh('subscription.html'); await put({ birth, account: acc, notice }); const n = await get('note-account'); console.log('   가점', birth, acc, await get('out-account'), n); expect(`가점 미성년 ${acc}`, await get('out-account'), pt); if (note) expect(`가점 미성년 안내 ${acc}`, n.includes(note), true); else expect(`가점 미성년 안내 없음 ${acc}`, n.includes('만 19세 전'), false); } }
+    // 전세·월세 글(2026-12-27 고침) — 기준금리를 쓰는 글 두 편은 지금 기준금리로 빌드가 계산한 값을 계산기와 대조. 금리가 바뀌어도 그대로 돌아간다
+    {
+      const NB = s => Number(String(s).replace(/[^\d]/g, '')), BR = Number(/BASE_RATE_DEFAULT = ([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'js/conversion.js'), 'utf8'))[1]), cv = Math.min(10, BR + 2);
+      const manF = v => krw(Math.floor(v / 1e4) * 1e4), about = v => (Math.abs(v / 1e4 - Math.round(v / 1e4)) < 1e-6 ? '' : '약 ') + manF(v + 1e-3), meta = f => (fs.readFileSync(path.join(ROOT, f), 'utf8').match(/name="description" content="(.*?)"/) || [])[1] || '';
+      const capR = (cap, d) => Math.floor((cap - d) * cv / 1200 + 1e-6);   // 보증금 d를 남길 때 상한까지 붙일 수 있는 월세
+      let g = await gtext('guide-renewal-rent-increase.html'); const L = '갱신 5% 글';
+      await fresh('renewal.html'); await page.fill('#start', '2025-03-01'); await page.fill('#months', '24'); expect(`${L} 계산기 기본 기준금리`, Number(await page.inputValue('#baseRate')), BR);
+      const eq = async (d, r) => { await type('deposit', String(d)); await type('rent', String(r)); return [NB(await get('out-equiv')), NB(await get('out-equiv-cap'))]; };
+      has(g, L, `지금 기준금리 ${BR.toFixed(2)}%`); has(g, L, `에서는 ${cv}%입니다`);
+      const capA = (await eq(3e8, 0))[1]; expect(`${L} 전세 3억 상한`, capA, 315000000);
+      for (const d of [3e8, 2.5e8, 2e8, 1e8]) { const r = capR(capA, d), sw = Math.round((3e8 - d) * cv / 1200);
+        has(g, `${L} 반전세 표`, `${krw(d)}${sw ? krw(sw) : '0원'}${krw(r)}`); expect(`${L} 전세 3억 → ${d / 1e8}억/${r} 상한 안, 1원 더하면 초과`, `${(await eq(d, r))[0] <= capA}/${(await eq(d, r + 1))[0] > capA}`, 'true/true'); }
+      const [eB, cB] = await eq(2e8, 5e5); has(g, L, `÷ ${cv}% = ${about(2e8 + 5e5 * 1200 / cv)}이고, 갱신 상한은 5%를 더한 ${about((2e8 + 5e5 * 1200 / cv) * 1.05)}입니다`); expect(`${L} 2억/50만 상한 = 환산 × 1.05`, Math.abs(cB - eB * 1.05) < 2, true);
+      const exact = (2e8 + 5e5 * 1200 / cv) * 1.05, short = v => krw(v).replace(/원$/, '');
+      for (const [d, r] of [[2.1e8, 525000], [2e8, capR(exact, 2e8)], [2e8, (Math.floor(capR(exact, 2e8) / 1e4) + 1) * 1e4], [1e8, capR(exact, 1e8)], [1e8, (Math.floor(capR(exact, 1e8) / 1e4) + 1) * 1e4]]) {
+        const e = d + r * 1200 / cv, v = Math.abs(e - exact) < 1e-3 ? '상한과 같음' : e < exact ? '상한 안' : '초과'; expect(`${L} 계산기 환산 ${d}/${r}`, Math.abs((await eq(d, r))[0] - e) <= 1, true);
+        has(g, `${L} 판정 표`, `${short(d)} / ${short(r)}${about(e).replace(/원$/, '')}${v}`); }
+      const eC = 5e7 + 6e5 * 1200 / cv; has(g, L, `환산 보증금은 ${about(eC)}이고 갱신 상한은 ${about(eC * 1.05)}입니다`); has(g, L, `월세만 올린다면 월 ${krw(capR(eC * 1.05, 5e7))}까지`);
+      for (const b of [BR - 0.25, BR, BR + 0.25]) { const c = Math.min(10, b + 2), x = (2e8 + 5e5 * 1200 / c) * 1.05; await page.fill('#baseRate', String(b)); expect(`${L} 기준금리 ${b} 상한`, Math.abs((await eq(2e8, 5e5))[1] - x) <= 2, true);
+        has(g, `${L} 기준금리 표`, `${b.toFixed(2)}%${b === BR ? ' (지금)' : ''}${about(x)}${krw(Math.floor((x - 2e8) * c / 1200 + 1e-6))}`); }
+      { const m = meta('guide-renewal-rent-increase.html'); for (const w of [`전환율 ${cv}%`, krw(capR(capA, 3e8)), krw(capR(exact, 2e8))]) has(m, `${L} 검색 설명`, w); }
+      // guide-conversion.html
+      g = await gtext('guide-conversion.html'); const C = '전환율 글'; await fresh('conversion.html'); await type('jeonse', '300000000'); await type('marketRate', '6');
+      expect(`${C} 계산기 기본 기준금리`, Number(await page.inputValue('#baseRate')), BR);
+      for (const d of [2.5e8, 2e8, 1e8, 0]) { await type('deposit', String(d)); has(g, `${C} 표`, `${d ? krw(d) : '0원'}${await get('out-big')}원${NB(await get('out-market')).toLocaleString('en-US')}원`); }
+      await type('deposit', '100000000'); const now = NB(await get('out-big')); has(g, C, `한 달에 ${krw(now)}입니다`); has(meta('guide-conversion.html'), `${C} 검색 설명`, krw(now));
+      has(g, C, `법정 상한보다 ${krw(Math.abs(1000000 - now))}`); has(g, C, `상한 ${krw(now)}`); has(g, C, `월 ${krw(capR(capA, 1e8))}까지가 상한`);
+      for (const b of [BR - 0.25, BR, BR + 0.25]) { await page.fill('#baseRate', String(b)); has(g, `${C} 기준금리 표`, `${b.toFixed(2)}%${b === BR ? ' (지금)' : ''}${Math.min(10, b + 2)}%${await get('out-big')}원`); }
+      await page.fill('#baseRate', String(BR)); await radio('mode', 'm2j'); await type('rent', '900000'); has(g, `${C} 월세 → 전세`, `전세 ${krw(NB(await get('out-big')))}`); has(g, `${C} 월세 → 전세 6%`, `전세 ${krw(NB(await get('out-market')))}`);
+      // guide-brokerage.html — 한쪽 상한·부가세, 계약금 포기 예시, 새 계약 기준 금액
+      g = await gtext('guide-brokerage.html'); await fresh('fee.html'); await type('price', '600000000'); const B6 = [NB(await get('out-fee')), NB(await get('out-vat'))]; expect('복비 글 6억 매매·부가세', B6.join('/'), '2400000/240000');
+      for (const v of [B6[0], B6[0] + B6[1], 3000000 - B6[0] - B6[1]]) has(g, '복비 글 상한 넘는 요구', krw(v));
+      await radio('deal', 'jeonse'); await type('price', '300000000'); { const f = NB(await get('out-fee')), v = NB(await get('out-vat')); has(g, '복비 글 양쪽 합계', krw(f * 2)); has(g, '복비 글 마음을 바꿨을 때', `상한 ${krw(f)}에 부가세 ${krw(v)}까지 청구받으면 모두 ${krw(3e7 + f + v)}`); }
+      await type('price', '350000000'); has(g, '복비 글 새 계약 기준', `상한은 ${krw(NB(await get('out-fee')))}`);
+      expect('복비 글 표는 복비 표 글에만', g.includes('356만원') || g.includes('450만원'), false);
+      // guide-brokerage-table.html — 표에 없는 금액 어림
+      g = await gtext('guide-brokerage-table.html'); await fresh('fee.html'); await radio('deal', 'jeonse'); await type('price', '250000000'); has(g, '복비 표 글 어림', `2억 5,000만원 전세는 ${krw(NB(await get('out-fee')))}`); await radio('deal', 'sale'); await type('price', '650000000'); has(g, '복비 표 글 어림', `더한 ${krw(NB(await get('out-fee')))}`);
+      await radio('deal', 'monthly'); await type('deposit', '50000000'); await type('rent', '900000'); has(g, '복비 표 글 어림', `${krw(NB(await get('out-base')))}이 되어 상한이 45만원에서 ${krw(NB(await get('out-fee')))}`);
+      // 월세 세액공제와 지방소득세(세 글이 같은 방식): 총급여 5,000만원 17%, 7,000만원 15%
+      const tc = async (sal, r) => { await fresh('rent-tax-credit.html'); await page.fill('#months', '12'); await type('income', String(sal)); await type('rent', String(r)); return NB(await get('out-credit')); };
+      g = await gtext('guide-jeonse-vs-monthly.html'); { const a = await tc(5e7, 6e5), b = await tc(7e7, 6e5); has(g, '전세 월세 비교 글', `세액공제가 ${krw(a)}이고, 함께 줄어드는 지방소득세까지 더하면 ${krw(a * 1.1)}입니다. 한 달로 나누면 ${krw(a * 1.1 / 12)}`); has(g, '전세 월세 비교 글', `세액공제 ${krw(b)}, 지방소득세까지 ${krw(b * 1.1)}`); has(g, '전세 월세 비교 글', `월세 ${krw(6e5 - a * 1.1 / 12)}으로 다시 넣으면`); }
+      for (const w of ['연 3%60만원75만원', '연 4%76만 6,667원76만 6,667원', '연 5%93만 3,333원78만 3,333원', '월세 63만 7,800원', '15만원에서 3만 7,800원']) has(g, '전세 월세 비교 글', w);
+      g = await gtext('guide-deposit-vs-rent.html'); { const a = await tc(5e7, 7e5), b = await tc(5e7, 5.5e5), save = 150000 - (a - b) * 1.1 / 12; has(g, '보증금 월세 글 세액공제', `1년 세액공제${krw(a)}${krw(b)}지방소득세까지 더하면${krw(a * 1.1)}${krw(b * 1.1)}한 달로 나누면${krw(a * 1.1 / 12)}${krw(b * 1.1 / 12)}`);
+        has(g, '보증금 월세 글', `${krw(save)} × 12 ÷ 4,000만원 = 약 ${(save * 12 / 4e7 * 100).toFixed(1)}%`); has(g, '보증금 월세 글', `5만원에서 ${krw(save - 1e5)}으로`); expect('보증금 월세 글 15% 경계', ((150000 * (1 - 0.165)) * 12 / 4e7 * 100).toFixed(1), '3.8'); expect('보증금 월세 글 5만원 ÷ 0.813', Math.round(50000 / 0.813 / 100) * 100, 61500); }
+      await fresh('conversion.html'); await type('deposit', '0'); for (const a of [1e7, 2e7, 4e7]) { const v = []; await type('jeonse', String(a)); for (const r of ['3', '4.5', '5.5']) { await type('marketRate', r); v.push(krw(NB(await get('out-market')))); } has(g, '보증금 월세 글 깎을 금액 표', krw(a) + v.join('')); }
+      // guide-jeonse-loan-interest.html — 표가 계산기와 같은지 글에서, 대출 비율별 한 달 비용, 날수 이자
+      g = await gtext('guide-jeonse-loan-interest.html'); const J = '전세대출 이자 글 본문';
+      for (const a of [1e8, 1.5e8, 2e8, 3e8, 4e8]) { await fresh('jeonse-loan.html'); await type('ratio', '100'); await type('deposit', String(a)); const m = []; for (const r of ['3', '5', '4']) { await type('rate', r); m.push(krw(NB(await get('out-monthly')))); }
+        has(g, `${J} 월 이자`, `${krw(a)}${m[0]}${m[2]}${m[1]}`); has(g, `${J} 1·2년 이자`, `${krw(a)}${krw(NB(await get('out-yearly')))}${krw(NB(await get('out-total')))}`); }
+      for (const a of [1e8, 2e8, 2.5e8, 3e8]) { await type('deposit', String(a)); has(g, `${J} 소득공제`, `${krw(a)}${krw(NB(await get('out-yearly')))}${krw(NB(await get('out-deduct')))}`); }
+      await type('deposit', '300000000'); for (const p of ['80', '60', '40']) { await type('ratio', p); has(g, `${J} 대출 비율`, `${p}% (${krw(NB(await get('out-loan')))})${krw(NB(await get('out-monthly')))}${krw(NB(await get('out-own')))}${krw(NB(await get('out-housing')))}`); }
+      has(g, `${J} 날수 이자`, `31일인 달은 약 ${krw(Math.round(3e8 * 0.04 / 365 * 31 / 1e3) * 1e3)}, 28일인 2월은 약 ${krw(Math.round(3e8 * 0.04 / 365 * 28 / 1e3) * 1e3)}`); has(g, `${J} 금리가 오르면`, `이자가 ${krw(3e8 * 0.045)}이 되어 2년 합계는 ${krw(3e8 * 0.085)}`);
+      g = await gtext('guide-jeonse-loan-vs-rent.html'); for (const w of ['월 이자 66만 6,667원', '월 주거비는 91만 6,667원', '세액공제가 170만원이고, 지방소득세까지 더하면 187만원']) has(g, '전세대출 월세 글', w);
+      // guide-jeonse-registry.html — 비율별 점수와 다가구 예시, guide-jeonse-insurance-fail·renewal-refusal은 위 계산기 검사와 같은 값
+      g = await gtext('guide-jeonse-registry.html'); await fresh('jeonse-fraud-check.html'); await type('price', '1000000000'); await type('senior', '0');
+      for (const [p, want] of [[60, '0'], [70, '15'], [80, '35'], [90, '35']]) { await type('deposit', String(p * 1e7)); expect(`등기부 글 ${p}% 점수`, await get('out-score'), want); has(g, '등기부 글 비율 표', `${p}%${100 - p}%${want}점`); }
+      await type('deposit', '100000000'); await type('senior', '300000000'); expect('등기부 글 다가구 40%', await get('out-ratio'), '40.00'); await type('senior', '700000000'); expect('등기부 글 다가구 80%', await get('out-ratio'), '80.00'); has(g, '등기부 글 다가구', '4억원이면 80%가 됩니다');
+      // 날짜: 이사 후 14일(계약 30일, 전입 14일), 1주택 전세대출 글의 묵시적 갱신 경계(새 계약 시작일 두 달 전)
+      g = await gtext('guide-moving-14days.html'); await fresh('moving.html'); await page.fill('#moveDate', '2027-04-20'); expect('이사 후 14일 글 전입 기한', await get('out-report'), '2027-05-04'); has(g, '이사 후 14일 글', '5월 4일전입신고 법정 기한(14일)');
+      { const d = new Date(Date.UTC(2027, 2, 2 + 30)); has(g, '이사 후 14일 글 전월세 신고', `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일까지전월세 신고(계약한 날부터 30일)`); }
+      g = await gtext('guide-jeonse-loan-one-home.html'); for (const [m, d, sm, sd] of [[2, 15, 12, 16], [3, 31, 2, 1], [2, 27, 12, 28], [2, 28, 1, 1]]) { const n = new Date(Date.UTC(2027, m - 1, d + 1)), b = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 2, n.getUTCDate())); expect(`1주택 전세대출 글 ${m}/${d} 만기의 계약일`, `${b.getUTCMonth() + 1}/${b.getUTCDate()}`, `${sm}/${sd}`); }
+      has(g, '1주택 전세대출 글 경계', '2월 27일 만기는 새 계약이 28일에 시작해 12월 28일로 보아 예전 기준이고, 2월 28일 만기는 3월 1일에 시작해 1월 1일로 보아 새 기준');
+      g = await gtext('guide-commercial-rent.html'); await fresh('commercial-rent.html'); await type('deposit', '100000000'); await type('rent', '3000000'); has(g, '상가 글 첫 문단', `보증금 1억원에 월세 300만원이면 환산보증금이 ${krw(NB(await get('out-total')))}이라`);
+      g = await gtext('guide-deposit-return.html'); has(g, '보증금 반환 글 지연이자', `1년에 ${krw(3e8 * 0.05)}, 한 달에 ${krw(3e8 * 0.05 / 12)}`);
+    }
     // 2027년 글 네 편(2026-12-24) — 글의 표를 계산기 값과 대조
     const man = v => krw(String(Math.floor(Number(String(v).replace(/\D/g, '')) / 10000) * 10000));   // 만원 미만 버림
     // guide-relocation-cgt.html — 비수도권 이주 감면. 감면세액은 산출세액 × 율, 농어촌특별세 20%
@@ -2145,9 +2216,9 @@ function near(label, got, want, tol) {
       for (const [p, a, b] of [[5, 2, 3.5], [7, 2.8, 4.9], [10, 4, 7], [15, 6, 10.5]]) has(t, '내 돈 글 연소득', `${p}억원${krw(await need(a, 3) * 1e4)}${krw(await need(b, 0.75) * 1e4)}`);
       for (const own of [1, 2, 3, 5]) has(t, '내 돈 글 거꾸로', `${own}억원${await reach(own, 0.4, true, { region: 'metro' })}${await reach(own, 0.7, false, { region: 'other' })}`);
       has(t, '내 돈 글 생애최초 거꾸로', `규제지역에서는 ${await reach(3, 0.7, true, { region: 'metro', firstHome: true })}까지입니다. 수도권 밖에서는 ${await reach(3, 0.8, 'first80', { region: 'other', firstHome: true })}`);
-      // guide-repair-reserve-refund.html — 월평균 × 개월(천원 미만 버림)
+      // guide-repair-reserve-refund.html — 월평균 × 24개월(원 단위 그대로)
       t = await gtext('guide-repair-reserve-refund.html');
-      for (const [l, m] of [['5년 이하', 12729], ['5~10년', 17407], ['10~15년', 24831], ['15~20년', 33925], ['20년 넘음', 29565], ['전체 평균', 22373]]) { const k = n => krw(Math.floor(m * n / 1000) * 1000); has(t, '장기수선충당금 글 표', `${l}${krw(m)}${k(24)}`); }
+      for (const [l, m] of [['5년 이하', 12729], ['5~10년', 17407], ['10~15년', 24831], ['15~20년', 33925], ['20년 넘음', 29565], ['전체 평균', 22373]]) has(t, '장기수선충당금 글 표', `${l}${krw(m)}${krw(m * 24)}`);
       for (const v of [22373 * 24, 33925 * 24]) has(t, '장기수선충당금 글', krw(v));
       // guide-divorce-home-tax.html — 위자료 대신 넘긴 사람, 받은 사람이 팔 때, 이혼 전 증여
       t = await gtext('guide-divorce-home-tax.html');
@@ -2173,7 +2244,7 @@ function near(label, got, want, tol) {
     // guide-jeonse-loan-one-home.html — 2억원의 이자·보증 몫, 월세 환산
     t = await gtext('guide-jeonse-loan-one-home.html');
     await fresh('jeonse-loan.html'); await type('deposit', '250000000'); await page.fill('#ratio', '80');
-    for (const [rt, want] of [['4', '666,666'], ['4.2', '700,000']]) { await page.fill('#rate', rt); expect(`1주택 전세대출 글 2억 ${rt}%`, await get('out-monthly'), want); has(t, '1주택 전세대출 글 이자', krw(want)); }
+    for (const [rt, want] of [['4', '666,667'], ['4.2', '700,000']]) { await page.fill('#rate', rt); expect(`1주택 전세대출 글 2억 ${rt}%`, await get('out-monthly'), want); has(t, '1주택 전세대출 글 이자', krw(want)); }
     has(t, '1주택 전세대출 글 보증', '1억 6,000만원1억 4,000만원'); has(t, '1주택 전세대출 글 은행 몫', '4,000만원6,000만원');
     { const b = Number(/BASE_RATE_DEFAULT = ([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'js/conversion.js'), 'utf8'))[1]); for (const r of [5, Math.min(10, b + 2)]) has(t, `1주택 전세대출 글 월세 환산 ${r}%`, krw(String(Math.round(2e8 * r / 100 / 12)))); has(t, '1주택 전세대출 글 법정 상한', `${Math.min(10, b + 2).toFixed(2)}%(기준금리 ${b.toFixed(2)}%`); }
     // 공공자료 글 여섯 편(2026-12-26) — 통계는 tools/data/guide_stats.json에 한 번 셈해 둔 값(날마다 바뀌는 화면 숫자와는 다름), 계산 예시는 계산기와 대조
@@ -2191,7 +2262,9 @@ function near(label, got, want, tol) {
       t = await gtext('guide-apt-real-price.html'); const A = S.sale; has(t, '실거래가 글', `매매 ${c(A.all)}건을 셈해 보니 해제된 계약이 ${pc(A.cancel_pct)}, 해제되지 않은 직거래가 ${pc(A.direct_pct)}`);
       expect('실거래가 글 비율 셈', `${(A.cancel / A.all * 100).toFixed(1)}/${(A.direct / A.all * 100).toFixed(1)}`, `${A.cancel_pct.toFixed(1)}/${A.direct_pct.toFixed(1)}`); for (const [m, n] of A.by_month) has(t, '실거래가 글 달별', `${m}${c(n)}건`);
       { const five = [95000, 98000, 100000, 102000, 117000]; has(t, '실거래가 글 평균', `평균은 ${man(five.reduce((x, y) => x + y) / 5 * 1e4)}이지만 가운데값은 ${man(five[2] * 1e4)}`); }
-      t = await gtext('guide-jeonse-real-price.html'); const J = S.rent; has(t, '전세 실거래가 글 전세가율 범위', `${J.ratio_low[0]}의 ${J.ratio_low[1]}%부터 ${J.ratio_high[0]}의 ${J.ratio_high[1]}%까지`); has(t, '전세 실거래가 글 서울', `${J.ratio_seoul[0]}~${J.ratio_seoul[1]}%`);
+      t = await gtext('guide-jeonse-real-price.html'); const J = S.rent; has(t, '전세 실거래가 글 전세가율(지역별 전세가율 글과 같은 값)', `2026년 9~12월 전국 ${S.ratio.r.toFixed(1)}%, 서울 ${S.ratio.sido.find(x => x.name === '서울').r.toFixed(1)}%`);
+      { const six = [['5억원', 5e8, 1], ['4억 2,000만원', 4.2e8, 0], ['5억 2,000만원', 5.2e8, 1], ['4억 8,000만원', 4.8e8, 2], ['4억 4,100만원', 4.41e8, 0], ['4억 9,000만원', 4.9e8, 1]], mid = a => { a = [...a].sort((x, y) => x - y); const n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
+        has(t, '전세 실거래가 글 여섯 건', `평균을 내면 ${man(Math.round(six.reduce((s, x) => s + x[1], 0) / 6 / 1e4) * 1e4)}쯤입니다. 신규 세 건만 놓으면 가운데값이 ${man(mid(six.filter(x => x[2] === 1).map(x => x[1])))}이고, 빈칸까지 넣으면 ${man(mid(six.filter(x => x[2]).map(x => x[1])))}입니다`); expect('전세 실거래가 글 5%', 4.2e8 * 1.05, 4.41e8); }
       { const q = n => Math.round(n / J.up_n * 100); has(t, '전세 실거래가 글 인상률', `갱신 ${c(J.up_n)}건을 보면 ${q(J.up_exact5)}%가 4.9~5% 인상`); has(t, '전세 실거래가 글 인상률', `계약이 ${q(J.up_same)}%, 5%를 넘게 올린 계약이 ${q(J.up_over)}%, 내린 계약이 ${q(J.up_down)}%`); }
       for (const z of J.zones) has(t, '전세 실거래가 글 지역', `${z.name}${c(z.jeonse)}건${pc(z.renew_pct)}`);
       expect('전세 실거래가 글 갱신 비율 셈', J.zones.map(z => (z.renew / z.jeonse * 100).toFixed(1)).join('/'), J.zones.map(z => z.renew_pct.toFixed(1)).join('/'));
