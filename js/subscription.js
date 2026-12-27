@@ -22,6 +22,19 @@
   // 배우자 통장(2024-03-25부터): 1년 미만 1점, 1년 이상 2점, 2년 이상 3점. 본인 점수와 더해 17점까지
   function spousePoints(months) { return months < 0 ? 0 : months < 12 ? 1 : months < 24 ? 2 : 3; }
 
+  // 만 19세 전 기간은 다 세지 않는다(국토교통부 설명): 2023년까지의 미성년 기간은 2년까지, 2024년 이후를 더해 5년까지. 한도를 넘지 않으면 null
+  var ADULT_AGE = 19, MINOR_OLD_MAX = 24, MINOR_MAX = 60, MINOR_REFORM = new Date(2024, 0, 1);
+  function minorCut(birth, account, t) {
+    if (!birth || !account || account > t) return null;
+    var adult = new Date(birth.getFullYear() + ADULT_AGE, birth.getMonth(), birth.getDate());
+    if (account >= adult) return null;
+    var end = adult < t ? adult : t, cut = end < MINOR_REFORM ? end : MINOR_REFORM;
+    var oldM = account < cut ? S.monthsBetween(account, cut) : 0, newM = end > MINOR_REFORM ? S.monthsBetween(account > MINOR_REFORM ? account : MINOR_REFORM, end) : 0;
+    var use = Math.min(MINOR_MAX, Math.min(MINOR_OLD_MAX, oldM) + newM), raw = S.monthsBetween(account, end);
+    if (use >= raw) return null;
+    return { raw: raw, use: use, total: use + (adult < t ? S.monthsBetween(adult, t) : 0) };
+  }
+
   function readInput() {
     return { birth: S.parseDate($('birth').value), married: $('married').checked, marriage: S.parseDate($('marriage').value),
       ownedBefore: $('ownedBefore').checked, lastSale: S.parseDate($('lastSale').value), owner: $('owner').checked,
@@ -29,6 +42,7 @@
       notice: S.parseDate($('notice').value) };
   }
   var last = null;
+  function ym(m) { return [Math.floor(m / 12) ? Math.floor(m / 12) + '년' : '', m % 12 ? (m % 12) + '개월' : ''].filter(Boolean).join(' ') || '0개월'; }
   function render(i) {
     $('marriage-field').hidden = !i.married; $('spouse-field').hidden = !i.married; $('lastSale-field').hidden = !i.ownedBefore;
     // 기준일: 공고일이 있으면 그날, 없으면 오늘. 실제 가점은 입주자모집공고일까지 센다
@@ -48,7 +62,7 @@
       }
     }
     var dp = dependentPoints(i.dependents);
-    var aMonths = i.account ? S.monthsBetween(i.account, t) : 0, own = accountPoints(i.account && i.account <= t ? aMonths : -1);
+    var minor = minorCut(i.birth, i.account, t), aMonths = minor ? minor.total : i.account ? S.monthsBetween(i.account, t) : 0, own = accountPoints(i.account && i.account <= t ? aMonths : -1);
     var notYet = !!(i.marriage && i.marriage > t);   // 기준일에 아직 혼인신고 전이면 배우자 통장은 넣지 않는다
     var sMonths = i.spouseAccount ? S.monthsBetween(i.spouseAccount, t) : 0, sp = own && !notYet ? spousePoints(i.spouseAccount && i.spouseAccount <= t ? sMonths : -1) : 0;
     var ap = Math.min(MAX_ACCOUNT, own + sp);
@@ -58,7 +72,7 @@
     S.setText('out-homeless', hp); S.setText('out-dependent', dp); S.setText('out-account', ap);
     S.setText('note-homeless', hNote);
     S.setText('note-dependent', '본인 제외 ' + i.dependents + '명. 배우자, 직계존속(3년 이상 동일 등본), 미혼 자녀 기준.');
-    S.setText('note-account', !i.account ? '청약통장 가입일을 입력하세요.' : (sp ? '내 통장 ' : '가입 ') + Math.floor(aMonths / 12) + '년 ' + (aMonths % 12) + '개월' + (sp ? ' ' + own + '점, 배우자 통장 ' + Math.floor(sMonths / 12) + '년 ' + (sMonths % 12) + '개월 ' + sp + '점' : '') + ' (' + basis + ').' + (own + sp > MAX_ACCOUNT ? ' 합쳐 ' + MAX_ACCOUNT + '점까지만 인정됩니다.' : '') + (i.account > t ? ' 가입일이 기준일보다 뒤라 0점입니다.' : i.spouseAccount && notYet ? ' 혼인신고일이 기준일보다 뒤라 배우자 통장은 넣지 않았습니다.' : i.spouseAccount > t ? ' 배우자 통장은 가입일이 기준일보다 뒤라 넣지 않았습니다.' : ''));
+    S.setText('note-account', !i.account ? '청약통장 가입일을 입력하세요.' : (sp ? '내 통장 ' : '가입 ') + Math.floor(aMonths / 12) + '년 ' + (aMonths % 12) + '개월' + (sp ? ' ' + own + '점, 배우자 통장 ' + Math.floor(sMonths / 12) + '년 ' + (sMonths % 12) + '개월 ' + sp + '점' : '') + ' (' + basis + ').' + (minor ? ' 만 19세 전 기간 ' + ym(minor.raw) + ' 가운데 ' + ym(minor.use) + '만 넣었습니다. 인정 기간은 청약홈에서 확인하세요.' : '') + (own + sp > MAX_ACCOUNT ? ' 합쳐 ' + MAX_ACCOUNT + '점까지만 인정됩니다.' : '') + (i.account > t ? ' 가입일이 기준일보다 뒤라 0점입니다.' : i.spouseAccount && notYet ? ' 혼인신고일이 기준일보다 뒤라 배우자 통장은 넣지 않았습니다.' : i.spouseAccount > t ? ' 배우자 통장은 가입일이 기준일보다 뒤라 넣지 않았습니다.' : ''));
     $('sb-h').style.width = (hp / TOTAL * 100) + '%'; $('sb-d').style.width = (dp / TOTAL * 100) + '%'; $('sb-a').style.width = (ap / TOTAL * 100) + '%';
     S.setText('out-note', total > 0 ? '84점 만점 중 ' + total + '점 (' + basis + '). 무주택기간 ' + hp + ' / 부양가족 ' + dp + ' / 통장기간 ' + ap + '. 실제 청약 시 청약홈에서 산정한 점수가 기준이며, 잘못 계산해 당첨되면 취소될 수 있습니다.' : '항목을 입력하면 점수가 계산됩니다.');
     last = { i: i, hp: hp, dp: dp, ap: ap, total: total, sp: sp, hYears: hYears, aMonths: aMonths, basis: basis };

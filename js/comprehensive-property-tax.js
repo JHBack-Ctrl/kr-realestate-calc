@@ -56,7 +56,7 @@
     S.setText('out-note', !has ? '주택 공시가격 합계를 입력하면 바로 계산됩니다.' : r.base <= 0
       ? '공시가격 합계가 기본공제 ' + S.fmtKorean(r.deduct) + ' 이하라 종합부동산세가 없습니다.'
       : '공시가격 합계에서 ' + S.fmtKorean(r.deduct) + '을 빼고 ' + FMV + '%를 곱한 과세표준 ' + S.fmtKorean(r.base) + '에 ' + (r.heavy ? '3주택 이상 ' : '') + '세율 ' + S.fmtRate(r.rate) + '%를 적용했습니다. ' +
-        (one && r.creditRate ? '고령자·장기보유 세액공제 ' + r.creditRate + '%를 뺐습니다. ' : '') + '재산세 공제는 약식이고 세부담상한은 반영하지 않은 참고용 추정입니다. 12월 1~15일에 냅니다.');
+        (one && r.creditRate ? '고령자·장기보유 세액공제 ' + r.creditRate + '%를 뺐습니다. ' : '') + (one ? '' : '집이 두 채 이상이면 약식 공제 때문에 실제보다 적게 나옵니다. 보유세 계산기는 집마다 따로 계산합니다. ') + '재산세 공제는 약식이고 세부담상한은 반영하지 않은 참고용 추정입니다. 12월 1~15일에 냅니다.');
     last = { i: i, r: r };
   }
   if (S.asLib('comprehensive-property-tax', { calc: calc, propTopRate: PROP_TAX_TOP_RATE })) return;   // 다른 계산기가 식만 불러 쓸 때
@@ -66,8 +66,8 @@
       recalc: function () { render(readInput()); },
       preset: function (name) {
         if (name === 'clear') { $('price').value = ''; return; }
-        var p = { one15: [1500000000, 'one'], two15: [1500000000, 'two'], three30: [3000000000, 'three'] }[name]; if (!p) return;
-        S.setMoney('price', p[0]); $('kind').value = p[1]; $('age').value = 'a0'; $('hold').value = 'h0';
+        var p = { one15: [1500000000, 'a0', 'h0'], one20: [2000000000, 'a0', 'h0'], one20s: [2000000000, 'a70', 'h15'] }[name]; if (!p) return;
+        S.setMoney('price', p[0]); $('kind').value = 'one'; $('age').value = p[1]; $('hold').value = p[2];
       },
       share: function () { return { title: '종합부동산세 계산 결과', text: '[종부세 추정] 공시가격 합계 ' + S.fmtKorean(last.i.price) + '\n종부세 ' + S.fmtWon(last.r.tax) + '원 + 농특세 ' + S.fmtWon(last.r.rural) + '원 = ' + S.fmtWon(last.r.total) + '원 (참고용)' }; },
       card: function () {

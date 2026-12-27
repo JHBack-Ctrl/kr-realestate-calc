@@ -206,21 +206,61 @@ def home_upcoming(data=None):
       </div>
     </section>'''
 
+def how_to(data):
+    # 단추·탭 쓰는 법(2026-12-27에 안내 글 guide-subscription-calendar에서 옮김). 자료가 비면 탭도 달력도 없어 내지 않는다
+    if not data["items"]:
+        return ""
+    return '''
+    <section class="card">
+      <h2>달력 보는 법</h2>
+      <div class="prose">
+        <ol>
+          <li><strong>종류</strong>를 고릅니다. 공고가 없는 종류는 탭이 나오지 않습니다</li>
+          <li><strong>지역</strong>을 고릅니다. 서울·경기·인천은 바로 고르고, 다른 곳은 「그 외 지역」을 누른 뒤 시·도를 고릅니다</li>
+          <li><strong>날짜</strong>를 누르면 그날 접수하는 곳이 아래에 나옵니다. 아파트는 특별공급인지 1순위인지도 같이 보입니다</li>
+          <li><strong>목록</strong>은 날짜별과 지역별로 바꿔 봅니다. 「공고 보기」를 누르면 청약홈이나 LH의 원래 공고가 열립니다</li>
+        </ol>
+        <p>「달력에 표시」를 「당첨자 발표일」로 바꾸면 발표일이 겹치는 단지가 한 칸에 모입니다. 접수 시각과 취소, 인증서처럼 넣는 날 막히기 쉬운 것은 <a href="guide-subscription-calendar.html">접수 전날부터 확인할 것</a>에 있습니다.</p>
+      </div>
+    </section>'''
+
+def month_summary(data):
+    """맨 위 요약. 자료를 받은 달에 접수일이 하루라도 든 아파트 수와 공급 세대수, 지역별 수, 무순위 공고 수를 센다.
+    받는 스크립트가 이달 1일 뒤로 끝난 공고를 지우지 않고 두므로(fetch_applyhome의 cut) 이미 지난 접수까지 센 한 달치다. 세는 달은 빌드한 날이 아니라 받은 달"""
+    ym, got = data["fetched"][:7], data.get("got") or {}
+    m = int(ym[5:]); nm = m % 12 + 1; nxt = f"{int(ym[:4]) + (m == 12)}-{nm:02d}"
+    its = [(it, [v for _, v in receipt_rows(it)]) for it in data["items"] if cat_of(it) in ("apt", "remn")]
+    now = [it for it, vs in its if any(b[:7] <= ym <= e[:7] for b, e in vs)]
+    apt, remn = [it for it in now if cat_of(it) == "apt"], [it for it in now if cat_of(it) == "remn"]
+    if not now: return ""
+    at = min(got.get(it["src"], data["fetched"]) for it, _ in its)
+    zone = lambda it: it["region"] if it["region"] in MAIN_REGIONS else "그 외 지역"
+    parts = [f"{r} {n}곳" for r in MAIN_REGIONS + ["그 외 지역"] for n in [sum(zone(it) == r for it in apt)] if n]
+    units = sum(it["units"] or 0 for it in apt)
+    out = f"{m}월에 접수하는 아파트는 {len(apt)}곳, 공급은 모두 {units:,}세대입니다({', '.join(parts)})." if apt else f"{m}월에 접수하는 아파트 공고는 아직 없습니다."
+    if remn: out += f" 청약통장 없이 넣는 무순위·잔여세대 공고는 {len(remn)}건입니다."
+    later = sum(min(v[0] for v in vs)[:7] == nxt for it, vs in its if cat_of(it) == "apt")
+    if later: out += f" {nm}월에 접수를 시작하는 아파트는 지금까지 {later}곳이 나왔습니다."
+    return f'''
+      <p class="hero-body" id="sch-sum">{out} {stamp_text(at)}에 받은 공고로 셌고, 접수가 끝난 곳도 들어 있습니다.</p>'''
+
 def schedule_page(data=None):
     data = data or APPLYHOME
+    h1, summary = "청약 달력", ""
     f, name, title, desc, _ = next(x for x in TABLES if x[0] == SCHEDULE_PAGE)
     if data["items"]:   # 「2026년 12월 청약 일정」으로 찾는 사람이 많아 제목·설명에 자료를 받은 달을 넣는다. 빌드한 날이 아니라 받은 날이라 멱등은 그대로
         ym = f'{data["fetched"][:4]}년 {int(data["fetched"][5:7])}월'
         have = [c[1] for c in CATS if any(cat_of(it) == c[0] for it in data["items"] if receipt_rows(it))]
         title = f"{ym} 청약 일정 — {'·'.join(n.split('·')[0] if n != '상가·토지' else n for n in have)} 분양 달력"
+        h1, summary = f"{ym} 청약 일정", month_summary(data)
         desc = f"{ym} 청약 일정을 달력으로 정리했습니다. {', '.join(have)} 공고를 날짜별로, 서울·경기·인천·그 외 지역별로 볼 수 있습니다. 특별공급·1순위·2순위 접수일과 당첨자 발표일도 나옵니다."
     related = ["subscription.html", "acquisition-tax.html", "dsr.html", "loan.html"]
     rel = "".join(f'<a class="tool-card" href="{p}"><p class="t">{n}</p><p class="d">{d}</p></a>' for p in related for (q, n, _t, _d, _c, d) in TOOLS if q == p)
     main = f'''    <section class="hero">
       <p class="eyebrow">Schedule</p>
-      <h1>청약 달력</h1>
-      <p class="hero-sub">아파트와 오피스텔, 임대주택, LH 상가와 토지까지 어느 날 어디가 접수하는지 날짜별·지역별로 정리했습니다</p>
-    </section>{schedule_list(data)}{INLINE_AD}
+      <h1>{h1}</h1>
+      <p class="hero-sub">아파트와 오피스텔, 임대주택, LH 상가와 토지까지 어느 날 어디가 접수하는지 날짜와 지역으로 골라 봅니다</p>{summary}
+    </section>{schedule_list(data)}{INLINE_AD}{how_to(data)}
     <section class="card">
       <h2>종류마다 신청하는 법이 다릅니다</h2>
       <div class="table-wrap"><table class="tbl nowrap-head"><thead><tr><th scope="col">종류</th><th scope="col">누가, 어떻게 뽑나</th><th scope="col">달력에 놓은 날</th></tr></thead><tbody>
@@ -250,7 +290,7 @@ def schedule_page(data=None):
       <div class="prose">
         <ul>
           <li><strong>당첨자 발표일이 같은 단지는 한 곳만</strong> — 발표일이 같은 주택에 한 사람이 두 건 이상 넣으면 무효로 처리됩니다. 위 목록에서 당첨자 발표일을 견줘 보세요. 발표일이 다르면 먼저 발표된 곳의 당첨이 앞섭니다. <a href="guide-subscription-same-day.html">경우별 표</a>를 보세요.</li>
-          <li><strong>내가 1순위인지</strong> — 통장 가입 기간, 예치금이나 납입 횟수, 세대주 여부를 봅니다. 규제지역은 조건이 더 까다롭습니다. <a href="guide-subscription-first-rank.html">1순위 조건</a>에 지역별로 정리했습니다.</li>
+          <li><strong>내가 1순위인지</strong> — 통장 가입 기간, 예치금이나 납입 횟수, 세대주 여부를 봅니다. 규제지역은 조건이 더 까다롭습니다. <a href="guide-subscription-first-rank.html">1순위 조건</a>에 지역별 표가 있습니다.</li>
           <li><strong>가점은 몇 점인지</strong> — 민영주택은 면적과 지역에 따라 가점제와 추첨제를 섞어 뽑습니다. <a href="subscription.html">청약 가점 계산기</a>에 무주택 기간과 부양가족을 넣으면 84점 만점으로 나옵니다.</li>
           <li><strong>계약금과 잔금을 낼 수 있는지</strong> — 당첨 뒤 계약을 포기해도 당첨 기록은 남고, 지역에 따라 재당첨 제한이 걸립니다. 대출 한도는 <a href="dsr.html">DSR 계산기</a>로 미리 볼 수 있습니다.</li>
         </ul>

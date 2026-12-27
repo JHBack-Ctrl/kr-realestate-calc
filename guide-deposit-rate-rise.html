@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>예금 중도해지 재예치 계산 — 금리가 몇 % 올라야 이자가 많아지나, 6개월 두 번 vs 1년</title>
+  <meta name="description" content="연 2.6%로 넣은 1년 예금을 석 달 만에 깨고(중도해지 이율 0.3% 가정) 다시 넣는다면 새 금리가 연 3.36%일 때 이자가 같아집니다. 지난 달수별로 같아지는 금리와 6개월 두 번·1년 한 번의 차이를 세금까지 넣어 계산했습니다.">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="naver-site-verification" content="23a58d13ef990301f4ed06e8867ec8a3350cd4cb">
+  <meta name="google-adsense-account" content="ca-pub-8294238973326626">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/site.css?v=6430910a">
+  <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/guide-deposit-rate-rise.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="전국부동산계산기">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="예금 중도해지 재예치 계산 — 금리가 몇 % 올라야 이자가 많아지나, 6개월 두 번 vs 1년">
+  <meta property="og:description" content="연 2.6%로 넣은 1년 예금을 석 달 만에 깨고(중도해지 이율 0.3% 가정) 다시 넣는다면 새 금리가 연 3.36%일 때 이자가 같아집니다. 지난 달수별로 같아지는 금리와 6개월 두 번·1년 한 번의 차이를 세금까지 넣어 계산했습니다.">
+  <meta property="og:url" content="https://xn--989anm2s84p8on6teba611m.com/guide-deposit-rate-rise.html">
+  <meta property="og:image" content="https://xn--989anm2s84p8on6teba611m.com/og/guide-deposit-rate-rise.jpg?v=8f5d799f">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="금리가 올랐는데 예금을 깨고 다시 넣을까 — 석 달 지난 연 2.6% 예금과 같아지는 새 금리(중도해지 이율 0.3% 가정) 3.36% · 여섯 달이 지났을 때(0.8% 가정) 4.39% · 아홉 달이 지났을 때(1.4% 가정) 6.15%">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="예금 중도해지 재예치 계산 — 금리가 몇 % 올라야 이자가 많아지나, 6개월 두 번 vs 1년">
+  <meta name="twitter:description" content="연 2.6%로 넣은 1년 예금을 석 달 만에 깨고(중도해지 이율 0.3% 가정) 다시 넣는다면 새 금리가 연 3.36%일 때 이자가 같아집니다. 지난 달수별로 같아지는 금리와 6개월 두 번·1년 한 번의 차이를 세금까지 넣어 계산했습니다.">
+  <meta name="twitter:image" content="https://xn--989anm2s84p8on6teba611m.com/og/guide-deposit-rate-rise.jpg?v=8f5d799f">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "예금 중도해지 재예치 계산 — 금리가 몇 % 올라야 이자가 많아지나, 6개월 두 번 vs 1년",
+  "description": "연 2.6%로 넣은 1년 예금을 석 달 만에 깨고(중도해지 이율 0.3% 가정) 다시 넣는다면 새 금리가 연 3.36%일 때 이자가 같아집니다. 지난 달수별로 같아지는 금리와 6개월 두 번·1년 한 번의 차이를 세금까지 넣어 계산했습니다.",
+  "url": "https://xn--989anm2s84p8on6teba611m.com/guide-deposit-rate-rise.html",
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
+  "inLanguage": "ko-KR",
+  "author": {
+    "@type": "Person",
+    "name": "100lab",
+    "url": "https://xn--989anm2s84p8on6teba611m.com/about.html#how"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "전국부동산계산기",
+    "url": "https://xn--989anm2s84p8on6teba611m.com/"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "전국부동산계산기",
+      "item": "https://xn--989anm2s84p8on6teba611m.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "금리가 올랐는데 예금을 깨고 다시 넣을까",
+      "item": "https://xn--989anm2s84p8on6teba611m.com/guide-deposit-rate-rise.html"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="container" data-nosnippet>
+      <div class="header-row">
+        <a class="brand" href="./" aria-label="전국부동산계산기 홈"><span class="brand-mark" aria-hidden="true"></span>전국부동산계산기</a>
+        <div class="header-actions">
+          <button type="button" id="theme-toggle" class="icon-btn" aria-pressed="false" aria-label="어두운 화면으로 전환"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+          <button type="button" id="menu-toggle" class="icon-btn" aria-expanded="false" aria-controls="menu-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="btn-label">전체 메뉴</span></button>
+        </div>
+      </div>
+      <nav aria-label="빠른 메뉴">
+        <ul class="tool-nav"><li><a href="./">홈</a></li><li><a href="guides.html">안내 글</a></li><li><a href="subscription-schedule.html">청약 달력</a></li><li><a href="apt-price.html">실거래가</a></li><li><a href="rent.html">월세</a></li><li><a href="loan.html">대출이자</a></li><li><a href="acquisition-tax.html">취득세</a></li><li><a href="capital-gains-tax.html">양도세</a></li><li><a href="salary.html">연봉</a></li><li><a href="subscription.html">청약 가점</a></li><li><a href="tables.html">표·자료</a></li><li><a href="forms.html">서식·용어</a></li><li><a href="refs.html">참고 자료</a></li></ul>
+      </nav>
+    </div>
+      <div id="menu-panel" class="menu-panel" hidden data-nosnippet>
+        <div class="container">
+          <ul class="menu-top"><li><a href="guides.html">안내 글</a></li><li><a href="tables.html">표·자료</a></li><li><a href="glossary.html">용어 사전</a></li><li><a href="about.html">사이트 소개</a></li></ul>
+          <div class="menu-groups">
+            <div class="menu-group"><p class="menu-h">임대</p><ul><li><a href="rent.html">월세 실부담<small>관리비와 보증금 기회비용까지 더한 진짜 월 지출</small></a></li><li><a href="conversion.html">전월세 전환율<small>법정 전환율로 전세를 월세로, 월세를 전세로</small></a></li><li><a href="rent-tax-credit.html">월세 세액공제<small>연말정산에서 돌려받는 월세 세액공제액</small></a></li><li><a href="fee.html">중개보수<small>법정 상한 요율 기준 예상 최대 중개보수</small></a></li><li><a href="renewal.html">계약 갱신 청구권<small>갱신 요구 기간 D-day와 5% 인상 상한</small></a></li><li><a href="jeonse-insurance.html">전세보증보험 자가진단<small>HUG 요건별 판정과 가능 보증금 상한</small></a></li><li><a href="jeonse-fraud-check.html">전세 사기 위험 체크<small>전세가율과 위험 신호 점수로 계약 전 점검</small></a></li><li><a href="moving.html">이사 체크리스트<small>이사일 기준 단계별 할 일과 법정 기한</small></a></li><li><a href="rental-income-tax.html">주택임대소득세<small>월세·보증금으로 보는 임대소득세</small></a></li><li><a href="commercial-rent.html">상가 임대료 5%<small>환산보증금과 5% 인상 상한</small></a></li></ul></div><div class="menu-group"><p class="menu-h">대출</p><ul><li><a href="loan.html">대출이자<small>상환 방식별 월 상환액과 회차별 상환표</small></a></li><li><a href="dsr.html">DSR·LTV 한도<small>연소득과 담보로 보는 대출 가능 금액</small></a></li><li><a href="prepayment.html">중도상환수수료<small>잔여일수 비율로 계산한 수수료와 면제일</small></a></li><li><a href="rate-compare.html">고정 vs 변동금리<small>금리가 얼마나 올라야 고정이 유리한지</small></a></li><li><a href="jeonse-loan.html">전세자금대출 이자<small>보증금 80% 대출의 월 이자와 월 주거비</small></a></li></ul></div><div class="menu-group"><p class="menu-h">매매·투자</p><ul><li><a href="acquisition-tax.html">취득세<small>취득세·지방교육세·농특세 참고용 추정</small></a></li><li><a href="capital-gains-tax.html">양도소득세<small>비과세·장특공제·중과까지 반영한 참고용 추정</small></a></li><li><a href="yield.html">상가 수익률<small>공실과 대출을 반영한 총투자·자기자본 수익률</small></a></li><li><a href="subscription.html">청약 가점<small>무주택기간·부양가족·통장기간 84점 만점</small></a></li><li><a href="area.html">평수 변환<small>평 ↔ ㎡ 변환과 평당 가격</small></a></li><li><a href="buy-vs-rent.html">매매 vs 전세<small>보유기간 총비용과 손익분기 집값 상승률</small></a></li><li><a href="tax-calendar.html">세금 달력<small>취득·양도·보유 세금 기한을 D-day로</small></a></li><li><a href="property-tax.html">재산세<small>공시가격으로 보는 7월·9월 재산세</small></a></li><li><a href="comprehensive-property-tax.html">종합부동산세<small>공시가격 합계로 보는 12월 종부세</small></a></li><li><a href="gift-tax.html">증여세<small>관계별 공제와 10년 합산으로 보는 증여세</small></a></li><li><a href="inheritance-tax.html">상속세<small>일괄·배우자·금융재산 공제로 보는 상속세</small></a></li><li><a href="registration-cost.html">등기비용<small>국민주택채권·인지세·수수료 합계</small></a></li><li><a href="land-multiple.html">땅값 몇 배<small>공시지가로 보는 상승 배수와 연평균</small></a></li><li><a href="apartment-multiple.html">아파트값 몇 배<small>지역 아파트 지수로 보는 상승 배수</small></a></li><li><a href="home-buying-cash.html">집 살 때 필요한 현금<small>대출 빼고 세금·복비 더한 내 돈</small></a></li><li><a href="holding-tax.html">보유세<small>재산세와 종부세를 한 번에</small></a></li></ul></div><div class="menu-group"><p class="menu-h">생활</p><ul><li><a href="salary.html">연봉 실수령액<small>4대보험·세금 뺀 월 실수령액</small></a></li><li><a href="severance.html">퇴직금<small>평균임금 × 30일 × 재직일수 ÷ 365와 세금</small></a></li><li><a href="savings.html">예금·적금 이자<small>세후 이자와 만기 수령액, 적금 실제 수익률</small></a></li><li><a href="unemployment-benefit.html">실업급여<small>하루 구직급여와 받는 기간, 총 수급액</small></a></li><li><a href="hourly-wage.html">시급·주휴수당<small>주휴수당 포함 주급·월급과 최저임금 비교</small></a></li><li><a href="year-end-tax.html">연말정산 환급액<small>공제 항목으로 보는 환급액과 결정세액</small></a></li><li><a href="pension-tax-credit.html">연금저축·IRP 세액공제<small>납입액별 세액공제와 연말까지 남은 한도</small></a></li><li><a href="parental-leave.html">육아휴직 급여<small>달마다 받는 육아휴직 급여와 합계</small></a></li><li><a href="annual-leave.html">연차휴가<small>입사일 기준 연차 개수와 연차수당</small></a></li><li><a href="income-tax.html">종합소득세<small>3.3% 뗀 수입으로 보는 5월 환급액</small></a></li></ul></div><div class="menu-group"><p class="menu-h">참고</p><ul><li><a href="checklist.html">양도·취득 체크리스트<small>계약 전후 확인 항목과 준비 서류</small></a></li><li><a href="policy.html">세제·정책 참고<small>세금별 확인 포인트와 공식 기관 링크</small></a></li><li><a href="guides.html">안내 글<small>개념 설명과 계산 방법</small></a></li></ul></div><div class="menu-group"><p class="menu-h">표·자료</p><ul><li><a href="table-acquisition-tax.html">취득세율표<small>주택 수·지역·면적별 세율 한 표</small></a></li><li><a href="table-capital-gains-tax.html">양도세율표<small>누진세율·단기·중과·장특공제 한 표</small></a></li><li><a href="table-brokerage-fee.html">중개보수 요율표<small>거래금액 구간별 상한 요율과 한도액</small></a></li><li><a href="table-subscription-points.html">청약 가점표<small>84점 만점 배점표</small></a></li><li><a href="base-rate-history.html">기준금리 변동 이력<small>결정일별 금리와 변동폭</small></a></li><li><a href="apt-price.html">아파트 실거래가<small>지역·단지별 매매·전세 시세와 전세가율</small></a></li><li><a href="subscription-schedule.html">청약 달력<small>아파트·오피스텔·상가·토지 일정</small></a></li><li><a href="subscription-results.html">청약 경쟁률·당첨 가점<small>단지·주택형별 경쟁률과 최저 당첨 가점</small></a></li></ul></div><div class="menu-group"><p class="menu-h">서식·용어</p><ul><li><a href="form-rent-receipt.html">월세 영수증 양식<small>입력하면 완성되는 영수증, 바로 인쇄</small></a></li><li><a href="form-notice.html">통지문 예시<small>갱신 요구·종료 통지·반환 요청 문구</small></a></li><li><a href="form-special-terms.html">특약 문구 모음<small>상황별 특약 문구 복사</small></a></li><li><a href="glossary.html">부동산 용어 사전<small>계약·등기·세금·대출 용어 설명</small></a></li></ul></div>
+          </div>
+          <ul class="footer-links" style="margin:14px 0 0"><li><a href="about.html">사이트 소개</a></li><li><a href="privacy.html">개인정보처리방침</a></li><li><a href="terms.html">이용약관</a></li></ul>
+        </div>
+      </div>
+  </header>
+
+<div class="page-shell">
+  <aside class="rail" aria-hidden="true"></aside>
+  <main id="main" class="container">
+    <article class="article">
+      <section class="hero">
+        <div class="hero-top"><nav class="crumbs" aria-label="현재 위치"><a href="./">홈</a><span class="sep" aria-hidden="true">›</span><a href="guides.html">안내 글</a><span class="sep" aria-hidden="true">›</span><a href="guides.html#t-rate">금리</a></nav></div>
+        <h1>금리가 올랐는데 예금을 깨고 다시 넣을까</h1>
+        <p class="lead">넣어 둔 예금을 깨고 오른 금리로 다시 넣으면 언제부터 이자가 많아지는지, 1년 한 번과 6개월 두 번은 금리가 얼마여야 같은지 세금까지 넣어 계산했습니다.</p>
+        <p class="meta"><a href="about.html#how">100lab 작성</a> · 2026.12.27 · 참고용 설명이며 금융·세무·법률 자문이 아닙니다</p>
+      </section>
+      <section class="keynums" aria-label="핵심 숫자"><div class="kn-grid"><div class="kn"><p class="v">3.36%</p><p class="k">석 달 지난 연 2.6% 예금과 같아지는 새 금리(중도해지 이율 0.3% 가정)</p></div><div class="kn"><p class="v">4.39%</p><p class="k">여섯 달이 지났을 때(0.8% 가정)</p></div><div class="kn"><p class="v">6.15%</p><p class="k">아홉 달이 지났을 때(1.4% 가정)</p></div></div>
+        <a class="kn-cta" href="savings.html">예금·적금 이자 계산기 열기 →</a>
+      </section>
+      <details class="toc">
+        <summary>이 글의 차례 <span class="n">6</span></summary>
+        <ol><li><a href="#s-1">깨고 다시 넣을 때 같아지는 금리</a></li><li><a href="#s-2">중도해지 이율은 어디에 있나</a></li><li><a href="#s-3">1년 한 번과 6개월 두 번</a></li><li><a href="#s-4">나눠 넣으면</a></li><li><a href="#s-5">예금 금리는 기준금리만 따라가지 않는다</a></li><li><a href="#s-6">함께 확인할 것</a></li></ol>
+      </details>
+      <section class="card">
+        <div class="prose">
+<p>연 2.6%로 넣은 1년 예금을 석 달 만에 깨고, 중도해지 이율로 연 0.3%를 받는다고 놓으면 새 금리가 연 <strong>3.36%</strong>일 때 그대로 둔 것과 이자가 같아집니다. 그보다 높아야 이자가 많아집니다. 여섯 달이 지났다면 연 4.39%, 아홉 달이면 연 6.15%입니다. 중도해지하면 지난 기간의 이자가 크게 줄기 때문에, 오래 둔 예금일수록 문턱이 높습니다.</p>
+<h2 id="s-1">깨고 다시 넣을 때 같아지는 금리</h2>
+<p>연 2.6%·1년 예금을 도중에 깨고, 남은 기간만 새 금리로 채운다고 놓았습니다. 그러니 1년 만기 금리가 아니라 <strong>남은 기간과 같은 만기의 금리</strong>를 표와 견주세요. 석 달이 남았다면 3개월 만기 금리를 봅니다. 짧은 만기는 금리가 더 낮은 때가 많습니다. 중도해지 이율은 은행마다 달라 가정한 값입니다.</p>
+<div class="table-wrap"><table class="tbl"><thead><tr><th scope="col">지난 기간</th><th scope="col">중도해지 이율(가정)</th><th scope="col">같아지는 새 금리</th></tr></thead><tbody><tr><th scope="row">1개월</th><td>연 0.1%</td><td>연 2.83%</td></tr><tr><th scope="row">2개월</th><td>연 0.2%</td><td>연 3.08%</td></tr><tr><th scope="row">3개월</th><td>연 0.3%</td><td>연 3.36%</td></tr><tr><th scope="row">6개월</th><td>연 0.8%</td><td>연 4.39%</td></tr><tr><th scope="row">9개월</th><td>연 1.4%</td><td>연 6.15%</td></tr></tbody></table></div>
+<p>지난 기간이 짧을수록 문턱이 낮습니다. 넣은 지 한 달이면 연 2.83%에서 같아지지만, 만기가 석 달 남았다면 연 6.15%가 필요합니다. 만기가 가까운 예금은 그대로 두었을 때 이자가 더 많은 경우가 대부분입니다.</p>
+<h2 id="s-2">중도해지 이율은 어디에 있나</h2>
+<p>중도해지 이율은 약정한 금리가 아니라 <strong>기본금리</strong>에 비율을 곱하고, 거기에 「지난 날수 ÷ 계약 날수」를 한 번 더 곱해 정하는 곳이 많습니다. 우대금리는 빠집니다. 기본금리 연 2.6%에 비율 50%, 1년 가운데 석 달이 지났다면 2.6 × 0.5 × 3/12로 연 0.3%쯤입니다. 위 표의 가정도 이 방식에 맞춘 어림입니다. 상품설명서의 「중도해지이율」 표나 은행 앱의 해지 예상 금액 조회에서 확인할 수 있습니다. 앱에서 해지 직전 화면까지 들어가면 받을 돈이 원 단위로 나오고, 거기서 멈추면 해지되지 않습니다.</p>
+<h2 id="s-3">1년 한 번과 6개월 두 번</h2>
+<p>금리가 더 오를 것 같으면 6개월만 맡기고 다시 넣는 방법을 떠올립니다. 6개월 금리는 보통 1년 금리보다 낮으니, 뒤 6개월 금리가 얼마여야 같아지는지 보면 됩니다. 앞 6개월 이자까지 다시 맡기는 것으로 계산했습니다.</p>
+<div class="table-wrap"><table class="tbl"><thead><tr><th scope="col">1년 금리</th><th scope="col">지금 6개월 금리</th><th scope="col">같아지는 뒤 6개월 금리</th></tr></thead><tbody><tr><th scope="row">연 3.4%</th><td>연 3.2%</td><td>연 3.55%</td></tr><tr><th scope="row">연 3.6%</th><td>연 3.4%</td><td>연 3.75%</td></tr><tr><th scope="row">연 3.6%</th><td>연 3.2%</td><td>연 3.95%</td></tr><tr><th scope="row">연 3.8%</th><td>연 3.6%</td><td>연 3.94%</td></tr><tr><th scope="row">연 4.0%</th><td>연 3.7%</td><td>연 4.23%</td></tr></tbody></table></div>
+<p>1년 3.6%, 6개월 3.4%라면 여섯 달 뒤 6개월 금리가 연 3.75%를 넘어야 두 번 넣는 쪽의 이자가 많아집니다. 지금보다 0.35%포인트 올라야 한다는 뜻입니다. 5,000만원이면 1년 세후 이자는 152만 2,800원이고, 뒤 6개월 금리가 0.1%포인트 어긋날 때 달라지는 이자는 약 2만 1,500원입니다.</p>
+<h2 id="s-4">나눠 넣으면</h2>
+<p>5,000만원을 반으로 나눠 절반은 1년 연 3.6%, 절반은 6개월 연 3.4%에 넣는 방법도 있습니다. 여섯 달 뒤 금리가 그대로 3.4%면 세후 이자 합계가 148만 5,671원, 4.0%로 오르면 155만 34원입니다. 한 번에 1년을 넣은 152만 2,800원과 큰 차이가 나지 않습니다. 대신 여섯 달 뒤 절반을 꺼내 쓸 수 있어, 언제 돈이 필요한지가 이자 차이보다 중요할 때가 많습니다.</p>
+<h2 id="s-5">예금 금리는 기준금리만 따라가지 않는다</h2>
+<p>은행은 예금 금리를 정할 때 기준금리와 함께 1년 만기 채권 같은 시장금리, 그때 모아야 할 돈의 크기를 봅니다. 그래서 시장금리와 예금 금리의 방향이 어긋나는 때도 있습니다. 2026년 12월이 그랬습니다. 국고채 3년물 금리는 9월 28일 연 4.119%에서 12월 24일 연 3.456%로 내렸지만, 5대 은행은 11월 26일 기준금리 인상 뒤 2주 안에 정기예금 금리를 올렸습니다. 다시 넣을 때의 금리는 짐작하지 말고 그날 고시된 금리로 견주세요. 대출금리가 1년 동안 어떻게 움직였는지는 <a href='guide-loan-rate-trend.html'>대출금리 1년 동향</a>에 있습니다.</p>
+<h2 id="s-6">함께 확인할 것</h2>
+<ul><li>예금자보호는 한 금융회사에서 원금과 이자를 합쳐 1억원까지입니다. 1억원을 넣는다면 이자까지 넘지 않게 나눕니다(<a href='guide-deposit-100m.html'>1억 예금</a>)</li><li>한 해 이자와 배당이 2,000만원을 넘으면 다음 해 5월에 종합소득세를 신고합니다. 만기가 한 해에 몰리지 않게 나누는 까닭입니다</li><li>대출이 있다면 예금 금리와 대출금리를 <a href='guide-repay-or-deposit.html'>세금까지 맞춰 견주어</a> 봅니다</li></ul>
+<p>이 글의 예금 금리와 중도해지 이율은 계산을 보여 주려고 놓은 가정이고 특정 상품의 금리가 아닙니다. 내 금리와 기간은 <a href='savings.html'>예금·적금 이자 계산기</a>에 넣어 볼 수 있습니다.</p>
+        </div>
+        <div class="cta-box"><p>예치 금액과 금리, 기간을 넣어 세후 이자를 확인해 보세요.</p><a class="btn btn-primary" href="savings.html">예금·적금 이자 계산기 열기</a></div>
+      </section><!--auto:src-->
+      <section class="card src-box" aria-labelledby="src-title">
+        <h2 id="src-title">직접 확인할 곳</h2>
+        <p class="src-links"><a href="https://finlife.fss.or.kr/" target="_blank" rel="noopener">금융감독원 금융상품 한눈에</a> · <a href="https://www.law.go.kr/법령/소득세법/제129조" target="_blank" rel="noopener">소득세법 제129조(이자소득 원천징수)</a></p>
+        <p class="hint">법과 기준은 바뀔 수 있습니다. 계약하거나 신고하기 전에 원문과 담당 기관에서 한 번 더 확인하세요.</p>
+      </section><!--/auto:src-->
+      <section class="card related" aria-labelledby="rel-title">
+        <h2 id="rel-title">이 글과 함께 쓰는 계산기</h2>
+        <div class="tool-grid"><a class="tool-card" href="loan.html"><p class="t">대출이자</p><p class="d">상환 방식별 월 상환액과 회차별 상환표</p></a><a class="tool-card" href="prepayment.html"><p class="t">중도상환수수료</p><p class="d">잔여일수 비율로 계산한 수수료와 면제일</p></a><a class="tool-card" href="savings.html"><p class="t">예금·적금 이자</p><p class="d">세후 이자와 만기 수령액, 적금 실제 수익률</p></a><a class="tool-card" href="pension-tax-credit.html"><p class="t">연금저축·IRP 세액공제</p><p class="d">납입액별 세액공제와 연말까지 남은 한도</p></a></div>
+      </section><!--auto:topic-->
+      <section class="card related topic-guides" aria-labelledby="topic-title">
+        <h2 id="topic-title">같은 주제의 안내 글</h2>
+        <div class="tool-grid"><a class="tool-card" href="guide-loan-overdue-help.html"><p class="t">대출 이자를 못 낼 것 같을 때, 밀리기 전에 할 일</p><p class="d">3억원 주택담보대출을 한 번 밀리면 30일 연체이자는 1만 589원쯤입니다. 기한이익을 잃으면 원금 전체에 연 8%가 붙어 30일 이자가 197만 2,603원이 됩니다. 밀리기 전에 은행에 물어볼 원금 유예와 밀린 날수별 신용회복위원회 채무조정을 정리했습니다.</p></a><a class="tool-card" href="guide-loan-rate-trend.html"><p class="t">대출금리 1년 동향, 3.98%에서 4.98%로</p><p class="d">새 주택담보대출의 은행 평균금리는 2025년 10월 연 3.98%에서 2026년 10월 연 4.98%로 올랐습니다. 3억원이면 한 달 17만 8,011원 차이입니다. 월별 표와 고정·변동의 순서가 바뀐 까닭을 봅니다.</p></a><a class="tool-card" href="guide-base-rate-outlook.html"><p class="t">2027년 기준금리 전망, 한은과 기관들은 뭐라고 했나</p><p class="d">2026년 12월 27일까지 나온 2027년 기준금리 전망을 날짜를 붙여 모았습니다. 3.25%에서 멈춘다, 3.50%, 3.75%로 갈립니다. 갈래마다 3억원 대출의 월 상환액이 얼마나 달라지는지도 계산했습니다.</p></a></div>
+        <p class="hint" style="margin:12px 0 0"><a href="guides.html#t-rate">금리 글 12편 모두 보기 →</a></p>
+      </section><!--/auto:topic-->
+      <p class="hint" style="margin-top:14px"><a href="guides.html">← 안내 글 목록</a></p>
+    </article>
+  </main>
+  <aside class="rail" aria-hidden="true"></aside>
+</div>
+
+  <footer class="site-footer">
+    <div class="container" data-nosnippet>
+      <div class="menu-groups" style="margin-bottom:14px"><div class="menu-group"><p class="menu-h">임대</p><ul><li><a href="rent.html">월세 실부담</a></li><li><a href="conversion.html">전월세 전환율</a></li><li><a href="rent-tax-credit.html">월세 세액공제</a></li><li><a href="fee.html">중개보수</a></li><li><a href="renewal.html">계약 갱신 청구권</a></li><li><a href="jeonse-insurance.html">전세보증보험 자가진단</a></li><li><a href="jeonse-fraud-check.html">전세 사기 위험 체크</a></li><li><a href="moving.html">이사 체크리스트</a></li><li><a href="rental-income-tax.html">주택임대소득세</a></li><li><a href="commercial-rent.html">상가 임대료 5%</a></li></ul></div><div class="menu-group"><p class="menu-h">대출</p><ul><li><a href="loan.html">대출이자</a></li><li><a href="dsr.html">DSR·LTV 한도</a></li><li><a href="prepayment.html">중도상환수수료</a></li><li><a href="rate-compare.html">고정 vs 변동금리</a></li><li><a href="jeonse-loan.html">전세자금대출 이자</a></li></ul></div><div class="menu-group"><p class="menu-h">매매·투자</p><ul><li><a href="acquisition-tax.html">취득세</a></li><li><a href="capital-gains-tax.html">양도소득세</a></li><li><a href="yield.html">상가 수익률</a></li><li><a href="subscription.html">청약 가점</a></li><li><a href="area.html">평수 변환</a></li><li><a href="buy-vs-rent.html">매매 vs 전세</a></li><li><a href="tax-calendar.html">세금 달력</a></li><li><a href="property-tax.html">재산세</a></li><li><a href="comprehensive-property-tax.html">종합부동산세</a></li><li><a href="gift-tax.html">증여세</a></li><li><a href="inheritance-tax.html">상속세</a></li><li><a href="registration-cost.html">등기비용</a></li><li><a href="land-multiple.html">땅값 몇 배</a></li><li><a href="apartment-multiple.html">아파트값 몇 배</a></li><li><a href="home-buying-cash.html">집 살 때 필요한 현금</a></li><li><a href="holding-tax.html">보유세</a></li></ul></div><div class="menu-group"><p class="menu-h">생활</p><ul><li><a href="salary.html">연봉 실수령액</a></li><li><a href="severance.html">퇴직금</a></li><li><a href="savings.html">예금·적금 이자</a></li><li><a href="unemployment-benefit.html">실업급여</a></li><li><a href="hourly-wage.html">시급·주휴수당</a></li><li><a href="year-end-tax.html">연말정산 환급액</a></li><li><a href="pension-tax-credit.html">연금저축·IRP 세액공제</a></li><li><a href="parental-leave.html">육아휴직 급여</a></li><li><a href="annual-leave.html">연차휴가</a></li><li><a href="income-tax.html">종합소득세</a></li></ul></div></div>
+      <ul class="footer-links footer-extra"><li><a href="glossary.html">용어 사전</a></li><li><a href="guides.html">안내 글</a></li><li><a href="checklist.html">체크리스트</a></li><li><a href="policy.html">세제·정책</a></li><li><a href="table-acquisition-tax.html">취득세율표</a></li><li><a href="table-capital-gains-tax.html">양도세율표</a></li><li><a href="table-brokerage-fee.html">중개보수 요율표</a></li><li><a href="table-subscription-points.html">청약 가점표</a></li><li><a href="base-rate-history.html">기준금리 변동 이력</a></li><li><a href="apt-price.html">아파트 실거래가</a></li><li><a href="subscription-schedule.html">청약 달력</a></li><li><a href="subscription-results.html">청약 경쟁률·당첨 가점</a></li><li><a href="form-rent-receipt.html">월세 영수증 양식</a></li><li><a href="form-notice.html">통지문 예시</a></li><li><a href="form-special-terms.html">특약 문구 모음</a></li></ul>
+      <ul class="footer-links"><li><a href="about.html">사이트 소개</a></li><li><a href="privacy.html">개인정보처리방침</a></li><li><a href="terms.html">이용약관</a></li><li><a href="about.html#contact">문의·오류 신고</a></li></ul>
+      <p class="disclaimer">본 계산기는 참고용이며 금융·세무·법률 자문이 아닙니다.</p>
+      <p class="privacy">입력값은 서버로 전송되거나 저장되지 않습니다. 최근 계산 기억 기능을 켜면 이 기기 브라우저에만 저장됩니다.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="js/common.js?v=a293b20a"></script>
+  <script src="js/analytics.js?v=46b9a04d"></script>
+</body>
+</html>

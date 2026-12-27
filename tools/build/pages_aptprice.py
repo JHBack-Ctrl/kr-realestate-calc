@@ -2,11 +2,12 @@
 # 단지별 값은 apt/<시군구 코드>.json으로 나눠 둔다(2026-12-27). 구 이름을 누르면 js/apt-price.js가 그 파일을 받아 단지 목록을 그린다.
 # 셈하는 법은 tools/data/fetch_aptprice.py 머리글에 있고 화면에도 그대로 적는다. 특정 단지나 지역을 추천하지 않는다.
 # 저장소에는 자료가 없다(.gitignore). 배포할 때 받은 자료가 있으면 그것으로 그리고, 없으면 안내만 있는 쪽이 되고 검색에서 뺀다.
-import datetime, glob, html, json, sys
+import datetime, glob, html, json, statistics, sys
 import site_core
 from site_core import *
 
 RT_HOME = "https://rt.molit.go.kr/"
+PAIRS_N = 30   # 요약 문단에서 전세가율이 가장 높고 낮은 곳을 고를 때는 짝이 이만큼 있는 시·군·구만 본다(짝이 몇 개뿐인 군이 끝을 정하지 않게. 지역별 전세가율 글과 같은 기준)
 MIN_N = 5   # 계약이 이보다 적은 칸은 가운데값을 적지 않는다(한두 건이 지역 값을 정하지 않게)
 BANDS = [("s", "60㎡ 이하"), ("m", "60~85㎡"), ("l", "85㎡ 초과")]
 MAIN = ["서울", "경기", "인천"]
@@ -40,6 +41,47 @@ def chips(id_, label, vals, on=0):
 
 def known(data): return {c: r for c, r in data["regions"].items() if c in SGG}
 
+def sido_rows(regs, band="m"):
+    """시·도마다 (이름, 매매, 건수, 새 전세, 건수, 전세가율, 시·군·구 수). 계약 한 건 한 건은 받을 때 셈하고 버리므로,
+    단지·면적마다 남긴 가운데값을 그 계약 수만큼 늘어놓고 한가운데를 잡는다. 전세가율은 짝지은 비율이 그대로 남아 있어 시·군·구와 같은 셈이다"""
+    out = []
+    for sido in MAIN + [s for s in dict.fromkeys(v[0] for v in SGG.values()) if s not in MAIN]:
+        recs = [r for c, r in regs.items() if SGG[c][0] == sido]
+        hs = [h for r in recs for h in r["h"] if h[4] == band]   # [이름, 동, 준공, 면적, 구간, 매매, 매매 수, 새 전세, 새 전세 수, 전세가율]
+        if not recs: continue
+        if len(recs) == 1:   # 시·군·구가 하나뿐인 시·도(세종)는 시·군·구 표와 같은 값을 쓴다
+            a, na, b, nb, r = cells(recs[0]["g"][band]); out.append((sido, a, na, b, nb, r, 1)); continue
+        s, j, q = [h[5] for h in hs for _ in range(h[6])], [h[7] for h in hs for _ in range(h[8])], [h[9] for h in hs if h[9]]
+        mid = lambda v: statistics.median(v) if len(v) >= MIN_N else None
+        out.append((sido, mid(s), len(s), mid(j), len(j), mid(q), len(recs)))
+    return out
+
+def summary(regs, start, at):
+    """표 위 요약 문단. 기간, 센 계약 수, 수도권 세 곳의 가운데값, 전세가율이 가장 높고 낮은 시·군·구. 자료에서만 뽑고 견주는 말이나 전망은 쓰지 않는다"""
+    n = lambda k: sum(r["g"][b][k] for r in regs.values() for b, _ in BANDS)
+    d, a = datetime.date.fromisoformat(at), datetime.date.fromisoformat(start)
+    out = f"{f'{a.year}년 ' if a.year != d.year else ''}{a.month}월 {a.day}일부터 자료를 받은 {d.year}년 {d.month}월 {d.day}일까지 맺은 아파트 매매 {n('s'):,}건과 새 전세 {n('j'):,}건을 시·군·구 {len(regs)}곳으로 나눠 셌습니다."
+    by = {r[0]: r for r in sido_rows(regs)}
+    has = [by[x] for x in MAIN if x in by and by[x][1] and by[x][3]]
+    if has: out += " 전용 60~85㎡의 가운데값은 " + ", ".join(f"{r[0]} 매매 {won(round(r[1]))}원·새 전세 {won(round(r[3]))}원" for r in has) + "입니다."
+    rs = sorted((r["g"]["m"]["r"], i, c) for i, c in enumerate(SGG) if c in regs for r in [regs[c]] if r["g"]["m"]["p"] >= PAIRS_N)
+    nm = lambda c: esc(SGG[c][1] if SGG[c][1].startswith(SGG[c][0]) else " ".join(SGG[c]))
+    if len(rs) > 1 and rs[0][0] < rs[-1][0]:
+        out += f" 같은 면적의 전세가율은 {nm(rs[0][2])} {rs[0][0]:.1f}%부터 {nm(rs[-1][2])} {rs[-1][0]:.1f}%까지 벌어집니다(매매와 새 전세가 둘 다 있는 단지·면적이 {PAIRS_N}곳 이상인 시·군·구 {len(rs)}곳)."
+    return f'''
+      <p class="ap-sum" id="ap-sum">{out} 전세가율이 지역마다 왜 다른지는 <a href="guide-jeonse-ratio-region.html">지역별 전세가율</a>에 있습니다.</p>'''
+
+def sido_table(regs):
+    """시·도별 표(전용 60~85㎡). 시·군·구 표 아래, 같은 상자 안. 지역이 셋보다 적으면(시안 자료의 일부 등) 넣지 않는다"""
+    rows = sido_rows(regs)
+    if len(rows) < 3: return ""
+    tr = "".join(f'<tr><th scope="row">{s}<small>{n}곳</small></th><td><b>{won(round(sm)) if sm else "—"}</b><small>{ns:,}건</small></td><td><b>{won(round(jm)) if jm else "—"}</b><small>{nj:,}건</small></td><td><b>{f"{q:.1f}%" if q else "—"}</b></td></tr>'
+                 for s, sm, ns, jm, nj, q, n in rows)
+    return f'''
+      <h3 id="ap-sido-t">시·도별로 보면 (전용 60~85㎡)</h3>
+      <div class="table-wrap"><table class="tbl nowrap-head ap-tbl" id="ap-sido-tbl"><thead><tr><th scope="col">시·도</th><th scope="col">매매</th><th scope="col">새 전세</th><th scope="col">전세가율</th></tr></thead><tbody>{tr}</tbody></table></div>
+      <p class="hint">시·도 값은 단지와 면적마다 낸 가운데값을 계약 수만큼 늘어놓고 그 한가운데를 잡은 것입니다. 이름 아래 숫자는 시·군·구 수입니다.</p>'''
+
 def price_table(data):
     regs = known(data)
     if not regs:
@@ -54,13 +96,13 @@ def price_table(data):
     if late: note += f" {late}곳은 며칠 먼저 받은 자료입니다."
     return f'''
     <section class="card ap" id="ap-region" data-at="{at}" aria-labelledby="ap-t">
-      <h2 id="ap-t">시·군·구별 최근 시세 <span class="sch-n" id="ap-n" role="status"></span></h2>
+      <h2 id="ap-t">시·군·구별 최근 시세 <span class="sch-n" id="ap-n" role="status"></span></h2>{summary(regs, start, at)}
       {chips("ap-zone", "지역", [(x, x) for x in MAIN] + [("etc", "그 외 지역")])}
       <div class="field" id="ap-sido-f" hidden><label for="ap-sido">시·도</label><select id="ap-sido" autocomplete="off"><option value="">그 외 지역 모두</option>{"".join(f'<option value="{s}">{s}</option>' for s in others)}</select></div>
       {chips("ap-band", "전용면적", BANDS, 1)}
       <p class="notice" id="ap-stale" hidden>자료가 며칠째 새로 받아지지 않았습니다. 그 사이 신고된 계약은 빠져 있습니다.</p>
       <div class="table-wrap"><table class="tbl nowrap-head ap-tbl"><thead><tr><th scope="col">지역</th><th scope="col">매매</th><th scope="col">새 전세</th><th scope="col">전세가율</th></tr></thead><tbody id="ap-rows">{"".join(region_row(c, regs[c]) for c in SGG if c in regs)}</tbody></table></div>
-      <p class="hint">국토교통부 실거래가, {note} 지역 이름을 누르면 단지별로 나옵니다.</p>
+      <p class="hint">국토교통부 실거래가, {note} 지역 이름을 누르면 단지별로 나옵니다.</p>{sido_table(regs)}
     </section>
     <div id="ap-home" hidden>
       <section class="card ap" aria-labelledby="ah-t">

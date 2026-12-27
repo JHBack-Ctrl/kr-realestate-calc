@@ -70,12 +70,22 @@ def summary_table(results):
         rows += f'<tr{cls}><th scope="row">{name}</th><td>{len(rs)}곳</td><td>{ratio_text(sum(t["r1"] for t in ts), sum(t["supply"] for t in ts))}</td><td>{f"{sum(lows) / len(lows):.1f}점" if lows else "—"}</td></tr>'
     if not rows: return ""
     first, last = min(r["rend"] for r in apts), max(r["rend"] for r in apts)
+    # 달별 줄. 담아 둔 결과가 모집공고 넉 달치라 맨 앞 달과 맨 뒤 달은 일부만 든다(화면에 적음)
+    months, mrows = sorted({r["rend"][:7] for r in apts}, reverse=True), ""
+    for ym in months:
+        ts = [t for r in apts if r["rend"][:7] == ym for t in r["types"]]; lows = [low(t) for t in ts if low(t) is not None]
+        mrows += (f'<tr><th scope="row">{int(ym[:4])}년 {int(ym[5:])}월</th><td>{sum(r["rend"][:7] == ym for r in apts)}곳</td><td>{ratio_text(sum(t["r1"] for t in ts), sum(t["supply"] for t in ts))}</td>'
+                  f'<td>{f"{sum(lows) / len(lows):.1f}점" if lows else "—"}</td></tr>')
+    by_month = f'''
+      <h3 style="margin-top:18px">접수가 끝난 달로 보면</h3>
+      <div class="table-wrap" id="res-month"><table class="tbl nowrap-head"><thead><tr><th scope="col">달</th><th scope="col">단지</th><th scope="col">1순위 경쟁률</th><th scope="col">최저 가점 평균</th></tr></thead><tbody>{mrows}</tbody></table></div>
+      <p class="result-note">최근 넉 달 안에 모집공고가 나온 단지만 담아 맨 아래 달은 일부만 들어 있습니다. 맨 위 달은 아직 당첨자를 발표하지 않은 단지의 가점이 빠져 있습니다.</p>''' if len(months) > 1 else ""
     return f'''
     <section class="card" aria-labelledby="res-sum-t">
       <h2 id="res-sum-t">지역별로 보면</h2>
       <p class="hint">{day_long(first)}부터 {day_long(last)}까지 접수가 끝난 아파트 {len(apts)}곳입니다.</p>
       <div class="table-wrap"><table class="tbl nowrap-head"><thead><tr><th scope="col">지역</th><th scope="col">단지</th><th scope="col">1순위 경쟁률</th><th scope="col">최저 가점 평균</th></tr></thead><tbody>{rows}</tbody></table></div>
-      <p class="result-note">1순위 경쟁률은 그 지역 단지의 1순위 접수 건수를 모두 더해 일반공급 세대수 합계로 나눈 값이고, 최저 가점 평균은 주택형마다 나온 최저 당첨 가점의 평균입니다.</p>
+      <p class="result-note">1순위 경쟁률은 그 지역 단지의 1순위 접수 건수를 모두 더해 일반공급 세대수 합계로 나눈 값이고, 최저 가점 평균은 주택형마다 나온 최저 당첨 가점의 평균입니다.</p>{by_month}
     </section>'''
 
 def results_list(data):
@@ -127,7 +137,7 @@ def results_page(data=None):
         <ul>
           <li><strong>1순위 경쟁률</strong> — 1순위 접수 건수(해당지역과 기타지역 합계)를 일반공급 세대수로 나눈 값입니다. 특별공급은 들어 있지 않습니다. 청약홈 화면은 순위와 지역마다 따로 나눈 경쟁률을 보여 주어 숫자가 다를 수 있습니다.</li>
           <li><strong>미달</strong> — 1순위 접수가 공급 세대수보다 적었다는 뜻입니다. 남은 물량은 2순위로 넘어갑니다.</li>
-          <li><strong>최저 가점</strong> — 가점제로 당첨된 사람 가운데 가장 낮은 점수입니다. 흔히 커트라인이라고 부릅니다. 해당지역 기준이고, 다른 지역 거주자 점수가 따로 나온 주택형은 아래에 함께 적었습니다. 해당지역 점수가 없으면 다른 지역 점수를 쓰고 「기타지역 기준」처럼 적습니다.</li>
+          <li><strong>최저 가점</strong> — 가점제로 당첨된 사람 가운데 가장 낮은 점수입니다. 흔히 커트라인이라고 부릅니다. 해당지역 기준이고, 다른 지역 거주자 점수가 따로 나온 주택형은 아래에 함께 적었습니다. 해당지역 점수가 없으면 다른 지역 점수를 쓰고 「기타지역 기준」처럼 적습니다. 점수대마다 몇 곳이 있었는지는 <a href="guide-subscription-cutoff.html">당첨 가점 커트라인</a>에서 셌습니다.</li>
           <li><strong>「—」</strong> — 아직 당첨자 발표 전이거나, 가점제로 뽑지 않았거나, 미달이라 점수가 나오지 않은 주택형입니다. 국민주택은 가점이 아니라 납입 횟수와 금액으로 뽑아 점수가 없습니다.</li>
         </ul>
         <h3>최저 가점을 볼 때 함께 볼 것</h3>

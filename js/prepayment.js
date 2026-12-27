@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var S = window.Site, $ = S.$;
-  var DEFAULT_FEE_RATE = 1.2, DEFAULT_PERIOD = 36; // 수수료율 예시(%), 부과 기간(개월)
+  var DEFAULT_FEE_RATE = 0.6, DEFAULT_PERIOD = 36; // 수수료율 예시(%), 부과 기간(개월)
 
   function readInput() {
     return { amount: S.parseMoney($('amount').value), feeRate: S.parseNonNegative($('feeRate').value), start: S.parseDate($('start').value), pay: S.parseDate($('pay').value),

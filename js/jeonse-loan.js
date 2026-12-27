@@ -8,17 +8,17 @@
   var DEDUCT_RATE = 40;           // 주택임차차입금 원리금상환액 소득공제율 %
   var DEDUCT_CAP = 4000000;       // 연 한도 (주택청약종합저축 공제와 합산 400만원)
 
-  function won(n) { return Math.floor(n + 1e-6); }   // 원 미만 버림(부동소수 오차 보정)
+  function won(n) { return Math.round(n); }   // 원 미만 반올림(대출이자·월세 계산기와 같게)
   function calc(i) {
     var byRatio = won(i.deposit * i.ratio / 100);
     var loan = i.cap > 0 ? Math.min(byRatio, i.cap) : byRatio;
     loan = Math.min(loan, i.deposit);
     var own = i.deposit - loan;
     var monthly = won(loan * i.rate / 1200);             // 만기일시상환: 매달 이자만
-    var total = monthly * i.months;
+    var total = won(loan * i.rate * i.months / 1200);    // 달마다 반올림한 값을 더하지 않고 원금에서 바로 셈(2억·4%·2년이 1,600만원이 되게)
     var fee = won(loan * i.fee / 1200);                  // 보증료(연 %)를 월로
     var opp = won(own * i.save / 1200);                  // 자기자금을 예금에 두었을 때 이자
-    var yearly = monthly * 12;
+    var yearly = won(loan * i.rate / 100);
     return { byRatio: byRatio, loan: loan, own: own, monthly: monthly, total: total, fee: fee, opp: opp, housing: monthly + fee + opp,
       yearly: yearly, deduct: Math.min(DEDUCT_CAP, won(yearly * DEDUCT_RATE / 100)), capped: i.cap > 0 && i.cap < byRatio };
   }

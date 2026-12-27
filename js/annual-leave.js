@@ -13,16 +13,17 @@
   function won(n) { return Math.floor(n + 1e-6); }
   function daysForYear(y) { return y < 1 ? 0 : Math.min(MAX_DAYS, BASE_DAYS + Math.floor((y - 1) / 2)); }   // 근속 y년이 된 날 생기는 연차
   function fullYears(a, b) { var y = b.getFullYear() - a.getFullYear(); if (b.getMonth() < a.getMonth() || (b.getMonth() === a.getMonth() && b.getDate() < a.getDate())) y--; return Math.max(0, y); }
+  function dueDate(join, m) { var e = S.termEnd(join, m); return new Date(e.getFullYear(), e.getMonth(), e.getDate() + 1); }   // m개월을 채운 다음 날. 1월 31일 입사면 첫 달은 2월 28일에 끝나 3월 1일
   function calc(i) {
     if (!i.join || !i.base || i.base < i.join) return null;
     var years = fullYears(i.join, i.base), months = S.monthsBetween(i.join, i.base);
     var now, kind, next, nextDays;
     if (years < 1) {
       now = Math.min(FIRST_YEAR_MAX, months); kind = '1년 미만 (한 달 개근마다 1일)';
-      if (months < FIRST_YEAR_MAX) { next = S.addMonths(i.join, months + 1); nextDays = 1; } else { next = S.addMonths(i.join, 12); nextDays = BASE_DAYS; }
+      if (months < FIRST_YEAR_MAX) { next = dueDate(i.join, months + 1); nextDays = 1; } else { next = dueDate(i.join, 12); nextDays = BASE_DAYS; }
     } else {
       now = daysForYear(years); kind = '근속 ' + years + '년 (지난 1년 출근율 80% 이상)';
-      next = S.addMonths(i.join, (years + 1) * 12); nextDays = daysForYear(years + 1);
+      next = dueDate(i.join, (years + 1) * 12); nextDays = daysForYear(years + 1);
     }
     var hourly = i.wage > 0 ? i.wage / MONTH_HOURS : 0, daily = won(hourly * i.hours);
     var unused = Math.min(i.unused, now);
@@ -47,7 +48,7 @@
     }
     S.setText('rules-date', RULES_DATE);
     S.setText('out-note', !has ? '입사일을 넣으면 바로 계산됩니다. 기준일을 비우면 오늘로 봅니다.' :
-      (r.years < 1 ? '입사 1년이 안 되어 한 달 개근할 때마다 1일씩 생깁니다(최대 11일). 1년이 되는 날 15일이 따로 생겨 첫 2년 동안 최대 ' + r.firstTwo + '일입니다. '
+      (r.years < 1 ? '입사 1년이 안 되어 한 달 개근할 때마다 1일씩 생깁니다(최대 11일). 1년을 채운 다음 날 15일이 따로 생겨 첫 2년 동안 최대 ' + r.firstTwo + '일입니다. '
         : '입사일로부터 ' + r.years + '년이 된 날 ' + r.now + '일이 생겼습니다. ') +
       (i.unused > 0 && i.wage > 0 ? '쓰지 못한 ' + r.unused + '일에 1일 통상임금 ' + S.fmtWon(r.daily) + '원을 곱한 연차수당은 ' + S.fmtKorean(r.pay) + '입니다. ' : '') +
       '지난 1년 출근율이 80%에 못 미치면 개근한 달마다 1일만 생깁니다. 회계연도(1월 1일) 기준으로 주는 회사는 개수가 다를 수 있고, 퇴사할 때는 입사일 기준보다 적으면 정산합니다. 5인 미만 사업장은 연차 규정이 적용되지 않습니다.');
