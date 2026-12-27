@@ -15,12 +15,12 @@
   "published": "2026-09-17"
  },
  "annual-leave.html": {
-  "hash": "7e85c2dfae7d",
+  "hash": "e3a61e8fab3f",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
  "apartment-multiple.html": {
-  "hash": "6526c55e190b",
+  "hash": "a8ffed0e7e68",
   "modified": "2026-12-27",
   "published": "2026-11-03"
  },
@@ -125,28 +125,28 @@
   "published": "2026-09-20"
  },
  "guide-annual-leave-days.html": {
-  "hash": "4a475c507ee7",
-  "modified": "2026-11-10",
+  "hash": "a7e5f05fb18c",
+  "modified": "2026-12-27",
   "published": "2026-11-10"
  },
  "guide-annual-leave-pay.html": {
-  "hash": "8f482bce5c4b",
+  "hash": "c0130e6ab79e",
   "modified": "2026-12-27",
   "published": "2026-10-30"
  },
  "guide-apartment-2026.html": {
-  "hash": "2d0c2e1b9898",
-  "modified": "2026-12-21",
+  "hash": "f5a3493f6e12",
+  "modified": "2026-12-27",
   "published": "2026-12-21"
  },
  "guide-apartment-multiple.html": {
-  "hash": "d7da97514a45",
-  "modified": "2026-12-17",
+  "hash": "8b34e49280d5",
+  "modified": "2026-12-27",
   "published": "2026-11-03"
  },
  "guide-apartment-vs-land.html": {
-  "hash": "6fb4bd788d45",
-  "modified": "2026-12-17",
+  "hash": "d065975368c6",
+  "modified": "2026-12-27",
   "published": "2026-11-05"
  },
  "guide-apt-price-lookup.html": {
@@ -260,13 +260,13 @@
   "published": "2026-12-24"
  },
  "guide-deposit-100m.html": {
-  "hash": "51c292c04ef2",
-  "modified": "2026-11-03",
+  "hash": "ba637cd6e5f9",
+  "modified": "2026-12-27",
   "published": "2026-11-03"
  },
  "guide-deposit-interest-table.html": {
-  "hash": "53ef3106303f",
-  "modified": "2026-11-25",
+  "hash": "36bb301eac69",
+  "modified": "2026-12-27",
   "published": "2026-11-25"
  },
  "guide-deposit-rate-rise.html": {
@@ -340,13 +340,13 @@
   "published": "2026-12-04"
  },
  "guide-gyeonggi-apartment.html": {
-  "hash": "ab84353fe500",
-  "modified": "2026-12-17",
+  "hash": "ebe319b01f7f",
+  "modified": "2026-12-27",
   "published": "2026-11-25"
  },
  "guide-hourly-wage-table.html": {
-  "hash": "b626a02e9a5c",
-  "modified": "2026-11-24",
+  "hash": "2e9649b61495",
+  "modified": "2026-12-27",
   "published": "2026-11-23"
  },
  "guide-implied-renewal.html": {
@@ -445,13 +445,13 @@
   "published": "2026-10-27"
  },
  "guide-land-index-sido.html": {
-  "hash": "6c48b3394757",
-  "modified": "2026-12-17",
+  "hash": "f8ec2deef155",
+  "modified": "2026-12-27",
   "published": "2026-11-05"
  },
  "guide-land-price-lookup.html": {
-  "hash": "bd0314b542ce",
-  "modified": "2026-12-21",
+  "hash": "ffc43fe5b35f",
+  "modified": "2026-12-27",
   "published": "2026-11-03"
  },
  "guide-lh-land-store.html": {
@@ -500,8 +500,8 @@
   "published": "2026-11-25"
  },
  "guide-minimum-wage-2027.html": {
-  "hash": "f1f8108c0e0a",
-  "modified": "2026-12-15",
+  "hash": "39abd4465ea2",
+  "modified": "2026-12-27",
   "published": "2026-10-30"
  },
  "guide-mixed-rate-reset.html": {
@@ -515,8 +515,8 @@
   "published": "2026-10-30"
  },
  "guide-monthly-to-hourly.html": {
-  "hash": "165a739fdcd3",
-  "modified": "2026-11-25",
+  "hash": "8045c693fdd1",
+  "modified": "2026-12-27",
   "published": "2026-11-25"
  },
  "guide-mortgage-interest-deduction.html": {
@@ -555,13 +555,13 @@
   "published": "2026-12-27"
  },
  "guide-parental-leave-pay.html": {
-  "hash": "96e7d9afdd64",
+  "hash": "c16a1550dce0",
   "modified": "2026-12-27",
   "published": "2026-10-30"
  },
  "guide-parental-leave-vs-salary.html": {
-  "hash": "c1f641f24ad8",
-  "modified": "2026-12-05",
+  "hash": "15d312be2b21",
+  "modified": "2026-12-27",
   "published": "2026-12-05"
  },
  "guide-pension-tax-credit.html": {
@@ -605,8 +605,8 @@
   "published": "2026-12-27"
  },
  "guide-real-price-multiple.html": {
-  "hash": "6c9650965866",
-  "modified": "2026-12-21",
+  "hash": "9547f8bf1e2e",
+  "modified": "2026-12-27",
   "published": "2026-11-05"
  },
  "guide-redevelopment-right-cgt.html": {
@@ -705,8 +705,8 @@
   "published": "2026-11-10"
  },
  "guide-savings-monthly-table.html": {
-  "hash": "9face037a37d",
-  "modified": "2026-11-25",
+  "hash": "ba50e1d4192c",
+  "modified": "2026-12-27",
   "published": "2026-11-25"
  },
  "guide-savings-real-rate.html": {
@@ -730,13 +730,13 @@
   "published": "2026-12-05"
  },
  "guide-seoul-apartment-gu.html": {
-  "hash": "b5c045b96fbd",
-  "modified": "2026-12-17",
+  "hash": "b30506a157d5",
+  "modified": "2026-12-27",
   "published": "2026-11-05"
  },
  "guide-severance-table.html": {
-  "hash": "a20f0b918a53",
-  "modified": "2026-11-20",
+  "hash": "ccb6fcc10c3f",
+  "modified": "2026-12-27",
   "published": "2026-11-20"
  },
  "guide-severance-tax.html": {
@@ -745,7 +745,7 @@
   "published": "2026-10-20"
  },
  "guide-severance.html": {
-  "hash": "610227d61fe2",
+  "hash": "a33cad83be90",
   "modified": "2026-12-27",
   "published": "2026-09-20"
  },
@@ -815,13 +815,13 @@
   "published": "2026-10-23"
  },
  "guide-unemployment-days.html": {
-  "hash": "85c3aec40c83",
-  "modified": "2026-11-24",
+  "hash": "8e40251dfd0a",
+  "modified": "2026-12-27",
   "published": "2026-11-23"
  },
  "guide-unemployment-floor.html": {
-  "hash": "33bd3c276a83",
-  "modified": "2026-11-24",
+  "hash": "80dab705640a",
+  "modified": "2026-12-27",
   "published": "2026-10-30"
  },
  "guide-variable-rate-reset.html": {
@@ -830,8 +830,8 @@
   "published": "2026-12-27"
  },
  "guide-weekly-holiday-pay.html": {
-  "hash": "8ea708bcecb1",
-  "modified": "2026-11-10",
+  "hash": "a1e5a7b98606",
+  "modified": "2026-12-27",
   "published": "2026-11-10"
  },
  "guide-year-end-2026-changes.html": {
@@ -900,7 +900,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "06d6d7098d20",
+  "hash": "db70f8dc3917",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -915,7 +915,7 @@
   "published": "2026-12-22"
  },
  "hourly-wage.html": {
-  "hash": "a4f569c32daf",
+  "hash": "bdfb656016ac",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },
@@ -950,7 +950,7 @@
   "published": "2026-10-26"
  },
  "land-multiple.html": {
-  "hash": "b2cfe211049e",
+  "hash": "5e8cabd2b714",
   "modified": "2026-12-27",
   "published": "2026-11-02"
  },
@@ -965,7 +965,7 @@
   "published": "2026-09-17"
  },
  "parental-leave.html": {
-  "hash": "465c86f857cf",
+  "hash": "9904ed5d7b27",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
@@ -1035,12 +1035,12 @@
   "published": "2026-09-17"
  },
  "savings.html": {
-  "hash": "b8ef63986d25",
+  "hash": "1d5317fb976d",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },
  "severance.html": {
-  "hash": "6d137e5940c3",
+  "hash": "28ca54c397ed",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1290,7 +1290,7 @@
   "published": "2026-09-17"
  },
  "unemployment-benefit.html": {
-  "hash": "baa3b0b62e56",
+  "hash": "21958ac27843",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },

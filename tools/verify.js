@@ -2046,6 +2046,114 @@ function near(label, got, want, tol) {
     for (const [y, want] of [[2006, a06], [2012, a12], [2020, a20], [2021, a21]]) { if (!want) continue; await pick(r, y, 2026); expect(`경기 글 ${r} ${y}→2026`, await get('out-big'), want); }
     await page.selectOption('#region', r); expect(`경기 글 ${r} 평균가`, await page.inputValue('#regionPrice'), avg);
   }
+  // 집값·땅값 지수 글 7편에 넣은 표와 문장 (2026-12-27). 글의 표 줄을 읽어 tools/data 자료로 다시 셈한 값과 견준다.
+  // 자료(아파트·땅값 지수, 물가)를 새로 받으면 여기서 실패한 줄을 글에서 고치면 된다
+  {
+    const J = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')), A0 = J('apt_index.json'), L0 = J('land_index.json');
+    const byKey = d => Object.fromEntries(d.regions.map(r => [r.key, r.series])), A = byKey(A0), L = byKey(L0), cpi = A0.cpi || L0.cpi;
+    const f2 = x => String(Math.floor(x * 100 + 0.5 + 1e-9) / 100), ys = s => Object.keys(s).map(Number).sort((a, b) => a - b), R = (s, y, z = 2026) => f2(s[z] / s[y]);
+    const plain = h => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(), src = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), body = f => plain(src(f).match(/<main[\s\S]*?<\/main>/)[0]);
+    const table = (f, head) => { for (const m of src(f).matchAll(/<table[\s\S]*?<\/table>/g)) { const rows = [...m[0].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(r => [...r[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map(c => plain(c[1])));
+      if (rows[0].join('|') === head) return rows.slice(1); } return [['표를 찾지 못함: ' + head]]; };
+    const maxY = (s, list) => list.reduce((p, y) => s[y] > s[p] ? y : p), minY = (s, list) => list.reduce((p, y) => s[y] < s[p] ? y : p), back = (s, p, from) => ys(s).find(y => y > from && s[y] >= s[p]);
+    // 2003~2011년 12월 가운데 꼭대기 → 2019년까지 바닥 → 되찾은 해 → 지금(2026년 11월)
+    const cycle = s => { const p = maxY(s, ys(s).filter(y => y <= 2011)), lo = minY(s, ys(s).filter(y => y >= p && y <= 2019)), b = back(s, p, lo); return [`${p}년`, `${lo}년 (${f2(s[lo] / s[p])})`, b ? `${b}년` : '아직', R(s, p)].join(' | '); };
+    const SIDO = Object.keys(A).filter(k => k === '전국' || k.endsWith(' 전체')), nm = k => k.replace(' 전체', ''), WHEN = y => y === 2026 ? '2026년 11월' : `${y}년 12월`, sortJoin = l => l.slice().sort().join(', ');
+    const saysAll = (f, label, list) => { const t = body(f); expect(`${label} 문장`, list.filter(x => !t.includes(x)).join(' / ') || '모두 있음', '모두 있음'); };
+    // guide-apartment-multiple.html — 가장 높았던 때
+    { const want = {}; for (const k of SIDO) { const p = maxY(A[k], ys(A[k])); (want[WHEN(p)] = want[WHEN(p)] || []).push(p === 2026 ? nm(k) : `${nm(k)} ${R(A[k], p)}배`); }
+      const rows = table('guide-apartment-multiple.html', '가장 높았던 때|지역과 배수'); expect('아파트 배수 글 꼭대기 표 줄 수', rows.length, Object.keys(want).length);
+      for (const [w, l] of rows) expect(`아파트 배수 글 꼭대기 ${w}`, sortJoin(l.split(', ')), sortJoin(want[w] || []));
+      expect('아파트 배수 글 경남·경북 2021년이 2015년 아래', ['경남 전체', '경북 전체'].every(k => A[k][2021] < A[k][2015]), true); }
+    // guide-seoul-apartment-gu.html — 첫 꼭대기 표, 2021년 말을 되찾은 해
+    const GU = Object.keys(A).filter(k => k.startsWith('서울 ') && k !== '서울 전체'), S = 'guide-seoul-apartment-gu.html';
+    for (const [n, ...c] of table(S, '구|첫 꼭대기|바닥 (꼭대기 = 1)|되찾은 해|지금')) expect(`서울 구 글 첫 꼭대기 ${n}`, c.join(' | '), cycle(A[n === '서울 전체' ? n : '서울 ' + n]));
+    { const want = {}; for (const k of GU) { const b = back(A[k], 2021, 2021), n = k.slice(3), w = b ? WHEN(b) : '아직 (2021년 말 대비)'; (want[w] = want[w] || []).push(b ? n : `${n} ${R(A[k], 2021)}배`); }
+      const rows = table(S, '2021년 말 지수를 넘은 때|구'); expect('서울 구 글 되찾은 때 줄 수', rows.length, Object.keys(want).length); for (const [w, l] of rows) expect(`서울 구 글 되찾은 때 ${w}`, sortJoin(l.split(', ')), sortJoin(want[w] || [])); }
+    { const low = k => f2(Math.min(...ys(A[k]).filter(y => y > 2021).map(y => A[k][y])) / A[k][2021]); const s = A['서울 전체'];
+      saysAll(S, '서울 구 글 2021년 뒤 바닥', [`서울 전체는 2023년 말 ${f2(s[2023] / s[2021])}배까지 내렸다가 ${back(s, 2021, 2021)}년에 되찾았고`, `바닥이 서초구 ${low('서울 서초구')}배, 강남구·성동구 ${low('서울 강남구')}배`, `도봉구는 ${low('서울 도봉구')}배, 노원구는 ${low('서울 노원구')}배, 강북구는 ${low('서울 강북구')}배`,
+        `성동구가 ${R(A['서울 성동구'], 2021)}배, 송파구가 ${R(A['서울 송파구'], 2021)}배로 가장 많이`]);
+      expect('서울 구 글 성동 바닥 = 강남 바닥', low('서울 성동구'), low('서울 강남구')); expect('서울 구 글 25개 구 모두 2021년 말 아래로', GU.every(k => Number(low(k)) < 1), true);
+      expect('서울 구 글 2021년부터 많이 오른 두 구', GU.slice().sort((x, y) => A[y][2026] / A[y][2021] - A[x][2026] / A[x][2021]).slice(0, 2).join(','), '서울 성동구,서울 송파구');
+      expect('서울 구 글 2025년 12월이 가장 높은 구', GU.filter(k => maxY(A[k], ys(A[k])) === 2025).sort().join(','), '서울 강남구,서울 서초구');
+      expect('서울 구 글 종로·마포·서대문 5% 안쪽', ['서울 종로구', '서울 마포구', '서울 서대문구'].every(k => { const x = A[k], p = maxY(x, ys(x).filter(y => y <= 2011)); return Math.min(...ys(x).filter(y => y >= p && y <= 2019).map(y => x[y])) / x[p] > 0.95; }), true); }
+    // guide-gyeonggi-apartment.html — 첫 꼭대기 표, 2021년 말을 되찾은 시
+    const G = 'guide-gyeonggi-apartment.html', SI = Object.keys(A).filter(k => /^경기 \S+$/.test(k) && k !== '경기 전체' && A[k][2021]), ggKey = n => n === '경기 전체' ? n : A['경기 ' + n] ? '경기 ' + n : '경기 ' + n.replace(' ', '시 ');
+    for (const [n, ...c] of table(G, '지역|첫 꼭대기|바닥 (꼭대기 = 1)|되찾은 해|지금')) expect(`경기 글 첫 꼭대기 ${n}`, c.join(' | '), cycle(A[ggKey(n)]));
+    { const rows = table(G, '2021년 말 지수를 넘은 때|시 (2021년 말 대비)'), lab = k => `${k.slice(3)} ${R(A[k], 2021)}배`, got = SI.filter(k => A[k][2026] >= A[k][2021]);
+      for (const [w, l] of rows) { const want = w === '지금 0.81배 이하' ? SI.filter(k => !got.includes(k) && A[k][2026] / A[k][2021] < 0.815) : got.filter(k => WHEN(back(A[k], 2021, 2021)) === w); expect(`경기 글 되찾은 때 ${w}`, sortJoin(l.split(', ')), sortJoin(want.map(lab))); }
+      expect('경기 글 2022년에 더 오른 시', SI.filter(k => A[k][2022] > A[k][2021]).map(k => `${k.slice(3)} ${f2(A[k][2022] / A[k][2021])}`).join(','), '이천시 1.02');
+      saysAll(G, '경기 글 되찾은 시', [`2021년 말 지수를 되찾은 시는 ${SI.length}곳 중 ${got.length}곳`, `2026년 11월까지 경기 전체는 ${R(A['경기 전체'], 2021)}배입니다. 서울은 같은 기간 ${R(A['서울 전체'], 2021)}배`,
+        `수원 영통구는 ${R(A['경기 수원시 영통구'], 2021)}배지만 장안구는 ${R(A['경기 수원시 장안구'], 2021)}배, 안양 동안구는 ${R(A['경기 안양시 동안구'], 2021)}배지만 만안구는 ${R(A['경기 안양시 만안구'], 2021)}배`]);
+      expect('경기 글 지금이 2021년 뒤 가장 낮은 시', SI.filter(k => ys(A[k]).filter(y => y >= 2021 && y < 2026).every(y => A[k][y] > A[k][2026])).map(k => k.slice(3, -1)).sort().join('·'), '고양·동두천·시흥·안성·여주·이천·파주·평택'); }
+    // guide-land-index-sido.html — 땅값이 내린 해, 1997년 지수를 되찾은 해, 제주
+    { const M = 'guide-land-index-sido.html', chg = (s, y) => { const v = Math.round((s[y] / s[y - 1] - 1) * 10000) / 100; return `${v < 0 ? '−' : ''}${Math.abs(v)}%`; }, c = L['전국'], down = s => ys(s).filter(y => s[y - 1] && s[y] < s[y - 1]);
+      expect('땅값 글 내린 해 표', table(M, '해|전국|서울').map(r => r.join(' ')).join(' / '), down(c).map(y => `${y}년 ${chg(c, y)} ${chg(L['서울 전체'], y)}`).join(' / '));
+      expect('땅값 글 1997년 지수를 되찾은 해', ['서울', '경기', '인천', '전국', '대구', '울산', '광주'].map(n => back(L[L[n] ? n : n + ' 전체'], 1997, 1997)).join(','), '2002,2002,2002,2003,2007,2011,2014');
+      const j = L['제주 전체']; expect('땅값 글 제주 꼭대기', maxY(j, ys(j)), 2018); expect('땅값 글 제주 2018년 뒤 내린 해', down(j).filter(y => y > 2018).join(','), '2019,2020,2023,2024,2025,2026'); saysAll(M, '땅값 글 제주', [`지금은 그때의 ${R(j, 2018)}배`]); }
+    // guide-apartment-vs-land.html — 시·도 표(2012·2020년부터), 시·군·구 세기, 2006년부터 아파트가 앞선 곳
+    { const V = 'guide-apartment-vs-land.html', sgg = Object.keys(A).filter(k => !SIDO.includes(k) && L[k]);
+      const rows = table(V, '지역|아파트 2012~|땅값 2012~|아파트 2020~|땅값 2020~'); expect('아파트vs땅 글 시·도 줄 수', rows.length, SIDO.length);
+      for (const [n, ...c] of rows) { const k = n === '전국' ? n : n + ' 전체'; expect(`아파트vs땅 글 시·도 ${n}`, c.join(' '), [R(A[k], 2012), R(L[k], 2012), R(A[k], 2020), R(L[k], 2020)].join(' ')); }
+      expect('아파트vs땅 글 시·군·구 세기', table(V, '출발|아파트가 앞선 곳|땅값이 앞선 곳|같은 곳').map(r => r.join(' ')).join(' / '), [2006, 2012, 2020].map(y => { const l = sgg.filter(k => A[k][y] && L[k][y]), d = l.map(k => Number(R(A[k], y)) - Number(R(L[k], y))); return `${y}년부터 (${l.length}곳) ${d.filter(x => x > 0).length}곳 ${d.filter(x => x < 0).length}곳 ${d.filter(x => x === 0).length}곳`; }).join(' / '));
+      const up = y => SIDO.filter(k => k !== '전국' && A[k][y] && L[k][y] && Number(R(A[k], y)) > Number(R(L[k], y))).map(nm).join('·'); expect('아파트vs땅 글 2012년부터 아파트가 앞선 시·도', up(2012), ''); expect('아파트vs땅 글 2020년부터', up(2020), '전북·제주');
+      expect('아파트vs땅 글 2006년부터', up(2006).split('·').sort().join('·'), '경남·광주·대전·부산·울산·인천·전남·전북·제주·충북'); }
+    // guide-real-price-multiple.html — 해마다 물가를 뺀 배수
+    { const P = 'guide-real-price-multiple.html', real = (s, z) => f2(s[z] / s[2006] / (cpi[z] / cpi[2006])), cols = [A['전국'], A['서울 전체'], L['전국'], L['서울 전체']];
+      for (const [y, ...c] of table(P, '해|전국 아파트|서울 아파트|전국 땅값|서울 땅값')) expect(`물가 뺀 배수 글 ${y}`, c.join(' '), cols.map(s => real(s, parseInt(y, 10))).join(' '));
+      const under = (s, from, to) => { const l = []; for (let y = from; y <= to; y++) if (s[y] / s[2006] / (cpi[y] / cpi[2006]) < 1) l.push(y); return `${l[0]}~${l[l.length - 1]} ${l.length}`; };
+      expect('물가 뺀 배수 글 서울 아파트 1배 아래', under(A['서울 전체'], 2007, 2021), '2011~2017 7'); expect('물가 뺀 배수 글 전국 땅값 1배 아래', under(L['전국'], 2007, 2025), '2008~2018 11'); }
+    // 퇴직·휴가·저축·최저임금 글에 넣은 표. 글의 줄을 읽어 계산기에 넣은 결과와 견준다. 2027년 1월에 최저임금·상한·요율을 바꾸면 여기서도 실패한다
+    {
+      const krw = n => { n = Number(String(n).replace(/[^0-9]/g, '')); const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4), w = n % 1e4; return ([e ? e + '억' : '', m ? m.toLocaleString('en-US') + '만' : '', w ? w.toLocaleString('en-US') : ''].filter(Boolean).join(' ') || '0') + '원'; };
+      const num = s => { const m = /^(?:([\d,]+)억)? ?(?:([\d,]+)만)? ?([\d,]+)?원/.exec(s) || [], n = x => Number((x || '0').replace(/,/g, '')); return n(m[1]) * 1e8 + n(m[2]) * 1e4 + n(m[3]); }, c = n => n.toLocaleString('en-US');
+      const put = async o => { for (const [k, v] of Object.entries(o)) await page.fill('#' + k, String(v)); }, near10 = (l, g, w) => expect(l, Math.abs(g - w) <= 10, true);
+      // guide-severance-table.html — 근속별·월급별·퇴직 달별 표, 통상임금, 연차수당
+      const Q = 'guide-severance-table.html', sv = async (join, leave, monthly, more) => { await fresh('severance.html'); await put({ join, leave, monthly, ...more }); return krw(await get('out-sev')); };
+      const JOIN = { '1년': '2025-09-17', '1년 6개월': '2025-03-17', '2년': '2024-09-17', '3년': '2023-09-17', '5년': '2021-09-17', '7년': '2019-09-17', '10년': '2016-09-17', '15년': '2011-09-17', '20년': '2006-09-17' };
+      { const rows = table(Q, '근속|월급 200만원|월급 300만원|월급 400만원'); expect('퇴직금 표 글 근속 줄', rows.map(r => r[0]).join(), Object.keys(JOIN).join());
+        for (const [y, ...cells] of rows) for (const [n, m] of [2000000, 3000000, 4000000].entries()) expect(`퇴직금 표 글 ${y} ${m}`, cells[n], await sv(JOIN[y], '2026-09-17', m)); }
+      for (const [m, s, net] of table(Q, '월급|퇴직금|세금 뺀 금액')) { expect(`퇴직금 표 글 10년 ${m}`, s, await sv('2016-09-17', '2026-09-17', num(m))); expect(`퇴직금 표 글 10년 ${m} 세금 뺀 금액`, net, krw(await get('out-net'))); }
+      { const rows = table(Q, '퇴직일(2026년)|3개월 날수|퇴직금'), named = rows.slice(0, 3).flatMap(r => r[0].match(/\d+(?=월)/g).map(Number)); expect('퇴직금 표 글 퇴직 달 줄', rows.length, 4);
+        for (const [when, d, s] of rows) for (const mo of when.startsWith('그 밖') ? [...Array(12)].map((_, i) => i + 1).filter(x => !named.includes(x)) : when.match(/\d+(?=월)/g).map(Number)) { const mm = String(mo).padStart(2, '0'), got = await sv(`2021-${mm}-01`, `2026-${mm}-01`, 3000000); expect(`퇴직금 표 글 ${mo}월 1일 퇴직`, `${await get('out-period3')} ${got} ${await get('out-days')}`, `${d} ${s} 1,826일`); } }
+      { const [avg, ord] = table(Q, '월급 300만원 · 주 40시간|1일 임금|5년 퇴직금'); const g1 = await sv('2021-09-17', '2026-09-17', 3000000); expect('퇴직금 표 글 평균임금 줄', `${await get('out-avg')}원 ${g1}`, `${avg[1]} ${avg[2]}`);
+        const g2 = await sv('2021-09-17', '2026-09-17', 3000000, { ordinary: 3000000 }); expect('퇴직금 표 글 통상임금 줄', `${await get('out-avg')}원 ${g2}`, `${ord[1]} ${ord[2]}`); expect('퇴직금 계산기 통상임금 표시', (await get('out-avg-kind')).startsWith('통상임금'), true);
+        await sv('2021-09-17', '2026-09-17', 3000000, { ordinary: 2000000 }); expect('퇴직금 계산기 통상임금이 낮으면 평균임금', await get('out-avg-kind'), '평균임금'); }
+      saysAll(Q, '퇴직금 표 글 연차수당', [`${krw(num(await sv('2021-09-17', '2026-09-17', 3000000, { leavePay: 1148320 })) - num(await sv('2021-09-17', '2026-09-17', 3000000)))} 늘어납니다`]);
+      // guide-annual-leave-pay.html — 남은 일수별 연차수당, 상여금을 넣은 통상임금
+      const LP = 'guide-annual-leave-pay.html', lv = async (wage, unused) => { await fresh('annual-leave.html'); await put({ join: '2023-09-01', wage, unused }); return krw(await get('out-pay')); };
+      for (const [w, ...cells] of table(LP, '월 통상임금|5일|10일|15일')) for (const [n, d] of [5, 10, 15].entries()) expect(`연차수당 글 ${w} ${d}일`, cells[n], await lv(num(w), d));
+      { const rows = table(LP, '월급 300만원 · 정기 상여 연 600만원|월 통상임금|10일 수당'); for (const [l, w, s] of rows) expect(`연차수당 글 ${l}`, s, await lv(num(w), 10)); saysAll(LP, '연차수당 글 상여금 차이', [`${krw(num(rows[1][2]) - num(rows[0][2]))} 차이`]); }
+      // guide-unemployment-floor.html·guide-unemployment-days.html — 월급별·근무시간별·퇴직 달별 하루 금액, 날수별 총액, 늦게 신청한 날수
+      const U = 'guide-unemployment-floor.html', ub = async o => { await fresh('unemployment-benefit.html'); await put(o); return `${await get('out-daily')}원`; };
+      for (const [w, raw, d] of table(U, '퇴직 전 월급|평균임금 60%|하루 받는 돈')) { expect(`실업급여 하한 글 월급 ${w}`, d.split(' ')[0], await ub({ wage: num(w), leave: '2026-06-30' })); near10(`실업급여 하한 글 월급 ${w} 평균임금 60%`, num(raw.replace('약 ', '')), num(`${await get('out-raw')}원`)); }
+      for (const [h, d, m, cap] of table(U, '하루 근무|하루 하한|30일|하한을 받는 월급')) { expect(`실업급여 하한 글 ${h}`, `${d} ${m}`, `${await ub({ hours: parseInt(h, 10), wage: 1000000, leave: '2026-06-30' })} ${krw(await get('out-month'))}`);
+        const top = Number(/[\d,]+/.exec(cap)[0].replace(/,/g, '')) * 1e4, kind = async w => { await ub({ hours: parseInt(h, 10), wage: w, leave: '2026-06-30' }); return (await get('out-kind')).includes('하한'); }; expect(`실업급여 하한 글 ${h} 하한이 끝나는 월급 ${cap}`, `${await kind(top - 1e4)} ${await kind(top + 1e4)}`, 'true false'); }
+      for (const [when, d3, d] of table(U, '마지막 근무일|3개월 날수|하루 받는 돈')) { const [y, m, dd] = when.match(/\d+/g); expect(`실업급여 하한 글 ${when}`, `${await ub({ leave: `${y}-${m.padStart(2, '0')}-${dd.padStart(2, '0')}`, wage: 3400000 })} ${parseInt(await get('out-d3'), 10)}일`, `${d.split(' ')[0]} ${d3}`); }
+      for (const [n, ...cells] of table('guide-unemployment-days.html', '받는 날수|하루 6만 6,048원|하루 6만 8,100원')) expect(`실업급여 날수 글 ${n} 총액`, cells.join(' '), [66048, 68100].map(x => krw(x * parseInt(n, 10))).join(' '));
+      for (const [n, ...cells] of table('guide-unemployment-days.html', '정해진 날수|석 달 뒤 신청|여섯 달 뒤 신청|아홉 달 뒤 신청')) expect(`실업급여 날수 글 늦은 신청 ${n}`, cells.join(' '), [92, 183, 274].map(d => `${Math.min(parseInt(n, 10), 365 - (d - 1) - 7)}일`).join(' '));
+      // 시급 글 네 편 — 근무시간별 월급(최저임금 2026·2027), 요일 조합, 결근한 주, 월급을 시급으로
+      const HW = async (wage, daily, days, holiday = true) => { await fresh('hourly-wage.html'); await setChk('holiday', holiday); await setChk('big', true); await setChk('biz', false); await put({ daily, days, wage }); return krw(await get('out-monthly')); }, shift = s => s.match(/(\d+)시간 × (\d+)일/).slice(1);
+      for (const [w, a, b, d] of table('guide-minimum-wage-2027.html', '주 근무|2026년|2027년|늘어나는 돈')) { const x = await HW(10320, ...shift(w)), y = await HW(10700, ...shift(w)); expect(`최저임금 글 ${w}`, `${a} ${b} ${d}`, `${x} ${y} ${krw(num(y) - num(x))}`); }
+      for (const [w, h, d] of table('guide-minimum-wage-2027.html', '지금 월급 (주 40시간)|시급으로|2027년에 모자라는 금액')) expect(`최저임금 글 지금 월급 ${w}`, `${h} ${d}`, `${c(Math.floor(num(w) / 209))}원 ${num(w) < 2236300 ? krw(2236300 - num(w)) : '없음'}`);
+      for (const [w, h, a, b] of table('guide-weekly-holiday-pay.html', '주 근무|주휴|2026년|2027년')) { const n = parseInt(w, 10) / 5, x = []; if (n === 2.8) { expect(`주휴수당 글 ${w}`, `${h} ${a} ${b}`, '없음 0원 0원'); await HW(10320, 7, 2); expect('주휴수당 글 14시간 계산기', await get('out-holiday'), '0'); continue; }
+        for (const p of [10320, 10700]) { await HW(p, n, 5); x.push(krw(await get('out-holiday'))); } expect(`주휴수당 글 ${w}`, `${parseFloat(h)} ${a} ${b}`, `${parseFloat(await get('out-holiday-hours'))} ${x.join(' ')}`); }
+      for (const [w, ...cells] of table('guide-weekly-holiday-pay.html', '그 주에 나온 날|하루 8시간|하루 4시간')) for (const [n, h] of [8, 4].entries()) { await HW(10320, h, parseInt(w, 10), w === '5일 모두'); expect(`주휴수당 글 ${w} ${h}시간`, cells[n], krw(await get('out-weekly'))); }
+      for (const [w, ...cells] of table('guide-hourly-wage-table.html', '근무 (월 환산 시간)|10,320원|12,000원|15,000원')) for (const [n, p] of [10320, 12000, 15000].entries()) { expect(`시급표 글 ${w} ${p}`, cells[n], await HW(p, ...shift(w))); if (!n) expect(`시급표 글 ${w} 시간`, `(${await get('out-month-hours')}시간)`, w.match(/\(.*\)/)[0]); }
+      for (const [w, h] of table('guide-monthly-to-hourly.html', '월급 (세전)|시급|비고')) { await fresh('hourly-wage.html'); await put({ daily: 8, days: 5, monthlyPay: num(w) }); expect(`월급→시급 글 ${w}`, h, `${await get('out-rev-wage')}원`.replace('원원', '원')); }
+      for (const [w, h, s] of table('guide-monthly-to-hourly.html', '근무시간 (월급 150만원)|월 환산 시간|시급')) { const [d, n] = w.match(/\d+/g); await fresh('hourly-wage.html'); await put({ daily: d, days: n, monthlyPay: 1500000 }); expect(`월급→시급 글 ${w}`, `${h} ${s}`, `${parseInt(await get('out-rev-hours'), 10)}시간 ${await get('out-rev-wage')}원`.replace('원원', '원')); }
+      saysAll('guide-monthly-to-hourly.html', '월급→시급 글 명세서 예시', [`210만원으로 나누면 ${c(Math.floor(2100000 / 209))}원`, `${krw(2156880 - 2100000)}이 모자랍니다`]);
+      // 예금·적금 글 세 편 — 한도 안에 드는 원금, 2,000만원이 되는 원금, 매달 이자, 나눠 맡기기, 목표 금액
+      const DP = async (kind, amount, months, rate, method = 'simple') => { await fresh('savings.html'); await radio('kind', kind); await radio('method', method); await put({ months, rate, amount }); return { gross: num(`${await get('out-interest')}원`), net: num(`${await get('out-net')}원`), mat: num(`${await get('out-maturity')}원`) }; }, D1 = 'guide-deposit-100m.html';
+      for (const [r, ...cells] of table(D1, '연 금리|1년 만기 원금|2년 만기 원금')) for (const [n, m] of [12, 24].entries()) { const p = num(cells[n]), ok = async a => a + (await DP('deposit', a, m, parseFloat(r))).gross <= 1e8; expect(`1억 예금 글 보호 원금 ${r} ${m}개월`, `${await ok(p)} ${await ok(p + 1e4)}`, 'true false'); }
+      for (const [r, ...cells] of table(D1, '연 금리|1년 만기|2년 만기 (이자를 만기에 한꺼번에)')) for (const [n, y] of [1, 2].entries()) { const p = 2e7 / (parseFloat(r) / 100) / y, t = cells[n]; expect(`1억 예금 글 금융소득 2,000만원 ${r} ${y}년`, num(t.replace('약 ', '')), t.startsWith('약') ? Math.round(p / 1e6) * 1e6 : Math.round(p)); }
+      for (const [w, p, g] of table(D1, '한 달에 쓸 돈 (세후)|필요한 원금|1년 세전 이자')) { const need = num(w) * 12 / 0.846; expect(`1억 예금 글 매달 ${w}`, `${p} ${g}`, `약 ${krw(Math.ceil(need / 0.03 / 1e4) * 1e4)} 약 ${krw(Math.round(need / 1e4) * 1e4)}`); expect(`1억 예금 글 매달 ${w} 계산기`, (await DP('deposit', num(p.replace('약 ', '')), 12, 3)).net >= num(w) * 12, true); }
+      { const [cut, rest, sum] = table('guide-deposit-interest-table.html', '1년 동안 받는 세후 이자|5,000만원 하나|1,000만원 다섯 개'), n = async (a, m, r) => (await DP('deposit', a, m, r)).net, one = [await n(5e7, 6, 1), await n(4e7, 6, 3)], five = [await n(1e7, 6, 1), await n(4e7, 12, 3)];
+        expect('예금표 글 하나로 맡길 때', [cut[1], rest[1], sum[1]].map(num).join(), [...one, one[0] + one[1]].join()); expect('예금표 글 나눠 맡길 때', [cut[2], rest[2], sum[2]].map(num).join(), [...five, five[0] + five[1]].join()); saysAll('guide-deposit-interest-table.html', '예금표 글 차이', [`이자는 ${krw(five[0] + five[1] - one[0] - one[1])} 차이`]);
+        for (const m of [24, 36]) { const a = await n(5e7, m, 3), b = (await DP('deposit', 5e7, m, 3, 'compound')).net; saysAll('guide-deposit-interest-table.html', `예금표 글 월복리 ${m}개월`, [krw(a), krw(b), `${krw(b - a)} 차이`]); } }
+      for (const [t, ...cells] of table('guide-savings-monthly-table.html', '목표 금액|1년|2년|3년')) for (const [n, m] of [12, 24, 36].entries()) { const a = num(cells[n]), ok = async x => (await DP('installment', x, m, 3)).mat >= num(t); expect(`적금표 글 목표 ${t} ${m}개월`, `${await ok(a)} ${await ok(a - 100)}`, 'true false'); }
+    }
+  }
   // ------------------------------------------------------------ 안내 글 4편 (2026-12-21) 본문 숫자
   {
     const krw = n => { n = Number(String(n).replace(/[^0-9]/g, '')); const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4), w = n % 1e4; return [e ? e + '억' : '', m ? m.toLocaleString('en-US') + '만' : '', w ? w.toLocaleString('en-US') : ''].filter(Boolean).join(' ') + '원'; };

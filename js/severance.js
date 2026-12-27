@@ -11,6 +11,7 @@
   var CONVERTED_DEDUCTION = [[8000000, 100, 0, 0], [70000000, 60, 8000000, 8000000], [100000000, 55, 45200000, 70000000], [300000000, 45, 61700000, 100000000], [Infinity, 35, 151700000, 300000000]]; // 환산급여공제
   var BRACKETS = [[14000000, 6, 0], [50000000, 15, 1260000], [88000000, 24, 5760000], [150000000, 35, 15440000], [300000000, 38, 19940000], [500000000, 40, 25940000], [1000000000, 42, 35940000], [Infinity, 45, 65940000]];
   var LOCAL_TAX_RATE = 10;
+  var MONTH_HOURS = 209, DAY_HOURS = 8;   // 월 통상임금 → 1일 통상임금 (주 40시간 근무 기준)
 
   function progressive(base) { if (base <= 0) return 0; for (var i = 0; i < BRACKETS.length; i++) if (base <= BRACKETS[i][0]) return base * BRACKETS[i][1] / 100 - BRACKETS[i][2]; }
   function serviceDeduction(n) { for (var i = 0; i < SERVICE_DEDUCTION.length; i++) { var r = SERVICE_DEDUCTION[i]; if (n <= r[0]) return r[2] + (n - r[3]) * r[1]; } }
@@ -35,7 +36,7 @@
     var period3 = i.leave ? S.daysBetween(S.addMonths(i.leave, -3), i.leave) : 91; // 퇴직 전 3개월 일수
     var wages3 = i.monthly * 3 + i.bonus * 3 / 12 + i.leavePay * 3 / 12;
     var avgDaily = period3 > 0 ? wages3 / period3 : 0;
-    var ordDaily = i.ordinary > 0 ? i.ordinary / 30 : 0; // 통상임금 일급 (월 209시간 기준 대신 30일로 단순화)
+    var ordDaily = i.ordinary > 0 ? Math.floor(i.ordinary / MONTH_HOURS * DAY_HOURS + 1e-6) : 0; // 1일 통상임금 = 시간급 × 8시간 (연차 계산기와 같은 식)
     var usedDaily = Math.max(avgDaily, ordDaily), usedOrdinary = ordDaily > avgDaily;
     var eligible = days >= MIN_DAYS;
     var severance = eligible ? usedDaily * 30 * days / 365 : 0;
