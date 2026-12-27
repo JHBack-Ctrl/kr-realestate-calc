@@ -56,7 +56,7 @@
  },
  "commercial-rent.html": {
   "hash": "88408da7b3c9",
-  "modified": "2026-12-27",
+  "modified": "2026-12-22",
   "published": "2026-12-22"
  },
  "comprehensive-property-tax.html": {
@@ -86,12 +86,12 @@
  },
  "form-rent-receipt.html": {
   "hash": "d933f49457e6",
-  "modified": "2026-12-27",
+  "modified": "2026-12-22",
   "published": "2026-09-17"
  },
  "form-special-terms.html": {
   "hash": "fa470871192f",
-  "modified": "2026-12-27",
+  "modified": "2026-12-25",
   "published": "2026-09-17"
  },
  "forms.html": {
@@ -916,7 +916,7 @@
  },
  "hourly-wage.html": {
   "hash": "bdfb656016ac",
-  "modified": "2026-12-27",
+  "modified": "2026-11-25",
   "published": "2026-10-26"
  },
  "income-tax.html": {
@@ -951,7 +951,7 @@
  },
  "land-multiple.html": {
   "hash": "f88dd72ade22",
-  "modified": "2026-12-27",
+  "modified": "2026-12-21",
   "published": "2026-11-02"
  },
  "loan.html": {
@@ -971,7 +971,7 @@
  },
  "pension-tax-credit.html": {
   "hash": "92e96d6ab6fb",
-  "modified": "2026-12-27",
+  "modified": "2026-11-10",
   "published": "2026-10-27"
  },
  "policy.html": {
@@ -1006,7 +1006,7 @@
  },
  "registration-cost.html": {
   "hash": "3b2a7d44cc6b",
-  "modified": "2026-12-27",
+  "modified": "2026-12-04",
   "published": "2026-10-27"
  },
  "renewal.html": {
@@ -1066,7 +1066,7 @@
  },
  "table-brokerage-fee.html": {
   "hash": "5dd9c72b2d55",
-  "modified": "2026-12-27",
+  "modified": "2026-12-20",
   "published": "2026-09-17"
  },
  "table-capital-gains-tax.html": {
@@ -1076,7 +1076,7 @@
  },
  "table-subscription-points.html": {
   "hash": "904076f45a09",
-  "modified": "2026-12-27",
+  "modified": "2026-12-25",
   "published": "2026-09-17"
  },
  "tables.html": {
