@@ -1375,7 +1375,7 @@ function near(label, got, want, tol) {
                  ['guide-lh-land-store.html', 0, 'out-total', '23,000,000'], ['guide-jeonse-real-price.html', 0, 'out-ratio', '71.43'],
                  ['guide-apt-price-lookup.html', 0, 'out-max', '216,000,000'], ['guide-apt-price-lookup.html', 1, 'out-limit', '360,000,000'], ['guide-apt-price-lookup.html', 2, 'out-total', '578,103,600'],
                  ['guide-jeonse-ratio-region.html', 0, 'out-max', '144,000,000'],
-                 ['guide-variable-rate-reset.html', 0, 'out-monthly', 'X'], ['guide-mixed-rate-reset.html', 0, 'out-monthly', 'X']];
+                 ['guide-variable-rate-reset.html', 0, 'out-first', '1,590,245'], ['guide-mixed-rate-reset.html', 0, 'out-first', '1,550,567']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';
@@ -1929,12 +1929,12 @@ function near(label, got, want, tol) {
       for (const [i, P] of [5e7, 1e8, 2e8, 3e8, 5e8].entries()) expect(`변동금리 글 ${eok(P)} 한 달 이자`, G.tb[2][i].slice(1).join('/'), [0.5, 0.84, 1].map(d => wonR(P * d / 1200)).join('/'));
       const a = await LS(3e8, 4.06, 360, 6), b = await LS(a.bal, 4.90, 354); for (const x of [a.pay, b.pay, b.pay - a.pay]) has(G.t, '변동금리 글 3억 예시', wonR(x)); }
     { const G = NW['mixed-rate-reset'];
-      for (const [i, r0] of [2.5, 2.7, 3, 3.5].entries()) { const a = await LS(3e8, r0, 360, 60), got = [`${r0}% (${manR(a.pay)})`];
-        for (const r1 of [4.5, 5, 5.5]) { const b = await LS(a.bal, r1, 300); got.push(`${manR(b.pay)} (+${Math.round(b.pay / 1e4) - Math.round(a.pay / 1e4)}만원)`); } expect(`혼합형 글 표 ${r0}%`, G.tb[0][i].join('/'), got.join('/')); }
+      for (const [i, r0] of [2.5, 2.7, 3, 3.5, 4, 4.5].entries()) { const a = await LS(3e8, r0, 360, 60), got = [`${r0}% (${manR(a.pay)})`];
+        for (const r1 of [4.5, 5, 5.5]) { const b = await LS(a.bal, r1, 300); const up = Math.round(b.pay / 1e4) - Math.round(a.pay / 1e4); got.push(`${manR(b.pay)} (${up ? '+' + up + '만원' : '그대로'})`); } expect(`혼합형 글 표 ${r0}%`, G.tb[0][i].join('/'), got.join('/')); }
       for (const [i, P] of [1e8, 2e8, 3e8, 5e8].entries()) { const a = await LS(P, 2.7, 360, 60), b = await LS(a.bal, 5, 300); expect(`혼합형 글 ${eok(P)}`, G.tb[1][i].join('/'), [eok(P), manR(a.bal), wonR(a.pay), wonR(b.pay), '+' + wonR(Math.round(b.pay) - Math.round(a.pay))].join('/')); }   // 차이는 화면에 보이는 두 금액의 뺄셈
       const a = await LS(3e8, 2.7, 360, 60), keep = await LS(a.bal, 5, 300), long = await LS(a.bal, 5, 360), cut = await LS(a.bal - 3e7, 5, 300), wait = await LS(a.bal, 5, 288);
       expect('혼합형 글 방법별 월 상환액', G.tb[2].map(r => r[1]).join('/'), [keep.pay, long.pay, cut.pay, a.bal * 5 / 1200].map(wonR).join('/'));
-      for (const [i, x] of [keep, long, cut].entries()) has(G.tb[2][i][2], '혼합형 글 총이자', manR(x.int)); has(G.tb[2][3][2], '혼합형 글 이자만 낸 뒤', wonR(wait.pay)); }
+      for (const [i, x] of [keep, long, cut].entries()) has(G.tb[2][i][2], '혼합형 글 총이자', manR(x.int)); has(G.tb[2][3][2], '혼합형 글 이자만 낸 뒤', wonR(wait.pay)); has(G.tb[2][3][2], '혼합형 글 이자만 낼 때 총이자', manR(wait.int + a.bal * 0.05)); }
     { const G = NW['repay-or-deposit'], N = 0.846;
       for (const r of G.tb[0]) { const x = parseFloat(r[0].replace('연 ', '')); expect(`대출 갚기 글 ${r[0]}`, r.slice(1).join('/'), `연 ${(x / N).toFixed(2)}%/${eok(x * 1e5)}`); }
       await page.goto(BASE + 'loan.html');
@@ -1958,7 +1958,7 @@ function near(label, got, want, tol) {
       await page.goto(BASE + 'loan.html'); const b = (await LS(3e8, 5, 360)).pay;
       for (const r of G.tb[2]) { const v = parseFloat(r[0]), p = (await LS(3e8, 5 + v - now, 360)).pay, d = p - b; expect(`전망 글 ${r[0]}`, r.slice(1).join('/'), [wonR(p), Math.round(d) === 0 ? '그대로' : (d > 0 ? '+' : '−') + wonR(Math.abs(d)), (v + 2).toFixed(2) + '%'].join('/')); } }
     { const G = NW['rate-cut-request']; for (const [i, P] of [1e7, 3e7, 5e7, 1e8, 3e8].entries()) expect(`금리인하요구권 글 ${eok(P)}`, G.tb[0][i].slice(1).join('/'), [0.1, 0.3, 0.5].map(d => wonR(P * d / 100)).join('/')); }
-    { const G = NW['loan-overdue-help'], p = (await LS(3e8, 5, 360)).pay; has(G.t, '연체 글 월 상환액', wonR(p)); expect('연체 글 30일 이자', G.tb[0].map(r => r[2]).join('/'), [p, 2 * p, 3e8].map(x => wonR(x * 0.08 * 30 / 365)).join('/')); }
+    { const G = NW['loan-overdue-help'], p = (await LS(3e8, 5, 360)).pay; has(G.t, '연체 글 월 상환액', wonR(p)); expect('연체 글 30일 이자', G.tb[0].map(r => r[2]).join('/'), [p, 2 * p, 3e8].map(x => wonR(x * 0.08 * 30 / 365)).join('/') + `(원래 이자 ${wonR(3e8 * 0.05 * 30 / 365)} 포함)`); }
     { const G = NW['policy-loan-compare']; for (const r of G.tb[1]) expect(`정책대출 글 ${r[0]}`, r[1], wonR((await LS(2e8, parseFloat(r[0].replace('연 ', '')), 360)).pay)); has(G.t, '정책대출 글 서울 3억 5천', '1억 9,000만원'); }
     { const G = NW['freelancer-withholding'];
       for (const [i, P] of [5e5, 1e6, 2e6, 3e6, 5e6].entries()) expect(`2.2% 글 ${eok(P)}`, G.tb[0][i].join('/'), [eok(P), wonR(P * 0.967), wonR(P * 0.978), wonR(P * 0.011)].join('/'));

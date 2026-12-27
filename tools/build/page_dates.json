@@ -170,7 +170,7 @@
   "published": "2026-10-21"
  },
  "guide-base-rate-outlook.html": {
-  "hash": "d4056adc4eca",
+  "hash": "63e6bb291928",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
@@ -270,7 +270,7 @@
   "published": "2026-11-25"
  },
  "guide-deposit-rate-rise.html": {
-  "hash": "defbbbd0276f",
+  "hash": "a4cd91a00c24",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
@@ -480,17 +480,17 @@
   "published": "2026-11-23"
  },
  "guide-loan-overdue-help.html": {
-  "hash": "5dd6da4ce71e",
+  "hash": "f07b2d2fef55",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
  "guide-loan-rate-structure.html": {
-  "hash": "78fdc83e8313",
+  "hash": "b9f61c616adc",
   "modified": "2026-12-27",
   "published": "2026-09-21"
  },
  "guide-loan-rate-trend.html": {
-  "hash": "12997630b030",
+  "hash": "a6db28c2579f",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
@@ -505,7 +505,7 @@
   "published": "2026-10-30"
  },
  "guide-mixed-rate-reset.html": {
-  "hash": "37dcaa183843",
+  "hash": "2ba85f44e129",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
@@ -550,7 +550,7 @@
   "published": "2026-11-28"
  },
  "guide-overdraft-interest.html": {
-  "hash": "c929bf3f9fdf",
+  "hash": "87ef30c67c0e",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
@@ -600,7 +600,7 @@
   "published": "2026-12-27"
  },
  "guide-rate-cut-request.html": {
-  "hash": "f193a679733e",
+  "hash": "36a1933421d1",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
@@ -675,7 +675,7 @@
   "published": "2026-12-25"
  },
  "guide-repay-or-deposit.html": {
-  "hash": "e47260e7094d",
+  "hash": "173c29da50b0",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
@@ -825,7 +825,7 @@
   "published": "2026-10-30"
  },
  "guide-variable-rate-reset.html": {
-  "hash": "e527e5c06152",
+  "hash": "ef73941c17c2",
   "modified": "2026-12-27",
   "published": "2026-12-27"
  },
@@ -900,7 +900,7 @@
   "published": "2026-09-27"
  },
  "guides.html": {
-  "hash": "d91c99044362",
+  "hash": "11922c8d8902",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -980,7 +980,7 @@
   "published": "2026-09-17"
  },
  "prepayment.html": {
-  "hash": "3b32a8c49125",
+  "hash": "45813eec0683",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -995,7 +995,7 @@
   "published": "2026-10-24"
  },
  "rate-compare.html": {
-  "hash": "67b934d769c0",
+  "hash": "1fe100d247df",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1035,7 +1035,7 @@
   "published": "2026-09-17"
  },
  "savings.html": {
-  "hash": "7803ad101128",
+  "hash": "3797d767c600",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },

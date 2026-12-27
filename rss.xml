@@ -32,7 +32,7 @@
     <title>예금 중도해지 재예치 계산 — 금리가 몇 % 올라야 이자가 많아지나, 6개월 두 번 vs 1년</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-deposit-rate-rise.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-deposit-rate-rise.html</guid>
-    <description>연 2.6%로 넣은 1년 예금을 석 달 만에 깨고 다시 넣는다면 새 금리가 연 3.19%는 넘어야 이자가 같아집니다. 지난 달수별로 같아지는 금리와 6개월 두 번·1년 한 번의 차이를 세금까지 넣어 계산했습니다.</description>
+    <description>연 2.6%로 넣은 1년 예금을 석 달 만에 깨고(중도해지 이율 0.3% 가정) 다시 넣는다면 새 금리가 연 3.36%일 때 이자가 같아집니다. 지난 달수별로 같아지는 금리와 6개월 두 번·1년 한 번의 차이를 세금까지 넣어 계산했습니다.</description>
     <pubDate>Sun, 27 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -53,7 +53,7 @@
     <title>대출 이자 연체 — 30일 연체이자 계산, 기한이익 상실, 원금 유예·신용회복위원회 채무조정</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-loan-overdue-help.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-loan-overdue-help.html</guid>
-    <description>주택담보대출 3억원을 한 번 밀리면 30일에 1만 원쯤이지만, 두 달을 넘기면 30일에 197만 2,603원으로 뜁니다. 밀리기 전에 은행에 물어볼 원금 유예와 밀린 날수별 신용회복위원회 채무조정을 정리했습니다.</description>
+    <description>3억원 주택담보대출을 한 번 밀리면 30일 연체이자는 1만 589원쯤입니다. 기한이익을 잃으면 원금 전체에 연 8%가 붙어 30일 이자가 197만 2,603원이 됩니다. 밀리기 전에 은행에 물어볼 원금 유예와 밀린 날수별 신용회복위원회 채무조정을 정리했습니다.</description>
     <pubDate>Sun, 27 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
@@ -116,7 +116,7 @@
     <title>변동금리 언제 오르나 — 코픽스 월별 표로 보는 6개월·12개월 변경일과 늘어나는 이자</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-variable-rate-reset.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/guide-variable-rate-reset.html</guid>
-    <description>6개월마다 금리가 바뀌는 대출은 다음 변경일에 여섯 달 치가 한꺼번에 들어옵니다. 코픽스는 2026년 5월분 2.90%에서 11월분 3.74%로 올랐습니다. 대출금별로 한 달 이자가 얼마나 느는지 표로 봅니다.</description>
+    <description>6개월마다 금리가 바뀌는 대출은 변경일에 여섯 달 치가 한꺼번에 들어옵니다. 코픽스는 2026년 5월분 2.90%에서 11월분 3.74%로 올랐습니다. 변경일이 몇 월인지에 따라 오르는 폭과 대출금별로 늘어나는 한 달 이자를 표로 봅니다.</description>
     <pubDate>Sun, 27 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>
