@@ -20,7 +20,7 @@ def doc_block(bid, title, text, note=None):
     n = f'<p class="hint">{note}</p>' if note else ""
     return f'''
     <section class="card">
-      <div class="card-head"><h2>{title}</h2><button type="button" class="btn btn-ghost btn-sm" data-copy="{bid}">복사</button></div>
+      <div class="card-head"><h2 id="h-{bid}">{title}</h2><button type="button" class="btn btn-ghost btn-sm" data-copy="{bid}">복사</button></div>
       <div class="doc-text" id="{bid}">{text}</div>
       {n}
     </section>'''
@@ -158,6 +158,23 @@ def notice_forms():
 
 20○○년 ○월 ○일
 발신인 ○○○ (인)"""
+    terminate = """임대인 ○○○ 귀하
+
+임차인 ○○○입니다. 아래 임대차계약은 20○○년 ○월 ○일에 갱신되었습니다. 주택임대차보호법 제6조의2에 따라 이 계약을 해지한다는 뜻을 알려드립니다.
+
+- 임차 주소: 서울시 ○○구 ○○로 12, 101동 202호
+- 처음 계약 기간: 20○○년 ○월 ○일 ~ 20○○년 ○월 ○일
+- 보증금 ○○○원, 월세 ○○○원
+
+계약은 이 통지를 받으신 날부터 3개월이 지나면 끝납니다. 20○○년 ○월 ○일에 집을 비워 드리겠으니, 같은 날 보증금 ○○○원을 아래 계좌로 반환해 주시기 바랍니다.
+
+- 반환 계좌: ○○은행 000-0000-0000 (예금주 ○○○)
+
+이 통지를 받으셨다는 답장을 부탁드립니다.
+
+20○○년 ○월 ○일
+임차인 ○○○ (연락처 010-0000-0000)"""
+    terminate_sms = """○○로 12, 101동 202호 임차인 ○○○입니다. 갱신된 임대차계약을 해지하겠습니다. 이 문자를 받으신 날부터 3개월 뒤인 20○○년 ○월 ○일에 이사하고 보증금 ○○○원을 돌려받겠습니다. 받으셨으면 「확인했습니다」라고 답장 부탁드립니다."""
     body = '''
     <section class="card">
       <h2>언제, 어떻게 보내나</h2>
@@ -166,6 +183,7 @@ def notice_forms():
           <li><strong>갱신 요구</strong>는 만기 6개월 전부터 2개월 전 사이에 임대인에게 <em>도달</em>해야 합니다. <a href="renewal.html">갱신 청구권 계산기</a>로 날짜를 확인하세요.</li>
           <li><strong>종료 통지</strong>(세입자 → 집주인)는 만기 2개월 전까지 집주인에게 닿아야 묵시적 갱신을 막습니다. 언제부터 알릴 수 있는지는 법에 정해져 있지 않지만, 아주 일찍 알렸다면 2개월 전이 되기 전에 한 번 더 남겨 두세요. 예시문 2번입니다.</li>
           <li><strong>갱신 거절 통지</strong>(집주인 → 세입자)는 만기 6개월 전부터 2개월 전 사이에 세입자에게 닿아야 합니다. 집주인이 먼저 거절을 알렸더라도, 요구권을 아직 쓰지 않은 세입자는 만기 2개월 전까지 갱신을 요구할 수 있습니다. 그러면 집주인은 실거주처럼 법에 정한 사유가 있어야 거절할 수 있습니다.</li>
+          <li><strong>해지 통지</strong>(세입자 → 집주인)는 이미 갱신된 계약을 중간에 끝낼 때 씁니다. 기한이 따로 없어 언제든 보낼 수 있고, 집주인이 받은 날부터 3개월 뒤에 끝납니다. 예시문 5번입니다.</li>
           <li><strong>기준은 닿은 날</strong>입니다. 보낸 날이 아니라 상대에게 도착한 날로 따지니 며칠 여유를 두세요. 2020년 12월 10일 전에 맺고 한 번도 갱신하지 않은 계약은 2개월 전이 아니라 1개월 전까지입니다.</li>
           <li><strong>방법</strong>: 문자·카카오톡은 상대 전화번호와 날짜, 답장이 보이게 보관하세요. 답장이 없거나 다툼이 예상되면 우체국 내용증명(3부 작성, 발신인·수신인·우체국 보관)이 확실합니다. 인터넷우체국에서 온라인으로도 보낼 수 있습니다.</li>
           <li><strong>보증금 반환 청구</strong> 내용증명은 만기 후 보증금을 못 받았을 때 보냅니다. 이사를 나가야 한다면 <em>임차권등기명령</em>을 먼저 받아 대항력을 유지하세요.</li>
@@ -174,8 +192,29 @@ def notice_forms():
     </section>''' + doc_block("doc-renew", "1. 계약 갱신 요구 (임차인 → 임대인)", renew, "문자로 보낼 때는 첫 줄과 계약 정보, 갱신 요구 문장만 있어도 됩니다.") + \
         doc_block("doc-end", "2. 계약 종료 통지 (임차인 → 임대인)", end) + \
         doc_block("doc-landlord", "3. 갱신 거절 통지 (임대인 → 임차인)", landlord, "실거주 사유로 거절한 뒤 2년 안에 제3자에게 임대하면 손해배상 책임이 생길 수 있습니다.") + \
-        doc_block("doc-demand", "4. 보증금 반환 청구 내용증명", demand, "○○○ 부분을 실제 내용으로 바꾸고, 계약서 사본을 함께 보관하세요.")
-    return form_page(1, "Form · Notices", "갱신 요구 · 계약 종료 · 갱신 거절 · 보증금 반환 청구 문구", body, ["renewal.html", "jeonse-insurance.html", "jeonse-fraud-check.html", "moving.html"])
+        doc_block("doc-demand", "4. 보증금 반환 청구 내용증명", demand, "○○○ 부분을 실제 내용으로 바꾸고, 계약서 사본을 함께 보관하세요.") + \
+        doc_block("doc-terminate", "5. 갱신된 계약의 해지 통지 (임차인 → 임대인)", terminate, "묵시적 갱신과 갱신요구권으로 갱신된 계약에 씁니다. 갱신요구권을 썼다면 「제6조의2」 뒤에 「및 제6조의3 제4항」을 덧붙이세요. 아직 만기 전이라면 2번 종료 통지를 쓰면 됩니다.") + \
+        doc_block("doc-terminate-sms", "문자로 짧게 보내는 해지 통지", terminate_sms) + '''
+    <section class="card">
+      <h2>해지 통지를 보낸 뒤</h2>
+      <div class="prose">
+        <p>3개월은 보낸 날이 아니라 집주인이 받은 날부터 셉니다. 끝나는 달에 같은 날짜가 없으면 그 달의 마지막 날에 끝납니다.</p>
+        <div class="table-wrap"><table class="tbl"><thead><tr><th scope="col">집주인이 받은 날</th><th scope="col">계약이 끝나는 날</th></tr></thead><tbody>
+          <tr><th scope="row">9월 21일</th><td>12월 21일</td></tr>
+          <tr><th scope="row">8월 31일</th><td>11월 30일</td></tr>
+          <tr><th scope="row">11월 30일</th><td>다음 해 2월 28일</td></tr>
+        </tbody></table></div>
+        <ul>
+          <li><strong>답장 남기기</strong>: 답이 없으면 하루 이틀 뒤 전화하고, 「오늘 통화로 확인해 주신 대로」라고 적어 끝나는 날짜를 다시 문자로 보냅니다. 전화만 하면 받은 날을 보여 줄 자료가 없습니다.</li>
+          <li><strong>그래도 답이 없으면</strong> 같은 내용을 내용증명으로 보냅니다. 배달된 날부터 3개월을 셀 수 있고, 반송되면 닿은 것으로 보기 어려우니 다른 주소나 방법으로 다시 알립니다.</li>
+          <li><strong>월세와 관리비</strong>는 계약이 끝나는 날까지 냅니다. 더 일찍 나가려면 날짜를 집주인과 따로 합의하고 그 내용도 문자로 남깁니다.</li>
+          <li><strong>계약서를 새로 썼다면</strong> 먼저 확인합니다. 조건을 다시 합의해 새 계약서를 쓰고 갱신요구권을 썼다는 말이 없으면 새 계약으로 볼 수 있어, 3개월 해지가 되지 않을 수 있습니다.</li>
+          <li><strong>집주인은 이 서식을 쓸 수 없습니다.</strong> 갱신된 2년 동안 먼저 끝낼 수 있는 쪽은 세입자뿐입니다.</li>
+        </ul>
+        <p>새 세입자를 구하는 중개보수를 누가 내는지는 <a href="guide-implied-renewal.html">묵시적 갱신 뒤 이사 가려면</a>에, 끝나는 날 보증금을 받지 못했을 때의 순서는 <a href="guide-deposit-return.html">전세 만기에 보증금을 못 받을 때</a>에 있습니다.</p>
+      </div>
+    </section>'''
+    return form_page(1, "Form · Notices", "갱신 요구 · 계약 종료 · 갱신 거절 · 보증금 반환 청구 · 갱신된 계약의 해지", body, ["renewal.html", "jeonse-insurance.html", "jeonse-fraud-check.html", "moving.html"])
 
 # ---------------- 특약 문구 모음 ----------------
 # (이름, 복사할 문구[, 설명]). 설명은 복사되지 않는다.

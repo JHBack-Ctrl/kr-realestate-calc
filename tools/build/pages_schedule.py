@@ -224,20 +224,42 @@ def how_to(data):
       </div>
     </section>'''
 
+def month_summary(data):
+    """맨 위 요약. 자료를 받은 달에 접수일이 하루라도 든 아파트 수와 공급 세대수, 지역별 수, 무순위 공고 수를 센다.
+    받는 스크립트가 이달 1일 뒤로 끝난 공고를 지우지 않고 두므로(fetch_applyhome의 cut) 이미 지난 접수까지 센 한 달치다. 세는 달은 빌드한 날이 아니라 받은 달"""
+    ym, got = data["fetched"][:7], data.get("got") or {}
+    m = int(ym[5:]); nm = m % 12 + 1; nxt = f"{int(ym[:4]) + (m == 12)}-{nm:02d}"
+    its = [(it, [v for _, v in receipt_rows(it)]) for it in data["items"] if cat_of(it) in ("apt", "remn")]
+    now = [it for it, vs in its if any(b[:7] <= ym <= e[:7] for b, e in vs)]
+    apt, remn = [it for it in now if cat_of(it) == "apt"], [it for it in now if cat_of(it) == "remn"]
+    if not now: return ""
+    at = min(got.get(it["src"], data["fetched"]) for it, _ in its)
+    zone = lambda it: it["region"] if it["region"] in MAIN_REGIONS else "그 외 지역"
+    parts = [f"{r} {n}곳" for r in MAIN_REGIONS + ["그 외 지역"] for n in [sum(zone(it) == r for it in apt)] if n]
+    units = sum(it["units"] or 0 for it in apt)
+    out = f"{m}월에 접수하는 아파트는 {len(apt)}곳, 공급은 모두 {units:,}세대입니다({', '.join(parts)})." if apt else f"{m}월에 접수하는 아파트 공고는 아직 없습니다."
+    if remn: out += f" 청약통장 없이 넣는 무순위·잔여세대 공고는 {len(remn)}건입니다."
+    later = sum(min(v[0] for v in vs)[:7] == nxt for it, vs in its if cat_of(it) == "apt")
+    if later: out += f" {nm}월에 접수를 시작하는 아파트는 지금까지 {later}곳이 나왔습니다."
+    return f'''
+      <p class="hero-body" id="sch-sum">{out} {stamp_text(at)}에 받은 공고로 셌고, 접수가 끝난 곳도 들어 있습니다.</p>'''
+
 def schedule_page(data=None):
     data = data or APPLYHOME
+    h1, summary = "청약 달력", ""
     f, name, title, desc, _ = next(x for x in TABLES if x[0] == SCHEDULE_PAGE)
     if data["items"]:   # 「2026년 12월 청약 일정」으로 찾는 사람이 많아 제목·설명에 자료를 받은 달을 넣는다. 빌드한 날이 아니라 받은 날이라 멱등은 그대로
         ym = f'{data["fetched"][:4]}년 {int(data["fetched"][5:7])}월'
         have = [c[1] for c in CATS if any(cat_of(it) == c[0] for it in data["items"] if receipt_rows(it))]
         title = f"{ym} 청약 일정 — {'·'.join(n.split('·')[0] if n != '상가·토지' else n for n in have)} 분양 달력"
+        h1, summary = f"{ym} 청약 일정", month_summary(data)
         desc = f"{ym} 청약 일정을 달력으로 정리했습니다. {', '.join(have)} 공고를 날짜별로, 서울·경기·인천·그 외 지역별로 볼 수 있습니다. 특별공급·1순위·2순위 접수일과 당첨자 발표일도 나옵니다."
     related = ["subscription.html", "acquisition-tax.html", "dsr.html", "loan.html"]
     rel = "".join(f'<a class="tool-card" href="{p}"><p class="t">{n}</p><p class="d">{d}</p></a>' for p in related for (q, n, _t, _d, _c, d) in TOOLS if q == p)
     main = f'''    <section class="hero">
       <p class="eyebrow">Schedule</p>
-      <h1>청약 달력</h1>
-      <p class="hero-sub">아파트와 오피스텔, 임대주택, LH 상가와 토지까지 어느 날 어디가 접수하는지 날짜와 지역으로 골라 봅니다</p>
+      <h1>{h1}</h1>
+      <p class="hero-sub">아파트와 오피스텔, 임대주택, LH 상가와 토지까지 어느 날 어디가 접수하는지 날짜와 지역으로 골라 봅니다</p>{summary}
     </section>{schedule_list(data)}{INLINE_AD}{how_to(data)}
     <section class="card">
       <h2>종류마다 신청하는 법이 다릅니다</h2>

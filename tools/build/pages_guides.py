@@ -225,8 +225,23 @@ def guide_jeonse_vs_monthly():
                 ("두 조건을 넣고 월 부담을 나란히 비교해 보세요.", "rent.html", "월세 실부담 계산기 열기"), ["rent.html", "conversion.html", "rent-tax-credit.html", "loan.html"]),
                 extra_head=article_ld(g[2], g[3], g[0]) + breadcrumb_ld(g[1], g[0]), og_type="article")
 
+# 주제마다 처음 온 사람이 먼저 읽을 글과 그 까닭 한 줄(2026-12). 묶음을 더하면 여기에도 넣어야 빌드가 된다
+FIRST_READ = {
+    "rent": ("jeonse-registry", "보증금을 돌려받을 수 있는 집인지부터 가려야 금액을 견주는 뜻이 있습니다."),
+    "loan": ("dsr-ltv", "얼마까지 빌리는지를 정하는 두 기준이라 나머지 대출 글이 이 숫자를 씁니다."),
+    "buy": ("cash-to-buy-home", "취득세·중개보수·등기비용이 언제 얼마씩 나가는지 한 번에 나옵니다."),
+    "hold": ("property-tax", "재산세와 종부세가 누구에게, 언제, 어떤 순서로 매겨지는지 먼저 잡아 둡니다."),
+    "sub": ("subscription-schedule", "공고부터 계약까지 날짜 순서를 알면 1순위와 가점 글이 어디에 쓰이는지 보입니다."),
+    "pay": ("salary-net", "월급에서 빠지는 항목을 알아야 연말정산에서 돌려받는 돈도 읽힙니다."),
+    "work": ("severance", "퇴직금이 생기는 조건과 평균임금을 여기서 풀고, 금액별 표와 세금은 다음 글로 이어집니다."),
+    "price": ("apt-price-lookup", "우리 단지의 최근 값을 먼저 찾은 뒤 지역과 물가로 넓혀 봅니다."),
+}
+
 def guides_index():
-    r = REFS[2]
+    r = REFS[2]; by = {g[0]: g for g in GUIDES}
+    def first_read(k):
+        f = f"guide-{FIRST_READ[k][0]}.html"
+        return f'<p class="hint">먼저 읽을 글 <a href="{f}">{by[f][1]}</a> — {FIRST_READ[k][1]}</p>'
     card = lambda g: f'<a class="tool-card" href="{g[0]}"><p class="t">{g[1]}</p><p class="d">{g[3]}</p></a>'
     topics = guide_topics()
     newest = "".join(card(g) for g in GUIDES[::-1][:GUIDE_NEW_COUNT])
@@ -242,13 +257,14 @@ def guides_index():
     secs = "".join(f'''
     <section class="card guide-topic" id="t-{k}" aria-labelledby="t-{k}-h">
       <div class="sec-head"><h2 id="t-{k}-h">{label}</h2><span class="n">{len(gs)}편</span></div>
+      {first_read(k)}
       <div class="tool-grid">{"".join(card(g) for g in gs[:SHOW])}</div>{more(k, gs)}
     </section>''' for (k, label, gs) in topics)
     main = f'''    <section class="hero">
       <p class="eyebrow">Guides</p>
       <h1>안내 글</h1>
       <p class="hero-sub">부동산 숫자를 읽는 법</p>
-      <p class="hero-body">계산기에 넣는 숫자가 무엇을 뜻하는지, 결과를 어떻게 읽어야 하는지 설명합니다. 세율이나 법령을 확정 해석하지 않으며, 개념과 계산 방법에 집중합니다.</p>
+      <p class="hero-body">지금 필요한 주제로 바로 내려가면 맨 위에 먼저 읽을 글이 있습니다. 세금과 요율은 글마다 기준이 되는 해를 적어 두었고, 내 금액은 글 안의 계산기 링크에서 바꿔 넣으면 됩니다.</p>
     </section>
     <nav class="guide-jump" aria-label="주제별 바로가기">{jump}</nav>
     <section class="card guide-topic" aria-labelledby="t-new-h">

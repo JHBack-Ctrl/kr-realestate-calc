@@ -3,7 +3,10 @@ from site_core import *
 
 def table_page(idx, eyebrow, sub, body_sections, related_paths):
     f, name, title, desc, short = TABLES[idx]
-    rel = "".join(f'<a class="tool-card" href="{p}"><p class="t">{n}</p><p class="d">{d}</p></a>' for (p, n, _t, _d, _c, d) in [t for t in TOOLS if t[0] in related_paths])
+    # 표를 실제로 쓰거나 바로 이어지는 계산기(주소만)와 안내 글(주소, 한 줄 설명)
+    names = {t[0]: (t[1], t[-1]) for t in TOOLS + TABLES + GUIDES}
+    pairs = [(p, *names[p]) if isinstance(p, str) else (p[0], names[p[0]][0], p[1]) for p in related_paths]
+    rel = "".join(f'<a class="tool-card" href="{p}"><p class="t">{n}</p><p class="d">{d}</p></a>' for p, n, d in pairs)
     main = f'''    <section class="hero">
       <p class="eyebrow">{eyebrow}</p>
       <h1>{name}</h1>
@@ -12,7 +15,7 @@ def table_page(idx, eyebrow, sub, body_sections, related_paths):
     </section>
 {body_sections}{sources.card(sources.TABLE_SOURCES[f[:-5]], "    ")}{INLINE_AD}
     <section class="card related" aria-labelledby="rel-title">
-      <h2 id="rel-title">이 표를 쓰는 계산기</h2>
+      <h2 id="rel-title">함께 보는 계산기와 글</h2>
       <div class="tool-grid">{rel}</div>
     </section>'''
     ld = jsonld({"@context": "https://schema.org", "@type": "Dataset", "name": name, "description": desc, "url": BASE + f, "inLanguage": "ko-KR", "dateModified": DATE_MOD,
@@ -58,7 +61,7 @@ def acquisition_table():
         <li><p class="t">생애최초 주택 구입 감면</p><p class="d">취득가액 12억 이하, 취득세 200만원 한도 100% 감면. 소득 요건 없음. 일몰 기한과 연장 여부는 매년 확인.</p></li>
         <li><p class="t">신고·납부 기한</p><p class="d">취득일부터 60일 (상속 6개월, 증여 3개월). <a href="tax-calendar.html">세금 달력</a>에서 날짜 계산.</p></li>
         <li><p class="t">취득가액</p><p class="d">매매는 실거래가. 중개보수·법무사 비용은 취득가액에 넣지 않지만 양도세 필요경비로는 인정.</p></li>
-      </ul>''', "2026년 1월 기준 지방세법·지방세특례제한법. 취득세 계산기와 같은 세율표입니다.") + \
+      </ul>''', "2026년 12월 기준 지방세법·지방세특례제한법. 취득세 계산기와 같은 세율표입니다.") + \
     sec("표 읽는 법", '''<ul class="ref-list">
         <li><p class="t">합계 칸의 두 숫자</p><p class="d">앞은 전용 85㎡ 이하, 뒤는 85㎡ 초과입니다. 85㎡를 넘으면 농어촌특별세 0.2%가 더 붙습니다.</p></li>
         <li><p class="t">세율은 가격 전체에 붙습니다</p><p class="d">6억원을 넘는 부분에만 높은 세율이 붙는 방식이 아닙니다. 7억원짜리 집은 7억원 전체에 그 구간 세율을 곱합니다.</p></li>
@@ -74,7 +77,8 @@ def acquisition_table():
         ["8억 · 조정 3주택", "12.4%", "9,920만원"],
         ["3억 · 생애최초", "0.43%", "130만원"],
     ], cls="tbl"), '<a href="acquisition-tax.html">취득세 계산기</a>에 넣은 결과입니다(취득세 + 지방교육세 + 농특세). 같은 8억원이라도 조정대상지역 2주택과 3주택은 3,200만원 차이입니다. 생애최초 감면은 취득세에서 200만원까지 빠지고 지방교육세는 그대로라, 3억원이면 취득세 300만원 − 200만원 + 지방교육세 30만원 = 130만원입니다. 감면 요건과 사후 추징 조건은 <a href="guide-acquisition-tax.html">취득세 안내 글</a>에 정리했습니다.')
-    return table_page(0, "Table · Acquisition Tax", "주택 수 · 조정대상지역 · 면적별 취득세율 (2026년 기준)", body, ["acquisition-tax.html", "tax-calendar.html", "buy-vs-rent.html", "capital-gains-tax.html"])
+    return table_page(0, "Table · Acquisition Tax", "주택 수 · 조정대상지역 · 면적별 취득세율 (2026년 기준)", body, ["acquisition-tax.html", "home-buying-cash.html", "registration-cost.html", "tax-calendar.html",
+        ("guide-acquisition-6-9.html", "7억, 8억처럼 구간 안에서 세금이 늘어나는 폭"), ("guide-second-home-acquisition.html", "집이 한 채 있을 때 지역별로 내는 금액")])
 
 # ---------------- 양도세율표 ----------------
 def cgt_table():
@@ -99,8 +103,23 @@ def cgt_table():
         <li><p class="t">1세대 1주택 비과세</p><p class="d">2년 이상 보유(2017.8.3 이후 조정대상지역 취득은 2년 거주). 양도가액 12억 초과분은 과세.</p></li>
         <li><p class="t">일시적 2주택</p><p class="d">종전주택 취득 1년 이후 신주택 취득, 신주택 취득 후 3년 내 종전주택 양도. 두 집 모두 조정대상지역이면 2년(2026년 10월 1일 양도분부터, 8월 4일 이후 신주택 취득분).</p></li>
         <li><p class="t">이월과세</p><p class="d">배우자·직계존비속에게 증여받은 부동산을 10년(2022년 이전 증여는 5년) 안에 양도하면 증여자 취득가액으로 계산.</p></li>
-      </ul>''', "2026년 1월 기준 소득세법·조세특례제한법. 양도소득세 계산기와 같은 세율표입니다.")
-    return table_page(1, "Table · Capital Gains Tax", "누진세율 · 단기 · 중과 · 장기보유특별공제 (2026년 기준)", body, ["capital-gains-tax.html", "tax-calendar.html", "acquisition-tax.html", "buy-vs-rent.html"])
+      </ul>''', "2026년 양도분 기준이고 2026년 12월에 확인했습니다. 「2027년부터」나 「2028년」이라고 적은 줄은 공포된 개정 내용이며 세부 요건은 시행령에서 정합니다. 양도소득세 계산기와 같은 세율표입니다.") + \
+    sec("표 읽는 법", '''<ul class="ref-list">
+        <li><p class="t">세율은 차익이 아니라 과세표준에 곱합니다</p><p class="d">양도차익에서 장기보유특별공제를 빼고, 기본공제 250만원을 또 뺀 금액이 과세표준입니다. 차익이 4억원이어도 10년 보유해 20%를 공제받으면 과세표준은 3억 1,750만원입니다.</p></li>
+        <li><p class="t">누진공제는 구간을 나눠 계산하는 수고를 줄여 줍니다</p><p class="d">전체 금액에 가장 높은 구간의 세율을 곱한 뒤 그 줄의 누진공제를 한 번 뺍니다. 3억 1,750만원이면 40%를 곱한 1억 2,700만원에서 2,594만원을 빼 1억 106만원입니다. 40%가 3억원을 넘는 부분에만 붙은 결과와 같습니다.</p></li>
+        <li><p class="t">단기 세율은 과세표준 전체에 그대로 곱합니다</p><p class="d">누진공제가 없습니다. 2년 안에 파는 주택은 60~70%라 누진세율 최고인 45%보다 늘 높습니다.</p></li>
+        <li><p class="t">땅과 상가는 두 가지를 견줘야 할 때가 있습니다</p><p class="d">1년 넘게 갖고 있다 판 땅의 과세표준이 20억원이면 40%로는 8억원이지만 누진세율로는 8억 3,406만원입니다. 이때는 큰 쪽인 누진세율로 냅니다. 과세표준이 약 13억 2,000만원을 넘으면 이렇게 뒤집힙니다.</p></li>
+        <li><p class="t">중과 줄에 해당하면 공제 표는 보지 않습니다</p><p class="d">세율이 오르는 것과 장기보유특별공제가 없어지는 것이 함께 옵니다. 그래서 오래 가진 집일수록 중과로 늘어나는 폭이 큽니다.</p></li>
+        <li><p class="t">지방소득세는 따로 신고합니다</p><p class="d">표의 세율로 나온 금액의 10%를 더 냅니다. 양도소득세는 홈택스에, 지방소득세는 위택스에 신고합니다.</p></li>
+      </ul>''') + \
+    sec("계산 예시", tbl(["판 집", "적용한 줄", "지방소득세 포함"], [
+        ["2주택, 비조정지역, 10년 보유", "40%, 공제 20%", "1억 1,116만 6,000원"],
+        ["2주택, 조정대상지역, 10년 보유", "40% + 20%p, 공제 없음", "2억 3,381만 6,000원"],
+        ["1주택, 1년 6개월 보유", "단기 60%", "2억 6,235만원"],
+        ["1주택, 2년 넘게 보유", "비과세", "0원"],
+    ], cls="tbl"), '모두 5억원에 사서 9억원에 판 집으로 차익은 4억원이고 필요경비는 넣지 않았습니다. <a href="capital-gains-tax.html">양도소득세 계산기</a>에 2026년 11월 양도로 넣은 결과입니다. 같은 차익이라도 표의 어느 줄에 걸리느냐로 0원에서 2억 6,000만원 넘게까지 갈립니다. 12억원이 넘는 1주택은 넘는 비율만큼만 과세하므로 이 표를 바로 쓸 수 없습니다. 15억원에 판 집(5억원에 사서 10년 거주)은 480만 1,500원입니다.')
+    return table_page(1, "Table · Capital Gains Tax", "누진세율 · 단기 · 중과 · 장기보유특별공제 (2026년 기준)", body, ["capital-gains-tax.html", "tax-calendar.html",
+        ("guide-cgt-exemption.html", "0원이 되는 요건과 2년을 세는 날"), ("guide-cgt-heavy.html", "2026년부터 2029년까지 해마다 달라지는 세금"), ("guide-long-term-deduction.html", "공제율 표와 2028년부터 바뀌는 점")])
 
 # ---------------- 중개보수 요율표 ----------------
 def brokerage_table():
@@ -135,7 +154,8 @@ def brokerage_table():
         <li><p class="t">현금영수증</p><p class="d">요청하면 발급받을 수 있습니다. 매수인은 나중에 양도소득세 필요경비로 쓸 수 있으니 보관하세요.</p></li>
         <li><p class="t">지역 조례</p><p class="d">요율은 시·도 조례로 정합니다. 대부분 이 표와 같지만 계약 시점에 해당 지역 기준을 확인하세요. 협의 요령은 <a href="guide-brokerage.html">복비 안내 글</a>에 있습니다.</p></li>
       </ul>''')
-    return table_page(2, "Table · Brokerage Fee", "주택 매매·임대차, 오피스텔, 상가 상한 요율과 한도액", body, ["fee.html", "rent.html", "buy-vs-rent.html", "conversion.html"])
+    return table_page(2, "Table · Brokerage Fee", "주택 매매·임대차, 오피스텔, 상가 상한 요율과 한도액", body, ["fee.html", "home-buying-cash.html",
+        ("guide-brokerage-table.html", "매매 1억~20억원, 전세와 월세 금액별 상한"), ("guide-brokerage.html", "월세 환산과 협의할 때 알아 둘 것"), ("guide-selling-costs.html", "중개보수와 양도세까지 뺀 손에 남는 돈")])
 
 # ---------------- 청약 가점표 ----------------
 def subscription_table():
@@ -161,7 +181,8 @@ def subscription_table():
         <li><p class="t">30세 이상 미혼 자녀를 그냥 넣는 것</p><p class="d">1년 이상 같은 주민등록에 있어야 인정됩니다. 2026년 11월 주택공급 규칙 개정으로 2027년 11월 25일부터는 3년입니다.</p></li>
         <li><p class="t">계산기 점수를 그대로 쓰는 것</p><p class="d">잘못 계산해 당첨되면 부적격으로 취소될 수 있습니다. 넣기 전에 청약홈에서 산정한 점수를 확인하세요. 점수가 왜 잘 오르지 않는지는 <a href="guide-subscription-points.html">청약 가점 안내 글</a>에 정리했습니다.</p></li>
       </ul>''')
-    return table_page(3, "Table · Subscription Points", "무주택기간 32점 · 부양가족 35점 · 통장기간 17점 = 84점", body, ["subscription.html", "dsr.html", "acquisition-tax.html", "loan.html"])
+    return table_page(3, "Table · Subscription Points", "무주택기간 32점 · 부양가족 35점 · 통장기간 17점 = 84점", body, ["subscription.html", "subscription-results.html",
+        ("guide-subscription-points-examples.html", "나이와 가족 수별로 몇 점인지"), ("guide-subscription-notice-date.html", "공고일이 바꾸는 점수"), ("guide-subscription-cutoff.html", "실제로 당첨된 가장 낮은 점수")])
 
 # ---------------- 기준금리 이력 ----------------
 LEGAL_CONV_PLUS2_FROM = "2020-09-29"   # 주택임대차보호법 시행령 개정(기준금리 + 2%p)
@@ -207,6 +228,7 @@ def base_rate_page():
           <li><strong>보증금 기회비용</strong> — 예금 금리가 같이 움직여 전세와 월세의 비교 기준이 바뀝니다. <a href="rent.html">월세 실부담 계산기</a></li>
         </ul>
       </div>''')
-    return table_page(4, "Table · Base Rate", "한국은행 기준금리 결정일별 이력과 법정 전월세 전환율", body, ["conversion.html", "rate-compare.html", "rent.html", "loan.html"])
+    return table_page(4, "Table · Base Rate", "한국은행 기준금리 결정일별 이력과 법정 전월세 전환율", body, ["conversion.html", "renewal.html", "commercial-rent.html", "rate-compare.html",
+        ("guide-base-rate-change.html", "0.25%p가 월 상환액과 한도를 바꾸는 폭"), ("guide-conversion-table.html", "보증금 1,000만원당 월세")])
 
 TABLE_PAGES = {"table-acquisition-tax.html": acquisition_table, "table-capital-gains-tax.html": cgt_table, "table-brokerage-fee.html": brokerage_table, "table-subscription-points.html": subscription_table, "base-rate-history.html": base_rate_page}
