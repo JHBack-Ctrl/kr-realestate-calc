@@ -843,11 +843,12 @@ function near(label, got, want, tol) {
     for (const [g, pay, int, left] of [['0', '1,432,246', '215,608,519', '271,342,539'], ['12', '1,457,920', '219,356,298', '276,206,639'], ['36', '1,515,625', '227,062,355', '287,138,835']]) {
       await page.fill('#grace', g); expect(`거치 ${g}개월 마지막 달 상환액·총이자·60회 잔액`, [await get(g === '0' ? 'c-an-first' : 'c-an-last'), await get('c-an-int'), await left60()].join(' '), [pay, int, left].join(' '));
       hasIn('term-geochigigan.html', wonFull(num(pay))); hasIn('term-geochigigan.html', manwon(num(int))); hasIn('term-geochigigan.html', manwon(num(left))); }
-    // DSR·스트레스 DSR: 연소득 5,000만원, 4.5%, 30년. 단계마다 가산만 바꾼다
+    // DSR·스트레스 DSR: 연소득 5,000만원, 4.5%, 30년. 단계마다 가산만 바꾼다. 한도는 다른 글(guide-mortgage-limit)처럼 만원 아래를 버리고 적는다
+    const limOf = s => manwon(Math.floor(num(s) / 1e4) * 1e4);
     await fresh('dsr.html'); for (const [k, v] of [['value', '600000000'], ['ltv', '70'], ['income', '50000000'], ['rate', '4.5'], ['years', '30'], ['dsr', '40'], ['cap', '']]) await page.fill('#' + k, v);
     for (const [st, lim, pay] of [['0', '328,935,265', '1,666,667'], ['0.38', '314,755,367', ''], ['0.75', '301,820,987', '1,529,283'], ['1.2', '287,158,070', ''], ['1.5', '277,986,024', ''], ['3.0', '238,362,712', '1,207,749']]) {
-      await page.fill('#stress', st); expect(`DSR 5,000만원 가산 ${st}%p`, await get('out-dsr'), lim); hasIn('term-stress-dsr.html', manwon(num(lim)));
-      if (pay) { expect(`DSR 5,000만원 가산 ${st}%p 월 상환액`, await get('out-monthly'), pay); hasIn('term-dsr.html', wonFull(num(pay))); hasIn('term-dsr.html', manwon(num(lim))); } }
+      await page.fill('#stress', st); expect(`DSR 5,000만원 가산 ${st}%p`, await get('out-dsr'), lim); hasIn('term-stress-dsr.html', limOf(lim));
+      if (pay) { expect(`DSR 5,000만원 가산 ${st}%p 월 상환액`, await get('out-monthly'), pay); hasIn('term-dsr.html', wonFull(num(pay))); hasIn('term-dsr.html', limOf(lim)); } }
     // 취득세: 6억원 집에 붙는 세 가지 세금
     await fresh('acquisition-tax.html');
     for (const [name, sit, large, total, parts] of [['85㎡ 이하 1주택', 'one', false, '6,600,000', ['600만원', '60만원', '0원']], ['85㎡ 초과 1주택', 'one', true, '7,800,000', ['600만원', '60만원', '120만원']], ['85㎡ 초과 조정 2주택', 'adj2', true, '54,000,000', ['4,800만원', '240만원', '360만원']]]) {
@@ -862,7 +863,8 @@ function near(label, got, want, tol) {
     // 갱신요구권: 말일에 시작한 계약의 기간. 해지 통지 서식의 「닿은 날 → 끝나는 날」 표
     await fresh('renewal.html'); await page.fill('#start', '2025-08-31'); await page.fill('#months', '24');
     expect('8월 31일 시작 계약의 요구 기간', [await get('out-end'), await get('out-wstart'), await get('out-wend')].join(' '), '2027-08-31 2027-02-28 2027-06-29'); hasIn('term-gaesinyogugwon.html', '2027년 2월 28일부터 6월 29일까지');
-    expect('해지 통지가 닿고 석 달 뒤', await page.evaluate(() => [[2026, 8, 21], [2026, 7, 31], [2026, 10, 30]].map(a => { const d = Site.termEnd(new Date(...a), 3); return d instanceof Date ? (d.getMonth() + 1) + '/' + d.getDate() : String(d); }).join(' ')), '12/21 11/30 2/28');
+    expect('해지 통지가 닿고 석 달 뒤', await page.evaluate(() => [[2026, 8, 22], [2026, 8, 1], [2026, 11, 1]].map(a => { const d = Site.termEnd(new Date(...a), 3);   // 받은 다음 날부터 센다(js/renewal.js와 같음)
+      return d instanceof Date ? (d.getMonth() + 1) + '/' + d.getDate() : String(d); }).join(' ')), '12/21 11/30 2/28');
     { const t = txt('form-notice.html'); for (const w of ['9월 21일 12월 21일', '8월 31일 11월 30일', '11월 30일 다음 해 2월 28일']) expect(`해지 통지 표 ${w}`, t.includes(w), true); }
   }
 

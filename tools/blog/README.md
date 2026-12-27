@@ -108,7 +108,7 @@
 | | 7 집 팔 때 집값에서 빠지는 돈 | `guide-selling-costs` |
 | | 8 2027년부터 달라지는 부동산 세금 | `guide-2027-real-estate-tax` |
 | | 9 상가 임대료 5% 상한, 적용되는 가게와 아닌 가게 | `guide-commercial-rent` (`commercial-rent`) |
-| | 10 수도권 집 팔고 지방으로 이사하면 양도세 감면 | `guide-relocation-cgt` |
+| | 10 수도권 집 팔고 비수도권으로 이사하면 양도세 감면 | `guide-relocation-cgt` |
 | | 11 입주권 팔 때 양도세, 원조합원과 중간에 산 사람 | `guide-redevelopment-right-cgt` |
 | H. 상속·증여 | 1 자녀 증여, 세금 없이 줄 수 있는 돈 | `guide-gift-tax-free` (`guide-family-loan`) |
 | | 2 상속세 얼마부터 | `guide-inheritance-threshold` (`guide-inheritance-spouse`) |
@@ -131,6 +131,20 @@
 | | 4 2026년 아파트값, 시·도별로 몇 % (1월에 12월 지수로 고침) | `guide-apartment-2026` |
 | | 5 아파트 실거래가 볼 때 여섯 가지 | `guide-apt-real-price` |
 | | 6 우리 아파트 시세 찾는 법, 전세가율까지 | `guide-apt-price-lookup` (`apt-price`) |
+| K. 금리 | 1 대출금리 1년 동향, 3.98%에서 4.98%로 (달마다 고침) | `guide-loan-rate-trend` |
+| | 2 2027년 기준금리 전망, 한은과 기관들은 뭐라고 했나 (금통위 뒤 고침) | `guide-base-rate-outlook` |
+| | 3 변동금리 대출, 내 이자는 언제 얼마나 오르나 | `guide-variable-rate-reset` |
+| | 4 5년 고정이 끝나면 한 달에 얼마를 더 내나 | `guide-mixed-rate-reset` |
+| | 5 여윳돈으로 대출 갚기와 예금 | `guide-repay-or-deposit` |
+| | 6 금리가 올랐는데 예금을 깨고 다시 넣을까 | `guide-deposit-rate-rise` |
+| | 7 마이너스통장 이자, 하루에 얼마씩 붙나 | `guide-overdraft-interest` |
+| | 8 금리인하요구권, 되면 이자가 얼마나 줄어드나 | `guide-rate-cut-request` |
+| | 9 대출 이자를 못 낼 것 같을 때 | `guide-loan-overdue-help` |
+| L. 생활 | 1 자동차세 연납, 1월에 내면 얼마 줄어드나 (1월 16~31일) | `guide-car-tax-prepay` |
+| | 2 프리랜서 3.3%가 2.2%로 | `guide-freelancer-withholding` |
+| | 3 디딤돌·신생아 특례·보금자리론 비교 | `guide-policy-loan-compare` |
+| | 4 국민임대·행복주택·영구임대 차이 | `guide-public-rental-types` (`guide-lh-rental`) |
+| | 5 최우선변제금 표 | `guide-small-tenant-priority` |
 
 **올리는 순서**(시즌 우선): A1·A2(종부세 12월 15일 마감) → D1·E1(금리 인상) → B4~B7(연말정산, 1월 15일 간소화 전) → A3·A4 →
 B1~B3 → F → G → C → D2~D4 → E2~E5 → H → I → J. 주 3편이면 석 달 남짓.

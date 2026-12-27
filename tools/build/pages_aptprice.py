@@ -67,7 +67,7 @@ def summary(regs, start, at):
     rs = sorted((r["g"]["m"]["r"], i, c) for i, c in enumerate(SGG) if c in regs for r in [regs[c]] if r["g"]["m"]["p"] >= PAIRS_N)
     nm = lambda c: esc(SGG[c][1] if SGG[c][1].startswith(SGG[c][0]) else " ".join(SGG[c]))
     if len(rs) > 1 and rs[0][0] < rs[-1][0]:
-        out += f" 같은 면적의 전세가율은 {nm(rs[0][2])} {rs[0][0]}%부터 {nm(rs[-1][2])} {rs[-1][0]}%까지 벌어집니다(매매와 새 전세가 둘 다 있는 단지·면적이 {PAIRS_N}곳 이상인 시·군·구 {len(rs)}곳)."
+        out += f" 같은 면적의 전세가율은 {nm(rs[0][2])} {rs[0][0]:.1f}%부터 {nm(rs[-1][2])} {rs[-1][0]:.1f}%까지 벌어집니다(매매와 새 전세가 둘 다 있는 단지·면적이 {PAIRS_N}곳 이상인 시·군·구 {len(rs)}곳)."
     return f'''
       <p class="ap-sum" id="ap-sum">{out} 전세가율이 지역마다 왜 다른지는 <a href="guide-jeonse-ratio-region.html">지역별 전세가율</a>에 있습니다.</p>'''
 
