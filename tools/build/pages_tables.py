@@ -223,8 +223,8 @@ def base_rate_page():
         prev = r
     ym = lambda d: f"{int(d[:4])}년 {int(d[5:7])}월"
     gap = lambda a, b: (int(b[:4]) - int(a[:4])) * 12 + int(b[5:7]) - int(a[5:7]) - (b[8:] < a[8:])
-    span = lambda a, b: "한 번" if a == b else f"{gap(a, b)}개월"
-    cyc = [[f"{ym(x['start'])}" + ("" if x["start"] == x["end"] else f" ~ {ym(x['end'])}"), f"{'인상' if x['up'] else '인하'} {x['n']}번, {span(x['start'], x['end'])}", f"{x['frm']:.2f}% → {x['to']:.2f}%", f"{'+' if x['up'] else '−'}{man_won(round(abs(x['to'] - x['frm']) * 3e6))}"] for x in runs][::-1]
+    dot = lambda d: d[:7].replace("-", ".")
+    cyc = [[dot(x["start"]) + ("" if x["start"] == x["end"] else f" ~ {dot(x['end'])}"), f"{'인상' if x['up'] else '인하'} {x['n']}번", f"{x['frm']:.2f}% → {x['to']:.2f}%", f"{'+' if x['up'] else '−'}{man_won(round(abs(x['to'] - x['frm']) * 3e6))}"] for x in runs][::-1]
     lo, hi = min(hist, key=lambda x: x[1]), max(hist, key=lambda x: x[1]); nx = lambda d: hist[[h[0] for h in hist].index(d) + 1][0]
     big = max((x for x in runs if x["up"]), key=lambda x: x["to"] - x["frm"])
     hold = max(zip(hist, hist[1:]), key=lambda z: gap(z[0][0], z[1][0]))
@@ -236,7 +236,7 @@ def base_rate_page():
       <div class="stat-row"><div class="stat"><p class="k">마지막 변동</p><p class="v"><span class="date">{RATE_HISTORY[-1][0]}</span></p></div><div class="stat"><p class="k">법정 전월세 전환율</p><p class="v"><span>{min(10, cur + 2):.2f}</span><small>%</small></p></div></div>
       <p class="result-note">{RATE_HISTORY_CHECKED} 이후의 금융통화위원회 결정은 <a href="https://www.bok.or.kr" target="_blank" rel="noopener">한국은행</a>에서 확인하세요. 이 표는 확인 시점 이후 자동으로 갱신되지 않습니다.</p>
     </section>''' + sec("변동 이력 (최근순)", tbl(["결정일", "기준금리", "변동", "법정 전환율 상한 (그때 기준)"], rows), "2008년 3월 기준금리 제도를 시작한 뒤의 결정입니다. 시작할 때는 5.00%였습니다. 동결 결정은 표시하지 않았습니다. 법정 전환율 상한은 주택임대차보호법 시행령으로 정하고 그때 기준으로 적었습니다: 2013년까지 연 14%, 2013년 12월 개정 뒤 기준금리 × 4, 2016년 11월 개정 뒤 기준금리 + 3.5%p, 2020년 9월 29일부터 기준금리 + 2%p(14% 뒤로는 모두 연 10%와 비교해 낮은 쪽). 2020년 9월 29일 줄은 금리 결정이 아니라 산정 방식이 바뀐 날입니다.") + \
-    sec("인상기와 인하기로 묶어 보면", tbl(["기간", "결정", "기준금리", "3억원 대출의 1년 이자"], cyc) + f'''<div class="prose">
+    sec("인상기와 인하기로 묶어 보면", tbl(["기간", "결정", "기준금리", "3억원의 1년 이자"], cyc) + f'''<div class="prose">
         <p>오른쪽 끝 칸은 대출금리가 기준금리와 똑같은 폭으로 움직였다고 놓은 금액입니다. 실제 대출금리는 코픽스와 금융채를 따라 먼저 움직이거나 덜 움직이기도 합니다.</p>
         <ul>
           <li><strong>가장 크게 오른 때</strong>: {ym(big["start"])}부터 {gap(big["start"], big["end"])}개월 동안 {big["n"]}번에 걸쳐 {big["to"] - big["frm"]:.2f}%p 올랐습니다. 3억원 대출이라면 1년 이자가 {man_won(round((big["to"] - big["frm"]) * 3e6))} 늘어나는 폭입니다</li>

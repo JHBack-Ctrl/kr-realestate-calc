@@ -312,9 +312,10 @@ def salary_next_card():
     if not js_const(J, "NEXT_ON"): return "", ""
     cur = {k: js_const(J, k) for k in ("PENSION_RATE", "HEALTH_RATE", "LTC_RATE", "EMPLOY_RATE")}
     nxt = {k: js_const(J, "NEXT_" + k) for k in cur}
-    draft = "(정부안)" if js_const(J, "NEXT_EMPLOY_DRAFT") else ""
-    hint = (f"국민연금 {_rate(cur['PENSION_RATE'])}% → {_rate(nxt['PENSION_RATE'])}%, 장기요양 건강보험료의 {_rate(cur['LTC_RATE'])}% → {_rate(nxt['LTC_RATE'])}%, "
-            f"고용보험 {_rate(cur['EMPLOY_RATE'])}% → {_rate(nxt['EMPLOY_RATE'])}%{draft}로 계산했습니다. 건강보험 {_rate(nxt['HEALTH_RATE'])}%와 국민연금 기준소득월액 상한(월 659만원)은 그대로입니다.")
+    name = {"PENSION_RATE": "국민연금", "HEALTH_RATE": "건강보험", "LTC_RATE": "장기요양", "EMPLOY_RATE": "고용보험"}
+    up = [f"{name[k]} {'건강보험료의 ' if k == 'LTC_RATE' else ''}{_rate(cur[k])}% → {_rate(nxt[k])}%" for k in cur if cur[k] != nxt[k]]
+    keep = [f"{name[k]} {_rate(nxt[k])}%" for k in cur if cur[k] == nxt[k]]
+    hint = f"{', '.join(up)}로 계산했습니다. {', '.join(keep)}와 국민연금 기준소득월액 상한(월 659만원)은 그대로입니다. 고용보험을 1%로 올리는 정부안은 2026년 12월 27일 현재 공포되지 않아 넣지 않았습니다."
     rows = [("국민연금", "pension"), ("건강보험", "health"), ("장기요양", "ltc"), ("고용보험", "employ"), ("소득세·지방소득세", "tax"), ("월 공제 합계", "deduct"), ("월 실수령액", "net")]
     tot = ' class="total"'
     body = "".join(f'<tr{tot if k == "net" else ""}><th scope="row">{n}</th><td><span id="nx-{k}-a">0</span>원</td><td><span id="nx-{k}-b">0</span>원</td></tr>' for n, k in rows)
@@ -326,7 +327,7 @@ def salary_next_card():
           <p class="result-note" id="out-next-note">연봉을 넣으면 2027년 1월부터 달라지는 금액을 보여 줍니다.</p>
         </section>'''
     faq = (f"2027년 1월부터 국민연금 근로자 부담이 {_rate(nxt['PENSION_RATE'])}%, 장기요양이 건강보험료의 {_rate(nxt['LTC_RATE'])}%로 오르고, "
-           f"고용보험은 {_rate(nxt['EMPLOY_RATE'])}%{draft}입니다. 결과 아래 「2027년 1월부터」 표에서 내 연봉 기준으로 얼마나 달라지는지 볼 수 있습니다.")
+           "건강보험과 고용보험은 그대로입니다. 결과 아래 「2027년 1월부터」 표에서 내 연봉 기준으로 얼마나 달라지는지 볼 수 있습니다.")
     return card, faq
 
 def salary_page():
