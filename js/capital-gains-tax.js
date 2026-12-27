@@ -347,6 +347,7 @@
       if (temp2) warns.push('이주 감면은 파는 날 세대가 그 집 한 채만 갖고 있어야 합니다. 이사 가려고 먼저 산 비수도권 집을 어떻게 볼지는 시행령에 맡겨져 아직 정해지지 않았습니다. 예외로 인정되지 않으면 이 감면은 받을 수 없습니다.');
       warns.push('이 감면에 농어촌특별세가 면제되는지는 확인되지 않아, 원칙대로 감면세액의 ' + RURAL_ON_REDUCTION + '%(' + S.fmtWon(rural) + '원)를 넣었습니다. 판 날부터 5년 안에 수도권 집을 사거나 수도권으로 돌아오면 감면받은 세금에 이자를 더해 내야 합니다.');
     } else if (reduction > 0) notes.push('감면 ' + redPct + '% 적용, 연 ' + S.fmtKorean(redCap) + ' 한도' + (red[1] ? ', 감면세액의 ' + RURAL_ON_REDUCTION + '%는 농어촌특별세.' : ' (자경농지 감면은 농어촌특별세 비과세).'));
+    if (reduction > 0 && !moving) warns.push('이 계산은 한 해 한도만 봅니다. 감면에는 5년 동안 합쳐 ' + (redCap === EXPRO_CAP_YEAR ? '3억원' : '2억원') + '이라는 한도도 있어, 최근에 받은 감면이 있으면 실제 감면은 이보다 적고 세금은 더 많을 수 있습니다.');
     var determined = Math.max(0, computed - reduction);
     var local = determined * LOCAL_TAX_RATE / 100;
     var total = determined + local + rural;

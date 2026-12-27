@@ -18,7 +18,7 @@
   function days3(leave) {   // 퇴직일(마지막 근무일)까지 3개월 일수
     if (!leave) return DEFAULT_DAYS3;
     var next = new Date(leave.getTime()); next.setDate(next.getDate() + 1);
-    return S.daysBetween(S.addMonths(next, -3), next);
+    return S.daysBetween(S.shiftMonths(next, -3), next);
   }
   function calc(i) {
     var d3 = days3(i.leave);

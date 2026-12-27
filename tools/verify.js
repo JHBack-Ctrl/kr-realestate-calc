@@ -445,7 +445,7 @@ function near(label, got, want, tol) {
   // 공익사업 수용 감면: 2025년 양도분부터 15·45%와 한 해 2억원, 그 전은 10·40%와 1억원. 자경농지는 1억원 그대로
   for (const [d, r, want, note] of [['2024-11-02', 'exp_cash', '462,393,150', '감면 10% 적용, 연 1억원'], ['2024-11-02', 'exp_bond5', '413,596,500', '감면 40% 적용, 연 1억원'], ['2026-11-02', 'exp_cash', '427,721,775', '감면 15% 적용, 연 2억원'], ['2026-11-02', 'exp_bond5', '308,048,325', '감면 45% 적용, 연 2억원'], ['2026-11-02', 'farmland', '377,558,500', '감면 100% 적용, 연 1억원']]) {
     await fresh('capital-gains-tax.html'); await type('salePrice', '3000000000'); await type('acqPrice', '300000000'); await page.fill('#acqDate', '2010-05-01'); await page.fill('#saleDate', d); await page.selectOption('#reduction', r);
-    expect(`감면 ${d} ${r}`, await get('out-total'), want); expect(`감면 ${d} ${r} 안내`, (await page.textContent('#judge-list')).includes(note), true); }
+    expect(`감면 ${d} ${r}`, await get('out-total'), want); expect(`감면 ${d} ${r} 안내`, (await page.textContent('#judge-list')).includes(note), true); expect(`감면 ${d} ${r} 5년 한도 안내`, (await page.textContent('#judge-list')).includes('5년 동안 합쳐 ' + (note.includes('2억원') ? '3억원' : '2억원')), true); }
   // guide-prepayment.html 본문 표의 '1년' 행과 같은 값
   await fresh('prepayment.html'); expect('중도상환 처음 수수료율', await page.inputValue('#feeRate'), '0.6');
   await type('amount', '100000000'); await page.fill('#feeRate', '1.2'); await page.fill('#period', '36');
@@ -832,6 +832,7 @@ function near(label, got, want, tol) {
     await page.fill('#join', join); await page.fill('#leave', '2026-09-17'); await type('monthly', m); expect(`퇴직소득세 ${join.slice(0, 4)} 월${Number(m) / 1e4}만`, await get('out-tax'), want);
   }
   await page.fill('#leave', '2026-09-18'); await page.fill('#join', '2016-09-17'); expect('10년 하루 더 → 11년', await get('out-service-years'), '11년');
+  await page.fill('#leave', '2026-05-31'); expect('퇴직금 3개월 일수(5/31)', await get('out-period3'), '92일');
   await type('monthly', '3500000');
   await page.fill('#join', '2026-03-01'); expect('1년 미만', await get('out-sev'), '0');
 
@@ -938,7 +939,7 @@ function near(label, got, want, tol) {
     await radio('age', age); await page.selectOption('#years', yrs); await type('wage', w); expect(`실업급여 월${Number(w) / 1e4}만 ${age} ${yrs}`, await get('out-total'), want);
   }
   await type('wage', '3400000'); expect('실업급여 상·하한 사이', await get('out-daily'), '67,252');
-  await page.fill('#leave', '2026-05-31'); expect('실업급여 3개월 일수(5/31)', await get('out-d3'), '92'); await page.fill('#leave', '');
+  await page.fill('#leave', '2026-05-31'); expect('실업급여 3개월 일수(5/31)', await get('out-d3'), '92'); for (const [d, want] of [['2026-05-29', '91'], ['2026-05-30', '92'], ['2026-12-30', '92'], ['2026-07-30', '92']]) { await page.fill('#leave', d); expect(`실업급여 3개월 일수(${d})`, await get('out-d3'), want); } await page.fill('#leave', '');
   // 시급·주휴수당: 주휴 = 주 시간 ÷ 40 × 8(15시간 이상), 월 = (주 + 주휴) × 365/7/12 반올림
   await fresh('hourly-wage.html');
   expect('시급 빈 화면', await get('sticky-monthly'), '—');
@@ -979,7 +980,7 @@ function near(label, got, want, tol) {
   await fresh('annual-leave.html');
   expect('연차 빈 화면', await get('sticky-monthly'), '—');
   await page.fill('#join', '2023-09-21'); await page.fill('#base', '2026-09-21'); await type('wage', '3000000'); await type('unused', '5');
-  expect('연차 3년', await get('out-now'), '16'); expect('연차수당 5일', await get('out-pay'), '574,160'); expect('연차 다음 발생', await get('out-next'), '2027-09-21 · 16일');
+  expect('연차 3년', await get('out-now'), '16'); expect('연차수당 5일', await get('out-pay'), '574,160'); expect('연차 다음 발생', await get('out-next'), '2027-09-21 · 16일'); await page.fill('#join', '2026-01-31'); await page.fill('#base', '2026-02-10'); expect('연차 1월 31일 입사 첫 발생', await get('out-next'), '2026-03-01 · 1일');
   await page.fill('#join', '2026-03-21'); expect('연차 6개월', await get('out-now'), '6');
   await page.fill('#join', '2005-01-01'); expect('연차 최대 25일', await get('out-now'), '25');
   // 주택임대소득세: 1주택 비과세, 분리과세 (수입 − 50·60% − 200·400만) × 14% + 1.4%, 간주임대료 (보증금 − 3억) × 60% × 3.1%

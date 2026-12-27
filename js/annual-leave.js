@@ -13,16 +13,17 @@
   function won(n) { return Math.floor(n + 1e-6); }
   function daysForYear(y) { return y < 1 ? 0 : Math.min(MAX_DAYS, BASE_DAYS + Math.floor((y - 1) / 2)); }   // 근속 y년이 된 날 생기는 연차
   function fullYears(a, b) { var y = b.getFullYear() - a.getFullYear(); if (b.getMonth() < a.getMonth() || (b.getMonth() === a.getMonth() && b.getDate() < a.getDate())) y--; return Math.max(0, y); }
+  function dueDate(join, m) { var e = S.termEnd(join, m); return new Date(e.getFullYear(), e.getMonth(), e.getDate() + 1); }   // m개월을 채운 다음 날. 1월 31일 입사면 첫 달은 2월 28일에 끝나 3월 1일
   function calc(i) {
     if (!i.join || !i.base || i.base < i.join) return null;
     var years = fullYears(i.join, i.base), months = S.monthsBetween(i.join, i.base);
     var now, kind, next, nextDays;
     if (years < 1) {
       now = Math.min(FIRST_YEAR_MAX, months); kind = '1년 미만 (한 달 개근마다 1일)';
-      if (months < FIRST_YEAR_MAX) { next = S.addMonths(i.join, months + 1); nextDays = 1; } else { next = S.addMonths(i.join, 12); nextDays = BASE_DAYS; }
+      if (months < FIRST_YEAR_MAX) { next = dueDate(i.join, months + 1); nextDays = 1; } else { next = dueDate(i.join, 12); nextDays = BASE_DAYS; }
     } else {
       now = daysForYear(years); kind = '근속 ' + years + '년 (지난 1년 출근율 80% 이상)';
-      next = S.addMonths(i.join, (years + 1) * 12); nextDays = daysForYear(years + 1);
+      next = dueDate(i.join, (years + 1) * 12); nextDays = daysForYear(years + 1);
     }
     var hourly = i.wage > 0 ? i.wage / MONTH_HOURS : 0, daily = won(hourly * i.hours);
     var unused = Math.min(i.unused, now);

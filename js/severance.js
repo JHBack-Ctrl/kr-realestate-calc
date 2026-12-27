@@ -33,7 +33,7 @@
 
   function render(i) {
     var days = i.join && i.leave ? S.daysBetween(i.join, i.leave) : 0;
-    var period3 = i.leave ? S.daysBetween(S.addMonths(i.leave, -3), i.leave) : 91; // 퇴직 전 3개월 일수
+    var period3 = i.leave ? S.daysBetween(S.shiftMonths(i.leave, -3), i.leave) : 91; // 퇴직 전 3개월 일수
     var wages3 = i.monthly * 3 + i.bonus * 3 / 12 + i.leavePay * 3 / 12;
     var avgDaily = period3 > 0 ? wages3 / period3 : 0;
     var ordDaily = i.ordinary > 0 ? Math.floor(i.ordinary / MONTH_HOURS * DAY_HOURS + 1e-6) : 0; // 1일 통상임금 = 시간급 × 8시간 (연차 계산기와 같은 식)
