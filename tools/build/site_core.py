@@ -1388,15 +1388,18 @@ INLINE_AD = ''  # 본문 광고 자리. rail() 주석 참고
 # 배너 바로 위에 「광고」, 아래에 대가성 문구를 글자로 둔다. 그림은 이 사이트에 올려 둔 파일이라 화면을 여는 것만으로는 쿠팡에 아무것도 가지 않는다.
 # 처음에는 hidden이고 js/common.js가 until(그날까지) 안이면 보인다. 그림을 못 불러오면 배너째 숨긴다. 쪽 수정일(page_dates)에는 치지 않는다.
 # 기획전이 끝나면 None으로 바꾸고 img 파일을 지우고, 개인정보처리방침 6항을 확인할 것
-# 크리스마스 배너는 2026-12-26에 내렸다. 새 배너를 걸 때는 그림을 img/에 넣고 아래처럼 적은 뒤 빌드한다(tools/verify.js의 배너 링크·그림 폭 기대값도 같이):
+# 배너를 바꿀 때는 그림을 img/에 넣고 아래처럼 적은 뒤 빌드한다(tools/verify.js의 배너 링크·그림 폭 기대값도 같이). until을 None으로 두면 내릴 때까지 계속 보인다.
+# 가로가 세로의 네 배를 넘는 띠 모양 그림이면 promo-strip이 붙어 홈 머리에서 폭을 넓히고 「광고」를 그림 위가 아니라 바로 윗줄에 둔다
 # {"href": "https://link.coupang.com/re/기획전?lptag=운영자ID", "img": "img/파일.jpg", "w": 720, "h": 380, "alt": "기획전 이름", "until": "마지막 날"}
-PROMO = None
+# 2026-12-27부터: 쿠팡 파트너스 배너 만들기 화면의 728x90 상시 배너(운영자가 준 HTML 태그의 링크. 그림은 그 화면에서 잘라 올림)
+PROMO = {"href": "https://link.coupang.com/a/jPfXXaxfiu", "img": "img/coupang-today.jpg", "w": 705, "h": 83, "alt": "오늘의 쿠팡 특가 바로가기", "until": None}
 PROMO_RE = r'\n *<aside class="promo [^"]*".*?</aside>'   # 다시 읽는 계산기에서 빼고 넣을 때, 수정일 해시에서 뺄 때
 
 def promo_block(id_, cls, ind):
     if not PROMO: return ""
+    strip = " promo-strip" if PROMO["w"] > PROMO["h"] * 4 else ""
     return f'''
-{ind}<aside class="promo {cls}" id="{id_}" data-until="{PROMO["until"]}" aria-label="광고" hidden>
+{ind}<aside class="promo {cls}{strip}" id="{id_}" data-until="{PROMO["until"] or ""}" aria-label="광고" hidden>
 {ind}  <p class="promo-label">광고</p>
 {ind}  <a class="promo-link" href="{PROMO["href"]}" target="_blank" rel="sponsored noopener"><img src="{PROMO["img"]}" width="{PROMO["w"]}" height="{PROMO["h"]}" alt="{PROMO["alt"]}" loading="lazy" decoding="async"></a>
 {ind}  <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>

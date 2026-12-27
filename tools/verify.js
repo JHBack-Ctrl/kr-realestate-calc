@@ -3274,10 +3274,11 @@ function near(label, got, want, tol) {
     expect('폰: 아래 배너 보임·머리 배너 숨김', [await page.isVisible('#promo'), await page.isVisible('#promo-top')].join(' '), 'true false');
     expect('홈 배너 「광고」 표시', (await page.textContent('#promo .promo-label')).trim(), '광고');
     expect('홈 배너 대가성 문구', (await page.textContent('#promo .promo-note')).trim(), '이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.');
-    expect('홈 배너 링크', await page.getAttribute('#promo a', 'href'), 'https://link.coupang.com/re/AFPROMO11?lptag=AF6591570');
+    expect('홈 배너 링크', await page.getAttribute('#promo a', 'href'), 'https://link.coupang.com/a/jPfXXaxfiu');
     expect('홈 배너 링크 속성', [await page.getAttribute('#promo a', 'target'), await page.getAttribute('#promo a', 'rel')].join(' '), '_blank sponsored noopener');
     await page.locator('#promo img').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelector('#promo img').complete);
-    expect('홈 배너 그림 불러옴', await page.$eval('#promo img', i => i.naturalWidth), 720);
+    expect('홈 배너 그림 불러옴', await page.$eval('#promo img', i => i.naturalWidth), 705);
+    await page.setViewportSize({ width: 320, height: 700 }); expect('좁은 폰: 배너 누르는 높이 44px 이상', await page.$eval('#promo a', a => a.getBoundingClientRect().height >= 44), true); await page.setViewportSize({ width: 390, height: 844 });
     expect('폰: 배너가 제철 묶음 다음·분류별 계산기 앞', await page.evaluate(() => { const p = document.getElementById('promo'), s = [...document.querySelectorAll('.season-sec')].pop(), c = document.querySelector('.sec[id^="c-"]');
       return !!(s.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(p.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }), true);
     await page.fill('#q', '양도'); expect('홈 검색 중 배너 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true); await page.fill('#q', ''); expect('홈 검색 지우면 배너 되돌림', await page.isVisible('#promo'), true);
@@ -3289,11 +3290,15 @@ function near(label, got, want, tol) {
     await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(BASE + 'index.html');
     expect('넓은 화면: 머리 배너 보임·아래 배너 숨김', [await page.isVisible('#promo-top'), await page.isVisible('#promo')].join(' '), 'true false');
     expect('넓은 화면: 머리 배너가 제목 오른쪽·검색창 위', await page.evaluate(() => { const b = document.getElementById('promo-top').getBoundingClientRect(), h = document.querySelector('.tile-hero h1').getBoundingClientRect(), q = document.querySelector('.tool-search-wrap').getBoundingClientRect();
-      return b.left > h.right && b.bottom <= q.top && Math.round(b.width) === 300; }), true);
-    await page.waitForFunction(() => document.querySelector('#promo-top img').complete); expect('넓은 화면: 머리 배너 그림 불러옴', await page.$eval('#promo-top img', i => i.naturalWidth), 720);
+      return b.left > h.right && b.bottom <= q.top && Math.round(b.width) === 400; }), true);
+    await page.waitForFunction(() => document.querySelector('#promo-top img').complete); expect('넓은 화면: 머리 배너 그림 불러옴', await page.$eval('#promo-top img', i => i.naturalWidth), 705);
     expect('넓은 화면: 많이 찾는 계산기가 첫 화면 안', await page.evaluate(() => document.querySelector('.tiles.hot').getBoundingClientRect().top < 760), true);
     await page.setViewportSize({ width: 390, height: 844 });
-    const until = await page.getAttribute('#promo', 'data-until'), [y, mo, d] = until.split('-').map(Number);
+    // 기한(data-until)이 있으면 그날까지만, 비어 있으면(상시 배너) 해가 바뀌어도 보인다. 상시 배너일 때는 기한을 끼워 넣은 쪽으로 숨기는 동작을 시험한다
+    const realUntil = await page.getAttribute('#promo', 'data-until'), until = realUntil || '2027-03-31', [y, mo, d] = until.split('-').map(Number);
+    if (!realUntil) { await ctx.clock.setFixedTime(new Date(2028, 0, 2, 9, 0, 0)); await page.goto(BASE + 'index.html'); expect('홈 배너 기한 없으면 2028년에도 보임', await page.isVisible('#promo'), true); }
+    const withUntil = r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: fs.readFileSync(path.join(ROOT, path.basename(new URL(r.request().url()).pathname)), 'utf8').replace(/data-until=""/g, `data-until="${until}"`) });
+    if (!realUntil) await page.route(/\.html$/, withUntil);
     await ctx.clock.setFixedTime(new Date(y, mo - 1, d, 23, 0, 0)); await page.goto(BASE + 'index.html'); expect(`홈 배너 마지막 날(${until}) 보임`, await page.isVisible('#promo'), true);
     await ctx.clock.setFixedTime(new Date(y, mo - 1, d + 1, 9, 0, 0)); await page.goto(BASE + 'index.html'); expect('홈 배너 기간 지나면 두 곳 다 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true);
     await page.fill('#q', '양도'); await page.fill('#q', ''); expect('홈 배너 기간 지나면 검색을 지워도 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true);
@@ -3303,7 +3308,7 @@ function near(label, got, want, tol) {
     // 넓은 화면은 폭 480px. 그림을 못 불러오거나 기간이 지나면 숨김(js/common.js initPromo)
     for (const f of ['year-end-tax.html', 'guide-mortgage-interest-deduction.html']) {
       await page.goto(BASE + f); await page.locator('#promo img').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelector('#promo img').complete);
-      expect(f + ' 배너 보임·그림 불러옴', [await page.isVisible('#promo'), await page.$eval('#promo img', i => i.naturalWidth)].join(' '), 'true 720');
+      expect(f + ' 배너 보임·그림 불러옴', [await page.isVisible('#promo'), await page.$eval('#promo img', i => i.naturalWidth)].join(' '), 'true 705');
       expect(f + ' 배너 다음 카드 간격', await page.$eval('#promo', a => getComputedStyle(a.nextElementSibling).marginTop), '16px');
     }
     await page.setViewportSize({ width: 1280, height: 900 }); expect('넓은 화면: 안내 글 배너 폭 480px', await page.$eval('#promo', a => Math.round(a.getBoundingClientRect().width)), 480);
@@ -3312,6 +3317,7 @@ function near(label, got, want, tol) {
     expect('계산기 배너 그림을 못 불러오면 배너째 숨김', await page.waitForFunction(() => document.getElementById('promo').hidden, null, { timeout: 5000 }).then(() => true, () => false), true);
     await page.unroute('**/' + promoImg);
     await ctx.clock.setFixedTime(new Date(y, mo - 1, d + 1, 9, 0, 0)); await page.goto(BASE + 'guide-mortgage-interest-deduction.html'); expect('안내 글 배너 기간 지나면 숨김', await page.isHidden('#promo'), true);
+    if (!realUntil) await page.unroute(/\.html$/, withUntil);
     await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0)); await page.goto(BASE + 'index.html');
   }
   // 청약 달력(2026-12-22): 저장소에는 빈 자료를 두므로 가짜 자료(tools/data/sample)로 그린 쪽을 같은 주소에 끼워 넣어 시험한다. 기준일 9월 21일 월요일
@@ -3434,7 +3440,7 @@ function near(label, got, want, tol) {
   // 계산기·안내 글 광고 배너(쿠팡 파트너스, 2026-12-22): 쪽마다 하나, 홈과 같은 링크·「광고」·대가성 문구·기한.
   // 계산기는 결과 칸 밖 「함께 읽는 안내 글」 다음, 안내 글은 본문 카드 다음·「이 글과 함께 쓰는 계산기」 앞. 그 밖의 쪽(표·서식·용어·문서)에는 없다
   { const norm = s => s.replace(/ class="promo [^"]*" id="[^"]*"/, '').replace(/\s+/g, ' ').trim();
-    const ref = (/<aside class="promo promo-low"[\s\S]*?<\/aside>/.exec(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) || [''])[0];
+    const ref = (/<aside class="promo promo-low[ "][\s\S]*?<\/aside>/.exec(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) || [''])[0];
     const bad = []; let n = 0;
     for (const f of PAGES.filter(f => f !== 'index.html')) {
       const h = fs.readFileSync(path.join(ROOT, f), 'utf8'), ps = [...h.matchAll(/<aside class="promo [\s\S]*?<\/aside>/g)].map(m => m[0]);
