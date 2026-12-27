@@ -810,18 +810,18 @@ function near(label, got, want, tol) {
   // 요율 의존 — 1월에 요율을 바꾸면 아래 기대값도 바꿀 것
   await fresh('salary.html');
   await type('salary', '50000000');
-  // 2026년: 국민연금 4.75%(상·하한 659만·41만, 2026.7~), 장기요양 건보료의 13.14%. 4.5%·12.95%로 계산하던 것(2026-10 수정) 회귀 방지
-  expect('연봉 국민연금', await get('out-pension'), '188,410'); expect('연봉 건강', await get('out-health'), '142,600'); expect('연봉 장기요양', await get('out-ltc'), '18,730'); expect('연봉 고용', await get('out-employ'), '35,700');
-  expect('연봉 소득세', await get('out-tax'), '195,970'); expect('연봉 실수령', await get('out-net'), '3,565,667');   // guide-salary-net.html
+  // 2027년: 국민연금 5.0%(상·하한 659만·41만, 2026.7~2027.6), 장기요양 건보료의 13.90%, 고용보험 0.9%. 지난해 요율이 남아 있으면 여기서 실패한다
+  expect('연봉 국민연금', await get('out-pension'), '198,330'); expect('연봉 건강', await get('out-health'), '142,600'); expect('연봉 장기요양', await get('out-ltc'), '19,820'); expect('연봉 고용', await get('out-employ'), '35,700');
+  expect('연봉 소득세', await get('out-tax'), '194,320'); expect('연봉 실수령', await get('out-net'), '3,556,467');   // guide-salary-net.html
   expect('연봉 표 행수', await page.$$eval('#table-body tr', r => r.length), 14);
   // guide-salary-raise.html — 기본값(비과세 20만, 본인 1명)에서 연봉별 월 실수령과 인상분
-  for (const [s, want] of [['40000000', '2,924,343'], ['43000000', '3,116,803'], ['45000000', '3,245,110'], ['53000000', '3,756,197'], ['55000000', '3,883,213'], ['60000000', '4,200,750'], ['63000000', '4,391,280'], ['65000000', '4,518,297'],
-                           ['70000000', '4,835,853'], ['71000000', '4,899,347'], ['75000000', '5,133,240'], ['76000000', '5,189,703'], ['80000000', '5,415,607'], ['83000000', '5,589,447'], ['85000000', '5,708,223'],
-                           ['100000000', '6,599,013'], ['103000000', '6,776,783'], ['105000000', '6,894,240'], ['110000000', '7,187,877']]) { await type('salary', s); expect(`실수령 ${s}`, await get('out-net'), want); }
-  await type('salary', '53000000'); expect('5,300만 국민연금', await get('out-pension'), '200,290'); expect('5,300만 건강', await get('out-health'), '151,580'); expect('5,300만 소득세', await get('out-tax'), '227,950');
-  await type('salary', '80000000'); expect('8,000만 국민연금', await get('out-pension'), '307,160'); expect('8,000만 소득세', await get('out-tax'), '566,090');   // 근로소득세액공제 한도 '× 1/2'(0.005로 잘못 넣었던 것 2026-10 수정)
-  await type('salary', '83000000'); expect('8,300만 국민연금 상한', await get('out-pension'), '313,020'); expect('8,300만 소득세', await get('out-tax'), '618,700');
-  await page.fill('#family', '4'); await type('salary', '50000000'); expect('5천 가족 4명 소득세', await get('out-tax'), '139,720'); await page.fill('#family', '1');   // guide-salary-net.html 「약 6만원」
+  for (const [s, want] of [['40000000', '2,917,103'], ['43000000', '3,108,973'], ['45000000', '3,236,880'], ['53000000', '3,746,427'], ['55000000', '3,873,053'], ['60000000', '4,189,630'], ['63000000', '4,379,590'], ['65000000', '4,506,217'],
+                           ['70000000', '4,822,803'], ['71000000', '4,886,117'], ['75000000', '5,120,890'], ['76000000', '5,177,193'], ['80000000', '5,402,407'], ['83000000', '5,575,967'], ['85000000', '5,694,703'],
+                           ['100000000', '6,585,253'], ['103000000', '6,762,973'], ['105000000', '6,880,390'], ['110000000', '7,173,947']]) { await type('salary', s); expect(`실수령 ${s}`, await get('out-net'), want); }
+  await type('salary', '53000000'); expect('5,300만 국민연금', await get('out-pension'), '210,830'); expect('5,300만 건강', await get('out-health'), '151,580'); expect('5,300만 소득세', await get('out-tax'), '226,200');
+  await type('salary', '80000000'); expect('8,000만 국민연금', await get('out-pension'), '323,330'); expect('8,000만 소득세', await get('out-tax'), '561,780');   // 근로소득세액공제 한도 '× 1/2'(0.005로 잘못 넣었던 것 2026-10 수정)
+  await type('salary', '83000000'); expect('8,300만 국민연금 상한', await get('out-pension'), '329,500'); expect('8,300만 소득세', await get('out-tax'), '614,300');
+  await page.fill('#family', '4'); await type('salary', '50000000'); expect('5천 가족 4명 소득세', await get('out-tax'), '138,070'); await page.fill('#family', '1');   // guide-salary-net.html 「약 6만원」
 
   await fresh('severance.html');
   await page.fill('#join', '2016-09-17'); await page.fill('#leave', '2026-09-17'); await type('monthly', '3500000');
@@ -932,20 +932,30 @@ function near(label, got, want, tol) {
   await type('months', '36'); await type('rate', '3.5'); await type('amount', '500000'); expect('적금 50만 3년 3.5% 세후 이자', await get('out-net'), '821,690');
   await radio('kind', 'deposit'); await type('months', '12'); await type('rate', '3'); await type('amount', '10000000'); expect('예금 1천만 1년 세후 이자', await get('out-net'), '253,800');
   await radio('method', 'compound'); expect('예금 월복리 이자', await get('out-interest'), '304,159');
-  // 실업급여: 평균임금 60%, 2026 상한 68,100·하한 66,048(8시간), 나이·가입기간별 120~270일
+  // 실업급여: 평균임금 60%에 퇴직한 해의 상·하한(8시간). 2026년 68,100·66,048, 2027년(퇴직일을 비워도) 68,100·68,480. 나이·가입기간별 120~270일
   await fresh('unemployment-benefit.html');
   expect('실업급여 빈 화면', await get('sticky-monthly'), '—');
-  for (const [w, age, yrs, want] of [['2500000', 'under50', '1', '9,907,200'], ['3000000', 'under50', '2', '11,888,640'], ['4000000', 'over50', '4', '18,387,000']]) {
-    await radio('age', age); await page.selectOption('#years', yrs); await type('wage', w); expect(`실업급여 월${Number(w) / 1e4}만 ${age} ${yrs}`, await get('out-total'), want);
+  for (const [leave, w, age, yrs, want] of [['', '2500000', 'under50', '1', '10,272,000'], ['', '3000000', 'under50', '2', '12,326,400'], ['', '4000000', 'over50', '4', '18,489,600'],
+                                            ['2026-06-30', '2500000', 'under50', '1', '9,907,200'], ['2026-06-30', '3000000', 'under50', '2', '11,888,640'], ['2026-06-30', '4000000', 'over50', '4', '18,387,000']]) {
+    await page.fill('#leave', leave); await radio('age', age); await page.selectOption('#years', yrs); await type('wage', w); expect(`실업급여 ${leave || '퇴직일 비움'} 월${Number(w) / 1e4}만 ${age} ${yrs}`, await get('out-total'), want);
   }
-  await type('wage', '3400000'); expect('실업급여 상·하한 사이', await get('out-daily'), '67,252');
-  await page.fill('#leave', '2026-05-31'); expect('실업급여 3개월 일수(5/31)', await get('out-d3'), '92'); for (const [d, want] of [['2026-05-29', '91'], ['2026-05-30', '92'], ['2026-12-30', '92'], ['2026-07-30', '92']]) { await page.fill('#leave', d); expect(`실업급여 3개월 일수(${d})`, await get('out-d3'), want); } await page.fill('#leave', '');
+  await type('wage', '3400000'); expect('실업급여 2026년 상·하한 사이', await get('out-daily'), '67,252');
+  await page.fill('#leave', '2026-05-31'); expect('실업급여 3개월 일수(5/31)', await get('out-d3'), '92'); for (const [d, want] of [['2026-05-29', '91'], ['2026-05-30', '92'], ['2026-12-30', '92'], ['2026-07-30', '92']]) { await page.fill('#leave', d); expect(`실업급여 3개월 일수(${d})`, await get('out-d3'), want); }
+  // 상·하한은 퇴직한 해로 고른다: 12월 31일과 1월 1일에서 갈리고, 넣어 두지 않은 해는 가까운 해로 계산하고 알린다
+  for (const [leave, want] of [['2026-12-31', '66,048 68,100 2026년에 퇴직한'], ['2027-01-01', '68,480 68,100 2027년에 퇴직한'], ['', '68,480 68,100 2027년에 퇴직한'], ['2025-12-31', '66,048 68,100 2026년에 퇴직한'], ['2028-01-31', '68,480 68,100 2027년에 퇴직한']]) {
+    await page.fill('#leave', leave); expect(`실업급여 상·하한 해 ${leave || '퇴직일 비움'}`, `${await get('out-floor')} ${await get('out-max')} ${(await get('rules-date')).split(' ').slice(0, 2).join(' ')}`, want);
+    expect(`실업급여 다른 해 안내 ${leave || '퇴직일 비움'}`, /년 값으로 계산했습니다/.test(await get('out-note')), leave.startsWith('2025') || leave.startsWith('2028')); }
+  await page.fill('#leave', '');
+  // 하한이 상한보다 높으면(2027년 8시간) 월급이 많아도 하한액이고, 근무시간이 짧으면 상한이 살아 있다
+  await type('wage', '4000000'); expect('실업급여 2027년 월 400만', `${await get('out-daily')} ${await get('out-kind')}`, '68,480 하한액'); expect('실업급여 2027년 월 400만 안내', (await get('out-note')).includes('상한 68,100원보다 하한이 높아 하한 68,480원을'), true);
+  await type('hours', '6'); expect('실업급여 2027년 6시간 월 400만', `${await get('out-daily')} ${await get('out-kind')}`, '68,100 상한액'); await type('wage', '3000000'); expect('실업급여 2027년 6시간 월 300만', `${await get('out-daily')} ${await get('out-kind')}`, '59,340 평균임금의 60%'); await type('hours', '8');
   // 시급·주휴수당: 주휴 = 주 시간 ÷ 40 × 8(15시간 이상), 월 = (주 + 주휴) × 365/7/12 반올림
   await fresh('hourly-wage.html');
   expect('시급 빈 화면', await get('sticky-monthly'), '—');
-  await type('wage', '10320'); expect('최저임금 주 40시간 월급', await get('out-monthly'), '2,156,880'); expect('최저임금 주휴수당', await get('out-holiday'), '82,560');
-  for (const [d, n, want] of [['5', '4', '1,073,280'], ['7', '2', '629,520'], ['3', '5', '804,960'], ['9', '5', '2,497,440']]) {
-    await type('daily', d); await type('days', n); expect(`시급 10,320 ${d}시간×${n}일`, await get('out-monthly'), want);
+  await type('wage', '10700'); expect('최저임금 주 40시간 월급', await get('out-monthly'), '2,236,300'); expect('최저임금 주휴수당', await get('out-holiday'), '85,600');
+  expect('시급 계산기 최저임금 이름표', await page.$$eval('main .tbl tr', t => t.map(r => [...r.cells].map(c => c.textContent.trim()).join(' ')).filter(x => /년 최저임금/.test(x)).join('/')), '2027년 최저임금 10,700원');   // 고시된 내년 값이 없으면 한 줄
+  for (const [d, n, want] of [['5', '4', '1,112,800'], ['7', '2', '652,700'], ['3', '5', '834,600'], ['9', '5', '2,589,400']]) {
+    await type('daily', d); await type('days', n); expect(`시급 10,700 ${d}시간×${n}일`, await get('out-monthly'), want);
   }
 
   // ------------------------------------------------------------ 연말정산·등기비용·연금계좌·육아휴직·연차·임대소득세 (2026-10 추가). 본문 예시 포함
@@ -1073,7 +1083,7 @@ function near(label, got, want, tol) {
   for (const [w, d, n, want] of [['10700', '8', '5', '2,236,300'], ['10700', '6', '5', '1,669,200'], ['10700', '5', '4', '1,112,800'], ['10700', '3', '5', '834,600'], ['10700', '7', '2', '652,700'], ['10700', '4', '3', '556,400'], ['9630', '8', '5', '2,012,670']]) {
     await type('wage', w); await type('daily', d); await type('days', n); expect(`최저임금 글 ${w} ${d}×${n}`, await get('out-monthly'), want);
   }
-  await type('wage', '10700'); await type('daily', '8'); await type('days', '5'); await setChk('biz', true); expect('최저임금 글 3.3%', await get('out-net'), '2,162,520');
+  await type('wage', '10700'); await type('daily', '8'); await type('days', '5'); await setChk('biz', true); expect('최저임금 글 2.2%', await get('out-net'), '2,187,110'); expect('최저임금 글 2.2% 떼는 돈', await get('out-tax'), '49,190');
   // guide-rental-income-two-homes.html
   await fresh('rental-income-tax.html');
   for (const [homes, high, rent, dep, reg, other, want] of [['2', false, '500000', '', false, true, '154,000'], ['2', false, '500000', '', true, true, '0'], ['2', false, '1500000', '', false, true, '1,078,000'], ['2', false, '1500000', '', true, true, '492,800'],
@@ -1108,7 +1118,7 @@ function near(label, got, want, tol) {
       await page.fill('#rateBase', rate); for (const [v, want] of [['20000000', r2], ['30000000', r3]]) { await type('revenue', v); expect(`프리랜서 글 ${code} 수입 ${Number(v) / 1e4}만`, await get('out-total'), want); }
       expect(`프리랜서 글 ${code} 표`, t.includes(`(${code})${rate}%${krw(r2)}${krw(r3)}`), true);
     }
-    expect('프리랜서 글 3.3%와 2.2%', [`떼는 돈이 ${krw(3e7 * .033)}에서 ${krw(3e7 * .022)}으로 ${krw(3e7 * .011)} 줄어`, '2027년 5월에 신고하는 2026년 수입은 3.3%로 뗀 돈'].every(s => t.includes(s)), true);
+    expect('프리랜서 글 3.3%와 2.2%', [`떼는 돈이 ${krw(3e7 * .033)}에서 ${krw(3e7 * .022)}으로 ${krw(3e7 * .011)} 줄어`, '2027년 5월에 신고하는 2026년 수입은 대부분 3.3%로 뗀 돈'].every(s => t.includes(s)), true);
     await fresh('income-tax.html'); await type('revenue', '30000000'); await openGroups();
   }
   await page.selectOption('#method', 'book'); await type('expense', '5000000');
@@ -1339,11 +1349,12 @@ function near(label, got, want, tol) {
                                    ['3000000', '6', false, '13,500,000'], ['3000000', '6', true, '17,000,000'], ['2000000', '6', true, '12,000,000'], ['3000000', '18', false, '32,700,000'], ['3000000', '12', true, '26,600,000'], ['3000000', '18', true, '36,200,000'], ['2500000', '6', false, '13,500,000'], ['2500000', '6', true, '15,000,000']]) {
     await setChk('sixsix', six); await type('months', m); await type('wage', w); expect(`육아휴직 글 ${w} ${m}개월${six ? ' 6+6' : ''}`, await get('out-total'), want);
   }
-  // guide-unemployment-floor.html — 퇴직일 비움(91일), 8시간
+  // guide-unemployment-floor.html — 91일(퇴직일 비움은 2027년, 2026-06-30은 2026년), 8시간
   await fresh('unemployment-benefit.html');
-  for (const [w, age, yrs, hours, want] of [['2000000', 'under50', '1', '8', '9,907,200'], ['3400000', 'under50', '2', '8', '12,105,360'], ['3500000', 'under50', '2', '8', '12,258,000'],
-                                            ['3000000', 'under50', '4', '8', '15,851,520'], ['3000000', 'over50', '4', '8', '17,832,960'], ['1500000', 'under50', '0', '4', '3,962,880']]) {
-    await radio('age', age); await page.selectOption('#years', yrs); await type('hours', hours); await type('wage', w); expect(`실업급여 글 ${w} ${age} ${yrs} ${hours}h`, await get('out-total'), want);
+  for (const [leave, w, age, yrs, hours, want] of [['2026-06-30', '2000000', 'under50', '1', '8', '9,907,200'], ['2026-06-30', '3400000', 'under50', '2', '8', '12,105,360'], ['2026-06-30', '3500000', 'under50', '2', '8', '12,258,000'],
+                                            ['2026-06-30', '3000000', 'under50', '4', '8', '15,851,520'], ['2026-06-30', '3000000', 'over50', '4', '8', '17,832,960'], ['2026-06-30', '1500000', 'under50', '0', '4', '3,962,880'],
+                                            ['', '2000000', 'under50', '1', '8', '10,272,000'], ['', '3500000', 'under50', '2', '8', '12,326,400'], ['', '5000000', 'over50', '4', '8', '18,489,600'], ['', '1500000', 'under50', '0', '4', '4,108,800']]) {
+    await page.fill('#leave', leave); await radio('age', age); await page.selectOption('#years', yrs); await type('hours', hours); await type('wage', w); expect(`실업급여 글 ${leave || '퇴직일 비움'} ${w} ${age} ${yrs} ${hours}h`, await get('out-total'), want);
   }
 
   // ------------------------------------------------------------ guide-year-end-dual-income.html (2026-12) — 두 사람을 따로 넣고 결정세액·지방소득세 확인
@@ -1463,32 +1474,37 @@ function near(label, got, want, tol) {
     }
   }
 
-  // ------------------------------------------------------------ 연봉 계산기 2027년 1월 요율 미리 보기 (2026-12)
-  // 국민연금 5.0%, 장기요양 13.90%로 다시 계산한 값. 1월에 요율을 바꾸고 NEXT_ON을 0으로 하면 이 블록을 지울 것
+  // ------------------------------------------------------------ guide-salary-2027.html (2026-12, 2027-01 고침) — 2026년과 2027년 월급 비교
+  // 2027년 값은 연봉 계산기 그대로, 2026년 값은 같은 계산기에 2026년 요율을 끼워 다시 셈한다(계산기의 미리 보기 표는 2027년 1월에 껐음)
   {
-    await fresh('salary.html');
-    expect('연봉 미리 보기 빈 화면 안내', await get('out-next-note'), '연봉을 넣으면 2027년 1월부터 달라지는 금액을 보여 줍니다.');
-    for (const [s, a, b, diff] of [['30000000', '2,253,610', '2,247,530', '6,080'], ['50000000', '3,565,667', '3,556,467', '9,200'], ['80000000', '5,415,607', '5,402,407', '13,200'], ['100000000', '6,599,013', '6,585,253', '13,760']]) {
-      await type('salary', s);
-      expect(`연봉 ${s} 미리 보기 지금 = 월 실수령액`, await get('nx-net-a'), await get('out-net'));
-      expect(`연봉 ${s} 2027년 1월 월 실수령액`, await get('nx-net-b'), b); expect(`연봉 ${s} 지금 월 실수령액`, await get('nx-net-a'), a);
-      expect(`연봉 ${s} 줄어드는 금액 문장`, (await get('out-next-note')).includes(diff + '원 줄어'), true);
-    }
-    await type('salary', '50000000');
-    expect('연봉 5천 2027 국민연금·장기요양·고용보험', [await get('nx-pension-b'), await get('nx-ltc-b'), await get('nx-employ-b')].join('/'), '198,330/19,820/35,700');
+    const salaryWith = async (rates, list) => {
+      const swap = r => { let s = fs.readFileSync(path.join(ROOT, 'js/salary.js'), 'utf8'); for (const [k, x] of Object.entries(rates)) s = s.replace(new RegExp('(  var ' + k + ' = )[\\d.]+'), '$1' + x); return r.fulfill({ contentType: 'text/javascript', body: s }); };
+      await page.route('**/js/salary.js*', swap); await fresh('salary.html'); const o = {};
+      for (const s of list) { await type('salary', String(s * 1e4)); o[s] = {}; for (const k of ['pension', 'health', 'ltc', 'employ', 'tax', 'local', 'net']) o[s][k] = Number((await get('out-' + k)).replace(/,/g, '')); }
+      await page.unroute('**/js/salary.js*', swap); return o; };
+    const krw = n => [Math.floor(n / 1e4) ? Math.floor(n / 1e4).toLocaleString('en-US') + '만' : '', n % 1e4 ? (n % 1e4).toLocaleString('en-US') : ''].filter(Boolean).join(' ') + '원';
+    const LIST = [2400, 3000, 4000, 5000, 6000, 7000, 8000, 10000, 12000], old = await salaryWith({ PENSION_RATE: 4.75, LTC_RATE: 13.14, EMPLOY_RATE: 0.9 }, LIST), now = await salaryWith({}, [...LIST, 5300]);
+    expect('2027 월급 글 2026년 요율 실수령(기록)', LIST.map(s => old[s].net).join(' '), '1813480 2253610 2924343 3565667 4200750 4835853 5415607 6599013 7740850');
+    expect('2027 월급 글 2027년 실수령', LIST.map(s => now[s].net).join(' '), '1808630 2247530 2917103 3556467 4189630 4822803 5402407 6585253 7729070');
+    await fresh('salary.html'); expect('연봉 계산기 다음 해 미리 보기 표는 꺼 둠', (await page.$('#next-body')) === null, true);
+    await page.goto(BASE + 'guide-salary-2027.html'); const t = (await page.textContent('main')).replace(/\s+/g, ' '), has = (l, s) => expect(`2027 월급 글 ${l}`, t.includes(s), true);
+    for (const s of LIST) has(`${s}만원 줄`, `${s === 10000 ? '1억' : s === 12000 ? '1억 2천만' : s.toLocaleString('en-US') + '만'}${krw(old[s].net)} → ${krw(now[s].net)}${krw(old[s].net - now[s].net)}`);
+    const a = now[5000], o = old[5000], d = k => a[k] - o[k], up = d('pension') + d('ltc') + d('employ');
+    for (const [l, k] of [['국민연금', 'pension'], ['건강보험', 'health'], ['장기요양보험', 'ltc'], ['고용보험', 'employ'], ['월 실수령액', 'net']]) has(`5천 ${l}`, l + krw(o[k]) + krw(a[k]));
+    has('5천 세금', '소득세·지방소득세' + krw(o.tax + o.local) + krw(a.tax + a.local));
+    has('5천 늘어난 보험료와 줄어든 세금', `국민연금 ${krw(d('pension'))}과 장기요양 ${krw(d('ltc'))}을 합쳐 ${krw(up)}이 늘었지만, 소득세·지방소득세는 ${krw(o.tax + o.local - a.tax - a.local)} 줄었습니다`);
+    has('첫 문단', `${krw(o.net)}에서 ${krw(a.net)}으로 ${krw(o.net - a.net)} 줄었고, 1년이면 ${krw((o.net - a.net) * 12)}입니다`);
+    has('국민연금 상한', `국민연금 증가분이 월 ${krw(now[12000].pension - old[12000].pension)}에서 멈춥니다. 그래서 연봉 1억원은 월 ${krw(old[10000].net - now[10000].net)}이 줄었고, 1억 2,000만원은 소득세가 더 많이 줄어 ${krw(old[12000].net - now[12000].net)}으로`);
+    // 「시행되면」 문장: 고용보험 1%를 끼운 5,000만원
+    { const x = (await salaryWith({ EMPLOY_RATE: 1.0 }, [5000]))[5000], a = now[5000], o = old[5000]; has('고용보험 1%면', `고용보험료가 월 ${krw(x.employ - a.employ)} 늘고, 세금이 그만큼 줄어드는 몫을 빼면 월 실수령액이 ${krw(x.net)}으로 2026년보다 모두 ${krw(o.net - x.net)} 줄어듭니다`); }
+    // 2026년 값과 견준 문장이 있는 다른 두 글
+    await page.goto(BASE + 'guide-salary-net.html'); expect('연봉 net 글 2026년 실수령', (await page.textContent('main')).includes(`월 실수령액이 ${krw(o.net)}이었습니다`), true);
+    // 연봉 계산기(2027년 요율)와 연말정산 계산기(2026년 귀속)의 결정세액 차이. 연말정산 계산기를 2027년 귀속으로 바꾸면 이 문장과 salary.html FAQ를 함께 고칠 것
+    { const num = s => parseInt(s.replace(/\D/g, ''), 10); await fresh('salary.html'); await type('salary', '50000000'); const sal = num(await get('out-income-tax'));
+      await fresh('year-end-tax.html'); await openGroups(); await type('salary', '47600000'); const yet = num(await get('out-tax'));
+      await page.goto(BASE + 'guide-salary-net.html'); expect('연봉 net 글 연말정산 계산기와 차이', (await page.textContent('main')).includes(`결정세액이 ${krw(yet - sal)} 많은 ${krw(yet)}으로`), true); }
+    await page.goto(BASE + 'guide-salary-raise.html'); expect('연봉 raise 글 12월 월급과 견주기', (await page.textContent('main')).includes(`12월보다 월 ${krw(now[5300].net - o.net)} 많습니다`), true);
   }
-
-  // ------------------------------------------------------------ guide-salary-2027.html (2026-12) — 연봉 계산기 「2027년 1월부터」 미리 보기 값
-  // 1월에 미리 보기를 끄면(NEXT_ON을 0으로) 이 블록은 out-net 기준으로 고쳐 쓸 것
-  for (const [s, now, next] of [['24000000', '1,813,480', '1,808,630'], ['30000000', '2,253,610', '2,247,530'], ['40000000', '2,924,343', '2,917,103'], ['50000000', '3,565,667', '3,556,467'],
-      ['60000000', '4,200,750', '4,189,630'], ['70000000', '4,835,853', '4,822,803'], ['80000000', '5,415,607', '5,402,407'], ['100000000', '6,599,013', '6,585,253'], ['120000000', '7,740,850', '7,729,070']]) {
-    await fresh('salary.html'); await type('salary', s);
-    expect(`2027 월급 글 연봉 ${s} 지금/2027년 1월`, (await get('nx-net-a')) + '/' + (await get('nx-net-b')), now + '/' + next);
-  }
-  await fresh('salary.html'); await type('salary', '50000000');
-  expect('2027 월급 글 5천 항목별', (await page.evaluate(() => ['pension', 'health', 'ltc', 'employ', 'tax'].map(k => document.getElementById('nx-' + k + '-a').textContent + '>' + document.getElementById('nx-' + k + '-b').textContent).join(' '))),
-    '188,410>198,330 142,600>142,600 18,730>19,820 35,700>35,700 215,560>213,750');
-  await type('salary', '120000000'); expect('2027 월급 글 1억 2천 국민연금 증가분 상한', (await get('nx-pension-a')) + '>' + (await get('nx-pension-b')), '313,020>329,500');
 
   // ------------------------------------------------------------ 네이버 애널리틱스 분석 반영 (2026-12-07): 다음 계산·값 채운 링크·제철 묶음·제목
   {
@@ -1585,8 +1601,8 @@ function near(label, got, want, tol) {
     { await page.goto(BASE + 'guide-selling-costs.html'); const st = (await page.textContent('main')).replace(/\s+/g, ' ');
       for (const w of ['5억 9,417만 8,467원', '2025년 3월 1일0.6%79만 6,533원', '2024년 10월 1일1.2%109만 4,795원', '2024년 3월 1일1.2%39만 1,233원', '2023년 11월 1일1.2%0원']) expect(`집 팔 때 글 「${w}」 본문에 있음`, st.includes(w), true); }
     // guide-parental-leave-vs-salary.html — 연봉 실수령(비과세 20만, 1명)과 육아휴직 12개월(통상임금 = 연봉 ÷ 12)
-    for (const [sal, net, netY, leave, m1, m4, m7] of [['24000000', '1,813,480', '21,761,760', '21,600,000', '2,000,000원', '2,000,000원', '1,600,000원'], ['30000000', '2,253,610', '27,043,320', '23,100,000'],
-        ['36000000', '2,667,740', '32,012,880', '23,100,000'], ['48000000', '3,438,630', '41,263,560', '23,100,000', '2,500,000원', '2,000,000원', '1,600,000원'], ['60000000', '4,200,750', '50,409,000', '23,100,000']]) {
+    for (const [sal, net, netY, leave, m1, m4, m7] of [['24000000', '1,808,630', '21,703,560', '21,600,000', '2,000,000원', '2,000,000원', '1,600,000원'], ['30000000', '2,247,530', '26,970,360', '23,100,000'],
+        ['36000000', '2,661,260', '31,935,120', '23,100,000'], ['48000000', '3,429,840', '41,158,080', '23,100,000', '2,500,000원', '2,000,000원', '1,600,000원'], ['60000000', '4,189,630', '50,275,560', '23,100,000']]) {
       await fresh('salary.html'); await type('salary', sal); expect(`육아휴직 글 연봉 ${sal} 월 실수령`, await get('out-net'), net); expect(`육아휴직 글 연봉 ${sal} 1년 실수령`, await get('out-net-year'), netY);
       await fresh('parental-leave.html'); await type('months', '12'); await type('wage', String(+sal / 12)); expect(`육아휴직 글 연봉 ${sal} 1년 급여`, await get('out-total'), leave);
       if (m1) { const rows = await page.$$eval('#table-body tr td:last-child', t => t.map(x => x.textContent.trim())); expect(`육아휴직 글 연봉 ${sal} 1·4·7개월째`, [rows[0], rows[3], rows[6]].join('/'), [m1, m4, m7].join('/')); }
@@ -1789,20 +1805,20 @@ function near(label, got, want, tol) {
   // ------------------------------------------------------------ 안내 글 5편 (2026-11) 본문 숫자
   // guide-salary-table.html — 기본값(비과세 20만, 본인 1명). 요율이 바뀌면 표 전체를 다시 뽑을 것
   await fresh('salary.html');
-  for (const [s, net, ded, ratio] of [['24000000', '1,813,480', '186,520', '90.67'], ['28000000', '2,106,973', '226,360', '90.30'], ['30000000', '2,253,610', '246,390', '90.14'], ['32000000', '2,394,777', '271,890', '89.80'],
-      ['35000000', '2,603,297', '313,370', '89.26'], ['38000000', '2,796,057', '370,610', '88.30'], ['40000000', '2,924,343', '408,990', '87.73'], ['42000000', '3,052,660', '447,340', '87.22'],
-      ['45000000', '3,245,110', '504,890', '86.54'], ['48000000', '3,438,630', '561,370', '85.97'], ['50000000', '3,565,667', '601,000', '85.58'], ['55000000', '3,883,213', '700,120', '84.72'],
-      ['60000000', '4,200,750', '799,250', '84.02'], ['65000000', '4,518,297', '898,370', '83.41'], ['70000000', '4,835,853', '997,480', '82.90'], ['75000000', '5,133,240', '1,116,760', '82.13'],
-      ['80000000', '5,415,607', '1,251,060', '81.23'], ['85000000', '5,708,223', '1,375,110', '80.59'], ['90000000', '6,005,160', '1,494,840', '80.07'], ['95000000', '6,302,087', '1,614,580', '79.61'],
-      ['100000000', '6,599,013', '1,734,320', '79.19']]) {
+  for (const [s, net, ded, ratio] of [['24000000', '1,808,630', '191,370', '90.43'], ['28000000', '2,101,243', '232,090', '90.05'], ['30000000', '2,247,530', '252,470', '89.90'], ['32000000', '2,388,437', '278,230', '89.57'],
+      ['35000000', '2,597,017', '319,650', '89.04'], ['38000000', '2,789,177', '377,490', '88.08'], ['40000000', '2,917,103', '416,230', '87.51'], ['42000000', '3,045,010', '454,990', '87.00'],
+      ['45000000', '3,236,880', '513,120', '86.32'], ['48000000', '3,429,840', '570,160', '85.75'], ['50000000', '3,556,467', '610,200', '85.36'], ['55000000', '3,873,053', '710,280', '84.50'],
+      ['60000000', '4,189,630', '810,370', '83.79'], ['65000000', '4,506,217', '910,450', '83.19'], ['70000000', '4,822,803', '1,010,530', '82.68'], ['75000000', '5,120,890', '1,129,110', '81.93'],
+      ['80000000', '5,402,407', '1,264,260', '81.04'], ['85000000', '5,694,703', '1,388,630', '80.40'], ['90000000', '5,991,560', '1,508,440', '79.89'], ['95000000', '6,288,407', '1,628,260', '79.43'],
+      ['100000000', '6,585,253', '1,748,080', '79.02']]) {
     await type('salary', s); expect(`연봉 표 글 ${s} 실수령`, await get('out-net'), net); expect(`연봉 표 글 ${s} 공제`, await get('out-deduct'), ded); expect(`연봉 표 글 ${s} 비율`, await get('out-ratio'), ratio);
   }
   await type('salary', '40000000');
-  for (const [id, want] of [['out-pension', '148,830'], ['out-health', '112,640'], ['out-ltc', '14,800'], ['out-employ', '28,200'], ['out-tax', '95,020'], ['out-local', '9,500']]) expect(`연봉 표 글 4천 ${id}`, await get(id), want);
-  await type('salary', '24000000'); expect('연봉 표 글 2,400만 소득세', await get('out-tax'), '10,560');
-  await type('salary', '85000000'); expect('연봉 표 글 8,500만 국민연금', await get('out-pension'), '313,020');
-  await type('salary', '100000000'); expect('연봉 표 글 1억 국민연금', await get('out-pension'), '313,020'); expect('연봉 표 글 1억 소득세', await get('out-tax'), '924,810');
-  for (const [fam, kids, s, want] of [['2', '0', '40000000', '2,944,973'], ['2', '0', '60000000', '4,221,370'], ['4', '2', '40000000', '3,028,863'], ['4', '2', '60000000', '4,313,040'], ['4', '2', '80000000', '5,565,027'], ['4', '2', '100000000', '6,748,443']]) {
+  for (const [id, want] of [['out-pension', '156,660'], ['out-health', '112,640'], ['out-ltc', '15,650'], ['out-employ', '28,200'], ['out-tax', '93,710'], ['out-local', '9,370']]) expect(`연봉 표 글 4천 ${id}`, await get(id), want);
+  await type('salary', '24000000'); expect('연봉 표 글 2,400만 소득세', await get('out-tax'), '10,430');
+  await type('salary', '85000000'); expect('연봉 표 글 8,500만 국민연금', await get('out-pension'), '329,500');
+  await type('salary', '100000000'); expect('연봉 표 글 1억 국민연금', await get('out-pension'), '329,500'); expect('연봉 표 글 1억 소득세', await get('out-tax'), '920,320');
+  for (const [fam, kids, s, want] of [['2', '0', '40000000', '2,937,733'], ['2', '0', '60000000', '4,210,250'], ['4', '2', '40000000', '3,020,183'], ['4', '2', '60000000', '4,301,930'], ['4', '2', '80000000', '5,551,817'], ['4', '2', '100000000', '6,734,673']]) {
     await fresh('salary.html'); await type('family', fam); await type('children', kids); await type('salary', s); expect(`연봉 표 글 ${s} 가족${fam} 자녀${kids}`, await get('out-net'), want);
   }
   await fresh('salary.html'); await type('family', '4'); await type('children', '2'); await type('salary', '40000000'); expect('연봉 표 글 4천 4인 소득세 0', await get('out-tax'), '0');
@@ -1826,8 +1842,8 @@ function near(label, got, want, tol) {
     await fresh('salary.html'); await toggle('includeSeverance');
     for (const [s, label] of [[50e6, '5,000만원'], [54e6, '5,400만원']]) { await type('salary', String(s)); has('raise', `퇴직금 포함 ${label}`, `${label}, 퇴직금 포함${krw(Math.round(s / 13))}${krw(await num('out-net'))}`); if (s === 50e6) has('net', '퇴직금 포함', krw(await num('out-net')) + sign(await num('out-net') - base[s])); }
     await fresh('salary.html'); await type('salary', '44000000'); has('raise', '성과급 600만원 포함', `${krw(await num('out-net'))}이고, 성과급 없이 5,000만원을 나눠 받는 사람보다 한 달에 ${krw(base[50e6] - await num('out-net'))} 적습니다`);
-    await type('salary', '80000000'); const gap = async () => { let ins = 0; for (const id of ['out-pension', 'out-health', 'out-ltc', 'out-employ']) ins += await num(id); return ins > await num('out-tax') + await num('out-local'); };
-    expect('연봉 table 글 8,000만원까지는 보험료가 많음', await gap(), true); await type('salary', '81000000'); expect('연봉 table 글 8,100만원부터 세금이 많음', await gap(), false);
+    await type('salary', '82000000'); const gap = async () => { let ins = 0; for (const id of ['out-pension', 'out-health', 'out-ltc', 'out-employ']) ins += await num(id); return ins > await num('out-tax') + await num('out-local'); };
+    expect('연봉 table 글 8,200만원까지는 보험료가 많음', await gap(), true); await type('salary', '83000000'); expect('연봉 table 글 8,300만원부터 세금이 많음', await gap(), false);
   }
   // guide-subscription-deduction.html — 1인, 기납부 비움(청약 없을 때 세금). 줄어드는 세금 = out-total
   for (const [sal, fields, want] of [['30000000', [['subscription', '1200000']], '46,280'], ['30000000', [['subscription', '2400000']], '81,920'], ['30000000', [['subscription', '3000000']], '99,740'],
@@ -1917,14 +1933,14 @@ function near(label, got, want, tol) {
   }
   expect('연차 글 근속 표', await page.$$eval('#table-body tr', r => r.map(x => x.textContent).join('/')), '1~2년15일/3~4년16일/5~6년17일/7~8년18일/9~10년19일/11~12년20일/13~14년21일/15~16년22일/17~18년23일/19~20년24일/21년 이상25일');
   await leave('2016-11-10', '2026-11-10'); await type('wage', '3000000'); await type('unused', '5'); expect('연차 글 1일 통상임금', await get('out-daily'), '114,832'); expect('연차 글 5일 수당', await get('out-pay'), '574,160');
-  // guide-weekly-holiday-pay.html — 주휴 포함, 3.3% 끔
+  // guide-weekly-holiday-pay.html — 주휴 포함, 사업소득 2.2% 끔
   const hw = async (w, d, n, big) => { await fresh('hourly-wage.html'); await setChk('holiday', true); await setChk('big', big); await setChk('biz', false); await type('daily', d); await type('days', n); await type('wage', w); };
   for (const [w, d, n, holiday, weekly] of [['10320', '7', '2', '0', '144,480'], ['10320', '3', '5', '30,960', '185,760'], ['10320', '4', '5', '41,280', '247,680'], ['10320', '5', '5', '51,600', null], ['10320', '6', '5', '61,920', null],
-      ['10320', '7', '5', '72,240', null], ['10320', '8', '5', '82,560', '495,360'], ['10320', '9', '5', '82,560', '572,760'], ['10700', '3', '5', '32,100', null], ['10700', '4', '5', '42,800', null], ['10700', '5', '5', '53,500', null],
-      ['10700', '6', '5', '64,200', null], ['10700', '7', '5', '74,900', null], ['10700', '8', '5', '85,600', '513,600'], ['10700', '9', '5', '85,600', null], ['12000', '8', '5', '96,000', null], ['12000', '4', '5', '48,000', null]]) {
+      ['10320', '7', '5', '72,240', null], ['10320', '8', '5', '82,560', '495,360'], ['10320', '9', '5', '82,560', '572,760'], ['10700', '7', '2', '0', '149,800'], ['10700', '3', '5', '32,100', '192,600'], ['10700', '4', '5', '42,800', '256,800'], ['10700', '5', '5', '53,500', null],
+      ['10700', '6', '5', '64,200', null], ['10700', '7', '5', '74,900', null], ['10700', '8', '5', '85,600', '513,600'], ['10700', '9', '5', '85,600', '593,850'], ['12000', '8', '5', '96,000', null], ['12000', '4', '5', '48,000', null]]) {
     await hw(w, d, n, true); expect(`주휴 글 ${w} ${d}h×${n} 주휴`, await get('out-holiday'), holiday); if (weekly) expect(`주휴 글 ${w} ${d}h×${n} 주급`, await get('out-weekly'), weekly);
   }
-  await hw('10320', '9', '5', false); expect('주휴 글 5인 미만 9h×5 주급', await get('out-weekly'), '546,960'); expect('주휴 글 5인 미만 주휴', await get('out-holiday'), '82,560');
+  await hw('10700', '9', '5', false); expect('주휴 글 5인 미만 9h×5 주급', await get('out-weekly'), '567,100'); expect('주휴 글 5인 미만 주휴', await get('out-holiday'), '85,600');
 
   // ------------------------------------------------------------ 안내 글 5편 (2026-11, 3차) 본문 숫자
   // guide-loan-100m-interest.html — 만기일시(이자만)·원리금균등·원금균등
@@ -1989,19 +2005,21 @@ function near(label, got, want, tol) {
   await sev(5, '3000000', '6000000'); expect('퇴직금 표 글 상여 600만', await get('out-sev'), '17,128,946');
   await fresh('severance.html'); await page.fill('#join', '2025-09-18'); await page.fill('#leave', '2026-09-17'); await type('monthly', '3000000'); expect('퇴직금 표 글 364일', await get('out-sev'), '0');
   // ------------------------------------------------------------ 안내 글 5편 (2026-11, 4차) 본문 숫자
-  // guide-unemployment-days.html — 하루 8시간, 퇴직일 비움. 월급 200만원 = 하한 66,048원, 400만원 = 상한 68,100원
-  for (const [w, age, list] of [['2000000', 'under50', ['120:7,925,760', '150:9,907,200', '180:11,888,640', '210:13,870,080', '240:15,851,520']], ['2000000', 'over50', ['120:7,925,760', '180:11,888,640', '210:13,870,080', '240:15,851,520', '270:17,832,960']],
-      ['4000000', 'under50', ['120:8,172,000', '150:10,215,000', '180:12,258,000', '210:14,301,000', '240:16,344,000']], ['4000000', 'over50', ['120:8,172,000', '180:12,258,000', '210:14,301,000', '240:16,344,000', '270:18,387,000']]]) {
-    for (let y = 0; y < 5; y++) { await fresh('unemployment-benefit.html'); await radio('age', age); await page.selectOption('#years', String(y)); await type('wage', w); expect(`수급 기간 글 ${w} ${age} ${y}`, (await get('out-days')) + ':' + (await get('out-total')), list[y]); }
+  // guide-unemployment-days.html — 하루 8시간. 2026년 퇴직(2026-06-30)은 월급 200만원 = 하한 66,048원, 400만원 = 상한 68,100원. 2027년 퇴직(비움)은 월급과 관계없이 68,480원
+  for (const [leave, w, age, list] of [['2026-06-30', '2000000', 'under50', ['120:7,925,760', '150:9,907,200', '180:11,888,640', '210:13,870,080', '240:15,851,520']], ['2026-06-30', '2000000', 'over50', ['120:7,925,760', '180:11,888,640', '210:13,870,080', '240:15,851,520', '270:17,832,960']],
+      ['2026-06-30', '4000000', 'under50', ['120:8,172,000', '150:10,215,000', '180:12,258,000', '210:14,301,000', '240:16,344,000']], ['2026-06-30', '4000000', 'over50', ['120:8,172,000', '180:12,258,000', '210:14,301,000', '240:16,344,000', '270:18,387,000']],
+      ['', '2000000', 'under50', ['120:8,217,600', '150:10,272,000', '180:12,326,400', '210:14,380,800', '240:16,435,200']], ['', '4000000', 'over50', ['120:8,217,600', '180:12,326,400', '210:14,380,800', '240:16,435,200', '270:18,489,600']]]) {
+    for (let y = 0; y < 5; y++) { await fresh('unemployment-benefit.html'); await page.fill('#leave', leave); await radio('age', age); await page.selectOption('#years', String(y)); await type('wage', w); expect(`수급 기간 글 ${leave || '퇴직일 비움'} ${w} ${age} ${y}`, (await get('out-days')) + ':' + (await get('out-total')), list[y]); }
   }
-  await fresh('unemployment-benefit.html'); await type('wage', '2000000'); expect('수급 기간 글 하한 하루', await get('out-daily'), '66,048'); expect('수급 기간 글 하한 30일', await get('out-month'), '1,981,440');
-  await type('wage', '4000000'); expect('수급 기간 글 상한 하루', await get('out-daily'), '68,100'); expect('수급 기간 글 상한 30일', await get('out-month'), '2,043,000');
+  await fresh('unemployment-benefit.html');
+  for (const [leave, w, daily, month] of [['2026-06-30', '2000000', '66,048', '1,981,440'], ['2026-06-30', '4000000', '68,100', '2,043,000'], ['', '2000000', '68,480', '2,054,400'], ['', '4000000', '68,480', '2,054,400']]) {
+    await page.fill('#leave', leave); await type('wage', w); expect(`수급 기간 글 ${leave || '퇴직일 비움'} ${w} 하루·30일`, `${await get('out-daily')} ${await get('out-month')}`, `${daily} ${month}`); }
   // guide-hourly-wage-table.html — 주휴 포함·5인 이상. 4대보험 뗀 금액은 그 연봉을 salary.html 기본값에 넣은 것
-  for (const [w, mon, year, net33, h4, h6, salNet] of [['10320', '2,156,880', '25,882,560', '2,085,710', '1,073,280', '1,609,920', '1,951,620'], ['10700', '2,236,300', '26,835,600', null, null, null, null], ['11000', '2,299,000', '27,588,000', null, null, null, null],
-      ['12000', '2,508,000', '30,096,000', '2,425,240', '1,248,000', '1,872,000', '2,260,380'], ['13000', '2,717,000', '32,604,000', null, null, null, null], ['14000', '2,926,000', '35,112,000', null, null, null, null],
-      ['15000', '3,135,000', '37,620,000', '3,031,550', '1,560,000', '2,340,000', '2,771,680'], ['17000', '3,553,000', '42,636,000', null, null, null, null], ['20000', '4,180,000', '50,160,000', '4,042,060', '2,080,000', '3,120,000', '3,575,820']]) {
+  for (const [w, mon, year, netBiz, h4, h6, salNet] of [['10700', '2,236,300', '26,835,600', '2,187,110', '1,112,800', '1,669,200', '2,016,070'], ['11000', '2,299,000', '27,588,000', null, null, null, null],
+      ['12000', '2,508,000', '30,096,000', '2,452,830', '1,248,000', '1,872,000', '2,254,470'], ['13000', '2,717,000', '32,604,000', null, null, null, null], ['14000', '2,926,000', '35,112,000', null, null, null, null],
+      ['15000', '3,135,000', '37,620,000', '3,066,030', '1,560,000', '2,340,000', '2,764,880'], ['17000', '3,553,000', '42,636,000', null, null, null, null], ['20000', '4,180,000', '50,160,000', '4,088,040', '2,080,000', '3,120,000', '3,566,600']]) {
     await hw(w, '8', '5', true); expect(`시급 표 글 ${w} 월급`, await get('out-monthly'), mon); expect(`시급 표 글 ${w} 연봉`, await get('out-yearly'), year);
-    if (net33) { await setChk('biz', true); expect(`시급 표 글 ${w} 3.3% 뗀 금액`, await get('out-net'), net33); await hw(w, '4', '5', true); expect(`시급 표 글 ${w} 4h×5`, await get('out-monthly'), h4); await hw(w, '6', '5', true); expect(`시급 표 글 ${w} 6h×5`, await get('out-monthly'), h6);
+    if (netBiz) { await setChk('biz', true); expect(`시급 표 글 ${w} 2.2% 뗀 금액`, await get('out-net'), netBiz); await hw(w, '4', '5', true); expect(`시급 표 글 ${w} 4h×5`, await get('out-monthly'), h4); await hw(w, '6', '5', true); expect(`시급 표 글 ${w} 6h×5`, await get('out-monthly'), h6);
       await fresh('salary.html'); await type('salary', year.replace(/,/g, '')); expect(`시급 표 글 ${w} 4대보험 뗀 금액`, await get('out-net'), salNet); }
   }
   await hw('12000', '8', '5', true); await setChk('holiday', false); expect('시급 표 글 12,000 주휴 빼면', await get('out-monthly'), '2,088,000');
@@ -2185,25 +2203,41 @@ function near(label, got, want, tol) {
       const LP = 'guide-annual-leave-pay.html', lv = async (wage, unused) => { await fresh('annual-leave.html'); await put({ join: '2023-09-01', wage, unused }); return krw(await get('out-pay')); };
       for (const [w, ...cells] of table(LP, '월 통상임금|5일|10일|15일')) for (const [n, d] of [5, 10, 15].entries()) expect(`연차수당 글 ${w} ${d}일`, cells[n], await lv(num(w), d));
       { const rows = table(LP, '월급 300만원 · 정기 상여 연 600만원|월 통상임금|10일 수당'); for (const [l, w, s] of rows) expect(`연차수당 글 ${l}`, s, await lv(num(w), 10)); saysAll(LP, '연차수당 글 상여금 차이', [`${krw(num(rows[1][2]) - num(rows[0][2]))} 차이`]); }
-      // guide-unemployment-floor.html·guide-unemployment-days.html — 월급별·근무시간별·퇴직 달별 하루 금액, 날수별 총액, 늦게 신청한 날수
+      // guide-unemployment-floor.html·guide-unemployment-days.html — 퇴직한 해별 월급별·근무시간별·퇴직 달별 하루 금액, 날수별 총액, 늦게 신청한 날수
       const U = 'guide-unemployment-floor.html', ub = async o => { await fresh('unemployment-benefit.html'); await put(o); return `${await get('out-daily')}원`; };
-      for (const [w, raw, d] of table(U, '퇴직 전 월급|평균임금 60%|하루 받는 돈')) { expect(`실업급여 하한 글 월급 ${w}`, d.split(' ')[0], await ub({ wage: num(w), leave: '2026-06-30' })); near10(`실업급여 하한 글 월급 ${w} 평균임금 60%`, num(raw.replace('약 ', '')), num(`${await get('out-raw')}원`)); }
-      for (const [h, d, m, cap] of table(U, '하루 근무|하루 하한|30일|하한을 받는 월급')) { expect(`실업급여 하한 글 ${h}`, `${d} ${m}`, `${await ub({ hours: parseInt(h, 10), wage: 1000000, leave: '2026-06-30' })} ${krw(await get('out-month'))}`);
-        const top = Number(/[\d,]+/.exec(cap)[0].replace(/,/g, '')) * 1e4, kind = async w => { await ub({ hours: parseInt(h, 10), wage: w, leave: '2026-06-30' }); return (await get('out-kind')).includes('하한'); }; expect(`실업급여 하한 글 ${h} 하한이 끝나는 월급 ${cap}`, `${await kind(top - 1e4)} ${await kind(top + 1e4)}`, 'true false'); }
-      for (const [when, d3, d] of table(U, '마지막 근무일|3개월 날수|하루 받는 돈')) { const [y, m, dd] = when.match(/\d+/g); expect(`실업급여 하한 글 ${when}`, `${await ub({ leave: `${y}-${m.padStart(2, '0')}-${dd.padStart(2, '0')}`, wage: 3400000 })} ${parseInt(await get('out-d3'), 10)}일`, `${d.split(' ')[0]} ${d3}`); }
-      for (const [n, ...cells] of table('guide-unemployment-days.html', '받는 날수|하루 6만 6,048원|하루 6만 8,100원')) expect(`실업급여 날수 글 ${n} 총액`, cells.join(' '), [66048, 68100].map(x => krw(x * parseInt(n, 10))).join(' '));
+      const Y26 = '2026-06-30', Y27 = '', kindOf = async () => { const k = await get('out-kind'); return k === '하한액' ? ' (하한)' : k === '상한액' ? ' (상한)' : ''; };   // 둘 다 3개월 91일
+      for (const [w, raw, d26, d27] of table(U, '퇴직 전 월급|평균임금 60%|2026년 퇴직|2027년 퇴직')) { expect(`실업급여 하한 글 2027년 월급 ${w}`, `${d27} (하한)`, `${await ub({ wage: num(w), leave: Y27 })}${await kindOf()}`); expect(`실업급여 하한 글 2026년 월급 ${w}`, d26, `${await ub({ wage: num(w), leave: Y26 })}${await kindOf()}`); expect(`실업급여 하한 글 월급 ${w} 평균임금 60%`, raw, `${await get('out-raw')}원`); }
+      for (const [y, leave, head] of [[2027, Y27, '하루 근무|하루 하한|30일|하한을 받는 월급'], [2026, Y26, '2026년 퇴직 · 하루 근무|하루 하한|하한을 받는 월급']]) { const rows = table(U, head); expect(`실업급여 하한 글 ${y}년 근무시간 줄`, rows.map(r => r[0]).join(), '3시간,4시간,5시간,6시간,7시간,8시간');
+        for (const [h, d, ...rest] of rows) { const cap = rest.pop(), hours = parseInt(h, 10), kind = async wage => { await ub({ hours, wage, leave }); return (await get('out-kind')).includes('하한'); }; const day = await ub({ hours, wage: 1000000, leave }), month = krw(await get('out-month')); expect(`실업급여 하한 글 ${y}년 ${h}`, [d, ...rest].join(' '), rest.length ? `${day} ${month}` : day);
+          if (cap === '월급과 관계없이') { expect(`실업급여 하한 글 ${y}년 ${h} 월급과 관계없이 하한`, `${await kind(1000000)} ${await kind(10000000)}`, 'true true'); continue; }
+          const top = Number(/[\d,]+/.exec(cap)[0].replace(/,/g, '')) * 1e4; expect(`실업급여 하한 글 ${y}년 ${h} 하한이 끝나는 월급 ${cap}`, `${await kind(top - 1e4)} ${await kind(top + 1e4)}`, 'true false'); } }
+      { const rows = table(U, '마지막 근무일|3개월 날수|하루 받는 돈'); expect('실업급여 하한 글 퇴직 달 줄', rows.length, 4);
+        for (const [when, d3, d] of rows) { const [y, m, dd] = when.match(/\d+/g); expect(`실업급여 하한 글 ${when}`, `${await ub({ leave: `${y}-${m.padStart(2, '0')}-${dd.padStart(2, '0')}`, wage: 3000000, hours: 6 })}${await kindOf()} ${parseInt(await get('out-d3'), 10)}일`, `${d} ${d3}`); } }
+      // 문장 속 금액: 상한이 시작되는 월급, 최저임금으로 하루 4시간, 조기재취업수당 예시, 상한이 약 70,568원으로 바뀌면 하한을 넘는 월급
+      { const kind = async (hours, wage, leave) => { await ub({ hours, wage, leave }); return get('out-kind'); }; for (const [y, hours, leave] of [[2027, 6, Y27], [2027, 7, Y27], [2026, 8, Y26]]) expect(`실업급여 하한 글 ${y}년 ${hours}시간 상한은 약 344만원부터`, `${(await kind(hours, 3430000, leave)) === '상한액'} ${(await kind(hours, 3450000, leave)) === '상한액'}`, 'false true');
+        await fresh('hourly-wage.html'); await put({ daily: 4, days: 5, wage: 10700 }); const part = num(`${await get('out-monthly')}원`), pd = await ub({ hours: 4, wage: part }); near10('실업급여 하한 글 4시간 최저임금의 60%', 22010, num(`${await get('out-raw')}원`));
+        const day = num(await ub({ wage: 3000000 })); const over = []; for (const w of [3450000, 3470000]) { await ub({ wage: w }); over.push(num(`${await get('out-raw')}원`) > day); } expect('실업급여 하한 글 60%가 하한을 넘는 월급 약 346만원', over.join(), 'false,true');
+        const lim = {}; for (const [k, wage] of [['low', 2000000], ['top', 5000000]]) { await ub({ wage, leave: Y26 }); lim[k] = `${await get('out-daily')}원(30일 ${krw(await get('out-month'))})`; }
+        saysAll(U, '실업급여 하한 글', [`하한은 하루 ${lim.low}, 상한은 ${lim.top}입니다`, `최저임금 월급 ${krw(part)}을 받던 사람은 평균임금의 60%가 약 2만 2,010원이지만 하한이 있어 ${pd}을`, `남은 120일분 ${krw(day * 120)}의 절반인 ${krw(day * 60)}`, `1시간에 ${c(day / 8)}원씩`]); }
+      { const rows = table('guide-unemployment-days.html', '받는 날수|2027년 퇴직|2026년 퇴직 (하한)'); expect('실업급여 날수 글 총액 줄', rows.map(r => r[0]).join(), '120일,150일,180일,210일,240일,270일'); const day = {}; for (const [k, leave, wage] of [['27', Y27, 5000000], ['26', Y26, 2000000], ['26max', Y26, 5000000]]) day[k] = num(await ub({ leave, wage }));
+        for (const [n, ...cells] of rows) expect(`실업급여 날수 글 ${n} 총액`, cells.join(' '), [day['27'], day['26']].map(x => krw(x * parseInt(n, 10))).join(' '));
+        saysAll('guide-unemployment-days.html', '실업급여 날수 글', [`2026년 상한을 받으면 120일에 ${krw(day['26max'] * 120)}, 180일에 ${krw(day['26max'] * 180)}, 270일에 ${krw(day['26max'] * 270)}`, `하루 ${krw(day['27'])} 기준 ${krw(day['27'] * 30)}`, `하루 ${krw(day['27'])}이면 ${krw(day['27'] * 94)}`]);
+        saysAll('unemployment-benefit.html', '실업급여 계산기 본문', [`하루 ${krw(day['27'])}씩 180일, 모두 ${krw(day['27'] * 180)}`, `같은 ${krw(day['27'])}씩 270일, ${krw(day['27'] * 270)}`, `30일로 치면 ${krw(day['27'] * 30)}`, `30일로 치면 ${krw(day['26'] * 30)}에서 ${krw(day['26max'] * 30)} 사이`, `하한이 ${krw(num(await ub({ hours: 6, wage: 1000000 })))}이라, 91일 기준 월 평균 임금이 약 260만원 이하면 하한, 약 344만원 이상이면 상한`]); }
       for (const [n, ...cells] of table('guide-unemployment-days.html', '정해진 날수|석 달 뒤 신청|여섯 달 뒤 신청|아홉 달 뒤 신청')) expect(`실업급여 날수 글 늦은 신청 ${n}`, cells.join(' '), [92, 183, 274].map(d => `${Math.min(parseInt(n, 10), 365 - (d - 1) - 7)}일`).join(' '));
       // 시급 글 네 편 — 근무시간별 월급(최저임금 2026·2027), 요일 조합, 결근한 주, 월급을 시급으로
       const HW = async (wage, daily, days, holiday = true) => { await fresh('hourly-wage.html'); await setChk('holiday', holiday); await setChk('big', true); await setChk('biz', false); await put({ daily, days, wage }); return krw(await get('out-monthly')); }, shift = s => s.match(/(\d+)시간 × (\d+)일/).slice(1);
-      for (const [w, a, b, d] of table('guide-minimum-wage-2027.html', '주 근무|2026년|2027년|늘어나는 돈')) { const x = await HW(10320, ...shift(w)), y = await HW(10700, ...shift(w)); expect(`최저임금 글 ${w}`, `${a} ${b} ${d}`, `${x} ${y} ${krw(num(y) - num(x))}`); }
-      for (const [w, h, d] of table('guide-minimum-wage-2027.html', '지금 월급 (주 40시간)|시급으로|2027년에 모자라는 금액')) expect(`최저임금 글 지금 월급 ${w}`, `${h} ${d}`, `${c(Math.floor(num(w) / 209))}원 ${num(w) < 2236300 ? krw(2236300 - num(w)) : '없음'}`);
-      for (const [w, h, a, b] of table('guide-weekly-holiday-pay.html', '주 근무|주휴|2026년|2027년')) { const n = parseInt(w, 10) / 5, x = []; if (n === 2.8) { expect(`주휴수당 글 ${w}`, `${h} ${a} ${b}`, '없음 0원 0원'); await HW(10320, 7, 2); expect('주휴수당 글 14시간 계산기', await get('out-holiday'), '0'); continue; }
-        for (const p of [10320, 10700]) { await HW(p, n, 5); x.push(krw(await get('out-holiday'))); } expect(`주휴수당 글 ${w}`, `${parseFloat(h)} ${a} ${b}`, `${parseFloat(await get('out-holiday-hours'))} ${x.join(' ')}`); }
-      for (const [w, ...cells] of table('guide-weekly-holiday-pay.html', '그 주에 나온 날|하루 8시간|하루 4시간')) for (const [n, h] of [8, 4].entries()) { await HW(10320, h, parseInt(w, 10), w === '5일 모두'); expect(`주휴수당 글 ${w} ${h}시간`, cells[n], krw(await get('out-weekly'))); }
-      for (const [w, ...cells] of table('guide-hourly-wage-table.html', '근무 (월 환산 시간)|10,320원|12,000원|15,000원')) for (const [n, p] of [10320, 12000, 15000].entries()) { expect(`시급표 글 ${w} ${p}`, cells[n], await HW(p, ...shift(w))); if (!n) expect(`시급표 글 ${w} 시간`, `(${await get('out-month-hours')}시간)`, w.match(/\(.*\)/)[0]); }
+      for (const [w, a, b, d] of table('guide-minimum-wage-2027.html', '주 근무|2026년|2027년|늘어난 돈')) { const x = await HW(10320, ...shift(w)), y = await HW(10700, ...shift(w)); expect(`최저임금 글 ${w}`, `${a} ${b} ${d}`, `${x} ${y} ${krw(num(y) - num(x))}`); }
+      for (const [w, h, d] of table('guide-minimum-wage-2027.html', '지금 월급 (주 40시간)|시급으로|모자라는 금액')) expect(`최저임금 글 지금 월급 ${w}`, `${h} ${d}`, `${c(Math.floor(num(w) / 209))}원 ${num(w) < 2236300 ? krw(2236300 - num(w)) : '없음'}`);
+      for (const [w, h, a, b] of table('guide-weekly-holiday-pay.html', '주 근무|주휴|2027년|2026년')) { const n = parseInt(w, 10) / 5, x = []; if (n === 2.8) { expect(`주휴수당 글 ${w}`, `${h} ${a} ${b}`, '없음 0원 0원'); await HW(10700, 7, 2); expect('주휴수당 글 14시간 계산기', await get('out-holiday'), '0'); continue; }
+        for (const p of [10700, 10320]) { await HW(p, n, 5); x.push(krw(await get('out-holiday'))); } expect(`주휴수당 글 ${w}`, `${parseFloat(h)} ${a} ${b}`, `${parseFloat(await get('out-holiday-hours'))} ${x.join(' ')}`); }
+      for (const [w, ...cells] of table('guide-weekly-holiday-pay.html', '그 주에 나온 날|하루 8시간|하루 4시간')) for (const [n, h] of [8, 4].entries()) { await HW(10700, h, parseInt(w, 10), w === '5일 모두'); expect(`주휴수당 글 ${w} ${h}시간`, cells[n], krw(await get('out-weekly'))); }
+      for (const [w, ...cells] of table('guide-hourly-wage-table.html', '근무 (월 환산 시간)|10,700원|12,000원|15,000원')) for (const [n, p] of [10700, 12000, 15000].entries()) { expect(`시급표 글 ${w} ${p}`, cells[n], await HW(p, ...shift(w))); if (!n) expect(`시급표 글 ${w} 시간`, `(${await get('out-month-hours')}시간)`, w.match(/\(.*\)/)[0]); }
       for (const [w, h] of table('guide-monthly-to-hourly.html', '월급 (세전)|시급|비고')) { await fresh('hourly-wage.html'); await put({ daily: 8, days: 5, monthlyPay: num(w) }); expect(`월급→시급 글 ${w}`, h, `${await get('out-rev-wage')}원`.replace('원원', '원')); }
       for (const [w, h, s] of table('guide-monthly-to-hourly.html', '근무시간 (월급 150만원)|월 환산 시간|시급')) { const [d, n] = w.match(/\d+/g); await fresh('hourly-wage.html'); await put({ daily: d, days: n, monthlyPay: 1500000 }); expect(`월급→시급 글 ${w}`, `${h} ${s}`, `${parseInt(await get('out-rev-hours'), 10)}시간 ${await get('out-rev-wage')}원`.replace('원원', '원')); }
-      saysAll('guide-monthly-to-hourly.html', '월급→시급 글 명세서 예시', [`210만원으로 나누면 ${c(Math.floor(2100000 / 209))}원`, `${krw(2156880 - 2100000)}이 모자랍니다`]);
+      saysAll('guide-monthly-to-hourly.html', '월급→시급 글 명세서 예시', [`210만원으로 나누면 ${c(Math.floor(2100000 / 209))}원`, `${krw(2236300 - 2100000)}이 모자랍니다`]);
+      { const [a, b, v, w] = [await HW(10700, 8, 5) && await get('out-weekly'), await HW(10700, 8, 4, false) && await get('out-weekly'), await HW(10700, 3, 5) && await get('out-weekly'), await HW(10700, 7, 2) && await get('out-weekly')].map(x => Number(x.replace(/,/g, '')));   // 주휴수당 글 문장
+        saysAll('guide-weekly-holiday-pay.html', '주휴수당 글 예시', [`첫 결근에는 ${krw(a - b)}, 둘째 결근에는 ${krw(b - 10700 * 24)}이 줄어듭니다`, `주급 ${krw(w)}`, `주휴 3시간이 붙어 ${krw(v)}`, `주급은 ${krw(v - w)} 달라집니다`, `일한 시간당 ${c(a / 40)}원(2026년 ${c(10320 * 48 / 40)}원)`, '주급 59만 3,850원, 5명 미만은 가산 없이 56만 7,100원']); }
+      saysAll('guide-hourly-wage-table.html', '시급표 글 주말 이틀', [`한 달 ${krw(num(await HW(10700, 8, 2)) - num(await HW(10700, 7, 2)))}이 벌어집니다`]);
       // 예금·적금 글 세 편 — 한도 안에 드는 원금, 2,000만원이 되는 원금, 매달 이자, 나눠 맡기기, 목표 금액
       const DP = async (kind, amount, months, rate, method = 'simple') => { await fresh('savings.html'); await radio('kind', kind); await radio('method', method); await put({ months, rate, amount }); return { gross: num(`${await get('out-interest')}원`), net: num(`${await get('out-net')}원`), mat: num(`${await get('out-maturity')}원`) }; }, D1 = 'guide-deposit-100m.html';
       for (const [r, ...cells] of table(D1, '연 금리|1년 만기 원금|2년 만기 원금')) for (const [n, m] of [12, 24].entries()) { const p = num(cells[n]), ok = async a => a + (await DP('deposit', a, m, parseFloat(r))).gross <= 1e8; expect(`1억 예금 글 보호 원금 ${r} ${m}개월`, `${await ok(p)} ${await ok(p + 1e4)}`, 'true false'); }
@@ -2732,10 +2766,10 @@ function near(label, got, want, tol) {
     await ye(5e7, 7935894); expect('첫해 이자 2억 총급여 5천', await get('out-total'), '1,309,410'); has(krw('1,309,410'));
   }
   // guide-monthly-to-hourly.html — 「월급을 시급으로 보기」 칸 (2026-11 추가)
-  for (const [pay, d, n, wage, hours, minPay] of [['2000000', '8', '5', '9,569', '209', '2,156,880'], ['2156880', '8', '5', '10,320', '209', null], ['2200000', '8', '5', '10,526', '209', null], ['2236300', '8', '5', '10,700', '209', null],
+  for (const [pay, d, n, wage, hours, minPay] of [['2000000', '8', '5', '9,569', '209', '2,236,300'], ['2156880', '8', '5', '10,320', '209', null], ['2200000', '8', '5', '10,526', '209', null], ['2236300', '8', '5', '10,700', '209', null],
       ['2300000', '8', '5', '11,004', '209', null], ['2500000', '8', '5', '11,961', '209', null], ['2800000', '8', '5', '13,397', '209', null], ['3000000', '8', '5', '14,354', '209', null], ['3300000', '8', '5', '15,789', '209', null],
       ['3500000', '8', '5', '16,746', '209', null], ['4000000', '8', '5', '19,138', '209', null], ['4500000', '8', '5', '21,531', '209', null], ['5000000', '8', '5', '23,923', '209', null],
-      ['1500000', '4', '5', '14,423', '104', '1,073,280'], ['1500000', '6', '5', '9,615', '156', '1,609,920'], ['1500000', '7', '5', '8,196', '183', '1,888,560'], ['1500000', '5', '3', '19,230', '78', '804,960']]) {
+      ['1500000', '4', '5', '14,423', '104', '1,112,800'], ['1500000', '6', '5', '9,615', '156', '1,669,200'], ['1500000', '7', '5', '8,196', '183', '1,958,100'], ['1500000', '5', '3', '19,230', '78', '834,600']]) {
     await fresh('hourly-wage.html'); await setChk('holiday', true); await type('daily', d); await type('days', n); await type('monthlyPay', pay);
     expect(`월급→시급 글 ${pay} ${d}×${n} 시급`, await get('out-rev-wage'), wage); expect(`월급→시급 글 ${pay} ${d}×${n} 시간`, await get('out-rev-hours'), hours);
     if (minPay) expect(`월급→시급 글 ${d}×${n} 최저임금 월급`, await get('out-min-monthly'), minPay);
@@ -3130,8 +3164,8 @@ function near(label, got, want, tol) {
   }
   // 주 40시간을 넘으면 연장 시간(5인 이상 1.5배)도 넣는다 — 하루 8시간·주 6일: 209 + 35×1.5 = 261.5시간 (2026-11 Codex 지적)
   await fresh('hourly-wage.html'); await setChk('holiday', true); await setChk('big', true); await type('daily', '8'); await type('days', '6'); await type('monthlyPay', '3000000');
-  expect('월급→시급 연장 포함 시간', await get('out-rev-hours'), '261.5'); expect('월급→시급 연장 포함 최저임금 월급', await get('out-min-monthly'), '2,698,680'); expect('월급→시급 연장 포함 시급', await get('out-rev-wage'), '11,472');
-  await setChk('big', false); expect('월급→시급 5인 미만 시간', await get('out-rev-hours'), '244'); expect('월급→시급 5인 미만 최저임금 월급', await get('out-min-monthly'), '2,518,080');
+  expect('월급→시급 연장 포함 시간', await get('out-rev-hours'), '261.5'); expect('월급→시급 연장 포함 최저임금 월급', await get('out-min-monthly'), '2,798,050'); expect('월급→시급 연장 포함 시급', await get('out-rev-wage'), '11,472');
+  await setChk('big', false); expect('월급→시급 5인 미만 시간', await get('out-rev-hours'), '244'); expect('월급→시급 5인 미만 최저임금 월급', await get('out-min-monthly'), '2,610,800');
   // 안내 글마다 「같은 주제의 안내 글」 3편(청약처럼 글이 넷이면 나머지 셋). 모든 글이 다른 글 3편 이상에서 링크를 받는다 (2026-11)
   { const inbound = {}; const guidePages = PAGES.filter(f => f.startsWith('guide-'));
     for (const f of guidePages) { const links = [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<section class="card related topic-guides"[\s\S]*?<\/section>/g)].flatMap(m => [...m[0].matchAll(/class="tool-card" href="([^"]+)"/g)].map(x => x[1]));

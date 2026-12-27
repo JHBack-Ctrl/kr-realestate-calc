@@ -1,17 +1,17 @@
-/* 시급·주휴수당 계산기 — 시급으로 주급·월급·연봉 환산, 최저임금 비교, 3.3% 공제 */
+/* 시급·주휴수당 계산기 — 시급으로 주급·월급·연봉 환산, 최저임금 비교, 사업소득 원천징수(2.2%) */
 (function () {
   'use strict';
   var S = window.Site, $ = S.$;
 
   // ---- 상수 (최저임금법·근로기준법. 매년 1월 최저임금 갱신) ----
-  var RULES_DATE = '2026년 최저임금 기준 (2026-10 확인)';
-  var MIN_WAGE = 10320, MIN_WAGE_YEAR = 2026;      // 올해 최저임금 (시간당)
-  var NEXT_MIN_WAGE = 10700, NEXT_YEAR = 2027;     // 고시된 내년 최저임금. 1월에 위로 옮기고 비울 것
+  var RULES_DATE = '2027년 최저임금 기준 (2027-01 확인)';
+  var MIN_WAGE = 10700, MIN_WAGE_YEAR = 2027;      // 올해 최저임금 (시간당)
+  var NEXT_MIN_WAGE = 0, NEXT_YEAR = 2028;         // 고시된 내년 최저임금. 아직 고시 전이면 0(화면에서 빠짐). 8월 고시 뒤 넣고, 1월에 위로 옮길 것
   var HOLIDAY_MIN_HOURS = 15;     // 주 15시간 이상이면 주휴수당
   var FULL_WEEK = 40;             // 주휴시간 = 주 소정근로시간 ÷ 40 × 8 (40시간 넘어도 8시간)
   var WEEKS_PER_MONTH = 365 / 7 / 12;   // 월 환산 주 수 (≈ 4.345). 주 40시간이면 209시간
   var OVERTIME = 1.5;             // 5인 이상 사업장 연장근로 가산
-  var BIZ_TAX = 3, BIZ_LOCAL = 10;     // 3.3% = 소득세 3% + 지방소득세(소득세의 10%)
+  var BIZ_TAX = 2, BIZ_LOCAL = 10;     // 2.2% = 소득세 2% + 지방소득세(소득세의 10%). 2027년 1월 1일 이후 받는 돈부터(소득세법 129조, 2026년까지 3.3%). 의료보건 용역·보험모집 등은 3.3% 그대로
 
   function won(n) { return Math.floor(n + 1e-6); }
   function floor10(n) { return Math.floor(n / 10 + 1e-6) * 10; }
@@ -46,7 +46,7 @@
     S.setText('out-week-hours', S.fmtNum(r.week, 1)); S.setText('out-holiday-hours', S.fmtNum(r.holidayHours, 1)); S.setText('out-month-hours', r.monthHours + (r.overMonthHours ? ' + 연장 ' + r.overMonthHours : ''));
     S.setText('out-tax', S.fmtWon(r.tax)); S.setText('out-net', S.fmtWon(has ? r.net : 0));
     S.setText('out-rev-wage', S.fmtWon(r.revWage)); S.setText('out-rev-hours', S.fmtNum(r.paidHours, 1)); S.setText('out-min-monthly', S.fmtWon(r.minMonthly));
-    S.setText('out-min', S.fmtWon(MIN_WAGE)); S.setText('out-next-min', S.fmtWon(NEXT_MIN_WAGE));
+    S.setText('out-min', S.fmtWon(MIN_WAGE)); if (NEXT_MIN_WAGE) S.setText('out-next-min', S.fmtWon(NEXT_MIN_WAGE));
     S.setText('rules-date', RULES_DATE);
     var below = i.wage > 0 && i.wage < MIN_WAGE, belowNext = i.wage > 0 && !below && i.wage < NEXT_MIN_WAGE;
     S.setText('out-note', !has ? '시급과 근무시간을 입력하면 바로 계산됩니다.' :
