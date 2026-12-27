@@ -980,7 +980,7 @@ function near(label, got, want, tol) {
   await fresh('annual-leave.html');
   expect('연차 빈 화면', await get('sticky-monthly'), '—');
   await page.fill('#join', '2023-09-21'); await page.fill('#base', '2026-09-21'); await type('wage', '3000000'); await type('unused', '5');
-  expect('연차 3년', await get('out-now'), '16'); expect('연차수당 5일', await get('out-pay'), '574,160'); expect('연차 다음 발생', await get('out-next'), '2027-09-21 · 16일'); await page.fill('#join', '2026-01-31'); await page.fill('#base', '2026-02-10'); expect('연차 1월 31일 입사 첫 발생', await get('out-next'), '2026-03-01 · 1일');
+  expect('연차 3년', await get('out-now'), '16'); expect('연차수당 5일', await get('out-pay'), '574,160'); expect('연차 다음 발생', await get('out-next'), '2027-09-21 · 16일'); await page.fill('#join', '2026-01-31'); await page.fill('#base', '2026-02-10'); expect('연차 1월 31일 입사 첫 발생', await get('out-next'), '2026-03-01 · 1일'); await page.fill('#base', '2026-09-21');
   await page.fill('#join', '2026-03-21'); expect('연차 6개월', await get('out-now'), '6');
   await page.fill('#join', '2005-01-01'); expect('연차 최대 25일', await get('out-now'), '25');
   // 주택임대소득세: 1주택 비과세, 분리과세 (수입 − 50·60% − 200·400만) × 14% + 1.4%, 간주임대료 (보증금 − 3억) × 60% × 3.1%
