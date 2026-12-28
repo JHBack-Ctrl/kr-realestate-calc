@@ -49,7 +49,7 @@ def article(path, h1, lead, blocks, cta, related_tools):
         <div class="prose">
 {body}
         </div>{cta_html}
-      </section>{sources.card(sources.GUIDE_SOURCES[path[6:-5]])}{INLINE_AD}{body_promo("      ", "promo-page promo-low")}
+      </section>{sources.card(sources.GUIDE_SOURCES[path[6:-5]])}{INLINE_AD}
       <section class="card related" aria-labelledby="rel-title">
         <h2 id="rel-title">이 글과 함께 쓰는 계산기</h2>
         <div class="tool-grid">{rel}</div>
@@ -509,8 +509,8 @@ def home():
       <div class="tiles mini">{"".join(stile(f) for f in fs[:SEASON_SHOW])}</div>{more_}
     </section>'''
     season_html = "".join(season_sec(*s_) for s_ in SEASONS)
-    # 광고 배너(site_core.PROMO): 넓은 화면은 머리 오른쪽(#promo-top), 폰은 제철 묶음 아래(#promo). 둘 중 하나만 CSS가 보인다
-    promo_html, promo_top = promo_block("promo", "promo-low", "    "), promo_block("promo-top", "promo-top", "      ")
+    # 광고 배너(site_core.PROMO): 머리 맨 앞. 폰은 메뉴 바로 아래, 넓은 화면은 CSS가 제목 오른쪽에 놓는다
+    promo_top = promo_block("      ")
 
     # 지금 적용 중인 기준(2026-11): 사이트가 숫자 기준을 공개하고 제때 고친다는 것을 첫 화면에서 보여 준다.
     # 2026-12-21: 운영자 결정으로 다시 검색창 바로 아래(즐겨찾기·「많이 찾는 계산기」보다 위)에 둔다. 12-20에는 제철 묶음 아래로 내렸었다
@@ -539,12 +539,12 @@ def home():
       <div class="sec-head"><h2 id="reads-title">지금 읽을 글</h2><span class="head-r"><a class="n" href="guides.html">안내 글 모두 보기</a>{fold_btn("reads", "지금 읽을 글")}</span></div>
       <div class="reads">{"".join(read_card(*x) for x in HOME_READS)}</div>
     </section>'''
-    main = f'''    <section class="hero tile-hero">
+    main = f'''    <section class="hero tile-hero">{promo_top}
       <div class="hero-text">
         <p class="kicker">부동산·생활 계산기</p>
         <h1>전국부동산계산기</h1>
         <p class="hero-sub">가입 없이 바로 보는 부동산 계산기와 핵심 정보</p>
-      </div>{promo_top}
+      </div>
     </section>
     <div class="tool-search-wrap">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -560,7 +560,7 @@ def home():
       <div class="sec-head"><h2>즐겨찾기</h2><span class="n">이 기기에만 저장</span></div>
       <div class="tiles mini" id="fav-tiles"></div>
     </section>{section("많이 찾는 계산기", pop, 0, cls=" hot")}
-{season_html}{promo_html}{cats_html}{mini_sec}{ref_sec}{links_sec}
+{season_html}{cats_html}{mini_sec}{ref_sec}{links_sec}
     <section class="card" id="principles" style="margin-top:28px">
       <h2>이 사이트의 원칙</h2>
       <div class="prose">

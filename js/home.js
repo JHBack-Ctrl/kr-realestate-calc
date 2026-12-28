@@ -58,7 +58,6 @@
   });
 
   // 광고 배너(쿠팡 파트너스): 기간·그림 실패는 js/common.js가 정한다(data-off). 검색 중에는 기준 띠처럼 숨기고, 검색을 지워도 data-off인 배너는 다시 보이지 않는다.
-  // 넓은 화면은 머리 오른쪽(#promo-top), 폰은 제철 묶음 아래(#promo). 둘 중 하나만 CSS가 보인다
   [].push.apply(extras, document.querySelectorAll('.promo'));
 
   // 즐겨찾기: 계산기 화면에서 ☆를 누른 것. 아래 묶음의 타일을 복사해 맨 위에 둔다
