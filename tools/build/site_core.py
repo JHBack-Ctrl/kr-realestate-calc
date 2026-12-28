@@ -913,6 +913,19 @@ def header():
 {menu_panel()}
   </header>'''
 
+# 폰 아래에 떠 있는 메뉴(2026-12-29 운영자 요청, 네이버 앱처럼 반투명). 넓은 화면(900px 이상)에는 없다. 「계산기」는 전체 메뉴를 연다(js/common.js initMenu)
+_BN = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg><span>{}</span>'
+BOTTOM_NAV = [("./", "홈", '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'),
+              ("", "계산기", '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>'),
+              (SCHEDULE_PAGE, "청약 달력", '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
+              (APT_PAGE, "실거래가", '<path d="M4 20V9l6-4v15M10 20h10V11l-10-2M7 11v.01M7 15v.01M14 14v.01M14 17v.01M17 14v.01M17 17v.01"/>'),
+              ("guides.html", "안내 글", '<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8.5 11h7M8.5 15h7"/>')]
+def bottom_nav(path):
+    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE) else APT_PAGE if path == APT_PAGE else "guides.html" if path.startswith("guide") else "" if path in {t[0] for t in TOOLS} else None
+    items = "".join((f'<li><a href="{h}"' + (f' aria-current="{"page" if h in ("./", path) else "true"}"' if h == cur else "") + f'>{_BN.format(i, n)}</a></li>') if h
+                    else (f'<li><button type="button" id="bottom-menu" aria-expanded="false" aria-controls="menu-panel"' + (' class="on"' if cur == "" else "") + f'>{_BN.format(i, n)}</button></li>') for h, n, i in BOTTOM_NAV)
+    return f'\n\n  <nav class="bottom-nav" aria-label="아래 메뉴"><ul data-nosnippet>{items}</ul></nav>'
+
 # 광고 슬롯. 승인 전에는 빈 자리 상자를 보여주지 않는다 (미완성으로 보인다).
 # 애드센스 코드를 받으면 여기와 INLINE_AD에 넣고, 슬롯에는 '광고' 라벨을 반드시 붙인다.
 def rail():
@@ -1320,7 +1333,7 @@ def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False,
     shell_close = '\n' + rail() + '\n</div>' if with_rails else ''
     foot = footer(disclaimer) if disclaimer else footer()
     return (head(title, desc, path, extra_head, noindex, og_type) + "\n" + header() + "\n\n" + shell_open
-            + '  <main id="main" class="container">\n' + main_html + '\n  </main>' + shell_close + "\n\n" + foot + sticky_html
+            + '  <main id="main" class="container">\n' + main_html + '\n  </main>' + shell_close + "\n\n" + foot + bottom_nav(path) + sticky_html
             + '\n\n  <div id="toast" class="toast" role="status" aria-live="polite"></div>\n  <script src="' + asset('js/common.js') + '"></script>\n  <script src="' + asset('js/analytics.js') + '"></script>' + sc + '\n</body>\n</html>\n')
 
 # css·js 주소 뒤에 내용 해시를 붙인다(js/common.js?v=1a2b3c4d). 서비스 워커가 css·js를 캐시에서 먼저 꺼내므로
