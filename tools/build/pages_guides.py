@@ -435,7 +435,8 @@ def home():
                    "guide-policy-loan-compare.html": "디딤돌·보금자리론 비교", "guide-car-tax-prepay.html": "자동차세 연납", "guide-loan-overdue-help.html": "이자가 밀리기 전에",
                    "guide-deposit-rate-rise.html": "예금 깨고 다시 넣기", "guide-repay-or-deposit.html": "대출 갚기 vs 예금", "guide-overdraft-interest.html": "마이너스통장 이자",
                    "guide-rate-cut-request.html": "금리인하요구권", "guide-mixed-rate-reset.html": "5년 고정이 끝나면", "guide-variable-rate-reset.html": "변동금리 언제 오르나",
-                   "guide-loan-rate-trend.html": "대출금리 1년 동향", "guide-base-rate-outlook.html": "2027 기준금리 전망"}
+                   "guide-loan-rate-trend.html": "대출금리 1년 동향", "guide-base-rate-outlook.html": "2027 기준금리 전망",
+                   "guide-youth-future-savings.html": "청년미래적금 만기 금액", "guide-health-insurance-dependent.html": "집·월세와 피부양자", "guide-special-supply.html": "특별공급 조건 비교", "guide-land-permit-zone.html": "토지거래허가구역 매수"}
     gtile = lambda g: (f'<a class="tile" href="{g[0]}" data-k="{g[1]}" data-pub="{PAGE_DATES.get(g[0], {}).get("published", "")}">'
                        f'{tile_icon(g[0])}<span class="t">{GUIDE_SHORT.get(g[0], g[1])}</span></a>')
     # 안내 글은 새 글 몇 편만 먼저 보이고 나머지는 접어 둔다(2026-11: 타일 78개가 폰에서 화면 4개 분량이었다).

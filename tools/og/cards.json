@@ -1210,6 +1210,28 @@
   "page": "guide-gyeonggi-apartment.html",
   "title": "경기도 시·군별 아파트값, 2006·2012·2020년부터 몇 배"
  },
+ "og/guide-health-insurance-dependent.jpg": {
+  "chip": "안내 글 · 보유세·상속·증여",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "7d5215529c2e",
+  "keys": [
+   [
+    "400만원",
+    "등록하지 않은 임대, 1년 월세의 경계"
+   ],
+   [
+    "12억원",
+    "1세대 1주택 공시가격, 소득 1,000만원 기준이 붙는 선"
+   ],
+   [
+    "12만 3,930원",
+    "과세표준 3억원으로 지역가입자가 될 때 재산 몫 한 달"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-health-insurance-dependent.html",
+  "title": "집이나 월세가 있으면 건강보험 피부양자에서 빠질까"
+ },
  "og/guide-hourly-wage-table.jpg": {
   "chip": "안내 글 · 퇴직·휴가·저축",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -1671,6 +1693,28 @@
   "kind": "guide",
   "page": "guide-land-index-sido.html",
   "title": "시·도별 땅값 상승률, 한 해 몇 %씩 올랐나"
+ },
+ "og/guide-land-permit-zone.jpg": {
+  "chip": "안내 글 · 집 살 때·팔 때",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "89531fa4bda9",
+  "keys": [
+   [
+    "4개월",
+    "허가 뒤 잔금과 등기까지"
+   ],
+   [
+    "2년",
+    "직접 살아야 하는 기간"
+   ],
+   [
+    "7억 7,216만 9,800원",
+    "12억원 집, 대출 40%를 뺀 내 돈"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-land-permit-zone.html",
+  "title": "토지거래허가구역에서 아파트 사는 순서"
  },
  "og/guide-land-price-lookup.jpg": {
   "chip": "안내 글 · 집값·땅값 흐름",
@@ -3032,6 +3076,28 @@
   "page": "guide-sme-tax-reduction.html",
   "title": "중소기업 취업자 소득세 감면, 청년은 얼마나 줄어드나"
  },
+ "og/guide-special-supply.jpg": {
+  "chip": "안내 글 · 청약",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "ca933045a968",
+  "keys": [
+   [
+    "7년",
+    "신혼부부, 혼인신고 뒤 기간"
+   ],
+   [
+    "904만 516원",
+    "맞벌이 신혼부부 첫 단계 소득(3인 이하)"
+   ],
+   [
+    "3억 3,100만원",
+    "소득을 넘었을 때 추첨의 부동산 상한"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-special-supply.html",
+  "title": "특별공급, 신혼부부·생애최초·신생아 중 어디에 넣나"
+ },
  "og/guide-subscription-calendar.jpg": {
   "chip": "안내 글 · 청약",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
@@ -3647,6 +3713,28 @@
   "kind": "guide",
   "page": "guide-yield-vacancy.html",
   "title": "상가 수익률, 공실을 넣으면 달라지는 것"
+ },
+ "og/guide-youth-future-savings.jpg": {
+  "chip": "안내 글 · 퇴직·휴가·저축",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "208d8d022804",
+  "keys": [
+   [
+    "2,111만원",
+    "일반형, 월 50만원 3년 연 7%"
+   ],
+   [
+    "2,285만원",
+    "우대형 15%"
+   ],
+   [
+    "1월 8일",
+    "비수도권 중소기업 재직 가입자의 신청 마감(2027년)"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-youth-future-savings.html",
+  "title": "청년미래적금, 3년 부으면 얼마를 받나"
  },
  "og/holding-tax.jpg": {
   "big": "555만 5,127원",

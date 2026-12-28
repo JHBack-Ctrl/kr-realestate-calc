@@ -349,6 +349,11 @@
   "modified": "2026-12-27",
   "published": "2026-11-25"
  },
+ "guide-health-insurance-dependent.html": {
+  "hash": "c8e878e1511c",
+  "modified": "2026-12-29",
+  "published": "2026-12-29"
+ },
  "guide-hourly-wage-table.html": {
   "hash": "1024847a6a4c",
   "modified": "2026-12-27",
@@ -453,6 +458,11 @@
   "hash": "d77690f3ec8d",
   "modified": "2026-12-27",
   "published": "2026-11-05"
+ },
+ "guide-land-permit-zone.html": {
+  "hash": "d3ad55844d33",
+  "modified": "2026-12-29",
+  "published": "2026-12-29"
  },
  "guide-land-price-lookup.html": {
   "hash": "d7773a53e48a",
@@ -764,6 +774,11 @@
   "modified": "2026-12-27",
   "published": "2026-12-25"
  },
+ "guide-special-supply.html": {
+  "hash": "68709de0a50a",
+  "modified": "2026-12-29",
+  "published": "2026-12-29"
+ },
  "guide-subscription-calendar.html": {
   "hash": "45ef34ac56c3",
   "modified": "2026-12-27",
@@ -904,8 +919,13 @@
   "modified": "2026-12-27",
   "published": "2026-09-27"
  },
+ "guide-youth-future-savings.html": {
+  "hash": "8cae898b60ef",
+  "modified": "2026-12-29",
+  "published": "2026-12-29"
+ },
  "guides.html": {
-  "hash": "2d81a7cb5045",
+  "hash": "50b7b64052db",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -915,7 +935,7 @@
   "published": "2026-12-22"
  },
  "home-buying-cash.html": {
-  "hash": "42094e76a62d",
+  "hash": "db1a9a24f286",
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
@@ -930,7 +950,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "82095d1a2d4b",
+  "hash": "a7fc15008550",
   "modified": "2026-12-29",
   "published": "2026-09-17"
  },
@@ -1000,7 +1020,7 @@
   "published": "2026-09-17"
  },
  "property-tax.html": {
-  "hash": "488137510af1",
+  "hash": "e33aacefbc99",
   "modified": "2026-12-27",
   "published": "2026-10-24"
  },
@@ -1010,7 +1030,7 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "1b783318b589",
+  "hash": "216817aeff7e",
   "modified": "2026-12-27",
   "published": "2026-09-20"
  },
@@ -1035,7 +1055,7 @@
   "published": "2026-09-17"
  },
  "rental-income-tax.html": {
-  "hash": "87392baed84f",
+  "hash": "44af4833ca50",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
@@ -1045,7 +1065,7 @@
   "published": "2026-09-17"
  },
  "savings.html": {
-  "hash": "1d5317fb976d",
+  "hash": "b2bc1df9bb0f",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },
@@ -1065,7 +1085,7 @@
   "published": "2026-12-22"
  },
  "subscription.html": {
-  "hash": "bd901eac9edb",
+  "hash": "f6066ef2ebf5",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
