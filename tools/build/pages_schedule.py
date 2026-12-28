@@ -246,10 +246,10 @@ def month_summary(data):
 
 TWO_MONTHS_FROM = 20   # 받은 날이 이날 이후면 제목에 다음 달을 같이 적는다(2026-12-29 운영자가 고름)
 def title_months(data):
-    """제목에 적을 달. 「2026년 12월」, 20일부터는 「2026년 12월·2027년 1월」(같은 해면 「2026년 10월·11월」). 다음 달에 접수하는 공고가 아직 없으면 이번 달만"""
+    """제목에 적을 달. 「2026년 12월」, 20일부터는 「2026년 12월·2027년 1월」(같은 해면 「2026년 10월·11월」). 다음 달에 접수하는 공고가 아직 없으면 이번 달만(접수일을 몰라 공고 마감일에 놓은 LH 공고는 세지 않음)"""
     y, m, d = (int(x) for x in data["fetched"][:10].split("-")); now = f"{y}년 {m}월"
     ny, nm = (y + 1, 1) if m == 12 else (y, m + 1); nxt = f"{ny}-{nm:02d}"
-    if d < TWO_MONTHS_FROM or not any(b[:7] <= nxt <= e[:7] for it in data["items"] for _, (b, e) in receipt_rows(it)): return now
+    if d < TWO_MONTHS_FROM or not any(b[:7] <= nxt <= e[:7] for it in data["items"] if not close_only(it) for _, (b, e) in receipt_rows(it)): return now
     return f"{now}·{f'{ny}년 ' if ny != y else ''}{nm}월"
 
 def schedule_page(data=None):
