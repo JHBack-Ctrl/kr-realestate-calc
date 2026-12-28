@@ -1687,7 +1687,8 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
 .cal-head { margin-bottom: 12px; }
 #f-view { margin: 12px 0 16px; }
 .sch-group + .sch-group { margin-top: 24px; }
-.sch + .sch { margin-top: 8px; }
+.sch + .sch, .lh-item + .lh-item { margin-top: 8px; }
+#lh-t { margin-bottom: 12px; }
 .cal-day { padding-top: 16px; }
 .sch-up a:focus-visible { outline-offset: -3px; border-radius: 6px; }
 .sch-up li:first-child a:focus-visible { border-radius: 11px 11px 6px 6px; }

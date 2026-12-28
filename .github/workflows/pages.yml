@@ -72,6 +72,13 @@ jobs:
         with:
           enablement: true
 
+      # 배포 뒤 네이버에 바뀐 쪽을 알릴 때 쓸 것을 따로 둔다(아래에서 tools/를 지운다)
+      - name: Keep files for IndexNow
+        run: |
+          mkdir -p "$RUNNER_TEMP/indexnow"
+          cp tools/data/indexnow.py sitemap.xml tools/build/page_dates.json "$RUNNER_TEMP/indexnow/"
+          sed -n 's/^INDEXNOW_KEY = "\([0-9a-f]*\)".*/\1/p' tools/build/site_core.py > "$RUNNER_TEMP/indexnow/key"
+
       # 개발 파일은 저장소에만 두고 사이트로는 내보내지 않는다.
       # upload-pages-artifact는 .git과 .github만 빼므로 나머지는 여기서 지운다.
       # (러너의 작업 사본에서만 지우는 것이라 저장소에는 영향 없음)
@@ -99,6 +106,27 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # 새로 생기거나 바뀐 쪽만 네이버에 알린다(IndexNow, 2026-12-29). 여기서 실패해도 배포는 이미 끝난 것이라 멈추지 않는다
+      - name: Restore IndexNow state
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: indexnow-state.json
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-
+      - name: Tell Naver which pages changed
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          D="$RUNNER_TEMP/indexnow"
+          python3 -I "$D/indexnow.py" "$D/sitemap.xml" "$D/page_dates.json" indexnow-state.json "$(cat "$D/key")"
+      - name: Save IndexNow state
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: indexnow-state.json
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
 
   # LH 자료 서버에 닿지 않는 실행 서버가 걸리는 때가 있고, 같은 서버에서는 다시 물어도 안 된다.
   # 지난 LH 자료로 배포를 마친 뒤 새 서버에서 다시 돈다. 다섯 번째까지 안 되면 다음 배포를 기다린다.

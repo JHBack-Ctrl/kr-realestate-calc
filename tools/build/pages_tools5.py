@@ -1,7 +1,7 @@
 # 계산기 9차(2026-12): 집 살 때 필요한 현금, 보유세(재산세 + 종부세), 상가 임대료(환산보증금·5% 상한)
 # 앞의 둘은 원래 계산기의 스크립트를 "lib:js/…"로 먼저 불러 그 식을 그대로 쓴다. 세율을 여기나 새 js에 다시 적지 말 것.
 from site_core import *
-from pages_new import money, apt_load, num, date, check, form_open, form_close, hero, result_hero, layout
+from pages_new import money, apt_load, num, seg, date, check, form_open, form_close, hero, result_hero, layout
 from pages_cgt import select
 from pages_tools2 import head_for
 from pages_tax import _breakdown
@@ -225,8 +225,45 @@ def commercial_rent_page():
         layout(left, right) + INLINE_AD + guide + faq_section(faq) + related(path)
     return main, head_for(path, faq)
 
+# ============================================================ 자동차세 연납
+def car_tax_page():
+    path = "car-tax.html"
+    faq = [
+        ("5% 할인인데 왜 4.58%만 줄어드나요?", ["공제는 1년 세금 전체가 아니라 아직 지나지 않은 기간의 세금에 5%를 곱합니다. 1월에 내면 2월 1일부터 334일이 남아 334 ÷ 365 × 5% = 4.58%입니다. 3월에는 3.77%, 6월에는 2.52%, 9월에는 1.25%로 작아집니다."]),
+        ("2027년 1월 연납은 언제까지인가요?", ["1월 16일부터 2월 1일까지입니다. 원래 마감인 1월 31일이 일요일이라 다음 날로 넘어갑니다. 위택스 점검으로 날짜가 바뀐 해도 있으니 내기 전에 위택스 공지를 한 번 더 보세요."]),
+        ("배기량은 어디에 있나요?", ["자동차등록증의 「배기량」 칸에 cc로 적혀 있습니다. 1.6 터보처럼 이름만 보고 1,600을 넣으면 실제와 다를 수 있습니다. 1,600cc까지는 1cc에 140원이고 1,601cc부터는 전체에 200원이 붙어 몇 cc 차이로도 금액이 크게 벌어집니다."]),
+        ("중고차는 산 해를 넣나요?", ["아닙니다. 처음 등록된 해를 넣습니다. 자동차등록증의 「최초등록일」입니다. 만든 해에 등록하지 않고 이듬해 등록한 차는 만든 해의 마지막 날부터 나이를 세니, 등록한 해보다 한 해 앞을 넣고 「7~12월」을 고르세요."]),
+        ("연납한 뒤 차를 팔면 손해인가요?", ["이전등록한 날부터 남은 기간의 세금을 하루 단위로 돌려받습니다. 산 사람이 이어받기로 하면 환급 대신 찻값에서 정산합니다. 자세한 순서는 자동차세 연납 안내 글에 있습니다."]),
+    ]
+    left = form_open([("small", "경차 998cc·2023년"), ("mid", "1,598cc·2022년"), ("big", "1,998cc·2020년"), ("ev", "전기차"), ("clear", "지우기")]) + \
+        seg("fuel", "차 종류", [("gas", "휘발유·경유·LPG·하이브리드"), ("ev", "전기차·수소차")]) + \
+        num("cc", "배기량", "", "cc", step="1", help_="자동차등록증의 배기량. 자가용 승용차 기준입니다") + \
+        num("regYear", "처음 등록한 해", "", "년", step="1", help_="자동차등록증의 최초등록일. 중고차도 산 해가 아니라 이 해를 넣습니다") + \
+        seg("half", "처음 등록한 달", [("h1", "1~6월"), ("h2", "7~12월")]) + form_close("자동차세 계산")
+    right = result_hero("2027년 1월에 한꺼번에 내면", "out-pre", "원", [("나눠 내는 1년 세금", "out-full", "원"), ("줄어드는 돈", "out-save", "원"), ("줄어드는 비율", "out-rate", "%")]) + \
+        _breakdown("1년 세금 내역", [('<span id="out-base-l">경감 전 자동차세</span>', '<span id="out-base">0</span>원', False), ("차 나이 경감", '<span id="out-age">—</span>', False),
+                                 ("자동차세", '<span id="out-main">0</span>원', False), ("지방교육세 (30%)", '<span id="out-edu">0</span>원', False), ("1년 합계", '<span id="out-full2">0</span>원', True),
+                                 ('<span id="out-june-l">연납하지 않으면 6월</span>', '<span id="out-june">0</span>원', False), ("연납하지 않으면 12월", '<span id="out-dec">0</span>원', False)],
+                   "6월과 9월에 미리 내는 것은 하반기 몫입니다. 상반기 세금은 6월에 원래대로 냅니다.") + \
+        _js_card("언제 내면 얼마가 줄어드나", ["내는 달", "줄어드는 돈", "한 해에 내는 돈"], "pre-body", "신청 기간은 1월·3월·6월·9월의 16일부터 말일까지입니다. 2027년 1월분은 2월 1일까지 받습니다.")
+    years = [(f"{y}년", f"{2027 - y + 1}년째", f"{min(max(2027 - y - 1, 0), 10) * 5}%") for y in (2025, 2024, 2023, 2022, 2021, 2020, 2018)]
+    guide = prose_section("자동차세 계산법", [
+        "<p>자가용 승용차의 자동차세는 찻값이 아니라 배기량으로 매깁니다. 1cc마다 1,000cc 이하 80원, 1,600cc 이하 140원, 1,600cc 초과 200원이고 <strong>전체 배기량에 한 단가</strong>를 곱합니다. 여기에 지방교육세 30%가 붙습니다.</p>",
+        "<p>1,998cc 새 차라면 1,998 × 200원 = 39만 9,600원에 지방교육세 11만 9,880원을 더해 1년에 51만 9,480원입니다. 1월에 한꺼번에 내면 49만 5,710원으로 2만 3,770원이 줄어듭니다. 전기차와 수소차는 배기량이 없어 자동차세 10만원에 지방교육세 3만원으로 정해져 있습니다.</p>",
+        "<h3>처음 등록한 해로 보는 2027년 경감률</h3>",
+        _table(["처음 등록한 해", "2027년에", "깎이는 비율"], years + [("2016년 이전", "12년째 이상", "50%")]),
+        "<p>1~6월에 등록한 차 기준입니다. 7~12월에 등록한 차는 해마다 6월에 내는 상반기 세금에서 나이를 한 살 적게 보아 깎이는 비율이 5%포인트 작습니다. 전기차와 수소차에는 넣지 않았습니다.</p>",
+        "<h3>반영하지 않는 것</h3><ul><li>영업용 차, 화물차·승합차와 이륜차의 세율</li><li>2027년에 새로 등록하거나 파는 차의 날수 계산</li><li>장애인·국가유공자·다자녀처럼 따로 신청하는 감면</li></ul>",
+        "<p>본 계산기는 참고용입니다. 내 차의 세액과 연납 신청은 위택스(서울은 이택스)에서 확인하세요. 집에 붙는 세금은 <a href='property-tax.html'>재산세 계산기</a>와 <a href='tax-calendar.html'>세금 달력</a>에 있습니다.</p>",
+    ])
+    main = hero("Car Tax", "자동차세 연납 계산기", "배기량과 등록한 해로 보는 1년 세금과 미리 낼 때 줄어드는 돈",
+                "배기량과 처음 등록한 해를 넣으면 차 나이 경감과 지방교육세까지 넣은 2027년 자동차세를 계산합니다. 1월·3월·6월·9월에 미리 내면 얼마가 줄어드는지, 연납하지 않으면 6월과 12월에 얼마가 나오는지 함께 보여 줍니다.") + \
+        layout(left, right) + INLINE_AD + guide + faq_section(faq) + related(path)
+    return main, head_for(path, faq)
+
 TOOLS5_PAGES = {
     "home-buying-cash.html": (home_buying_cash_page, ["lib:js/acquisition-tax.js", "lib:js/fee.js", "lib:js/registration-cost.js", "js/home-buying-cash.js", "js/apt-load.js"], "필요한 내 돈"),
     "holding-tax.html": (holding_tax_page, ["lib:js/property-tax.js", "lib:js/comprehensive-property-tax.js", "js/holding-tax.js"], "1년 보유세"),
     "commercial-rent.html": (commercial_rent_page, "js/commercial-rent.js", "환산보증금"),
+    "car-tax.html": (car_tax_page, "js/car-tax.js", "1월에 내면"),
 }
