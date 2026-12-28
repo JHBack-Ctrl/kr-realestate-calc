@@ -717,7 +717,7 @@
       var until = p.getAttribute('data-until');   // 비어 있으면 기한 없는 배너
       if (until && ymd > until) return off();
       var img = p.querySelector('img');
-      if (img) img.addEventListener('error', off);
+      if (img) { img.addEventListener('error', off); if (img.complete && !img.naturalWidth) return off(); }   // 이 스크립트보다 먼저 실패했으면 error가 이미 지나갔다
       if (p.querySelector('iframe') && navigator.onLine === false) return off();   // 쿠팡 다이나믹 배너(iframe)는 실패를 알 수 없어 오프라인만 미리 가린다
       p.hidden = false;
     });
