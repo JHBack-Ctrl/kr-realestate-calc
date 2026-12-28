@@ -3394,8 +3394,14 @@ o = i.marks(sm, d("1", "2026-01-01")); print(json.dumps([i.changed(o, {}), i.cha
 
     const cat = v => page.click(`#f-cat .chip[data-v="${v}"]`), txt = sel => page.$eval(sel, e => e.textContent);
     const html = await serve(sample);
-    expect('청약 달력 제목에 자료를 받은 달', await page.title(), '2026년 9월 청약 일정 — 아파트·오피스텔·무순위·임대주택·상가·토지 분양 달력');
-    expect('청약 달력 큰 제목도 자료의 달', await page.textContent('h1'), '2026년 9월 청약 일정');
+    expect('청약 달력 제목에 자료를 받은 달', await page.title(), '2026년 9월·10월 청약 일정 — 아파트·오피스텔·무순위·임대주택·상가·토지 분양 달력');
+    expect('청약 달력 큰 제목도 자료의 달', await page.textContent('h1'), '2026년 9월·10월 청약 일정');
+    // 20일부터는 다음 달을 같이 적는다. 다음 달에 접수하는 공고가 없으면 이번 달만. 가짜 자료의 날짜를 통째로 옮겨 본다
+    { const move = (d, n) => JSON.parse(JSON.stringify(d).replace(/20\d\d-\d\d-\d\d/g, x => new Date(Date.parse(x) + n * 864e5).toISOString().slice(0, 10))), at = (d, day) => ({ ...d, fetched: day + d.fetched.slice(10) });
+      const head = d => { const h = render(d); return [/<title>(.*?) 청약 일정/.exec(h)[1], /<h1>(.*?) 청약 일정/.exec(h)[1].replace('<wbr>', ''), /name="description" content="(.*?) 청약 일정/.exec(h)[1], /name="description" content="([^"]*)"/.exec(h)[1].length <= 160].join(' / '); }, same = (m, ok = true) => [m, m, m, ok].join(' / ');
+      expect('청약 달력 제목: 19일까지는 이번 달만', head(at(sample, '2026-09-19')), same('2026년 9월')); expect('청약 달력 제목: 20일부터 두 달', head(at(sample, '2026-09-20')), same('2026년 9월·10월'));
+      const dec = move(sample, 91); expect('청약 달력 제목: 해가 바뀌면 연도도', head(at(dec, '2026-12-29')), same('2026년 12월·2027년 1월'));
+      expect('청약 달력 제목: 다음 달 접수가 없으면 이번 달만', head(at({ ...sample, items: sample.items.filter(x => ![x.rcpt, x.special, ...Object.values(x.r1), ...Object.values(x.r2), x.general, [x.close || '', x.close || '']].some(v => v.length && v[1] >= '2026-10-01')) }, '2026-09-28')), same('2026년 9월')); }
     { const m = sample.fetched.slice(0, 7), span = x => [x.rcpt, x.special, ...Object.values(x.r1), ...Object.values(x.r2), x.general].filter(v => v.length), inM = sample.items.filter(x => span(x).some(v => v[0].slice(0, 7) <= m && m <= v[1].slice(0, 7))), apt = inM.filter(x => x.src === 'apt'), z = r => apt.filter(x => r ? x.region === r : !['서울', '경기', '인천'].includes(x.region)).length;
       expect('청약 달력 요약 문단은 자료에서 센 값', (await get('sch-sum')).split(' 청약통장')[0], `9월에 접수하는 아파트는 ${apt.length}곳, 공급은 모두 ${apt.reduce((a, x) => a + x.units, 0).toLocaleString('en-US')}세대입니다(서울 ${z('서울')}곳, 경기 ${z('경기')}곳, 인천 ${z('인천')}곳, 그 외 지역 ${z('')}곳).`);
       expect('청약 달력 요약: 무순위 수와 받은 날', [(await get('sch-sum')).includes(`무순위·잔여세대 공고는 ${inM.filter(x => ['remndr', 'opt'].includes(x.src)).length}건입니다`), (await get('sch-sum')).includes('2026년 9월 21일 6시 10분에 받은')].join(' '), 'true true'); }
