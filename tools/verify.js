@@ -1500,7 +1500,7 @@ function near(label, got, want, tol) {
     // 안내 글의 「이 조건 그대로 계산기에서 열기」(#v=…): 링크를 그대로 열었을 때 계산기 결과가 글의 숫자와 같아야 한다
     const tryLinks = {};
     for (const f of PAGES.filter(f => f.startsWith('guide-'))) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/<p class="try"><a href='([^']+)'/g)) (tryLinks[f] = tryLinks[f] || []).push(m[1].replace(/&amp;/g, '&'));
-    const TRY = [['guide-jongbuse-threshold.html', 0, 'out-total', '691,200'], ['guide-officetel.html', 0, 'out-total', '67,200,000'], ['guide-renewal-rent-increase.html', 0, 'out-dep-cap', '315,000,000'],
+    const TRY = [['guide-car-tax-prepay.html', 0, 'out-pre', '371,780'], ['guide-jongbuse-threshold.html', 0, 'out-total', '691,200'], ['guide-officetel.html', 0, 'out-total', '67,200,000'], ['guide-renewal-rent-increase.html', 0, 'out-dep-cap', '315,000,000'],
                  ['guide-renewal-rent-increase.html', 1, 'out-equiv-cap', Math.round((2e8 + 5e5 * 1200 / Math.min(10, Number(/BASE_RATE_DEFAULT = ([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'js/conversion.js'), 'utf8'))[1]) + 2)) * 1.05).toLocaleString('en-US')], ['guide-mortgage-limit.html', 0, 'out-dsr', '238,362,712'], ['guide-cgt-high-price.html', 0, 'out-total', '4,801,500'],
                  ['guide-year-end-2026-changes.html', 0, 'out-tax', '1,863,716'], ['guide-year-end-missing-items.html', 0, 'out-total', '1,346,400'],
                  ['guide-year-end-schedule.html', 0, 'out-total', '232,400'], ['guide-year-end-correction.html', 0, 'out-tax', '2,563,716'],
@@ -2359,7 +2359,7 @@ function near(label, got, want, tol) {
       for (const [i, cc] of [998, 1598, 1998, 2497, 3342].entries()) { const [a, b] = tax(cc); expect(`자동차세 글 ${cc}cc`, G.tb[0][i].slice(1).join('/'), [a, b, a - b].map(wonR).join('/')); }
       for (const [i, y] of [1, 3, 5, 7, 10, 12].entries()) { const [a, b] = tax(1998, y); expect(`자동차세 글 차 나이 ${y}`, G.tb[1][i].slice(1).join('/'), [a, b, a - b].map(wonR).join('/')); }
       { const m = 998 * 80, h = m - f10(m / 2 * 0.05), j = h + f10(h * 0.3); has(G.t, '자동차세 글 경차 6월에 1년치', `6월에 약 ${wonR(j)}을`); has(G.t, '자동차세 글 경차 1월 차이', `약 ${wonR(j - tax(998)[1])}입니다`); }
-      expect('자동차세 글 달마다 비율', G.tb[2].map(r => r[2]).join('/'), [334 / 365, 275 / 365, 184 / 365, 92 / 184 / 2].map(x => (x * 5).toFixed(2) + '%').join('/')); }
+      expect('자동차세 글 달마다 비율', G.tb[2].map(r => r[2]).join('/'), [334 / 365, 275 / 365, 1 / 2, 92 / 184 / 2].map(x => (x * 5).toFixed(2) + '%').join('/')); }
     // 계산기 설명에 넣은 예시 표(2026-12-27) — 그 계산기에 같은 값을 넣어 대조
     { const put = async o => { for (const [k, v] of Object.entries(o)) await page.fill('#' + k, String(v)); }, g = async (...ids) => { const o = []; for (const i of ids) o.push(krw((await get(i)).replace(/원$/, ''))); return o; };
       const tb = id => page.$$eval(`#${id} tbody tr`, rs => rs.map(r => [...r.children].map(c => c.textContent.trim())));
@@ -2921,6 +2921,50 @@ function near(label, got, want, tol) {
     expect('가점 계산기 → 당첨 가점 링크에 내 점수', await page.$eval('main a[href^="subscription-results.html"]', a => a.getAttribute('href')), 'subscription-results.html#my=' + pt);
   }
 
+  // ------------------------------------------------------------ 자동차세 연납 계산기, LH 임대 모집공고, 네이버 알림(IndexNow) (2026-12-29)
+  // 계산기의 상수와 안내 글(guide-car-tax-prepay)의 표가 같은지 견주고, 식은 여기서 따로 셈한다
+  { await fresh('guide-car-tax-prepay.html'); const TB = await page.$$eval('main .tbl', t => t.map(x => [...x.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent.trim())))), W = x => Number(x.replace(/[^\d만]/g, '').replace(/^(\d+)만(\d*)$/, (m, a, b) => String(a * 10000 + Number(b || 0))));
+    await fresh('car-tax.html'); expect('자동차세: 처음에는 비어 있음', await get('out-pre'), '0');
+    const run = async (cc, y, half = 'h1', fuel = 'gas') => { await page.evaluate(([f, h]) => { document.querySelector(`input[name="fuel"][value="${f}"]`).click(); document.querySelector(`input[name="half"][value="${h}"]`).click(); }, [fuel, half]); if (fuel === 'gas') { await page.fill('#cc', String(cc)); await page.fill('#regYear', String(y)); } return page.evaluate(() => ['out-full', 'out-pre', 'out-save'].map(i => Number(document.getElementById(i).textContent.replace(/,/g, ''))).join('/')); };
+    for (const [i, cc] of [998, 1598, 1998, 2497, 3342].entries()) expect(`자동차세 ${cc}cc 새 차 = 안내 글`, await run(cc, 2026), TB[0][i].slice(1).map(W).join('/'));
+    expect('자동차세 전기차 = 안내 글', await run(0, 0, 'h1', 'ev'), TB[0][5].slice(1).map(W).join('/')); expect('전기차는 배기량 칸이 없음', await page.isVisible('#cc'), false);
+    expect('전기차 6월 1년치 = 안내 글', [await get('out-june'), await get('out-dec'), fs.readFileSync(path.join(ROOT, 'guide-car-tax-prepay.html'), 'utf8').includes('12만 6,750원')].join(' '), '126,750 0 true'); await fresh('car-tax.html');
+    for (const [i, age] of [1, 3, 5, 7, 10, 12].entries()) if (age > 1) expect(`자동차세 1,998cc ${age}년째 = 안내 글`, await run(1998, 2028 - age), TB[1][i].slice(1).map(W).join('/'));
+    { const f = x => Math.floor(x / 10 + 1e-7) * 10, m = f(1998 * 200 * (1 - (0.2 + 0.25) / 2)), k = m - f(m * 334 / 365 * 0.05), a = m + f(m * 0.3), b = k + f(k * 0.3); expect('자동차세 7~12월 등록: 상반기는 한 살 적게', await run(1998, 2021, 'h2'), [a, b, a - b].join('/')); expect('자동차세 7~12월 등록 경감 표시', await get('out-age'), '상반기 −20%, 하반기 −25%');
+      const h = 1998 * 100 * 0.75, c = [f(h * 0.05), f(h / 2 * 0.05)]; expect('자동차세 6월·9월 공제는 하반기 세금의 5%', await page.$$eval('#pre-body tr td:nth-child(2)', t => t.slice(2).map(x => Number(x.textContent.replace(/\D/g, ''))).join('/')), c.map(x => a - (m - x) - f((m - x) * 0.3)).join('/')); }
+    await run(1598, 2022); expect('자동차세 6월 + 12월 = 1년', await page.evaluate(() => { const n = i => Number(document.getElementById(i).textContent.replace(/,/g, '')); return n('out-june') + n('out-dec') === n('out-full'); }), true);
+    expect('자동차세 달마다 줄어드는 돈이 작아짐', await page.$$eval('#pre-body tr td:nth-child(2)', t => { const v = t.map(x => Number(x.textContent.replace(/\D/g, ''))); return v.length === 4 && v.slice(1).every((x, i) => x < v[i]); }), true);
+    await run(998, 2026); expect('경차는 6월에 1년치', [await get('out-dec'), await page.$$eval('#pre-body tr', t => t.length)].join(' '), '0 2'); expect('경차 1월에 더 줄어드는 돈', (await get('out-note')).includes('약 2,160원'), true);
+    await run(1600, 2027); expect('자동차세 2027년 등록은 계산하지 않음', [await get('out-pre'), (await get('out-note')).includes('2026년까지')].join(' '), '0 true');
+    await run(1600, 2026); const a16 = await get('out-full'); await run(1601, 2026); expect('자동차세 1,600cc와 1,601cc 단가', [a16, await get('out-full')].join(' '), [1600 * 140 * 1.3, 1601 * 200 + Math.floor(1601 * 200 * 0.03) * 10].map(x => Math.round(x).toLocaleString('en-US')).join(' '));
+    await fresh('car-tax.html'); expect('자동차세 등록한 해 표', await page.$$eval('.prose .tbl tbody tr', t => t.map(r => [...r.children].map(c => c.textContent)).filter(r => /^\d{4}년$/.test(r[0])).every(r => { const n = 2027 - parseInt(r[0]) + 1; return r[1] === n + '년째' && r[2] === Math.min(n - 2, 10) * 5 + '%'; })), true); }
+  { const { execFileSync } = require('child_process'), URL_ = '**/lh-rental.html*';
+    const sample = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/sample/applyhome_sample.json'), 'utf8')), one = sample.items.find(x => x.kind === 'LH 임대');
+    const mk = (n, sub, region, close, rcpt = [], more = {}) => ({ ...one, id: 'T' + n, name: `시험 ${n} ${sub} <b>굵게</b>`, sub, region, close, rcpt, ...more });
+    const items = [mk(1, '국민임대', '경기', '2026-09-23', ['2026-09-18', '2026-09-23']), mk(2, '행복주택', '서울', '2026-09-30', ['2026-09-28', '2026-09-30'], { winner: '2026-12-20' }), mk(3, '영구임대', '광주·전남', '2026-09-21'), mk(4, '국민임대', '경기', '2026-09-18', ['2026-09-16', '2026-09-18']),
+      ...Array.from({ length: 12 }, (_, i) => mk(10 + i, '매입임대', '부산', '2026-10-' + (10 + i), ['2026-10-05', '2026-10-' + (10 + i)]))];
+    const serve = async d => { await page.unroute(URL_).catch(() => {}); const body = execFileSync('python3', ['-B', path.join(__dirname, 'build/pages_lh.py')], { input: JSON.stringify(d), encoding: 'utf8' }); await page.route(URL_, x => x.fulfill({ contentType: 'text/html; charset=utf-8', body })); await page.goto('about:blank'); await page.goto(BASE + 'lh-rental.html'); return body; };
+    const data = { ...sample, items }, body = await serve(data), seen = () => page.$$eval('#lh-open .lh-item:not([hidden]) h4', e => e.map(x => x.textContent.split(' ')[1]).join(','));
+    expect('LH 임대: 제목에 받은 달과 유형', /<title>LH 임대 모집공고 — 2026년 9월 국민임대·행복주택·영구임대 신청 일정/.test(body), true); expect('LH 임대: 자료가 있으면 검색 대상', execFileSync('python3', ['-B', '-c', 'import sys; sys.path.insert(0, sys.argv[1]); import site_core as s; print(s.is_noindex(s.LH_PAGE), s.is_noindex(s.APT_PAGE))', path.join(__dirname, 'build')], { encoding: 'utf8', env: { ...process.env, APPLYHOME_FILE: path.join(__dirname, 'data/sample/applyhome_sample.json') } }).trim(), 'False True'); expect('LH 임대: 넣은 글자가 태그로 풀리지 않음', /<b>굵게/.test(body), false);
+    expect('LH 임대: 마감이 가까운 순서로 10건', [await get('lh-n'), await seen()].join(' '), '15건 3,1,2,10,11,12,13,14,15,16');
+    expect('LH 임대: 오늘 상태', await page.$$eval('#lh-open .sch-state', e => e.slice(0, 3).map(x => x.textContent).join(' / ')), '오늘 마감 / 접수 중 · 마감 D-2 / 신청 D-7');
+    expect('LH 임대: 끝난 공고는 접힌 칸으로', [await get('lh-done-n'), await page.$$eval('#lh-done .lh-item', e => e.length), await page.$eval('#lh-done-box', e => e.open)].join(' '), '1건 1 false');
+    await page.click('#lh-all'); expect('LH 임대: 나머지 더 보기', (await seen()).split(',').length, 15);
+    await page.selectOption('#lh-region', '경기'); expect('LH 임대: 지역으로 거르기', await seen(), '1'); await page.selectOption('#lh-sub', '행복주택'); expect('LH 임대: 맞는 공고가 없으면 안내', await page.isVisible('#lh-none'), true);
+    await page.selectOption('#lh-region', ''); expect('LH 임대: 유형으로 거르기', await seen(), '2');
+    expect('LH 임대: 유형별 표(받은 날 마감 전만)', await page.$$eval('#lh-sum tbody tr', t => t.map(r => [...r.children].map(c => c.textContent).join(' ')).join(' / ')), '국민임대 1건 경기 / 행복주택 1건 서울 / 영구임대 1건 광주·전남 / 매입임대 12건 부산');
+    expect('LH 임대: 공고 링크는 LH·새 창', await page.$$eval('#lh-open .sch-foot a', a => a.every(x => /^https:\/\/apply\.lh\.or\.kr\//.test(x.href) && x.target === '_blank' && x.rel === 'noopener')), true);
+    { const g = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/data/guide_stats.json'), 'utf8')).lh, k = n => g.kinds.find(x => x.name === n).median; expect('LH 임대: 발표까지 걸린 날', (await page.innerText('main')).includes(`국민임대는 ${k('국민임대')}일, 행복주택은 ${k('행복주택')}일`), true); }
+    for (const w of [320, 360, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await page.waitForTimeout(80); expect(`LH 임대 넘침 없음(${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.table-wrap')].every(e => e.scrollWidth <= e.clientWidth + 1)), true); }
+    await page.setViewportSize({ width: 390, height: 844 });
+    const none = await serve({ ...sample, items: [] }); expect('LH 임대: 자료가 없으면 검색 제외·안내만', /noindex/.test(none) && !/id="lh-open"/.test(none), true); await page.unroute(URL_);
+    // 네이버 알림: 바뀐 쪽만, 날마다 바뀌는 쪽은 날짜만 견준다. 열쇠 파일은 주소와 내용이 같아야 한다
+    const KEY = /^INDEXNOW_KEY = "([0-9a-f]{32})"/m.exec(fs.readFileSync(path.join(ROOT, 'tools/build/site_core.py'), 'utf8'))[1]; expect('IndexNow 열쇠 파일', fs.readFileSync(path.join(ROOT, KEY + '.txt'), 'utf8'), KEY);
+    const py = `import sys,json; sys.path.insert(0, sys.argv[1]); import indexnow as i
+sm = "".join(f"<loc>https://x.test/{f}</loc>" for f in ("", "a.html", "apt-price.html")); d = lambda h, a: {"index.html": {"modified": "2026-01-01", "hash": "1"}, "a.html": {"modified": "2026-01-01", "hash": h}, "apt-price.html": {"modified": a, "hash": h}}
+o = i.marks(sm, d("1", "2026-01-01")); print(json.dumps([i.changed(o, {}), i.changed(i.marks(sm, d("2", "2026-01-01")), o), i.changed(i.marks(sm, d("2", "2026-01-02")), o), i.body(["https://x.test/a.html"], "k")]))`;
+    expect('IndexNow: 바뀐 쪽만 고름', execFileSync('python3', ['-B', '-c', py, path.join(__dirname, 'data')], { encoding: 'utf8' }).trim(), '[["https://x.test/", "https://x.test/a.html", "https://x.test/apt-price.html"], ["https://x.test/a.html"], ["https://x.test/a.html", "https://x.test/apt-price.html"], {"host": "x.test", "key": "k", "keyLocation": "https://x.test/k.txt", "urlList": ["https://x.test/a.html"]}]'); }
+
   // ------------------------------------------------------------ 아파트 실거래가·전세가율과 계산기의 「실거래가 불러오기」 (2026-12-27)
   // 저장소에는 자료가 없으므로 지어낸 계약(sample/aptprice_raw_sample.json)을 받는 스크립트의 식으로 셈해, 가짜 주소(http://apt.test)에서 그 자료로 그린 쪽을 연다
   { const { execFileSync } = require('child_process'), os = require('os'), T = 'http://apt.test/';
@@ -3219,8 +3263,8 @@ function near(label, got, want, tol) {
     expect('아래 메뉴 다섯 칸', await page.$$eval('.bottom-nav .bn > li', e => e.map(x => x.textContent.trim() + ' ' + (x.firstElementChild.getAttribute('href') || '단추')).join(', ')), '홈 ./, 계산기 단추, 청약 달력 subscription-schedule.html, 실거래가 apt-price.html, 공공 사이트 단추');
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); await page.waitForTimeout(100);
     expect('아래 메뉴: 맨 아래 글을 가리지 않음', await page.evaluate(() => { const f = document.querySelector('.site-footer') || document.querySelector('footer'), n = document.querySelector('.bottom-nav').getBoundingClientRect(); return Math.max(...[...f.querySelectorAll('a, p')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().bottom)) <= n.top; }), true);
-    const cur = []; for (const f of ['index.html', 'rent.html', 'subscription-schedule.html', 'subscription-results.html', 'apt-price.html', 'guides.html', 'guide-dsr-ltv.html', 'about.html']) { await fresh(f); cur.push(await page.$$eval('.bottom-nav [aria-current], .bottom-nav .on', e => e.map(x => x.textContent.trim()).join('+') || '-')); }
-    expect('아래 메뉴: 지금 있는 곳 표시', cur.join(', '), '홈, 계산기, 청약 달력, 청약 달력, 실거래가, -, -, -');
+    const cur = []; for (const f of ['index.html', 'rent.html', 'subscription-schedule.html', 'subscription-results.html', 'lh-rental.html', 'apt-price.html', 'guides.html', 'guide-dsr-ltv.html', 'about.html']) { await fresh(f); cur.push(await page.$$eval('.bottom-nav [aria-current], .bottom-nav .on', e => e.map(x => x.textContent.trim()).join('+') || '-')); }
+    expect('아래 메뉴: 지금 있는 곳 표시', cur.join(', '), '홈, 계산기, 청약 달력, 청약 달력, 청약 달력, 실거래가, -, -, -');
     await fresh('rent.html'); const menu = () => page.evaluate(() => [!document.getElementById('menu-panel').hidden, document.getElementById('bottom-menu').getAttribute('aria-expanded'), document.getElementById('menu-toggle').getAttribute('aria-expanded')].join(' '));
     await page.click('#bottom-menu'); expect('아래 메뉴 「계산기」: 전체 메뉴가 열림', await menu(), 'true true true');
     expect('아래 메뉴 「계산기」: 계산기 묶음이 바로 보임', await page.evaluate(() => { const r = document.querySelector('.menu-group a').getBoundingClientRect(); return r.top > 0 && r.bottom < document.querySelector('.bottom-nav').getBoundingClientRect().top; }), true);
@@ -3459,7 +3503,7 @@ function near(label, got, want, tol) {
   { const norm = s => s.replace(/ class="promo [^"]*" id="[^"]*"/, '').replace(/\s+/g, ' ').trim(), bad = []; let ref = '', one = 0, two = 0;
     for (const f of PAGES.filter(f => f !== 'index.html')) {
       const h = fs.readFileSync(path.join(ROOT, f), 'utf8'), ps = [...h.matchAll(/<aside class="promo [\s\S]*?<\/aside>/g)].map(m => m[0]), guide = f.startsWith('guide-');
-      const want = guide || TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'apt-price.html', 'subscription-schedule.html', 'subscription-results.html'].includes(f) ? 1 : 0;
+      const want = guide || TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'apt-price.html', 'subscription-schedule.html', 'subscription-results.html', 'lh-rental.html'].includes(f) ? 1 : 0;
       if (ps.length !== want || (h.match(/<iframe/g) || []).length !== want) { bad.push(f + ' 배너 ' + ps.length + '개'); continue; }
       if (!want) continue;
       guide ? one++ : two++; if (!ref) ref = norm(ps[0]);

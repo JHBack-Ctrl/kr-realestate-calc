@@ -2,10 +2,10 @@
  "og.jpg": {
   "chip": "",
   "foot": "가입 없이 브라우저에서만 계산합니다",
-  "hash": "7afe6e59f7be",
+  "hash": "6b4156a3e5d0",
   "kind": "home",
   "page": "index.html",
-  "sub": "부동산·생활 계산기 41개, 세율표와 용어 사전까지",
+  "sub": "부동산·생활 계산기 42개, 세율표와 용어 사전까지",
   "tags": [
    "월세 실부담",
    "양도소득세",
@@ -87,6 +87,20 @@
   "pre": "양도세",
   "src": [],
   "sub": "중과가 없으면 1억 1,116만원 · 2026년 5월 10일 양도분부터"
+ },
+ "og/car-tax.jpg": {
+  "big": "49만 5,710원",
+  "chip": "자동차세 연납 계산기",
+  "foot": "가입 없이 바로 계산 · 참고용",
+  "hash": "70ec3cf48efc",
+  "kind": "tool",
+  "lead": "1,998cc 새 차, 2027년 자동차세",
+  "page": "car-tax.html",
+  "pre": "1월에 내면",
+  "src": [
+   "guide-car-tax-prepay.html"
+  ],
+  "sub": "나눠 내면 51만 9,480원"
  },
  "og/commercial-rent.jpg": {
   "big": "9억원",

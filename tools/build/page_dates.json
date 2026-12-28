@@ -49,6 +49,11 @@
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
+ "car-tax.html": {
+  "hash": "72b32a1da733",
+  "modified": "2026-12-29",
+  "published": "2026-12-29"
+ },
  "checklist.html": {
   "hash": "6c1e16256e56",
   "modified": "2026-12-25",
@@ -200,8 +205,8 @@
   "published": "2026-10-21"
  },
  "guide-car-tax-prepay.html": {
-  "hash": "128b6e5abfe2",
-  "modified": "2026-12-27",
+  "hash": "cafac886e299",
+  "modified": "2026-12-29",
   "published": "2026-12-27"
  },
  "guide-card-deduction.html": {
@@ -460,8 +465,8 @@
   "published": "2026-12-26"
  },
  "guide-lh-rental.html": {
-  "hash": "c7193d489070",
-  "modified": "2026-12-27",
+  "hash": "ed5c21150898",
+  "modified": "2026-12-29",
   "published": "2026-12-26"
  },
  "guide-loan-100m-interest.html": {
@@ -595,8 +600,8 @@
   "published": "2026-09-21"
  },
  "guide-public-rental-types.html": {
-  "hash": "772aa4ffe38f",
-  "modified": "2026-12-27",
+  "hash": "5f8c5386b9d5",
+  "modified": "2026-12-29",
   "published": "2026-12-27"
  },
  "guide-rate-cut-request.html": {
@@ -925,7 +930,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "9502e5e5cc8c",
+  "hash": "82095d1a2d4b",
   "modified": "2026-12-29",
   "published": "2026-09-17"
  },
@@ -953,6 +958,11 @@
   "hash": "f88dd72ade22",
   "modified": "2026-12-21",
   "published": "2026-11-02"
+ },
+ "lh-rental.html": {
+  "hash": "26287fa8214f",
+  "modified": "2026-12-29",
+  "published": "2026-12-29"
  },
  "loan.html": {
   "hash": "b4ee5429fc4c",
@@ -1050,8 +1060,8 @@
   "published": "2026-12-22"
  },
  "subscription-schedule.html": {
-  "hash": "50ce3ba6d3ca",
-  "modified": "2026-12-27",
+  "hash": "6ec63f1092f3",
+  "modified": "2026-12-29",
   "published": "2026-12-22"
  },
  "subscription.html": {
@@ -1080,8 +1090,8 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "9f2eb0edbf63",
-  "modified": "2026-12-27",
+  "hash": "ff80e715644f",
+  "modified": "2026-12-29",
   "published": "2026-09-20"
  },
  "tax-calendar.html": {

@@ -14,6 +14,7 @@ BASE = "https://xn--989anm2s84p8on6teba611m.com/"   # = https://전국부동산�
 # 구글 서치 콘솔은 도메인 속성(가비아 TXT 레코드)으로 확인해 태그가 필요 없다.
 # 네이버 서치어드바이저(searchadvisor.naver.com)는 HTML 태그 방식. 재발급받으면 이 값만 바꾸면 된다.
 NAVER_VERIFY = "23a58d13ef990301f4ed06e8867ec8a3350cd4cb"
+INDEXNOW_KEY = "972f7adc8b2b8d53297a9d166cbcf767"   # 바뀐 쪽을 네이버에 알릴 때 쓰는 열쇠(tools/data/indexnow.py). 비밀이 아니라 사이트의 <열쇠>.txt로 공개하는 값이다
 
 # 구글 애드센스 게시자 ID. 모든 페이지 <head>의 소유확인 메타 태그와 ads.txt가 이 값에서 나온다.
 # 공개 값이다(광고가 붙으면 페이지 소스에 그대로 보임). 비밀번호가 아니다.
@@ -160,6 +161,9 @@ TOOLS = [
     ("commercial-rent.html", "상가 임대료 5%", "상가 임대료 5% 인상 계산기 — 환산보증금, 상가임대차보호법 적용 기준",
      "상가 임대료 인상 계산기. 지역과 보증금, 월세를 넣으면 환산보증금과 상가임대차보호법 5% 상한이 적용되는지, 얼마까지 올릴 수 있는지, 갱신을 요구할 수 있는 기간과 10년까지 남은 기간을 계산합니다.",
      "임대", "환산보증금과 5% 인상 상한"),
+    ("car-tax.html", "자동차세 연납", "자동차세 연납 계산기 2027 — 배기량·차 나이별 1년 세금과 1월에 내면 줄어드는 돈",
+     "자동차세 계산기. 배기량과 처음 등록한 해를 넣으면 차 나이 경감과 지방교육세 30%를 넣은 2027년 자동차세, 1월·3월·6월·9월 연납으로 줄어드는 돈, 6월과 12월에 나올 금액을 계산합니다. 전기차도 됩니다.",
+     "생활", "1년 세금과 1월에 내면 줄어드는 돈"),
 ]
 # 표·자료 페이지 (파일, 짧은 이름, 제목, description, 한 줄 설명)
 TABLES = [
@@ -179,6 +183,9 @@ TABLES = [
      "이번 달 청약 일정을 달력으로 정리했습니다. 아파트, 오피스텔·도시형, 무순위·잔여세대, 임대주택, LH 상가·토지 공고를 날짜별로, 서울·경기·인천·그 외 지역별로 볼 수 있습니다. 당첨자 발표일과 개찰일도 나옵니다.", "아파트·오피스텔·상가·토지 일정"),
     ("subscription-results.html", "청약 경쟁률·당첨 가점", "청약 경쟁률·당첨 가점 — 단지별 1순위 경쟁률과 최저 가점",
      "접수가 끝난 아파트의 청약 경쟁률과 당첨 가점을 단지별로 정리했습니다. 주택형마다 1순위 접수 건수, 경쟁률, 최저·평균 당첨 가점을 서울·경기·인천·그 외 지역으로 나눠 보고 내 가점과 견줘 볼 수 있습니다.", "단지·주택형별 경쟁률과 최저 당첨 가점"),
+    ("lh-rental.html", "LH 임대 모집공고", "LH 임대 모집공고 — 국민임대·행복주택·영구임대 신청 일정과 발표일",
+     "LH 임대주택 모집공고를 신청 마감이 가까운 순서로 정리했습니다. 국민임대, 행복주택, 영구임대 공고를 지역과 유형으로 골라 신청일과 서류 접수, 당첨자 발표일을 볼 수 있습니다.",
+     "국민임대·행복주택·영구임대 신청 마감일"),
 ]
 # 서식 페이지
 FORMS = [
@@ -629,6 +636,7 @@ TOOL_GUIDES = {
     "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-apt-price-lookup.html"],
     "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-policy-loan-compare.html", "guide-down-payment.html"],
     "holding-tax.html": ["guide-property-tax-table.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
+    "car-tax.html": ["guide-car-tax-prepay.html", "guide-property-tax.html"],
     "commercial-rent.html": ["guide-commercial-rent.html", "guide-yield-vacancy.html", "guide-brokerage-table.html"],
 }
 # 「이 계산기는」 칸 끝에 붙는 문장형 링크(2026-11, 서치콘솔 색인 개선).
@@ -746,6 +754,7 @@ ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h1
 
 SCHEDULE_PAGE = "subscription-schedule.html"
 RESULT_PAGE = "subscription-results.html"
+LH_PAGE = "lh-rental.html"
 APT_PAGE = "apt-price.html"
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
 QUICK_NAV = [("./", "홈"), ("guides.html", "안내 글"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료")]   # 2026-12-27: 맨 끝에 있던 안내 글을 둘째로(폰에서는 끝까지 밀어야 보였음)
@@ -795,6 +804,7 @@ TILE_ICONS = {
     "land-multiple.html": '<path d="M3 20h18"/><path d="M5 16l5-5 3 3 6-6"/><path d="M15 8h4v4"/>',
     "home-buying-cash.html": '<path d="M3 11 11 4l8 7"/><path d="M5 9.5V20h7"/><circle cx="17" cy="17" r="4.5"/><path d="M15.2 16.2l.9 2 .9-2 .9 2 .9-2"/>',
     "holding-tax.html": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="m9.5 16 5-5"/><path d="M9.6 11.6h.01M14.4 15.6h.01"/>',
+    "car-tax.html": '<path d="M4 16.5V12l2-5.5h12l2 5.5v4.5z"/><path d="M4 12h16M6.5 16.5V19M17.5 16.5V19"/><path d="M7.5 14.3h.01M16.5 14.3h.01"/>',
     "commercial-rent.html": '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5.5 11.5V20h13v-8.5M10 20v-5h4v5"/>',
     "apartment-multiple.html": '<path d="M3 21h18"/><path d="M5 21V8h7v13"/><path d="M8 11h1M8 14h1M8 17h1"/><path d="M15 12l3-3 3 3"/><path d="M18 9v9"/>',
     # 표·서식·용어
@@ -805,6 +815,7 @@ TILE_ICONS = {
     "base-rate-history.html": '<path d="M3 18c4-2 5-9 9-9s6 5 9 3"/>',
     "apt-price.html": '<path d="M5 21V4h9v17M14 10h5v11M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3M16.5 14v.1M16.5 17.5v.1"/>',
     "subscription-schedule.html": _CAL + '<path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/>',
+    "lh-rental.html": '<path d="M4 20V8l6-4 6 4v12"/><path d="M3 20h18M8.5 20v-4h3v4M8.5 11h3"/><path d="M16 12h4v8"/>',
     "subscription-results.html": '<path d="M4 20V11M10 20V5M16 20v-6"/><path d="M3 20h18"/><path d="m18 5 .9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/>',
     "form-rent-receipt.html": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 9h5M9.5 13h5"/>',
     "form-notice.html": '<path d="M3.5 7h17v12h-17z"/><path d="m3.5 7 8.5 6 8.5-6"/>',
@@ -867,12 +878,14 @@ TILE_KEYS = {
     "land-multiple.html": "땅값 공시지가 몇배 상승률 개별공시지가 평당 토지 그때 그 땅값",
     "apartment-multiple.html": "아파트값 아파트 시세 집값 몇배 상승률 매매가격지수 그때 그 아파트",
     "home-buying-cash.html": "집 살때 필요한 현금 내돈 자기자본 매수 비용 부대비용 계약금 잔금 취득세 복비 등기비용 자금조달계획서 얼마 있어야",
+    "car-tax.html": "자동차세 연납 자동차 세금 배기량 위택스 전기차 차령 경감 1월 할인",
     "holding-tax.html": "보유세 재산세 종부세 종합부동산세 다주택 2주택 공동명의 공시가격 세부담상한 7월 9월 12월",
     "commercial-rent.html": "상가 임대료 월세 인상 5% 5프로 환산보증금 상가임대차보호법 갱신요구권 10년 권리금 점포 가게",
     "glossary.html": "용어 사전 대항력 확정일자 근저당 우선변제권",
     "base-rate-history.html": "기준금리 한국은행 금리 이력",
     "apt-price.html": "아파트 실거래가 시세 매매가 전세가 전세가율 단지별 시군구별 국토교통부 실거래 조회 우리 동네 집값",
     "subscription-schedule.html": "청약 달력 청약 일정 분양 일정 청약홈 모집공고 특별공급 1순위 2순위 무순위 줍줍 당첨자 발표 아파트 오피스텔 도시형생활주택 민간임대 LH 임대 행복주택 국민임대 상가 토지 입찰 분양·청약",
+    "lh-rental.html": "LH 임대 모집공고 국민임대 행복주택 영구임대 통합공공임대 매입임대 전세임대 공공임대 예비입주자 신청 마감",
     "subscription-results.html": "청약 경쟁률 당첨 가점 커트라인 최저 가점 평균 가점 1순위 경쟁률 무순위 줍줍 결과 몇 대 1 미달",
 }
 
@@ -944,7 +957,7 @@ BOTTOM_NAV = [("./", "홈", '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5
               ("#pub", "공공 사이트", '<path d="M3.5 9.5L12 4l8.5 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20.5h17"/>')]
 _BN_BTN = {"#menu": ("bottom-menu", "menu-panel"), "#pub": ("bottom-pub", "pub-panel")}
 def bottom_nav(path):
-    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE) else APT_PAGE if path == APT_PAGE else "#menu" if path in {t[0] for t in TOOLS} else None
+    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE) else APT_PAGE if path == APT_PAGE else "#menu" if path in {t[0] for t in TOOLS} else None
     def cell(h, n, i):
         if h in _BN_BTN:
             b, p = _BN_BTN[h]
@@ -998,7 +1011,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == APT_PAGE and not APTPRICE["regions"]): return True
+    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):
@@ -1521,6 +1534,7 @@ TOOL_FLOW = {
     "rental-income-tax": "property-tax income-tax yield", "income-tax": "year-end-tax rental-income-tax salary",
     "land-multiple": "apartment-multiple acquisition-tax capital-gains-tax", "apartment-multiple": "land-multiple buy-vs-rent loan",
     "home-buying-cash": "dsr loan acquisition-tax", "holding-tax": "property-tax comprehensive-property-tax capital-gains-tax", "commercial-rent": "yield fee income-tax",
+    "car-tax": "tax-calendar property-tax savings",
 }
 def next_calcs(cur):
     names = {t[0]: t[1] for t in TOOLS}

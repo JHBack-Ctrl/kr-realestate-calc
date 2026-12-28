@@ -17,6 +17,7 @@ from pages_guides4 import GUIDES4
 from pages_tables import TABLE_PAGES
 from pages_schedule import SCHEDULE_PAGES
 from pages_results import RESULT_PAGES
+from pages_lh import LH_PAGES
 from pages_aptprice import APTPRICE_PAGES, write_apt_files
 from pages_forms import FORM_PAGES
 from pages_glossary import TERMS, term_page, term_path, glossary_index
@@ -123,6 +124,7 @@ write("index.html", home())
 for f, fn in TABLE_PAGES.items(): write(f, fn())
 for f, fn in SCHEDULE_PAGES.items(): write(f, fn())
 for f, fn in RESULT_PAGES.items(): write(f, fn())
+for f, fn in LH_PAGES.items(): write(f, fn())
 for f, fn in APTPRICE_PAGES.items(): write(f, fn())
 write_apt_files()   # 단지별 값 apt/<시군구 코드>.json. 배포할 때만 생기고 저장소에는 없다
 for f, fn in FORM_PAGES.items(): write(f, fn())
@@ -140,6 +142,7 @@ write("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
 # ads.txt — 애드센스 게시자 ID는 site_core.ADSENSE_PUB 한 곳에서. 파일에는 "ca-" 없이 pub-만 쓴다.
 # f08c47fec0942fa0는 구글의 공인 인증기관 ID(고정값).
 write("ads.txt", "google.com, " + ADSENSE_PUB.replace("ca-", "", 1) + ", DIRECT, f08c47fec0942fa0\n")
+write(INDEXNOW_KEY + ".txt", INDEXNOW_KEY)   # IndexNow 열쇠 파일. 주소와 내용이 같아야 한다
 
 # 「직접 확인할 곳」이 빠진 안내 글·계산기·용어가 있으면 멈춘다(tools/build/sources.py)
 import sources
@@ -156,9 +159,9 @@ assets = ["css/site.css", "js/common.js", "js/analytics.js", "js/forms.js", "js/
          [f"js/{n}.js" for n in ["rent", "loan", "yield", "fee", "area", "conversion", "subscription", "rent-tax-credit", "dsr", "prepayment", "acquisition-tax", "capital-gains-tax",
                                  "renewal", "tax-calendar", "moving", "rate-compare", "buy-vs-rent", "jeonse-insurance", "jeonse-fraud-check", "salary", "severance",
                                  "property-tax", "comprehensive-property-tax", "gift-tax",
-                                 "inheritance-tax", "jeonse-loan", "savings", "unemployment-benefit", "hourly-wage",
+                                 "inheritance-tax", "jeonse-loan", "savings", "unemployment-benefit", "hourly-wage", "car-tax",
                                  "year-end-tax", "registration-cost", "pension-tax-credit", "parental-leave", "annual-leave", "rental-income-tax",
-                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "subscription-results", "apt-price", "apt-load", "home-buying-cash", "holding-tax", "commercial-rent"]]
+                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "subscription-results", "lh-rental", "apt-price", "apt-load", "home-buying-cash", "holding-tax", "commercial-rent"]]
 
 
 
@@ -170,7 +173,7 @@ def sw_version():
     for f in assets + ALL_HTML + TERM_HTML:
         fp = os.path.join(ROOT, f)
         # 청약 일정은 날마다 바뀌는 자료라 버전에 넣지 않는다. 넣으면 방문자가 날마다 css·js를 통째로 다시 받는다(HTML은 네트워크 우선이라 옛 내용이 남지 않음)
-        if f in (SCHEDULE_PAGE, RESULT_PAGE, APT_PAGE) or not os.path.exists(fp): continue
+        if f in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, APT_PAGE) or not os.path.exists(fp): continue
         b = open(fp, "rb").read()
         h.update(re.sub(SCHEDULE_HOME_RE, "", b.decode("utf-8"), flags=re.S).encode("utf-8") if f == "index.html" else b)
     return h.hexdigest()[:10]
@@ -212,7 +215,7 @@ for t in TOOLS: sm += url(t[0], "monthly", "0.9")
 for r in REFS: sm += url(r[0], "monthly", "0.6")
 for h in HUBS: sm += url(h[0], "monthly", "0.6")
 for g in GUIDES: sm += url(g[0], "monthly", "0.7")
-for x in TABLES: sm += url(x[0], "daily" if x[0] in (SCHEDULE_PAGE, RESULT_PAGE, APT_PAGE) else "monthly", "0.8")
+for x in TABLES: sm += url(x[0], "daily" if x[0] in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, APT_PAGE) else "monthly", "0.8")
 for x in FORMS: sm += url(x[0], "monthly", "0.7")
 sm += url("glossary.html", "weekly", "0.8")
 for f in TERM_HTML: sm += url(f, "monthly", "0.6")

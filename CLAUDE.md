@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 261쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 263쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -20,19 +20,20 @@ python3 tools/build/build.py
 - `pages_new.py` / `pages_cgt.py` / `pages_tools2.py` / `pages_tax.py` / `pages_tools3.py` / `pages_tools4.py` / `pages_tools5.py` — 계산기 본문
   (`pages_tax.py`는 재산세·종부세·증여세, `pages_tools3.py`는 상속세·전세대출·예적금·실업급여·시급,
   `pages_tools4.py`는 연말정산·등기비용·연금저축IRP·육아휴직·연차·주택임대소득세·종합소득세·땅값 몇 배·아파트값 몇 배,
-  `pages_tools5.py`는 집 살 때 필요한 현금·보유세·상가 임대료)
+  `pages_tools5.py`는 집 살 때 필요한 현금·보유세·상가 임대료·자동차세 연납)
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
-- `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 41개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
+- `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 42개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
 - `pages_guides2.py` — 안내 글 132편, `pages_guides3.py` — 공공자료 글 8편(2026-12-26~27, 통계는 `tools/data/guide_stats.json`, 아래 「공공자료 안내 글」),
   `pages_guides4.py` — 생활·금리 글 14편(2026-12-27, 아래 「생활·금리 안내 글」)
 - `sources.py` — 글·계산기·용어·세율표마다 붙는 「직접 확인할 곳」 링크. 새 쪽을 만들면 `GUIDE_SOURCES`·`TOOL_SOURCES`·`TERM_SOURCES`에 한 줄 넣어야 빌드가 됩니다
 - `pages_schedule.py` — 청약 달력(`subscription-schedule.html`)과 홈의 「다가오는 분양·청약 일정」(아래 「청약 달력」)
 - `pages_results.py` — 청약 경쟁률·당첨 가점(`subscription-results.html`, 아래 「청약 경쟁률·당첨 가점」)
+- `pages_lh.py` — LH 임대 모집공고(`lh-rental.html`, 아래 「LH 임대 모집공고」)
 - `pages_aptprice.py` — 아파트 실거래가·전세가율(`apt-price.html`)과 단지별 값 `apt/<시군구 코드>.json`(아래 「아파트 실거래가」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-27 기준 243쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-29 기준 244쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -55,8 +56,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 261쪽 중 18쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 243쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, 실거래가 쪽이 더해져 246쪽입니다(2026-12-27). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 263쪽 중 19쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 244쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 실거래가 쪽이 더해져 248쪽입니다(2026-12-29). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 링크 모음 `policy`와 숫자 없는 확인 목록 `checklist`(2026-12-27부터), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, 아파트 실거래가 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -672,7 +673,7 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 미리 �
 - **못 받으면**: 지난번에 받은 자료(Actions 캐시)로 그리고, 그것도 없으면 저장소에 있는 그대로 배포합니다(`tools/data/refresh_schedule.sh`, 언제나 0으로 끝남). 사흘 넘게 묵은 자료면 화면에 안내가 뜹니다(`STALE_DAYS`)
 - **저장소의 `tools/data/applyhome.json`은 빈 자료로 둡니다**(받은 자료를 커밋하지 않음). 그래서 저장소의 달력은 「자료를 아직 받지 못했습니다」이고 검색 제외입니다.
   러너에서 자료가 들어오면 검색 대상이 되고 사이트맵에 들어갑니다
-- 자료로 바뀌어도 되는 파일은 8개(`ALLOWED`)뿐입니다(`apt/`와 `tools/data/aptprice.json`은 `.gitignore`에 있어 따로 셈). 그 밖의 파일이 바뀌면 **빌드 결과를 커밋하지 않고 머지한 것**으로 보고 자료 없이 배포하니, 달력이 갑자기 비면 Actions 기록의 경고를 볼 것
+- 자료로 바뀌어도 되는 파일은 9개(`ALLOWED`)뿐입니다(`apt/`와 `tools/data/aptprice.json`은 `.gitignore`에 있어 따로 셈). 그 밖의 파일이 바뀌면 **빌드 결과를 커밋하지 않고 머지한 것**으로 보고 자료 없이 배포하니, 달력이 갑자기 비면 Actions 기록의 경고를 볼 것
 - 빌드 결과는 자료에만 달려 있고 오늘 날짜와는 무관합니다(멱등). 오늘·지난 일정·D-day는 `js/subscription-schedule.js`와 `js/home.js`가 정합니다.
   이 쪽과 홈의 청약 묶음은 `sw.js` 버전과 홈 수정일 해시에서 뺐습니다. 날마다 방문자 저장본이 버려지지 않게
 - 지역은 서울·경기·인천·그 외 지역으로 나눕니다. **「지방」이라고 쓰지 않습니다**(운영자 요청)
@@ -693,6 +694,8 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 미리 �
 - `guide-rate-cut-request`(금리인하요구권 수용률은 은행연합회 반기 공시)·`guide-loan-overdue-help`(채무조정 요건, 개인채무자보호법)는 반기에 한 번 확인
 - **정책대출**(`guide-policy-loan-compare`): 디딤돌·신생아 특례·보금자리론 금리와 한도, 소득 기준. 기금 금리는 수시로, 보금자리론은 달마다 바뀌니 석 달에 한 번 확인할 것
 - **자동차세 연납**(`guide-car-tax-prepay`): 공제율은 해마다 시행령으로 정함(2027년 1월 신청분 기준으로 씀). 1월·3월·6월·9월 신청 날짜와 공제액 표. 12월에 다음 해 공제율을 확인할 것
+  **자동차세 연납 계산기**(`car-tax.html`, `js/car-tax.js`, 2026-12-29)도 같은 식입니다. 해가 바뀌면 글의 `CAR_TAX_YEAR`와 계산기의 `YEAR`·`RULES_DATE`·`DAYS`, 화면의 마감일(2027년은 1월 31일이 일요일이라 2월 1일)과 등록한 해 표(`pages_tools5.car_tax_page`), 공유 카드를 함께 고칠 것. verify가 계산기와 글의 표를 견줌.
+  세율은 지방세법 127조·시행령을 검색 자료로 확인했고 원문은 보지 못했습니다. 2월 이후에는 1월 금액을 앞세운 첫 화면이 지난 이야기가 되니, 다음에 낼 달을 앞세우도록 바꿀지 볼 것
 - **공공임대 종류**(`guide-public-rental-types`): 소득·자산 기준과 임대료 표를 이 글이 맡고 `guide-lh-rental`은 기다리는 기간만 다룹니다. 두 글에 같은 표를 넣지 말 것. 소득 기준은 해마다 봄에 바뀜
 - **최우선변제금**(`guide-small-tenant-priority`): 근저당 날짜별 표. 시행령 10·11조가 바뀌면 줄을 더하고 도시별 칸 표도 고칠 것. 용어 `term-choeuseonbyeonje`의 금액도
 - **프리랜서 원천징수**(`guide-freelancer-withholding`): 2027-01-01 이후 지급분부터 2.2%(소득세법 129조). 3.3%가 그대로인 일의 범위는 시행령에서 정하니 2월에 확인할 것. `guide-freelancer-refund`와 종합소득세 계산기 FAQ에도 문장이 있음
@@ -732,6 +735,14 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 미리 �
   전세보증보험 링크는 전입신고·확정일자와 공인중개사 계약서 칸을 켜고 엽니다. 끈 채로 열면 어느 단지나 「가입 어려움」이 나왔습니다
 - 추천이나 전망은 쓰지 않습니다. 은행·보증기관이 쓰는 시세와 다를 수 있다고 적어 둠
 - 시안은 `python3 tools/data/fetch_aptprice.py --raw tools/data/sample/aptprice_raw_sample.json --out <임시 파일>` 뒤 `APTPRICE_FILE=<임시 파일> python3 tools/build/build.py`로 보고, 그 뒤 반드시 그냥 다시 빌드할 것(그러면 `apt/`도 지워짐). verify는 이 지어낸 계약으로 셈과 화면을 함께 시험합니다
+
+## LH 임대 모집공고 (2026-12-29)
+
+`lh-rental.html`. 청약 달력이 받는 자료(`applyhome.json`) 가운데 LH 임대 공고만 마감이 가까운 순서로 모아, 지역과 유형(국민임대·행복주택·영구임대…)으로 골라 봅니다. 새로 받는 자료는 없습니다.
+
+- 카드는 `pages_schedule.card()`를 그대로 씁니다. 접수 중·마감 D-day와 끝난 공고 접기는 `js/lh-rental.js`가 방문한 날로 정합니다. 저장소에는 빈 자료라 안내만 있고 검색 제외입니다
+- 소득·자산·임대료 표는 `guide-public-rental-types`, 발표까지 걸리는 날은 `guide-lh-rental`이 맡습니다. 이 쪽에 옮겨 적지 말 것. 마감일 순서로만 놓고 추천하지 않습니다
+- 시안: `python3 tools/build/pages_lh.py < 자료.json`. verify가 지어낸 공고 16건으로 시험합니다
 
 ## 청약 경쟁률·당첨 가점 (2026-12-22)
 
@@ -796,6 +807,8 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 미리 �
 
 - 구글 서치콘솔 — 도메인 속성(가비아 TXT). 계정: 운영자 개인 지메일(100lab 계정 아님 —
   100lab으로 로그인하면 접근 거부가 뜸)
+- 네이버 IndexNow(2026-12-29) — 배포가 끝나면 `tools/data/indexnow.py`가 새로 생기거나 바뀐 쪽의 주소만 네이버에 알립니다. 사이트맵에 있는 쪽 가운데 `page_dates.json`의 수정일·해시가 지난번(Actions 캐시 `indexnow-…`)과 다른 것만 보내고, 날마다 바뀌는 자료 쪽은 하루 한 번입니다.
+  열쇠 `site_core.INDEXNOW_KEY`는 비밀이 아닙니다(사이트 맨 위의 `<열쇠>.txt`로 공개해야 하는 값). 실패해도 배포는 멈추지 않으니, 됐는지는 Actions 기록의 「Tell Naver which pages changed」에서 볼 것. 알림은 수집을 부탁하는 것이지 색인을 약속받는 것이 아닙니다
 - 네이버 서치어드바이저 — HTML 태그. 값은 `site_core.NAVER_VERIFY`.
   2026-11-30 진단: 색인 약 120쪽이 11/03부터 늘지 않음(사이트맵 185쪽). 그래서 `rss.xml`을 만듦. 제출은 운영자가 「요청 → RSS 제출」에서 `https://xn--989anm2s84p8on6teba611m.com/rss.xml`로 한다.
   색인제외 3쪽 중 meta robots 2쪽(`tables`, `forms`)은 의도대로이고, 소프트 404 1쪽은 `guide-jeonse-vs-monthly.htm`(끝 l 빠진 주소, 사이트 안에는 이 링크가 없음)으로 보임

@@ -267,7 +267,7 @@ def schedule_page(data=None):
         <tr><th scope="row">아파트</th><td>청약통장이 있어야 하고 특별공급·1순위·2순위로 나눠 받습니다. 가점제와 추첨제로 뽑습니다</td><td>접수일</td></tr>
         <tr><th scope="row">오피스텔·도시형</th><td>청약통장이 필요 없고 대체로 만 19세 이상이면 추첨으로 뽑습니다</td><td>접수일</td></tr>
         <tr><th scope="row">무순위·잔여세대</th><td>청약통장이 필요 없는 추첨입니다. 무순위는 무주택자만 넣을 수 있습니다</td><td>접수일</td></tr>
-        <tr><th scope="row">임대주택</th><td>민간임대는 공고마다 조건이 다르고, LH 임대는 소득·자산과 무주택 여부를 봅니다</td><td>접수일</td></tr>
+        <tr><th scope="row">임대주택</th><td>민간임대는 공고마다 조건이 다르고, LH 임대는 소득·자산과 무주택 여부를 봅니다(<a href="lh-rental.html">LH 임대 공고만 모아 보기</a>)</td><td>접수일</td></tr>
         <tr><th scope="row">상가·토지</th><td>LH가 대개 경쟁입찰이나 추첨으로 공급합니다. 청약통장과 관계없습니다</td><td>신청일(날짜가 없는 수의계약 등은 공고 마감일)</td></tr>
       </tbody></table></div>
       <p class="result-note">오피스텔을 사면 주택 수에 들어가는지는 <a href="guide-officetel.html">오피스텔 1가구 2주택</a>에, 상가와 토지를 살 때의 취득세 4.6%는 <a href="guide-officetel-acquisition.html">오피스텔·상가·토지 취득세</a>에 정리했습니다. 상가 수익률은 <a href="yield.html">상가 수익률 계산기</a>로 볼 수 있습니다.</p>
