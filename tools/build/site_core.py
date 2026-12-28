@@ -913,18 +913,46 @@ def header():
 {menu_panel()}
   </header>'''
 
-# 폰 아래에 떠 있는 메뉴(2026-12-29 운영자 요청, 네이버 앱처럼 반투명). 넓은 화면(900px 이상)에는 없다. 「계산기」는 전체 메뉴를 연다(js/common.js initMenu)
+# 「참고 자료」의 공공 사이트 링크 모음 (2026-11-25). 모두 공공기관이고, 이 사이트와 제휴 관계가 없다.
+# 주소가 바뀌면 여기만 고친다. 2026-11-25에 열어 본 곳: 공시가격 알리미·R-ONE·정부24·청약홈·HUG·금융상품 한눈에·한국은행.
+# 실거래가·토지이음·인터넷등기소·부동산거래관리시스템·홈택스·위택스는 작업 환경(해외 접속)에서 응답이 없어 열어 보지 못했다
+PUBLIC_LINKS = [
+    ("https://rt.molit.go.kr/", "국토교통부 실거래가 공개시스템", "아파트·연립·단독·토지의 실제 거래 가격과 전월세 가격", "실거래가 조회"),
+    ("https://www.realtyprice.kr/", "부동산 공시가격 알리미", "공동주택·단독주택 공시가격, 개별공시지가", "공시가격·공시지가"),
+    ("https://www.eum.go.kr/", "토지이음", "토지이용계획, 용도지역, 개발 규제 확인", "토지이용계획 (토지이음)"),
+    ("https://www.reb.or.kr/r-one/", "한국부동산원 부동산통계 (R-ONE)", "매매·전세 가격지수, 지가지수, 거래량 통계", "부동산원 통계"),
+    ("https://www.iros.go.kr/", "대법원 인터넷등기소", "등기부등본(등기사항증명서) 열람·발급, 확정일자", "등기부등본 (인터넷등기소)"),
+    ("https://www.gov.kr/", "정부24", "건축물대장, 토지대장, 전입신고, 주민등록등본", "정부24 (건축물대장)"),
+    ("https://www.applyhome.co.kr/", "청약홈", "분양 일정, 청약 신청, 당첨 조회, 청약 자격 확인", "청약홈"),
+    ("https://www.khug.or.kr/", "주택도시보증공사 (HUG)", "전세보증금 반환보증, 안심전세 정보", "전세보증 (HUG)"),
+    ("https://rtms.molit.go.kr/", "부동산거래관리시스템", "부동산 거래 신고, 주택 임대차(전월세) 신고", "거래·전월세 신고"),
+    ("https://www.hometax.go.kr/", "국세청 홈택스", "양도소득세·증여세·종합소득세 신고, 연말정산 간소화", "홈택스"),
+    ("https://www.wetax.go.kr/", "위택스", "취득세·재산세 등 지방세 신고와 납부", "위택스 (취득세·재산세)"),
+    ("https://finlife.fss.or.kr/", "금융감독원 금융상품 한눈에", "은행별 예금·적금·주택담보대출·전세대출 금리 비교", "은행 금리 비교 (금감원)"),
+    ("https://www.bok.or.kr/", "한국은행", "기준금리와 금융통화위원회 일정", "한국은행 기준금리"),
+]
+def link_host(u):
+    return u.split("//", 1)[1].split("/", 1)[0].removeprefix("www.")
+
+# 폰 아래에 떠 있는 메뉴(2026-12-29 운영자 요청, 네이버 앱처럼 반투명). 넓은 화면(900px 이상)에는 없다. 주소가 #으로 시작하는 칸은 단추:
+# 「계산기」는 전체 메뉴를, 「공공 사이트」는 메뉴 위에 뜨는 판(PUBLIC_LINKS 13곳)을 연다(js/common.js initMenu). 안내 글은 위쪽 빠른 메뉴에 늘 보여 여기서는 뺐다
 _BN = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg><span>{}</span>'
 BOTTOM_NAV = [("./", "홈", '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'),
-              ("", "계산기", '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>'),
+              ("#menu", "계산기", '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>'),
               (SCHEDULE_PAGE, "청약 달력", '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
               (APT_PAGE, "실거래가", '<path d="M4 20V9l6-4v15M10 20h10V11l-10-2M7 11v.01M7 15v.01M14 14v.01M14 17v.01M17 14v.01M17 17v.01"/>'),
-              ("guides.html", "안내 글", '<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8.5 11h7M8.5 15h7"/>')]
+              ("#pub", "공공 사이트", '<path d="M3.5 9.5L12 4l8.5 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20.5h17"/>')]
+_BN_BTN = {"#menu": ("bottom-menu", "menu-panel"), "#pub": ("bottom-pub", "pub-panel")}
 def bottom_nav(path):
-    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE) else APT_PAGE if path == APT_PAGE else "guides.html" if path.startswith("guide") else "" if path in {t[0] for t in TOOLS} else None
-    items = "".join((f'<li><a href="{h}"' + (f' aria-current="{"page" if h in ("./", path) else "true"}"' if h == cur else "") + f'>{_BN.format(i, n)}</a></li>') if h
-                    else (f'<li><button type="button" id="bottom-menu" aria-expanded="false" aria-controls="menu-panel"' + (' class="on"' if cur == "" else "") + f'>{_BN.format(i, n)}</button></li>') for h, n, i in BOTTOM_NAV)
-    return f'\n\n  <nav class="bottom-nav" aria-label="아래 메뉴"><ul data-nosnippet>{items}</ul></nav>'
+    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE) else APT_PAGE if path == APT_PAGE else "#menu" if path in {t[0] for t in TOOLS} else None
+    def cell(h, n, i):
+        if h in _BN_BTN:
+            b, p = _BN_BTN[h]
+            return f'<li><button type="button" id="{b}" aria-expanded="false" aria-controls="{p}"' + (' class="on"' if h == cur else "") + f'>{_BN.format(i, n)}</button></li>'
+        return f'<li><a href="{h}"' + (f' aria-current="{"page" if h in ("./", path) else "true"}"' if h == cur else "") + f'>{_BN.format(i, n)}</a></li>'
+    pub = "".join(f'<li><a href="{u}" target="_blank" rel="noopener"><b>{n}</b><span>{link_host(u)}</span><span class="sr-only">(새 창)</span></a></li>' for u, _n, _d, n in PUBLIC_LINKS)
+    return ('\n\n  <nav class="bottom-nav" aria-label="아래 메뉴"><div data-nosnippet><ul class="bn">' + "".join(cell(*x) for x in BOTTOM_NAV)
+            + f'</ul><div id="pub-panel" class="pub-panel" hidden><p class="menu-h">자주 쓰는 공공 사이트</p><ul>{pub}</ul></div></div></nav>')
 
 # 광고 슬롯. 승인 전에는 빈 자리 상자를 보여주지 않는다 (미완성으로 보인다).
 # 애드센스 코드를 받으면 여기와 INLINE_AD에 넣고, 슬롯에는 '광고' 라벨을 반드시 붙인다.

@@ -310,25 +310,6 @@ def forms_index():
                 [("서식", None, [(f, n, d) for (f, n, _t, _d, d) in FORMS]),
                  ("용어 사전", "대항력, 확정일자, 근저당, DSR… 계약·등기·세금·대출 용어를 쉬운 말로.", [("glossary.html", "부동산 용어 사전", "39개 용어, 항목마다 관련 계산기 연결")])])
 
-# 「참고 자료」의 공공 사이트 링크 모음 (2026-11-25). 모두 공공기관이고, 이 사이트와 제휴 관계가 없다.
-# 주소가 바뀌면 여기만 고친다. 2026-11-25에 열어 본 곳: 공시가격 알리미·R-ONE·정부24·청약홈·HUG·금융상품 한눈에·한국은행.
-# 실거래가·토지이음·인터넷등기소·부동산거래관리시스템·홈택스·위택스는 작업 환경(해외 접속)에서 응답이 없어 열어 보지 못했다
-PUBLIC_LINKS = [
-    ("https://rt.molit.go.kr/", "국토교통부 실거래가 공개시스템", "아파트·연립·단독·토지의 실제 거래 가격과 전월세 가격", "실거래가 조회"),
-    ("https://www.realtyprice.kr/", "부동산 공시가격 알리미", "공동주택·단독주택 공시가격, 개별공시지가", "공시가격·공시지가"),
-    ("https://www.eum.go.kr/", "토지이음", "토지이용계획, 용도지역, 개발 규제 확인", "토지이용계획 (토지이음)"),
-    ("https://www.reb.or.kr/r-one/", "한국부동산원 부동산통계 (R-ONE)", "매매·전세 가격지수, 지가지수, 거래량 통계", "부동산원 통계"),
-    ("https://www.iros.go.kr/", "대법원 인터넷등기소", "등기부등본(등기사항증명서) 열람·발급, 확정일자", "등기부등본 (인터넷등기소)"),
-    ("https://www.gov.kr/", "정부24", "건축물대장, 토지대장, 전입신고, 주민등록등본", "정부24 (건축물대장)"),
-    ("https://www.applyhome.co.kr/", "청약홈", "분양 일정, 청약 신청, 당첨 조회, 청약 자격 확인", "청약홈"),
-    ("https://www.khug.or.kr/", "주택도시보증공사 (HUG)", "전세보증금 반환보증, 안심전세 정보", "전세보증 (HUG)"),
-    ("https://rtms.molit.go.kr/", "부동산거래관리시스템", "부동산 거래 신고, 주택 임대차(전월세) 신고", "거래·전월세 신고"),
-    ("https://www.hometax.go.kr/", "국세청 홈택스", "양도소득세·증여세·종합소득세 신고, 연말정산 간소화", "홈택스"),
-    ("https://www.wetax.go.kr/", "위택스", "취득세·재산세 등 지방세 신고와 납부", "위택스 (취득세·재산세)"),
-    ("https://finlife.fss.or.kr/", "금융감독원 금융상품 한눈에", "은행별 예금·적금·주택담보대출·전세대출 금리 비교", "은행 금리 비교 (금감원)"),
-    ("https://www.bok.or.kr/", "한국은행", "기준금리와 금융통화위원회 일정", "한국은행 기준금리"),
-]
-
 def refs_index():
     return _hub("refs.html", "References", "참고 자료", "계약과 세금 전에 확인할 것",
                 "세율이나 법령을 해석하지 않습니다. 무엇을 어디서 확인해야 하는지, 숫자를 어떻게 읽어야 하는지 안내합니다.",
@@ -477,9 +458,8 @@ def home():
     ext_icon = '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>'
     # 2026-12-20: 어느 사이트로 나가는지 보이게 이름 아래 주소(도메인)를 적고, 새 창으로 열린다는 것을 화면낭독기에도 알린다.
     # 바깥 링크 표시는 아이콘(네모에서 나가는 화살표)이 한다. 주소 뒤에 ↗를 붙였더니 좁은 칸에서 화살표만 다음 줄로 떨어졌다
-    dom = lambda u: u.split("//", 1)[1].split("/", 1)[0].removeprefix("www.")
     links = "".join(f'<a class="tile ext" href="{f}" target="_blank" rel="noopener" data-k="{n} {d} {sn}">{ext_icon}'
-                    f'<span class="tx"><span class="t">{sn}</span><span class="dom">{dom(f)}</span></span><span class="sr-only">(새 창)</span></a>' for (f, n, d, sn) in PUBLIC_LINKS)
+                    f'<span class="tx"><span class="t">{sn}</span><span class="dom">{link_host(f)}</span></span><span class="sr-only">(새 창)</span></a>' for (f, n, d, sn) in PUBLIC_LINKS)
     links_sec = f'''
     <section class="sec" id="c-links" data-sec>
       <div class="sec-head"><h2>자주 쓰는 공공 사이트</h2><a class="n" href="refs.html">설명 보기</a></div>

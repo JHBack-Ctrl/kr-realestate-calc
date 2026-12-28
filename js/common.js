@@ -385,12 +385,17 @@
   function initMenu() {
     var btn = $('menu-toggle'), panel = $('menu-panel');
     if (!btn || !panel) return;
-    var btns = [btn, $('bottom-menu')].filter(Boolean);   // 위 「전체 메뉴」와 폰 아래 메뉴의 「계산기」가 같은 판을 연다
-    function set(open) { panel.hidden = !open; btns.forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
-    function close() { set(false); }
-    btns.forEach(function (b) { b.addEventListener('click', function () { set(panel.hidden); if (b !== btn && !panel.hidden) { var g = panel.querySelector('.menu-groups'); panel.scrollTop = g ? g.offsetTop - 12 : 0; } }); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-    document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && !btns.some(function (b) { return b.contains(e.target); })) close(); });
+    // 위 「전체 메뉴」와 폰 아래 메뉴의 「계산기」가 같은 판을, 「공공 사이트」는 메뉴 위의 판을 연다. 한 번에 하나만 열린다
+    var low = $('bottom-menu'), pub = $('bottom-pub'), pubPanel = $('pub-panel');
+    var sets = [{ p: panel, b: [btn, low].filter(Boolean) }];
+    if (pub && pubPanel) sets.push({ p: pubPanel, b: [pub] });
+    function set(s, open) { s.p.hidden = !open; s.b.forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
+    sets.forEach(function (s) { s.b.forEach(function (b) { b.addEventListener('click', function () {
+      set(s, s.p.hidden);
+      if (b === low && !panel.hidden) { var g = panel.querySelector('.menu-groups'); panel.scrollTop = g ? g.offsetTop - 12 : 0; }
+    }); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sets.forEach(function (s) { set(s, false); }); });
+    document.addEventListener('click', function (e) { sets.forEach(function (s) { if (!s.p.hidden && !s.p.contains(e.target) && !s.b.some(function (b) { return b.contains(e.target); })) set(s, false); }); });
   }
 
   // ---- 내비: 현재 페이지 표시 ----
