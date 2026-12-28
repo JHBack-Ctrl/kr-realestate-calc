@@ -770,14 +770,12 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 /* 홈 광고 배너(쿠팡 파트너스, 2026-12-22): 위에 「광고」, 아래에 대가성 문구 */
 .promo { max-width: 720px; }
 .promo[hidden] { display: none; }
-.promo-page { max-width: 480px; }   /* 계산기·안내 글: 넓은 화면에서 720px면 본문보다 커 보여 줄인다(폰은 화면 폭) */
 /* 계산기·안내 글·표·서식·용어의 쿠팡 다이나믹 배너(320x140 고정 iframe). 칸이 320px보다 좁은 폰(화면 폭 351px 이하)은 0.9배로 줄여 오른쪽 단추가 잘리지 않게 한다 */
 .promo-dyn { max-width: 320px; }
 .promo-frame { overflow: hidden; height: 140px; }
 .promo-frame iframe { display: block; width: 320px; height: 140px; border: 0; }
 @media (max-width: 351px) { .promo-frame { height: 126px; } .promo-frame iframe { transform: scale(.9); transform-origin: 0 0; } }
-@media print { .promo-dyn { display: none !important; } }
-.promo-page + .card { margin-top: 16px; }   /* 배너가 끼면(숨어 있어도) .card + .card 간격이 사라진다 */
+@media print { .promo { display: none !important; } }
 .promo-label { margin: 0 0 6px; font-weight: 600; color: var(--ink-3); }
 .promo-link { display: block; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); }
 .promo-link img { display: block; width: 100%; height: auto; }
@@ -787,12 +785,17 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 .promo-strip .promo-link img { border: 1px solid var(--line); border-radius: var(--radius-sm); box-sizing: border-box; }
 .promo-strip .promo-label { margin-bottom: 0; }
 .promo-strip .promo-note { margin-top: 0; }
-@media (max-width: 899px) { .promo-top { display: none !important; } }
+/* 폰·태블릿: 메뉴 바로 아래, 제목 위(2026-12-29 운영자 요청). 첫 화면을 덜 차지하게 위아래 여백을 줄인다 */
+@media (max-width: 899px) {
+  .hero:has(> .promo:not([hidden])) { padding-top: 10px; }
+  .hero > .promo { margin: 0 0 16px; }
+  .promo .promo-label { margin-bottom: 2px; }
+  .promo .promo-note { margin-top: 2px; line-height: 1.4; }
+}
 @media (min-width: 900px) {
-  .promo-low { display: none !important; }
   .tile-hero:has(> .promo-top:not([hidden])) { display: flex; align-items: center; gap: 32px; }
   .tile-hero > .hero-text { flex: 1 1 auto; min-width: 0; }
-  .tile-hero > .promo-top { flex: 0 0 300px; margin: 0; position: relative; }
+  .tile-hero > .promo-top { order: 1; flex: 0 0 300px; margin: 0; position: relative; }
   .promo-top .promo-label { position: absolute; top: 6px; left: 6px; z-index: 1; margin: 0; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, .92); color: #333; }
   .promo-top .promo-note { font-size: 12px; }
   .tile-hero > .promo-top.promo-strip { flex-basis: 400px; }
@@ -805,6 +808,9 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
   .hero:has(> .promo-dyn:not([hidden]) ):has(.fav-btn) { padding-right: 460px; }
   .hero:has(.fav-btn) > .promo-top.promo-dyn { right: 120px; }
   .hero:has(> .promo-dyn:not([hidden])) .fav-btn { position: absolute; top: 40px; right: 0; }
+  /* 안내 글은 본문이 720px라, 머리만 바깥 상자 폭까지 넓혀 배너 오른쪽 끝을 계산기 쪽과 같은 선에 둔다 */
+  .article:has(> .hero > .promo-dyn:not([hidden])) { max-width: none; }
+  .article:has(> .hero > .promo-dyn:not([hidden])) > :not(.hero) { max-width: 720px; }
 }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 900px) { .facts { grid-template-columns: repeat(4, auto); } }
@@ -1384,8 +1390,6 @@ a.chip { display: inline-flex; align-items: center; }
 .hub-fold { border-radius: var(--radius-sm); }
 
 /* 광고: 표시·대가성 문구는 그대로, 테두리 모서리만 체계에 맞춤 */
-.promo { margin-top: 32px; }
-.promo-page { margin-top: 16px; }
 .promo-label { font-size: 12px; }
 .promo-note { font-size: 12px; }
 .slot { box-shadow: none; }

@@ -3197,10 +3197,10 @@ function near(label, got, want, tol) {
   { const firstLow = [], barEarly = [];
     for (const t of TOOL_PAGES) {
       await fresh(t);
-      const r = await page.evaluate(() => { const el = document.querySelector('#calc-form input:not([type=checkbox]):not([type=radio]):not([type=hidden]), #calc-form select, #calc-form .segmented'); return { b: Math.round(el.getBoundingClientRect().bottom), bar: document.getElementById('sticky-summary').classList.contains('show'), body: !!document.querySelector('.hero .hero-body') }; });
-      if (r.b > 640) firstLow.push(t + ':' + r.b); if (r.bar) barEarly.push(t); if (r.body) firstLow.push(t + ':hero-body');
+      const r = await page.evaluate(() => { const el = document.querySelector('#calc-form input:not([type=checkbox]):not([type=radio]):not([type=hidden]), #calc-form select, #calc-form .segmented'); const ad = document.querySelector('.hero > .promo'), adH = ad && ad.offsetParent ? ad.getBoundingClientRect().height + 16 : 0; return { b: Math.round(el.getBoundingClientRect().bottom - adH), ad: Math.round(adH), bar: document.getElementById('sticky-summary').classList.contains('show'), body: !!document.querySelector('.hero .hero-body') }; });
+      if (r.b > 640 || r.ad > 215) firstLow.push(t + ':' + r.b + '+' + r.ad); if (r.bar) barEarly.push(t); if (r.body) firstLow.push(t + ':hero-body');
     }
-    expect('폰 첫 화면에 첫 입력칸(아래 끝 640px 이내)', firstLow.join(',') || '모두', '모두');
+    expect('폰 첫 화면에 첫 입력칸(배너 215px 이내를 빼고 아래 끝 640px 이내)', firstLow.join(',') || '모두', '모두');
     expect('값을 넣기 전 하단 결과 막대', barEarly.join(',') || '안 뜸', '안 뜸'); }
   await fresh('salary.html');
   expect('빈 결과: 흐리게 + 안내', await page.evaluate(() => document.getElementById('result').classList.contains('is-empty') && !document.querySelector('#result .empty-hint').hidden), true);
@@ -3238,11 +3238,11 @@ function near(label, got, want, tol) {
   expect('홈 검색 중 기준 띠·원칙 숨김', await page.evaluate(() => [document.getElementById('facts-sec'), document.getElementById('principles')].every(e => e.hidden && !e.offsetParent)), true);
   await page.fill('#q', 'ㅋㅋㅋ'); expect('홈 검색 결과 없음 안내', (await page.textContent('#tile-count')).startsWith('찾는 계산기가 없습니다'), true);
   await page.fill('#q', ''); expect('홈 검색 지우면 결과 수·기준 띠 되돌림', await page.evaluate(() => document.getElementById('tile-count').textContent === '' && !document.getElementById('facts-sec').hidden), true);
-  // 홈 광고 배너(쿠팡 파트너스, 2026-12-22): 넓은 화면은 머리 오른쪽(#promo-top), 폰은 제철 묶음 아래(#promo). 「광고」 표시·대가성 문구·링크 속성·그림,
+  // 홈 광고 배너(쿠팡 파트너스): 쪽에 하나(#promo). 폰은 메뉴 바로 아래·제목 위(2026-12-29 운영자 요청), 넓은 화면은 제목 오른쪽. 「광고」 표시·대가성 문구·링크 속성·그림,
   // 검색 중 숨김, 기간(data-until)이 지나면 숨김
   if (await page.$('#promo')) {
-    expect('홈 배너 두 곳이 같은 내용', await page.$$eval('.promo', ps => ps.length === 2 && ps.every(p => p.querySelector('a').getAttribute('href') === ps[0].querySelector('a').getAttribute('href') && p.querySelector('.promo-note').textContent === ps[0].querySelector('.promo-note').textContent && p.querySelector('.promo-label').textContent === '광고')), true);
-    expect('폰: 아래 배너 보임·머리 배너 숨김', [await page.isVisible('#promo'), await page.isVisible('#promo-top')].join(' '), 'true false');
+    expect('홈 배너는 하나', await page.$$eval('.promo', ps => ps.length), 1);
+    expect('폰: 배너가 메뉴 아래·제목 위, 첫 화면 안', await page.evaluate(() => { scrollTo(0, 0); const b = document.getElementById('promo').getBoundingClientRect(), k = document.querySelector('.tile-hero .kicker').getBoundingClientRect(), n = document.querySelector('.site-header').getBoundingClientRect(); return b.width > 300 && b.top >= n.bottom && b.bottom <= k.top && b.height <= 120; }), true);
     expect('홈 배너 「광고」 표시', (await page.textContent('#promo .promo-label')).trim(), '광고');
     expect('홈 배너 대가성 문구', (await page.textContent('#promo .promo-note')).trim(), '이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.');
     expect('홈 배너 링크', await page.getAttribute('#promo a', 'href'), 'https://link.coupang.com/a/jPfXXaxfiu');
@@ -3250,8 +3250,6 @@ function near(label, got, want, tol) {
     await page.locator('#promo img').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelector('#promo img').complete);
     expect('홈 배너 그림 불러옴', await page.$eval('#promo img', i => i.naturalWidth), 705);
     await page.setViewportSize({ width: 320, height: 700 }); expect('좁은 폰: 배너 누르는 높이 44px 이상', await page.$eval('#promo a', a => a.getBoundingClientRect().height >= 44), true); await page.setViewportSize({ width: 390, height: 844 });
-    expect('폰: 배너가 제철 묶음 다음·분류별 계산기 앞', await page.evaluate(() => { const p = document.getElementById('promo'), s = [...document.querySelectorAll('.season-sec')].pop(), c = document.querySelector('.sec[id^="c-"]');
-      return !!(s.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(p.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }), true);
     await page.fill('#q', '양도'); expect('홈 검색 중 배너 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true); await page.fill('#q', ''); expect('홈 검색 지우면 배너 되돌림', await page.isVisible('#promo'), true);
     const promoImg = await page.getAttribute('#promo img', 'src');
     await page.route('**/' + promoImg, r => r.abort()); await page.goto(BASE + 'index.html'); await page.evaluate(() => document.getElementById('promo').scrollIntoView());
@@ -3259,45 +3257,44 @@ function near(label, got, want, tol) {
     await page.fill('#q', '양도'); await page.fill('#q', ''); expect('홈 배너 그림 실패 뒤 검색을 지워도 숨김', await page.isVisible('#promo'), false);
     await page.unroute('**/' + promoImg);
     await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(BASE + 'index.html');
-    expect('넓은 화면: 머리 배너 보임·아래 배너 숨김', [await page.isVisible('#promo-top'), await page.isVisible('#promo')].join(' '), 'true false');
-    expect('넓은 화면: 머리 배너가 제목 오른쪽·검색창 위', await page.evaluate(() => { const b = document.getElementById('promo-top').getBoundingClientRect(), h = document.querySelector('.tile-hero h1').getBoundingClientRect(), q = document.querySelector('.tool-search-wrap').getBoundingClientRect();
+    expect('넓은 화면: 머리 배너 보임', await page.isVisible('#promo'), true);
+    expect('넓은 화면: 머리 배너가 제목 오른쪽·검색창 위', await page.evaluate(() => { const b = document.getElementById('promo').getBoundingClientRect(), h = document.querySelector('.tile-hero h1').getBoundingClientRect(), q = document.querySelector('.tool-search-wrap').getBoundingClientRect();
       return b.left > h.right && b.bottom <= q.top && Math.round(b.width) === 400; }), true);
-    await page.waitForFunction(() => document.querySelector('#promo-top img').complete); expect('넓은 화면: 머리 배너 그림 불러옴', await page.$eval('#promo-top img', i => i.naturalWidth), 705);
+    await page.waitForFunction(() => document.querySelector('#promo img').complete); expect('넓은 화면: 머리 배너 그림 불러옴', await page.$eval('#promo img', i => i.naturalWidth), 705);
     expect('넓은 화면: 기준 띠 한 줄 네 칸, 높이 80px 이하', await page.evaluate(() => { const f = [...document.querySelectorAll('.fact')].map(e => e.getBoundingClientRect()); return f.every(r => r.top === f[0].top && r.height <= 80); }), true);
     await page.setViewportSize({ width: 390, height: 844 });
     // 기한(data-until)이 있으면 그날까지만, 비어 있으면(상시 배너) 해가 바뀌어도 보인다. 상시 배너일 때는 기한을 끼워 넣은 쪽으로 숨기는 동작을 시험한다
     const realUntil = await page.getAttribute('#promo', 'data-until'), until = realUntil || '2027-03-31', [y, mo, d] = until.split('-').map(Number);
     if (!realUntil) { await ctx.clock.setFixedTime(new Date(2028, 0, 2, 9, 0, 0)); await page.goto(BASE + 'index.html'); expect('홈 배너 기한 없으면 2028년에도 보임', await page.isVisible('#promo'), true); }
-    const withUntil = r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: fs.readFileSync(path.join(ROOT, path.basename(new URL(r.request().url()).pathname)), 'utf8').replace(/data-until=""/g, `data-until="${until}"`) });
+    const withUntil = r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: fs.readFileSync(path.join(ROOT, path.basename(new URL(r.request().url()).pathname)), 'utf8').replace(/data-until=""([^>]*)>/g, `data-until="${until}"$1 hidden>`) });
     if (!realUntil) await page.route(/\.html$/, withUntil);
     await ctx.clock.setFixedTime(new Date(y, mo - 1, d, 23, 0, 0)); await page.goto(BASE + 'index.html'); expect(`홈 배너 마지막 날(${until}) 보임`, await page.isVisible('#promo'), true);
-    await ctx.clock.setFixedTime(new Date(y, mo - 1, d + 1, 9, 0, 0)); await page.goto(BASE + 'index.html'); expect('홈 배너 기간 지나면 두 곳 다 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true);
+    await ctx.clock.setFixedTime(new Date(y, mo - 1, d + 1, 9, 0, 0)); await page.goto(BASE + 'index.html'); expect('홈 배너 기간 지나면 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true);
     await page.fill('#q', '양도'); await page.fill('#q', ''); expect('홈 배너 기간 지나면 검색을 지워도 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true);
     await page.setViewportSize({ width: 1280, height: 900 }); expect('넓은 화면: 기간 지나면 머리가 원래 한 단', await page.evaluate(() => getComputedStyle(document.querySelector('.tile-hero')).display), 'block');
     await page.setViewportSize({ width: 390, height: 844 }); await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0));
-    // 쿠팡 다이나믹 배너(2026-12-29, site_core.PROMO_DYN): 홈을 뺀 계산기·안내 글·표·서식·용어·참고 자료. 넓은 화면은 머리 오른쪽(#promo-top), 폰은 본문 아래(#promo), 안내 글은 어디서나 본문 아래.
+    // 쿠팡 다이나믹 배너(2026-12-29, site_core.PROMO_DYN): 홈을 뺀 계산기·안내 글·표·서식·용어·참고 자료. 폰은 메뉴 바로 아래·제목 위, 넓은 화면은 제목 오른쪽.
     // 보이는 것만 한 번 부르고, 좁은 폰에서도 칸을 넘지 않으며, 넓은 화면에서 제목·즐겨찾기 단추와 겹치지 않는다. 홈은 쿠팡에 아무것도 묻지 않는다
     { const G = 'guide-mortgage-interest-deduction.html'; let asked = []; const CP = /coupang\.com/;
       await page.route(CP, r => { asked.push(r.request().url()); return r.fulfill({ contentType: 'text/html', body: '<body style="margin:0;background:#cde">AD</body>' }); });
       const settle = async () => { for (let k = 0; k < 50 && !asked.length; k++) await page.waitForTimeout(100); await page.waitForTimeout(200); };
-      for (const [f, w, id] of [[G, 320, 'promo'], [G, 1280, 'promo'], ['year-end-tax.html', 320, 'promo'], ['year-end-tax.html', 390, 'promo'], ['year-end-tax.html', 1280, 'promo-top'], ['table-acquisition-tax.html', 390, 'promo'], ['table-acquisition-tax.html', 900, 'promo-top'],
-        ['form-rent-receipt.html', 1280, 'promo-top'], ['term-dsr.html', 360, 'promo'], ['term-dsr.html', 1280, 'promo-top'], ['policy.html', 1280, 'promo-top']]) {
-        await page.goto('about:blank'); await page.setViewportSize({ width: w, height: 800 }); asked = []; await page.goto(BASE + f); await page.evaluate(id => document.getElementById(id).scrollIntoView(), id); await settle();
-        expect(`${f} ${w}px 배너: 쿠팡에 묻는 횟수·보이는 자리`, [asked.length, await page.$$eval('.promo', ps => ps.filter(p => p.getBoundingClientRect().width).map(p => p.id).join())].join(' '), '1 ' + id);
-        expect(`${f} ${w}px 배너가 칸 안에 다 보임`, await page.evaluate(id => { const p = document.getElementById(id), f = p.querySelector('iframe').getBoundingClientRect(), b = p.querySelector('.promo-frame').getBoundingClientRect();
-          return f.width > 280 && f.right <= b.right + .5 && Math.abs(f.height - b.height) < 1 && document.documentElement.scrollWidth <= innerWidth; }, id), true);
+      for (const [f, w] of [[G, 320], [G, 900], [G, 1280], ['year-end-tax.html', 320], ['year-end-tax.html', 390], ['year-end-tax.html', 1280], ['table-acquisition-tax.html', 390], ['table-acquisition-tax.html', 900],
+        ['form-rent-receipt.html', 1280], ['term-dsr.html', 360], ['term-dsr.html', 1280], ['policy.html', 1280]]) {
+        await page.goto('about:blank'); await page.setViewportSize({ width: w, height: 800 }); asked = []; await page.goto(BASE + f); await settle();
+        expect(`${f} ${w}px 배너: 쿠팡에 묻는 횟수·자리`, [asked.length, await page.evaluate(() => { const b = document.getElementById('promo').getBoundingClientRect(), h = document.querySelector('main h1').getBoundingClientRect(); return b.bottom <= h.top ? '위' : b.left >= h.right ? '오른쪽' : '겹침'; })].join(' '), '1 ' + (w < 900 ? '위' : '오른쪽'));
+        expect(`${f} ${w}px 배너가 칸 안에 다 보임`, await page.evaluate(() => { const p = document.getElementById('promo'), f = p.querySelector('iframe').getBoundingClientRect(), b = p.querySelector('.promo-frame').getBoundingClientRect();
+          return f.width > 280 && f.right <= b.right + .5 && Math.abs(f.height - b.height) < 1 && document.documentElement.scrollWidth <= innerWidth; }), true);
       }
-      expect('다이나믹 배너 주소·크기·속성', await page.$eval('#promo-top iframe', f => { const u = new URL(f.src), q = u.searchParams; return [u.host, q.get('id'), q.get('trackingCode'), q.get('width'), q.get('height'), f.width, f.height, f.loading, f.referrerPolicy, !!f.title].join(' '); }),
+      expect('다이나믹 배너 주소·크기·속성', await page.$eval('#promo iframe', f => { const u = new URL(f.src), q = u.searchParams; return [u.host, q.get('id'), q.get('trackingCode'), q.get('width'), q.get('height'), f.width, f.height, f.loading, f.referrerPolicy, !!f.title].join(' '); }),
         'ads-partners.coupang.com 1073689 AF6591570 320 140 320 140 lazy strict-origin true');
-      expect('다이나믹 배너 「광고」·대가성 문구', [(await page.textContent('#promo-top .promo-label')).trim(), (await page.textContent('#promo-top .promo-note')).trim()].join(' '), '광고 이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.');
-      const hit = []; for (const w of [900, 1440]) for (const f of ['renewal.html', 'tax-calendar.html', 'commercial-rent.html', 'rent.html', 'glossary.html', 'term-choeuseonbyeonje.html', 'subscription-schedule.html']) {
+      expect('다이나믹 배너 「광고」·대가성 문구', [(await page.textContent('#promo .promo-label')).trim(), (await page.textContent('#promo .promo-note')).trim()].join(' '), '광고 이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.');
+      const hit = []; for (const w of [900, 1440]) for (const f of ['renewal.html', 'tax-calendar.html', 'commercial-rent.html', 'rent.html', 'glossary.html', 'term-choeuseonbyeonje.html', 'subscription-schedule.html', 'guide-minimum-wage-2027.html', 'guide-apartment-multiple.html', G]) {
         await page.setViewportSize({ width: w, height: 800 }); await page.goto(BASE + f);
-        const bad = await page.evaluate(() => { const t = document.getElementById('promo-top'), a = t.getBoundingClientRect(), h = t.parentNode.getBoundingClientRect();
+        const bad = await page.evaluate(() => { const t = document.getElementById('promo'), a = t.getBoundingClientRect(), h = t.parentNode.getBoundingClientRect();
           const over = [...t.parentNode.querySelectorAll('h1, .hero-sub, .hero-body, .lead, .meta, .crumbs, .fav-btn')].filter(e => { const q = e.getBoundingClientRect(); return q.right > a.left + 1 && q.left < a.right - 1 && q.bottom > a.top && q.top < a.bottom; }).map(e => e.className || e.tagName);
-          return over.concat(a.width !== 320 || a.bottom > h.bottom ? ['머리 밖'] : []).join(','); }); if (bad) hit.push(`${f} ${w} ${bad}`); }
+          return over.concat(a.width !== 320 || a.bottom > h.bottom || Math.abs(a.right - h.right) > (t.parentNode.querySelector('.fav-btn') ? 121 : 1) ? ['머리 밖'] : [], [...document.querySelectorAll('.article > :not(.hero)')].some(e => e.getBoundingClientRect().width > 720) ? ['본문 폭'] : []).join(','); }); if (bad) hit.push(`${f} ${w} ${bad}`); }
       expect('머리 오른쪽 배너가 제목·즐겨찾기와 겹치지 않음', hit.join(' / '), '');
       await page.setViewportSize({ width: 390, height: 844 });
-      for (const f of ['year-end-tax.html', G]) { await page.goto(BASE + f); expect(f + ' 배너 다음 카드 간격', await page.$eval('#promo', a => getComputedStyle(a.nextElementSibling).marginTop), '16px'); }
       await page.goto('about:blank'); asked = []; await page.goto(BASE + 'index.html'); await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(800); expect('홈은 쿠팡에 묻지 않음', asked.length, 0);
       await page.goto(BASE + 'form-rent-receipt.html'); await page.emulateMedia({ media: 'print' }); expect('인쇄에는 배너가 없음', await page.$$eval('.promo', ps => ps.every(p => getComputedStyle(p).display === 'none')), true); await page.emulateMedia({ media: null });
       await page.addInitScript(() => { if (window.name === 'off') Object.defineProperty(navigator, 'onLine', { get: () => false }); });
@@ -3426,19 +3423,17 @@ function near(label, got, want, tol) {
     expect('빠른 메뉴 둘째·셋째가 안내 글과 청약 달력', await page.$$eval('.tool-nav a', a => [a[1], a[2]].map(x => x.textContent + ' ' + x.getAttribute('href')).join(' / ')), '안내 글 guides.html / 청약 달력 subscription-schedule.html');
     await page.goto(BASE + 'index.html');
   }
-  // 광고 배너 자리(2026-12-29): 홈은 그림 배너, 안내 글은 다이나믹 배너 하나(본문 카드 다음·「이 글과 함께 쓰는 계산기」 앞), 계산기·표·서식·용어·참고 자료는 둘(머리 끝과 본문 아래, 화면 폭에 따라 하나만 보임).
-  // 계산기의 아래 배너는 결과 칸 밖 「함께 읽는 안내 글」 다음. 문서 쪽과 안내 글 목록에는 없다. 쿠팡 스크립트(g.js)는 어디에도 싣지 않는다
+  // 광고 배너 자리(2026-12-29): 홈은 그림 배너, 나머지는 다이나믹 배너. 쪽마다 하나이고 머리(hero) 맨 앞에 있다.
+  // 문서 쪽과 안내 글 목록에는 없다. 쿠팡 스크립트(g.js)는 어디에도 싣지 않는다
   { const norm = s => s.replace(/ class="promo [^"]*" id="[^"]*"/, '').replace(/\s+/g, ' ').trim(), bad = []; let ref = '', one = 0, two = 0;
     for (const f of PAGES.filter(f => f !== 'index.html')) {
       const h = fs.readFileSync(path.join(ROOT, f), 'utf8'), ps = [...h.matchAll(/<aside class="promo [\s\S]*?<\/aside>/g)].map(m => m[0]), guide = f.startsWith('guide-');
-      const want = guide ? 1 : TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'apt-price.html', 'subscription-schedule.html', 'subscription-results.html'].includes(f) ? 2 : 0;
+      const want = guide || TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'apt-price.html', 'subscription-schedule.html', 'subscription-results.html'].includes(f) ? 1 : 0;
       if (ps.length !== want || (h.match(/<iframe/g) || []).length !== want) { bad.push(f + ' 배너 ' + ps.length + '개'); continue; }
       if (!want) continue;
-      want === 1 ? one++ : two++; if (!ref) ref = norm(ps[0]);
+      guide ? one++ : two++; if (!ref) ref = norm(ps[0]);
       if (ps.some(p => norm(p) !== ref)) bad.push(f + ' 내용 다름');
-      const low = h.lastIndexOf('<aside class="promo '), top = h.indexOf('id="promo-top"'), hero = h.indexOf('<section class="hero');
-      const ok = guide ? h.indexOf('<div class="prose">') < low && low < h.indexOf('aria-labelledby="rel-title"') : hero < top && top < h.indexOf('</section>', hero) && (!TOOL_PAGES.includes(f) || (h.indexOf('id="result"') < h.indexOf('related-guides"') && h.indexOf('related-guides"') < low));
-      if (!ok) bad.push(f + ' 위치');
+      if (!/<section class="hero[^>]*>\n *<aside class="promo /.test(h)) bad.push(f + ' 위치');
     }
     expect('광고 배너 자리와 내용', bad.slice(0, 5).join(', '), ''); expect('배너가 있는 쪽 수(안내 글 / 계산기·표·서식·용어·참고 자료)', one + ' / ' + (two > 90), PAGES.filter(f => f.startsWith('guide-')).length + ' / true');
     expect('쿠팡 스크립트를 싣지 않음', PAGES.filter(f => /<script[^>]*coupang|PartnersCoupang/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))).join(), ''); }
