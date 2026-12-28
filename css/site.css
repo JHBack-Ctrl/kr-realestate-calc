@@ -1694,6 +1694,14 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
 .sch-up li:first-child a:focus-visible { border-radius: 11px 11px 6px 6px; }
 .sch-up li:last-child a:focus-visible { border-radius: 6px 6px 11px 11px; }
 .sch-up li:only-child a:focus-visible { border-radius: 11px; }
+/* 홈 일정 묶음과 달력 임대주택 탭에서 LH 임대 모집공고로 가는 줄 */
+.sch-more { margin: 12px 0 0; }
+.sch-more[hidden] { display: none; }
+.sch-more a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 14px; text-decoration: none; }
+.sch-more a::after { content: ""; flex: none; width: 7px; height: 7px; border-right: 1.5px solid var(--ink-3); border-bottom: 1.5px solid var(--ink-3); transform: rotate(-45deg); }
+.sch-more a:hover { background: var(--surface-2); }
+.sch-more .m { color: var(--ink-3); font-size: 13px; white-space: normal; }
+#cal-card .sch-more { margin: 0 0 16px; }
 
 /* ---------- 떠 있는 것 ---------- */
 .sticky-summary a:focus-visible { outline-color: var(--float-ink); }
