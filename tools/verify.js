@@ -1512,7 +1512,8 @@ function near(label, got, want, tol) {
                  ['guide-lh-land-store.html', 0, 'out-total', '23,000,000'], ['guide-jeonse-real-price.html', 0, 'out-ratio', '71.43'],
                  ['guide-apt-price-lookup.html', 0, 'out-max', '216,000,000'], ['guide-apt-price-lookup.html', 1, 'out-limit', '360,000,000'], ['guide-apt-price-lookup.html', 2, 'out-total', '578,103,600'],
                  ['guide-jeonse-ratio-region.html', 0, 'out-max', '144,000,000'],
-                 ['guide-variable-rate-reset.html', 0, 'out-first', '1,590,245'], ['guide-mixed-rate-reset.html', 0, 'out-first', '1,550,567']];
+                 ['guide-variable-rate-reset.html', 0, 'out-first', '1,590,245'], ['guide-mixed-rate-reset.html', 0, 'out-first', '1,550,567'],
+                 ['guide-youth-future-savings.html', 0, 'out-maturity', '19,942,500'], ['guide-health-insurance-dependent.html', 0, 'out-total', '6,160'], ['guide-land-permit-zone.html', 0, 'out-total', '772,169,800']];
     expect('값 채운 계산기 링크 수', Object.values(tryLinks).reduce((n, a) => n + a.length, 0), TRY.length);
     for (const [g, i, id, want] of TRY) {
       const href = (tryLinks[g] || [])[i] || '';
@@ -2298,7 +2299,7 @@ function near(label, got, want, tol) {
     for (const [d, r, want] of [[1e7, 6e5, '280,000'], [5e7, 1e6, '450,000']]) { await type('deposit', String(d)); await type('rent', String(r)); expect(`묵시적 갱신 글 월세 ${d / 1e4}/${r / 1e4} 복비`, await get('out-fee'), want); has(t, '묵시적 갱신 글', krw(want)); }
     // 생활·금리 글 열네 편(2026-12-27, pages_guides4.py) — 글은 파이썬 식으로 숫자를 만들므로 여기서 계산기(js/loan.js·prepayment.js·savings.js·income-tax.js)와 따로 맞춰 본다
     const tables = async g => { await page.goto(BASE + g); return page.$$eval('main .tbl', ts => ts.map(x => [...x.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent.trim())))); };
-    const NW = {}; for (const g of ['variable-rate-reset', 'mixed-rate-reset', 'repay-or-deposit', 'overdraft-interest', 'deposit-rate-rise', 'loan-rate-trend', 'base-rate-outlook', 'rate-cut-request', 'loan-overdue-help', 'freelancer-withholding', 'policy-loan-compare', 'small-tenant-priority', 'public-rental-types', 'car-tax-prepay'])
+    const NW = {}; for (const g of ['variable-rate-reset', 'mixed-rate-reset', 'repay-or-deposit', 'overdraft-interest', 'deposit-rate-rise', 'loan-rate-trend', 'base-rate-outlook', 'rate-cut-request', 'loan-overdue-help', 'freelancer-withholding', 'policy-loan-compare', 'small-tenant-priority', 'public-rental-types', 'car-tax-prepay', 'youth-future-savings', 'health-insurance-dependent', 'special-supply', 'land-permit-zone'])
       NW[g] = { tb: await tables(`guide-${g}.html`), t: (await page.textContent('main')).replace(/\s+/g, ' ') };
     const wonR = x => krw(String(Math.round(x))), manR = x => krw(String(Math.round(x / 1e4) * 1e4)), eok = P => krw(String(P));
     await page.goto(BASE + 'loan.html');
@@ -2360,6 +2361,22 @@ function near(label, got, want, tol) {
       for (const [i, y] of [1, 3, 5, 7, 10, 12].entries()) { const [a, b] = tax(1998, y); expect(`자동차세 글 차 나이 ${y}`, G.tb[1][i].slice(1).join('/'), [a, b, a - b].map(wonR).join('/')); }
       { const m = 998 * 80, h = m - f10(m / 2 * 0.05), j = h + f10(h * 0.3); has(G.t, '자동차세 글 경차 6월에 1년치', `6월에 약 ${wonR(j)}을`); has(G.t, '자동차세 글 경차 1월 차이', `약 ${wonR(j - tax(998)[1])}입니다`); }
       expect('자동차세 글 달마다 비율', G.tb[2].map(r => r[2]).join('/'), [334 / 365, 275 / 365, 1 / 2, 92 / 184 / 2].map(x => (x * 5).toFixed(2) + '%').join('/')); }
+    // 생활 글 네 편(2026-12-29, pages_guides5.py)
+    { const num = s => { const m = /(?:([\d,]+)억)?\s*(?:([\d,]+)만)?\s*([\d,]+)?원/.exec(s) || [], n = x => Number((x || '0').replace(/,/g, '')); return n(m[1]) * 1e8 + n(m[2]) * 1e4 + n(m[3]); }, G = NW['youth-future-savings'], k = 36 * 37 / 2 / 1200, tot = (m, r, g) => m * 36 * (1 + g / 100) + m * r * k + m * g / 100 * 5 * k, man = x => Math.round(x / 1e4).toLocaleString('en-US') + '만원';
+      for (const [i, m] of [1e5, 2e5, 3e5, 4e5, 5e5].entries()) expect(`청년미래적금 글 월 ${m / 1e4}만원`, G.tb[1][i].slice(1).join('/'), [tot(m, 7, 6), tot(m, 7, 15), tot(m, 7, 25)].map(man).join('/'));
+      for (const [i, g] of [0, 6, 15, 25].entries()) expect(`청년미래적금 글 기여금 ${g}%`, num(G.tb[2][i][3]), Math.round(tot(5e5, 7, g)));
+      for (const [i, r] of [5, 6, 7, 8].entries()) expect(`청년미래적금 글 금리 ${r}%`, num(G.tb[3][i][2]), Math.round(tot(5e5, r, 6)));
+      has(G.t, '청년미래적금 글 정부 예시와 같음', '일반형 6%는 2,138만원, 우대형 12%는 2,255만원');
+      await fresh('savings.html'); for (const [k2, v] of [['amount', 500000], ['months', 36], ['rate', 3.5]]) await page.fill('#' + k2, String(v)); has(G.t, '청년미래적금 글 보통 적금 3.5%', krw((await get('out-maturity')).replace(/원$/, ''))); }
+    { const num = s => { const m = /(?:([\d,]+)억)?\s*(?:([\d,]+)만)?\s*([\d,]+)?원/.exec(s) || [], n = x => Number((x || '0').replace(/,/g, '')); return n(m[1]) * 1e8 + n(m[2]) * 1e4 + n(m[3]); }, dig = v => Number(String(v).replace(/[^\d]/g, '')), G = NW['health-insurance-dependent'], f10 = x => Math.floor(x / 10 + 1e-7) * 10, PT = { 2: 439, 3: 586, 4: 681, 5.4: 785 };
+      for (const [i, m] of [33, 34, 50, 83, 84, 100].entries()) { const y = m * 12e4; expect(`피부양자 글 월세 ${m}만원`, G.tb[1][i].slice(1).map(num).join('/'), [y, Math.max(0, y * 0.5 - 2e6), Math.max(0, Math.round(y * 0.4) - 4e6)].join('/')); }
+      const one = v => page.$eval('#oneHome', (e, v) => { e.checked = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+      await page.goto(BASE + 'property-tax.html'); for (const [i, b] of [[0, 5.4e8], [1, 9e8]]) { await page.fill('#price', String(num(G.tb[2][i][1]))); await one(true); expect(`피부양자 글 1주택 과세표준 ${b}`, dig(await get('out-base')), b); await page.fill('#price', String(num(G.tb[2][i][2]))); await one(false); expect(`피부양자 글 그 밖의 집 과세표준 ${b}`, dig(await get('out-base')), b); }
+      for (const [i, b] of [2, 3, 4, 5.4].entries()) { const v = f10(PT[b] * 211.5); expect(`피부양자 글 보험료 과세표준 ${b}억`, G.tb[3][i + 1].slice(1).map(num).join('/'), [v, v + f10(v * 0.9994 / 7.19)].join('/')); }
+      has(G.t, '피부양자 글 연금 보험료', wonR(f10(21e6 / 2 / 12 * 0.0719))); has(G.t, '피부양자 글 1년 재산 몫', wonR(f10(586 * 211.5) * 12)); }
+    { const num = s => { const m = /(?:([\d,]+)억)?\s*(?:([\d,]+)만)?\s*([\d,]+)?원/.exec(s) || [], n = x => Number((x || '0').replace(/,/g, '')); return n(m[1]) * 1e8 + n(m[2]) * 1e4 + n(m[3]); }, G = NW['special-supply']; for (const [i, p] of [100, 120, 130, 140, 160].entries()) expect(`특별공급 글 소득 ${p}%`, G.tb[2][i].slice(1).map(num).join('/'), [7533763, 8802202].map(a => Math.floor(a * p / 100 + 0.5)).join('/')); }
+    { const num = s => { const m = /(?:([\d,]+)억)?\s*(?:([\d,]+)만)?\s*([\d,]+)?원/.exec(s) || [], n = x => Number((x || '0').replace(/,/g, '')); return n(m[1]) * 1e8 + n(m[2]) * 1e4 + n(m[3]); }, G = NW['land-permit-zone']; expect('토지거래허가 글 이행강제금', G.tb[3].map(r => num(r[2])).join('/'), [10, 7, 5].map(p => 12e6 * p).join('/'));
+      await fresh('home-buying-cash.html'); await page.fill('#price', '1200000000'); await page.fill('#loan', '480000000'); has(G.t, '토지거래허가 글 필요한 내 돈', krw((await get('out-total')).replace(/원$/, ''))); has(G.t, '토지거래허가 글 허가 뒤 마련할 돈', krw((await get('out-rest')).replace(/원$/, ''))); has(G.t, '토지거래허가 글 취득세', krw((await get('out-acq')).replace(/원$/, ''))); }
     // 계산기 설명에 넣은 예시 표(2026-12-27) — 그 계산기에 같은 값을 넣어 대조
     { const put = async o => { for (const [k, v] of Object.entries(o)) await page.fill('#' + k, String(v)); }, g = async (...ids) => { const o = []; for (const i of ids) o.push(krw((await get(i)).replace(/원$/, ''))); return o; };
       const tb = id => page.$$eval(`#${id} tbody tr`, rs => rs.map(r => [...r.children].map(c => c.textContent.trim())));

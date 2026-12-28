@@ -536,6 +536,15 @@ GUIDES = [
      "새 주택담보대출의 은행 평균금리는 2025년 10월 연 3.98%에서 2026년 10월 연 4.98%로 올랐습니다. 3억원이면 한 달 17만 8,011원 차이입니다. 월별 표와 고정·변동의 순서가 바뀐 까닭을 봅니다."),
     ("guide-base-rate-outlook.html", "2027년 기준금리 전망, 한은과 기관들은 뭐라고 했나", "2027년 기준금리 전망 모음 — 3.25%·3.50%·3.75%, 한은 점도표와 기관별 표, 이자 차이",
      "2026년 12월 27일까지 나온 2027년 기준금리 전망을 날짜를 붙여 모았습니다. 3.25%에서 멈춘다, 3.50%, 3.75%로 갈립니다. 갈래마다 3억원 대출의 월 상환액이 얼마나 달라지는지도 계산했습니다."),
+    # 2026-12-29: 토지거래허가구역·특별공급·건강보험 피부양자·청년미래적금 (pages_guides5.py)
+    ("guide-youth-future-savings.html", "청년미래적금, 3년 부으면 얼마를 받나", "청년미래적금 만기 금액 표 — 월 10만~50만원, 일반형·우대형, 2027년 기여금 15%·25%",
+     "청년미래적금에 월 50만원씩 3년을 연 7%로 넣으면 일반형은 2,111만원, 우대형은 2,285만원입니다. 납입액·유형·금리별 표와 2027년에 오르는 기여금, 기존 가입자가 1월 8일까지 신청할 것, 중간에 깰 때를 봅니다."),
+    ("guide-health-insurance-dependent.html", "집이나 월세가 있으면 건강보험 피부양자에서 빠질까", "건강보험 피부양자 탈락 기준 — 월세 얼마부터, 공시가격 얼마부터, 빠지면 내는 보험료",
+     "등록하지 않은 임대는 월세가 1년 400만원을 넘으면 피부양자에서 빠질 수 있습니다. 1세대 1주택은 공시가격 12억원과 20억원이 재산 기준의 경계입니다. 월세별 소득금액과 빠진 뒤 내는 보험료를 표로 계산했습니다."),
+    ("guide-special-supply.html", "특별공급, 신혼부부·생애최초·신생아 중 어디에 넣나", "특별공급 조건 비교 2026 — 신혼부부·생애최초·신생아·다자녀 소득 기준표와 청약통장",
+     "민영주택 특별공급 여섯 유형의 자격과 소득 기준을 한 표에 놓았습니다. 맞벌이 신혼부부의 첫 단계는 3인 이하 월 904만 516원 이하입니다. 2026년 6월에 생긴 신생아 유형, 소득을 넘었을 때의 추첨, 평생 한 번의 예외를 봅니다."),
+    ("guide-land-permit-zone.html", "토지거래허가구역에서 아파트 사는 순서", "토지거래허가구역 아파트 매수 — 허가 신청부터 잔금 4개월, 실거주 2년, 이행강제금",
+     "서울 전체와 경기 일부에서 아파트를 사려면 허가를 먼저 받고 4개월 안에 등기한 뒤 2년을 살아야 합니다. 날짜 예시, 허가 전에 보낸 돈, 세입자가 있는 집, 12억원 집의 필요한 내 돈과 이행강제금을 봅니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
@@ -544,14 +553,14 @@ GUIDE_TOPICS = [
                          "renewal-rent-increase commercial-rent jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest jeonse-loan-one-home brokerage brokerage-table"),
     ("rate", "금리", "loan-rate-trend base-rate-outlook variable-rate-reset mixed-rate-reset fixed-vs-variable loan-rate-structure base-rate-change rate-cut-request repay-or-deposit overdraft-interest deposit-rate-rise loan-overdue-help"),
     ("loan", "대출", "policy-loan-compare dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount prepayment refinance loan-30-vs-40"),
-    ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs cash-to-buy-home self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
+    ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs cash-to-buy-home land-permit-zone self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
                            "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price relocation-cgt joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt redevelopment-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition lh-land-store area-84 yield-vacancy yield-leverage"),
-    ("hold", "보유세·상속·증여", "property-tax property-tax-table car-tax-prepay jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance divorce-home-tax inheritance-threshold inheritance-spouse"),
-    ("sub", "청약", "subscription-calendar subscription-cutoff subscription-schedule subscription-same-day subscription-unranked subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
+    ("hold", "보유세·상속·증여", "property-tax property-tax-table car-tax-prepay jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax health-insurance-dependent jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance divorce-home-tax inheritance-threshold inheritance-spouse"),
+    ("sub", "청약", "subscription-calendar subscription-cutoff subscription-schedule subscription-same-day subscription-unranked special-supply subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
     ("pay", "월급·연말정산", "salary-net salary-raise salary-table salary-2027 sme-tax-reduction year-end-2026-changes year-end-missing-items year-end-schedule year-end-correction year-end-december card-deduction mortgage-interest-deduction year-end-dependents dependent-income-limit year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
                           "rent-tax-credit-who rent-tax-credit-2027 rent-credit-refund pension-tax-credit freelancer-withholding freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
-                            "savings-real-rate savings-monthly-table deposit-interest-table deposit-100m"),
+                            "savings-real-rate youth-future-savings savings-monthly-table deposit-interest-table deposit-100m"),
     ("price", "집값·땅값 흐름", "apt-price-lookup apt-real-price apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
 ]
 GUIDE_NEW_COUNT = 6      # 「새로 올린 글」과 홈에 먼저 보이는 안내 글 수. 새 글은 GUIDES 맨 뒤에 붙이므로 뒤에서부터 센다
@@ -606,7 +615,7 @@ TOOL_GUIDES = {
     "acquisition-tax.html": ["guide-acquisition-tax.html", "guide-first-home-acquisition.html", "guide-second-home-acquisition.html"],
     "capital-gains-tax.html": ["guide-cgt-exemption.html", "guide-long-term-deduction.html", "guide-cgt-heavy.html"],
     "yield.html": ["guide-yield-vacancy.html", "guide-yield-leverage.html", "guide-mixed-use-acquisition.html"],
-    "subscription.html": ["guide-subscription-points.html", "guide-subscription-cutoff.html", "guide-subscription-first-rank.html"],
+    "subscription.html": ["guide-subscription-points.html", "guide-special-supply.html", "guide-subscription-cutoff.html"],
     "area.html": ["guide-area-84.html", "guide-officetel.html", "guide-apt-real-price.html"],
     "renewal.html": ["guide-renewal-refusal.html", "guide-renewal-family.html", "guide-renewal-rent-increase.html"],
     "jeonse-insurance.html": ["guide-jeonse-insurance-fail.html", "guide-jeonse-ratio.html", "guide-deposit-return.html"],
@@ -622,7 +631,7 @@ TOOL_GUIDES = {
     "severance.html": ["guide-severance-table.html", "guide-severance.html", "guide-severance-tax.html"],
     "inheritance-tax.html": ["guide-inheritance-threshold.html", "guide-inheritance-spouse.html", "guide-gift-vs-inheritance.html"],
     "jeonse-loan.html": ["guide-jeonse-loan-one-home.html", "guide-jeonse-loan-interest.html", "guide-jeonse-loan-vs-rent.html"],
-    "savings.html": ["guide-savings-monthly-table.html", "guide-deposit-interest-table.html", "guide-deposit-rate-rise.html"],
+    "savings.html": ["guide-savings-monthly-table.html", "guide-youth-future-savings.html", "guide-deposit-interest-table.html"],
     "unemployment-benefit.html": ["guide-unemployment-days.html", "guide-unemployment-floor.html", "guide-severance.html"],
     "hourly-wage.html": ["guide-hourly-wage-table.html", "guide-monthly-to-hourly.html", "guide-weekly-holiday-pay.html"],
     "year-end-tax.html": ["guide-year-end-2026-changes.html", "guide-year-end-result.html", "guide-sme-tax-reduction.html"],
@@ -630,11 +639,11 @@ TOOL_GUIDES = {
     "pension-tax-credit.html": ["guide-pension-tax-credit.html", "guide-year-end-december.html", "guide-freelancer-refund.html"],
     "parental-leave.html": ["guide-parental-leave-pay.html", "guide-parental-leave-vs-salary.html"],
     "annual-leave.html": ["guide-annual-leave-days.html", "guide-annual-leave-pay.html", "guide-minimum-wage-2027.html"],
-    "rental-income-tax.html": ["guide-one-home-rental-tax.html", "guide-rental-income-two-homes.html", "guide-jeonse-deemed-rent.html"],
+    "rental-income-tax.html": ["guide-one-home-rental-tax.html", "guide-rental-income-two-homes.html", "guide-health-insurance-dependent.html"],
     "income-tax.html": ["guide-freelancer-withholding.html", "guide-freelancer-refund.html", "guide-income-tax-brackets.html"],
     "land-multiple.html": ["guide-land-price-lookup.html", "guide-land-index-sido.html", "guide-apartment-vs-land.html"],
     "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-apt-price-lookup.html"],
-    "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-policy-loan-compare.html", "guide-down-payment.html"],
+    "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-land-permit-zone.html", "guide-policy-loan-compare.html"],
     "holding-tax.html": ["guide-property-tax-table.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
     "car-tax.html": ["guide-car-tax-prepay.html", "guide-property-tax.html"],
     "commercial-rent.html": ["guide-commercial-rent.html", "guide-yield-vacancy.html", "guide-brokerage-table.html"],
@@ -643,7 +652,7 @@ TOOL_GUIDES = {
 # 이미 색인된 계산기에서 아직 색인되지 않은 계산기·안내 글로 바로 이어지게 한다. 카드(TOOL_GUIDES)와 겹쳐도 된다.
 TOOL_NEXT = {
     "comprehensive-property-tax.html": "집이 두 채 이상이면 집마다 공시가격을 넣는 <a href='holding-tax.html'>보유세 계산기</a>가 고지서에 더 가깝습니다. 재산세까지 더해 7월·9월·12월에 낼 금액으로 나눠 보여 줍니다.",
-    "property-tax.html": "종합부동산세까지 더한 1년 세금은 <a href='holding-tax.html'>보유세 계산기</a>에서, 여러 채도 한 번에 계산할 수 있습니다.",
+    "property-tax.html": "종합부동산세까지 더한 1년 세금은 <a href='holding-tax.html'>보유세 계산기</a>에서, 여러 채도 한 번에 계산할 수 있습니다. 부모님이 자녀의 건강보험에 올라 있다면 과세표준 기준은 <a href='guide-health-insurance-dependent.html'>집·월세와 건강보험 피부양자</a>에서 확인하세요.",
     "registration-cost.html": "대출을 빼고 취득세와 복비까지 더해 실제로 준비할 돈은 <a href='home-buying-cash.html'>집 살 때 필요한 현금 계산기</a>에서 한 번에 볼 수 있습니다.",
     "yield.html": "세입자의 월세를 얼마까지 올릴 수 있는지, 내 상가에 5% 상한이 적용되는지는 <a href='commercial-rent.html'>상가 임대료 5% 인상 계산기</a>에서 확인할 수 있습니다.",
     "conversion.html": "보증금 1,000만원·1억원을 전환율별로 바꾼 월세는 <a href='guide-conversion-table.html'>전환율별 월세 표</a>에 정리했습니다. 갱신 때 집주인이 실거주를 이유로 거절한다면 누가 들어와야 인정되는지는 <a href='guide-renewal-family.html'>실거주 갱신 거절</a>에 있습니다.",

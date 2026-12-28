@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 263쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 267쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -25,7 +25,7 @@ python3 tools/build/build.py
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 42개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
 - `pages_guides2.py` — 안내 글 132편, `pages_guides3.py` — 공공자료 글 8편(2026-12-26~27, 통계는 `tools/data/guide_stats.json`, 아래 「공공자료 안내 글」),
-  `pages_guides4.py` — 생활·금리 글 14편(2026-12-27, 아래 「생활·금리 안내 글」)
+  `pages_guides4.py` — 생활·금리 글 14편(2026-12-27, 아래 「생활·금리 안내 글」), `pages_guides5.py` — 생활 글 4편(2026-12-29, 아래 「생활 안내 글 네 편」)
 - `sources.py` — 글·계산기·용어·세율표마다 붙는 「직접 확인할 곳」 링크. 새 쪽을 만들면 `GUIDE_SOURCES`·`TOOL_SOURCES`·`TERM_SOURCES`에 한 줄 넣어야 빌드가 됩니다
 - `pages_schedule.py` — 청약 달력(`subscription-schedule.html`)과 홈의 「다가오는 분양·청약 일정」(아래 「청약 달력」)
 - `pages_results.py` — 청약 경쟁률·당첨 가점(`subscription-results.html`, 아래 「청약 경쟁률·당첨 가점」)
@@ -33,7 +33,7 @@ python3 tools/build/build.py
 - `pages_aptprice.py` — 아파트 실거래가·전세가율(`apt-price.html`)과 단지별 값 `apt/<시군구 코드>.json`(아래 「아파트 실거래가」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-29 기준 244쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-29 기준 248쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -56,8 +56,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 263쪽 중 19쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 244쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 실거래가 쪽이 더해져 248쪽입니다(2026-12-29). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 267쪽 중 19쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 248쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 실거래가 쪽이 더해져 252쪽입니다(2026-12-29). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 링크 모음 `policy`와 숫자 없는 확인 목록 `checklist`(2026-12-27부터), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, 아파트 실거래가 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -700,6 +700,18 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 미리 �
 - **공공임대 종류**(`guide-public-rental-types`): 소득·자산 기준과 임대료 표를 이 글이 맡고 `guide-lh-rental`은 기다리는 기간만 다룹니다. 두 글에 같은 표를 넣지 말 것. 소득 기준은 해마다 봄에 바뀜
 - **최우선변제금**(`guide-small-tenant-priority`): 근저당 날짜별 표. 시행령 10·11조가 바뀌면 줄을 더하고 도시별 칸 표도 고칠 것. 용어 `term-choeuseonbyeonje`의 금액도
 - **프리랜서 원천징수**(`guide-freelancer-withholding`): 2027-01-01 이후 지급분부터 2.2%(소득세법 129조). 3.3%가 그대로인 일의 범위는 시행령에서 정하니 2월에 확인할 것. `guide-freelancer-refund`와 종합소득세 계산기 FAQ에도 문장이 있음
+
+### 생활 안내 글 네 편 (2026-12-29)
+
+`tools/build/pages_guides5.py`. 법령·공고 원문은 못 보고 검색 자료로 확인했습니다. 계산한 숫자는 verify의 「생활 글 네 편」 블록이 대조합니다.
+
+- **청년미래적금**(`guide-youth-future-savings`): 낸 돈은 고른 금리, 기여금은 기본금리 5% 단리로 셈하면 정부 예시(2,138만·2,255만·2,507만원)와 같습니다. **2027년 1월 8일이 지나면** 「이미 가입했다면」 절과 핵심 숫자·설명의 1월 8일을 고치고,
+  3차 모집 공고(2027년 1분기 예정)가 나오면 신청일·소득 조건·금리를 고칠 것. 결혼·출산·첫 집 마련이 특별중도해지 사유인지는 확인하지 못해 그렇게 적음
+- **건강보험 피부양자**(`guide-health-insurance-dependent`): 재산 점수표는 표에 쓰는 네 등급만 넣음(`NHI_POINTS`). 9월 건강보험정책심의위원회(점수당 211.5원·요율), 1월 장기요양 요율과 최저보험료(2026년 월 2만 160원), 재산세 1주택 비율(45%)이 바뀌면 다시 뽑을 것.
+  임대소득 경계 400만·1,000만원은 분리과세 식(`js/rental-income-tax.js`)과 해설로 확인했고 공단 처리는 신고 방법에 따라 다를 수 있다고 적음
+- **특별공급**(`guide-special-supply`): 소득 100%는 분양용 표의 「3인 이하 7,533,763원」·4인 8,802,202원(LH 안내). 임대 글의 3인 8,168,429원과 다른 표이니 섞지 말 것. 해마다 봄에 바뀜. 신혼부부·생애최초 물량이 몇 %로 바뀌었는지는 자료가 엇갈려 적지 않음.
+  2026년 12월 대책의 출산 가구 추가 기회(수도권 밖 비규제지역)가 시행되면 「당첨은 평생 한 번」을 고칠 것
+- **토지거래허가구역**(`guide-land-permit-zone`): **2027년 6월 30일**(서울·경기 12곳)과 **12월 31일**(동탄·기흥·구리, 세입자 있는 집의 신청)에 끝나니 재지정을 확인할 것. 특약 서식(`pages_forms.py`)에도 같은 날짜가 있음. LTV·금액 상한·취득세가 바뀌면 12억원 예시를 다시 뽑을 것
 
 ### 공공자료 안내 글 (2026-12-26 여섯 편, 12-27 두 편)
 
