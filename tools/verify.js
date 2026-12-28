@@ -3216,19 +3216,29 @@ function near(label, got, want, tol) {
     await fresh('index.html'); const top0 = await bn(); expect('아래 메뉴: 화면 바닥에서 12px', top0.split(' ')[0], '12');
     await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' })); expect('아래 메뉴: 스크롤해도 그 자리', await bn(), top0);
     expect('아래 메뉴: 뒤가 비침', await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.bottom-nav')), a = c.backgroundColor.match(/[\/,]\s*([\d.]+)\)$/); return !!a && +a[1] < 1 && /blur/.test(c.backdropFilter); }), true);
-    expect('아래 메뉴 다섯 칸', await page.$$eval('.bottom-nav li', e => e.map(x => x.textContent.trim() + ' ' + (x.firstElementChild.getAttribute('href') || '단추')).join(', ')), '홈 ./, 계산기 단추, 청약 달력 subscription-schedule.html, 실거래가 apt-price.html, 안내 글 guides.html');
+    expect('아래 메뉴 다섯 칸', await page.$$eval('.bottom-nav .bn > li', e => e.map(x => x.textContent.trim() + ' ' + (x.firstElementChild.getAttribute('href') || '단추')).join(', ')), '홈 ./, 계산기 단추, 청약 달력 subscription-schedule.html, 실거래가 apt-price.html, 공공 사이트 단추');
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); await page.waitForTimeout(100);
     expect('아래 메뉴: 맨 아래 글을 가리지 않음', await page.evaluate(() => { const f = document.querySelector('.site-footer') || document.querySelector('footer'), n = document.querySelector('.bottom-nav').getBoundingClientRect(); return Math.max(...[...f.querySelectorAll('a, p')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().bottom)) <= n.top; }), true);
     const cur = []; for (const f of ['index.html', 'rent.html', 'subscription-schedule.html', 'subscription-results.html', 'apt-price.html', 'guides.html', 'guide-dsr-ltv.html', 'about.html']) { await fresh(f); cur.push(await page.$$eval('.bottom-nav [aria-current], .bottom-nav .on', e => e.map(x => x.textContent.trim()).join('+') || '-')); }
-    expect('아래 메뉴: 지금 있는 곳 표시', cur.join(', '), '홈, 계산기, 청약 달력, 청약 달력, 실거래가, 안내 글, 안내 글, -');
+    expect('아래 메뉴: 지금 있는 곳 표시', cur.join(', '), '홈, 계산기, 청약 달력, 청약 달력, 실거래가, -, -, -');
     await fresh('rent.html'); const menu = () => page.evaluate(() => [!document.getElementById('menu-panel').hidden, document.getElementById('bottom-menu').getAttribute('aria-expanded'), document.getElementById('menu-toggle').getAttribute('aria-expanded')].join(' '));
     await page.click('#bottom-menu'); expect('아래 메뉴 「계산기」: 전체 메뉴가 열림', await menu(), 'true true true');
     expect('아래 메뉴 「계산기」: 계산기 묶음이 바로 보임', await page.evaluate(() => { const r = document.querySelector('.menu-group a').getBoundingClientRect(); return r.top > 0 && r.bottom < document.querySelector('.bottom-nav').getBoundingClientRect().top; }), true);
     await page.click('#bottom-menu'); expect('아래 메뉴 「계산기」: 다시 누르면 닫힘', await menu(), 'false false false');
+    { const pub = () => page.evaluate(() => [!document.getElementById('pub-panel').hidden, document.getElementById('bottom-pub').getAttribute('aria-expanded'), document.getElementById('menu-panel').hidden].join(' '));
+      await page.click('#bottom-pub'); expect('아래 메뉴 「공공 사이트」: 판이 열림', await pub(), 'true true true');
+      const ext = await page.$$eval('#pub-panel a', e => e.map(x => [x.href, x.target, x.rel].join(' '))); expect('아래 메뉴 「공공 사이트」 링크 13곳', ext.length, 13);
+      expect('아래 메뉴 「공공 사이트」 새 창·noopener', ext.every(x => /^https:\/\/\S+ _blank noopener$/.test(x)), true);
+      expect('아래 메뉴 「공공 사이트」: 판이 화면 안, 메뉴 위', await page.evaluate(() => { const r = document.getElementById('pub-panel').getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= document.querySelector('.bottom-nav').getBoundingClientRect().top; }), true);
+      await page.click('#bottom-menu'); expect('아래 메뉴: 「계산기」를 누르면 공공 사이트 판이 닫힘', await pub(), 'false false false');
+      await page.click('#bottom-pub'); expect('아래 메뉴: 「공공 사이트」를 누르면 전체 메뉴가 닫힘', await pub(), 'true true true');
+      await page.keyboard.press('Escape'); expect('아래 메뉴 「공공 사이트」: Esc로 닫힘', await pub(), 'false false true');
+      await page.click('#bottom-pub'); await page.mouse.click(195, 20); expect('아래 메뉴 「공공 사이트」: 바깥을 누르면 닫힘', await pub(), 'false false true'); }
     await page.focus('#calc-form input:not([type=checkbox]):not([type=radio])'); await page.waitForTimeout(400); expect('아래 메뉴: 글자를 넣는 동안 숨김', await bn(), '숨김');
     await page.evaluate(() => document.activeElement.blur()); await page.waitForTimeout(400); expect('아래 메뉴: 다 넣으면 다시 보임', await bn(), top0);
     await page.setViewportSize({ width: 320, height: 568 }); await fresh('rent.html');
-    expect('아래 메뉴: 320px에서도 글자가 칸 안, 누르는 높이 44px 이상', await page.$$eval('.bottom-nav li > *', e => e.every(x => x.getBoundingClientRect().height >= 44 && x.querySelector('span').getBoundingClientRect().width <= x.clientWidth)), true);
+    expect('아래 메뉴: 320px에서도 글자가 칸 안, 누르는 높이 44px 이상', await page.$$eval('.bottom-nav .bn > li > *', e => e.every(x => x.getBoundingClientRect().height >= 44 && x.querySelector('span').getBoundingClientRect().width <= x.clientWidth)), true);
+    await page.click('#bottom-pub'); expect('아래 메뉴 「공공 사이트」: 작은 폰에서도 화면 안에서 끝까지 내려감', await page.evaluate(() => { const p = document.getElementById('pub-panel'); p.scrollTop = 9999; const r = p.getBoundingClientRect(), l = [...p.querySelectorAll('a')].pop().getBoundingClientRect(); return r.top >= 0 && l.bottom <= r.bottom && p.scrollWidth <= p.clientWidth; }), true); await page.keyboard.press('Escape');
     await page.emulateMedia({ media: 'print' }); expect('아래 메뉴: 인쇄에는 없음', await bn(), '없음'); await page.emulateMedia({ media: null });
     await page.setViewportSize({ width: 900, height: 800 }); expect('아래 메뉴: 넓은 화면에는 없음', await bn(), '없음'); }
   await page.setViewportSize({ width: 1280, height: 900 }); await fresh('salary.html'); await type('salary', '50000000'); await page.waitForTimeout(150);
