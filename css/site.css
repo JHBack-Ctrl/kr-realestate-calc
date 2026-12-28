@@ -805,6 +805,9 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
   .hero:has(> .promo-dyn:not([hidden]) ):has(.fav-btn) { padding-right: 460px; }
   .hero:has(.fav-btn) > .promo-top.promo-dyn { right: 120px; }
   .hero:has(> .promo-dyn:not([hidden])) .fav-btn { position: absolute; top: 40px; right: 0; }
+  /* 안내 글은 본문이 720px라, 머리만 바깥 상자 폭까지 넓혀 배너 오른쪽 끝을 계산기 쪽과 같은 선에 둔다 */
+  .article:has(> .hero > .promo-dyn:not([hidden])) { max-width: none; }
+  .article:has(> .hero > .promo-dyn:not([hidden])) > :not(.hero) { max-width: 720px; }
 }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 900px) { .facts { grid-template-columns: repeat(4, auto); } }

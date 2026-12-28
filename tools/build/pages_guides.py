@@ -49,7 +49,7 @@ def article(path, h1, lead, blocks, cta, related_tools):
         <div class="prose">
 {body}
         </div>{cta_html}
-      </section>{sources.card(sources.GUIDE_SOURCES[path[6:-5]])}{INLINE_AD}{body_promo("      ")}
+      </section>{sources.card(sources.GUIDE_SOURCES[path[6:-5]])}{INLINE_AD}{body_promo("      ", "promo-page promo-low")}
       <section class="card related" aria-labelledby="rel-title">
         <h2 id="rel-title">이 글과 함께 쓰는 계산기</h2>
         <div class="tool-grid">{rel}</div>

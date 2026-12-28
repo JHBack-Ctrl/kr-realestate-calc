@@ -1394,7 +1394,7 @@ INLINE_AD = ''  # 본문 광고 자리. rail() 주석 참고
 # 2026-12-27부터: 쿠팡 파트너스 배너 만들기 화면의 728x90 상시 배너(운영자가 준 HTML 태그의 링크. 그림은 그 화면에서 잘라 올림)
 PROMO = {"href": "https://link.coupang.com/a/jPfXXaxfiu", "img": "img/coupang-today.jpg", "w": 705, "h": 83, "alt": "오늘의 쿠팡 특가 바로가기", "until": None}
 # 쿠팡 다이나믹 배너(2026-12-29, 운영자가 준 iframe 코드). 홈만 위 PROMO 그대로이고 계산기·안내 글·표·서식·용어·참고 자료에는 이것을 건다. None이면 계산기·안내 글은 PROMO로, 나머지는 배너 없음으로 돌아간다.
-# - 자리: 넓은 화면(900px 이상)은 머리 오른쪽(운영자가 고른 자리. 계산기는 즐겨찾기 단추 왼쪽), 폰은 본문 아래. 두 곳에 두고 CSS가 하나만 보이며, 가려진 쪽은 불러오지 않는다. 안내 글은 어디서나 본문 카드 다음
+# - 자리: 넓은 화면(900px 이상)은 머리 오른쪽(운영자가 고른 자리. 계산기는 즐겨찾기 단추 왼쪽), 폰은 본문 아래. 두 곳에 두고 CSS가 하나만 보이며, 가려진 쪽은 불러오지 않는다. 안내 글도 같다(2026-12-29 운영자 요청으로 본문 아래에서 옮김, 폰은 본문 카드 다음)
 # - 상품을 쿠팡 서버에서 불러오므로 화면에 가까워지면(loading="lazy") 방문자 접속이 쿠팡에 전해진다. 개인정보처리방침 6항에 적어 둠
 # - 스크립트 코드(g.js)는 쓰지 않는다. 우리 쪽 안에서 돌아 입력값까지 읽을 수 있는데, iframe은 다른 주소라 읽지 못한다
 # - 받은 코드의 referrerpolicy="unsafe-url"은 보던 쪽 주소를 통째로 넘겨서 strict-origin(사이트 주소만)으로 바꿨다
@@ -1425,15 +1425,15 @@ def body_promo(ind, cls="promo-page"):
     return dyn_promo("promo", cls, ind) if PROMO_DYN else promo_block("promo", "promo-page", ind)
 
 def has_top_promo(path):
-    """머리 오른쪽에 배너를 두는 쪽: 계산기, 표·서식·참고 자료와 그 목록, 용어. 문서(소개·약관 등)·안내 글 목록에는 없다"""
-    return path in {t[0] for t in TOOLS + TABLES + FORMS} | {"tables.html", "forms.html", "refs.html", "glossary.html", "checklist.html", "policy.html"} or path.startswith("term-")
+    """머리 오른쪽에 배너를 두는 쪽: 계산기, 안내 글, 표·서식·참고 자료와 그 목록, 용어. 문서(소개·약관 등)·안내 글 목록에는 없다"""
+    return path in {t[0] for t in TOOLS + TABLES + FORMS} | {"tables.html", "forms.html", "refs.html", "glossary.html", "checklist.html", "policy.html"} or path.startswith(("term-", "guide-"))
 
 def place_promo(path, main):
     if not PROMO_DYN or not has_top_promo(path): return main
     if path in ("checklist.html", "policy.html"): main = re.sub(PROMO_RE, "", main, flags=re.S)      # 본문을 HTML에서 다시 읽는 쪽
     i = main.index('<section class="hero'); j = main.index("</section>", i); j = main.rindex("\n", 0, j)
     main = main[:j] + dyn_promo("promo-top", "promo-top", "      ") + main[j:]
-    if path in {t[0] for t in TOOLS}: return main      # 폰 자리는 with_related_guides가 이미 넣었다
+    if path in {t[0] for t in TOOLS} or path.startswith("guide-"): return main      # 폰 자리는 with_related_guides(계산기)·article(안내 글)이 이미 넣었다
     low = body_promo("    ", "promo-page promo-low"); k = main.find('\n    <section class="card related"')
     return main[:k] + low + main[k:] if k >= 0 else main + low
 
