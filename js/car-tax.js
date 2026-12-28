@@ -10,7 +10,7 @@
   var EV = 100000;                                        // 전기차·수소차 1년 자동차세
   var EDU = 0.3;                                          // 지방교육세
   var AGE_STEP = 0.05, AGE_MAX = 12;                      // 3년째부터 해마다 5%포인트, 12년부터 50%
-  var CUT = 0.05, DAYS = { 1: 334, 3: 275, 6: 184 };      // 공제 이자율, 납부기한 다음 날부터 12월 31일까지
+  var CUT = 0.05, DAYS = { 1: 334, 3: 275 };              // 공제 이자율, 납부기한 다음 날부터 12월 31일까지. 6월은 하반기 세금 전부, 9월은 그 92/184에 곱한다(128조 3항)
   var ONCE_MAX = 100000;                                  // 자동차세(교육세 전)가 이 금액 이하면 6월에 1년치
 
   function f10(x) { return Math.floor(x / 10 + 1e-7) * 10; }
@@ -20,10 +20,10 @@
     var ev = i.fuel === 'ev', unit = ev ? 0 : CC.filter(function (r) { return i.cc <= r[0]; })[0][1];
     var age = YEAR - i.year + 1, c2 = ev ? 0 : ageCut(age), c1 = ev ? 0 : ageCut(i.half === 'h2' ? age - 1 : age);   // 7~12월에 등록한 차는 상반기 세금에서 한 살 적게
     var base = ev ? EV : i.cc * unit, main = f10(base * (1 - (c1 + c2) / 2)), full = withEdu(main);
-    var once = !ev && main <= ONCE_MAX, june = once ? withEdu(main - f10(main / 2 * CUT)) : withEdu(f10(base / 2 * (1 - c1)));
-    var second = f10(base / 2 * (1 - c2));
+    var second = f10(base / 2 * (1 - c2)), once = main <= ONCE_MAX;
+    var june = withEdu(once ? main - f10(second * CUT) : f10(base / 2 * (1 - c1)));
     var rows = [1, 3, 6, 9].filter(function (m) { return !(once && m > 3); }).map(function (m) {
-      var cut = m === 9 ? f10(second * 92 / 184 * CUT) : f10(main * DAYS[m] / 365 * CUT), pay = withEdu(main - cut);
+      var cut = m > 3 ? f10(second * (m === 9 ? 92 / 184 : 1) * CUT) : f10(main * DAYS[m] / 365 * CUT), pay = withEdu(main - cut);
       return { m: m, pay: pay, save: full - pay };
     });
     return { unit: unit, age: age, c1: c1, c2: c2, base: base, main: main, edu: full - main, full: full, once: once, june: june, dec: once ? 0 : full - june, rows: rows, pre: rows[0].pay, save: rows[0].save };
@@ -50,7 +50,7 @@
     S.setText('out-note', noCar ? '배기량과 처음 등록한 해를 넣으면 바로 계산됩니다. 둘 다 자동차등록증에 있습니다.' : noYear && !ev ? '처음 등록한 해를 넣어 주세요. 자동차등록증의 최초등록일입니다.' :
       badYear && !ev ? '처음 등록한 해는 ' + (YEAR - 1) + '년까지 넣을 수 있습니다. ' + YEAR + '년에 등록하는 차는 등록한 날부터 날수로 나눠 매깁니다.' :
       (ev ? '전기차와 수소차는 배기량이 없어 정해진 금액입니다. ' : YEAR + '년에 ' + r.age + '년째인 차입니다. ') +
-      (r.once ? '자동차세가 10만원 이하라 6월에 1년치가 한꺼번에 나올 수 있습니다. 그때도 하반기 몫의 5%를 빼 주므로, 1월에 내서 더 줄어드는 돈은 약 ' + S.fmtWon(r.june - r.pre) + '원입니다. ' : '') +
+      (r.once ? '자동차세가 10만원 이하라 6월에 1년치가 한꺼번에 나올 수 있습니다' + (ev ? '(지자체에 따라 6월과 12월에 절반씩 나오기도 합니다)' : '') + '. 그때도 하반기 몫의 5%를 빼 주므로, 1월에 내서 더 줄어드는 돈은 약 ' + S.fmtWon(r.june - r.pre) + '원입니다. ' : '') +
       '10원 미만을 버리는 순서에 따라 고지서와 10~20원 다를 수 있습니다.');
     last = { i: i, r: r };
   }
