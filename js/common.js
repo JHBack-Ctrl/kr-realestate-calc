@@ -385,12 +385,12 @@
   function initMenu() {
     var btn = $('menu-toggle'), panel = $('menu-panel');
     if (!btn || !panel) return;
-    function close() { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
-    btn.addEventListener('click', function () {
-      var open = panel.hidden; panel.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
+    var btns = [btn, $('bottom-menu')].filter(Boolean);   // 위 「전체 메뉴」와 폰 아래 메뉴의 「계산기」가 같은 판을 연다
+    function set(open) { panel.hidden = !open; btns.forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
+    function close() { set(false); }
+    btns.forEach(function (b) { b.addEventListener('click', function () { set(panel.hidden); if (b !== btn && !panel.hidden) { var g = panel.querySelector('.menu-groups'); panel.scrollTop = g ? g.offsetTop - 12 : 0; } }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-    document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); });
+    document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && !btns.some(function (b) { return b.contains(e.target); })) close(); });
   }
 
   // ---- 내비: 현재 페이지 표시 ----
