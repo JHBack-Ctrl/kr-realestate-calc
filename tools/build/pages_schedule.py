@@ -244,15 +244,23 @@ def month_summary(data):
     return f'''
       <p class="hero-body" id="sch-sum">{out} {stamp_text(at)}에 받은 공고로 셌고, 접수가 끝난 곳도 들어 있습니다.</p>'''
 
+TWO_MONTHS_FROM = 20   # 받은 날이 이날 이후면 제목에 다음 달을 같이 적는다(2026-12-29 운영자가 고름)
+def title_months(data):
+    """제목에 적을 달. 「2026년 12월」, 20일부터는 「2026년 12월·2027년 1월」(같은 해면 「2026년 10월·11월」). 다음 달에 접수하는 공고가 아직 없으면 이번 달만(접수일을 몰라 공고 마감일에 놓은 LH 공고는 세지 않음)"""
+    y, m, d = (int(x) for x in data["fetched"][:10].split("-")); now = f"{y}년 {m}월"
+    ny, nm = (y + 1, 1) if m == 12 else (y, m + 1); nxt = f"{ny}-{nm:02d}"
+    if d < TWO_MONTHS_FROM or not any(b[:7] <= nxt <= e[:7] for it in data["items"] if not close_only(it) for _, (b, e) in receipt_rows(it)): return now
+    return f"{now}·{f'{ny}년 ' if ny != y else ''}{nm}월"
+
 def schedule_page(data=None):
     data = data or APPLYHOME
     h1, summary = "청약 달력", ""
     f, name, title, desc, _ = next(x for x in TABLES if x[0] == SCHEDULE_PAGE)
     if data["items"]:   # 「2026년 12월 청약 일정」으로 찾는 사람이 많아 제목·설명에 자료를 받은 달을 넣는다. 빌드한 날이 아니라 받은 날이라 멱등은 그대로
-        ym = f'{data["fetched"][:4]}년 {int(data["fetched"][5:7])}월'
+        ym = title_months(data)
         have = [c[1] for c in CATS if any(cat_of(it) == c[0] for it in data["items"] if receipt_rows(it))]
         title = f"{ym} 청약 일정 — {'·'.join(n.split('·')[0] if n != '상가·토지' else n for n in have)} 분양 달력"
-        h1, summary = f"{ym} 청약 일정", month_summary(data)
+        h1, summary = f"{ym} 청약 일정".replace("·", "·<wbr>"), month_summary(data)
         desc = f"{ym} 청약 일정을 달력으로 정리했습니다. {', '.join(have)} 공고를 날짜별로, 서울·경기·인천·그 외 지역별로 볼 수 있습니다. 특별공급·1순위·2순위 접수일과 당첨자 발표일도 나옵니다."
     related = ["subscription.html", "acquisition-tax.html", "dsr.html", "loan.html"]
     rel = "".join(f'<a class="tool-card" href="{p}"><p class="t">{n}</p><p class="d">{d}</p></a>' for p in related for (q, n, _t, _d, _c, d) in TOOLS if q == p)
