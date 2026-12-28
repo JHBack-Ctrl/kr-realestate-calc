@@ -771,6 +771,12 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 .promo { max-width: 720px; }
 .promo[hidden] { display: none; }
 .promo-page { max-width: 480px; }   /* 계산기·안내 글: 넓은 화면에서 720px면 본문보다 커 보여 줄인다(폰은 화면 폭) */
+/* 계산기·안내 글·표·서식·용어의 쿠팡 다이나믹 배너(320x140 고정 iframe). 칸이 320px보다 좁은 폰(화면 폭 351px 이하)은 0.9배로 줄여 오른쪽 단추가 잘리지 않게 한다 */
+.promo-dyn { max-width: 320px; }
+.promo-frame { overflow: hidden; height: 140px; }
+.promo-frame iframe { display: block; width: 320px; height: 140px; border: 0; }
+@media (max-width: 351px) { .promo-frame { height: 126px; } .promo-frame iframe { transform: scale(.9); transform-origin: 0 0; } }
+@media print { .promo-dyn { display: none !important; } }
 .promo-page + .card { margin-top: 16px; }   /* 배너가 끼면(숨어 있어도) .card + .card 간격이 사라진다 */
 .promo-label { margin: 0 0 6px; font-weight: 600; color: var(--ink-3); }
 .promo-link { display: block; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); }
@@ -790,11 +796,19 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
   .promo-top .promo-label { position: absolute; top: 6px; left: 6px; z-index: 1; margin: 0; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, .92); color: #333; }
   .promo-top .promo-note { font-size: 12px; }
   .tile-hero > .promo-top.promo-strip { flex-basis: 400px; }
-  .promo-top.promo-strip .promo-label { position: static; padding: 0; background: none; color: var(--ink-3); }
+  .promo-top.promo-strip .promo-label, .promo-top.promo-dyn .promo-label { position: static; padding: 0; background: none; color: var(--ink-3); }
+  /* 계산기·표·서식·용어: 머리 오른쪽 배너(운영자가 고른 자리). 제목은 남은 폭에서 줄을 바꾸고, 계산기는 즐겨찾기 단추 왼쪽에 둔다 */
+  .hero:has(> .promo-dyn:not([hidden])) { position: relative; min-height: 232px; padding-right: 344px; }
+  .hero > .promo-top.promo-dyn { position: absolute; top: 20px; right: 0; width: 320px; margin: 0; }
+  .promo-top.promo-dyn .promo-label { margin-bottom: 4px; }
+  .promo-top.promo-dyn .promo-note { margin-top: 4px; }
+  .hero:has(> .promo-dyn:not([hidden]) ):has(.fav-btn) { padding-right: 460px; }
+  .hero:has(.fav-btn) > .promo-top.promo-dyn { right: 120px; }
+  .hero:has(> .promo-dyn:not([hidden])) .fav-btn { position: absolute; top: 40px; right: 0; }
 }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 620px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.fact { display: flex; flex-direction: column; background: var(--surface); color: var(--ink); text-decoration: none; min-width: 0; }
+@media (min-width: 900px) { .facts { grid-template-columns: repeat(4, auto); } }
+.fact { display: flex; flex-flow: row wrap; align-items: baseline; align-content: center; background: var(--surface); color: var(--ink); text-decoration: none; min-width: 0; }
 .fact:hover { border-color: var(--accent); }
 .fact .v { font-variant-numeric: tabular-nums; }
 .fact .s { color: var(--ink-3); overflow-wrap: anywhere; }
@@ -1039,7 +1053,7 @@ h1, h2, h3 { line-height: 1.3; }
 a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 /* 포커스는 한 가지 모양으로: 녹색 2px 선 */
-a:focus-visible, button:focus-visible, summary:focus-visible, .tile:focus-visible, .fact:focus-visible, .tool-card:focus-visible {
+a:focus-visible, button:focus-visible, summary:focus-visible, .tile:focus-visible, .fact:focus-visible, .fold-btn:focus-visible, .tool-card:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
 
@@ -1296,6 +1310,16 @@ a.chip { display: inline-flex; align-items: center; }
 .sec-head .n { font-size: 13px; }
 .sec-head a.n { position: relative; font-size: 13px; }
 .sec-head a.n::after { content: ""; position: absolute; inset: -7px -6px; }
+/* 홈 묶음의 접기 단추. 접으면 제목 줄만 남긴다 */
+.head-r { display: inline-flex; align-items: baseline; gap: 14px; flex: none; }
+.fold-btn { position: relative; border: 0; background: none; padding: 6px 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.fold-btn[hidden] { display: none; }
+.fold-btn::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 6px 2px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-135deg) translate(-2px, -2px); }
+.fold-btn[aria-expanded="false"]::before { transform: rotate(45deg) translate(-1px, -1px); }
+.fold-btn::after { content: ""; position: absolute; inset: -7px -8px -7px -7px; }
+.fold-btn:hover { color: var(--ink); text-decoration: underline; }
+.folded > :not(.sec-head) { display: none !important; }
+.folded > .sec-head { margin-bottom: 0; }
 .guide-topic .sec-head h2 { font-size: 18px; letter-spacing: -.02em; }
 .hub-cat h2, .hub-fold summary h2 { letter-spacing: 0; text-transform: none; }
 .hub-cat { margin-top: 28px; }
@@ -1308,14 +1332,14 @@ a.chip { display: inline-flex; align-items: center; }
 .alpha-index a:active { background: var(--bg-deep); }
 
 /* 「지금 적용 중인 기준」: 네모 넷 → 한 장의 표. 칸 사이는 1px 줄 */
+/* 2026-12-29 운영자 요청으로 낮게: 이름 아래에 값과 설명을 한 줄로 둔다 */
 .facts { gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-@media (min-width: 620px) { .facts { gap: 1px; } }
-.fact { border: 0; border-radius: 0; padding: 12px 14px 13px; gap: 0; transition: background .15s var(--ease); }
+.fact { border: 0; border-radius: 0; padding: 8px 12px; gap: 0 8px; min-height: 44px; transition: background .15s var(--ease); }
 .fact:hover { background: var(--surface-2); }
 .fact:active { background: var(--fill); }
 .fact:focus-visible { outline-offset: -3px; border-radius: 6px; }
-.fact .k { font-size: 12px; font-weight: 500; color: var(--ink-3); line-height: 1.5; }
-.fact .v { font-size: 20px; font-weight: 700; letter-spacing: -.025em; line-height: 1.35; color: var(--ink); }
+.fact .k { flex: 1 0 100%; font-size: 12px; font-weight: 500; color: var(--ink-3); line-height: 1.5; }
+.fact .v { font-size: 16px; font-weight: 700; letter-spacing: -.025em; line-height: 1.35; color: var(--ink); }
 .fact .s { font-size: 12px; line-height: 1.45; }
 /* 홈 「지금 읽을 글」(2026-12-27): 제목 · 핵심 숫자 · 한 문장 요약 */
 .reads-sec { margin-top: 28px; }

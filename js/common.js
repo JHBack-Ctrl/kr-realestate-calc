@@ -713,6 +713,7 @@
       if (until && ymd > until) return off();
       var img = p.querySelector('img');
       if (img) img.addEventListener('error', off);
+      if (p.querySelector('iframe') && navigator.onLine === false) return off();   // 쿠팡 다이나믹 배너(iframe)는 실패를 알 수 없어 오프라인만 미리 가린다
       p.hidden = false;
     });
   }

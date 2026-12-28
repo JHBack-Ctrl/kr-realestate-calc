@@ -49,7 +49,7 @@ def article(path, h1, lead, blocks, cta, related_tools):
         <div class="prose">
 {body}
         </div>{cta_html}
-      </section>{sources.card(sources.GUIDE_SOURCES[path[6:-5]])}{INLINE_AD}{promo_block("promo", "promo-page", "      ")}
+      </section>{sources.card(sources.GUIDE_SOURCES[path[6:-5]])}{INLINE_AD}{body_promo("      ")}
       <section class="card related" aria-labelledby="rel-title">
         <h2 id="rel-title">이 글과 함께 쓰는 계산기</h2>
         <div class="tool-grid">{rel}</div>
@@ -514,6 +514,7 @@ def home():
 
     # 지금 적용 중인 기준(2026-11): 사이트가 숫자 기준을 공개하고 제때 고친다는 것을 첫 화면에서 보여 준다.
     # 2026-12-21: 운영자 결정으로 다시 검색창 바로 아래(즐겨찾기·「많이 찾는 계산기」보다 위)에 둔다. 12-20에는 제철 묶음 아래로 내렸었다
+    # 2026-12-29 운영자 요청: 칸을 낮게 줄이고, 그 아래를 「다가오는 분양·청약 일정」 → 「지금 읽을 글」 → (즐겨찾기) → 「많이 찾는 계산기」 순서로 둔다
     # 값은 계산기와 같은 곳에서 읽는다(기준금리는 RATE_HISTORY, 나머지는 계산기 js 상수). 손으로 적지 말 것
     fmt_rate = lambda x: (f"{x:.2f}".rstrip("0").rstrip(".") if x != int(x) else str(int(x)))
     mw, mw_y = js_const("js/hourly-wage.js", "MIN_WAGE"), js_const("js/hourly-wage.js", "MIN_WAGE_YEAR")
@@ -535,14 +536,14 @@ def home():
         return f'<a class="read" href="{g_[0]}"><span class="t">{g_[1]}</span><span class="v">{v_}</span><span class="k">{l_}</span><span class="d">{first}</span></a>'
     reads_html = f'''
     <section class="reads-sec" id="reads" aria-labelledby="reads-title">
-      <div class="sec-head"><h2 id="reads-title">지금 읽을 글</h2><a class="n" href="guides.html">안내 글 모두 보기</a></div>
+      <div class="sec-head"><h2 id="reads-title">지금 읽을 글</h2><span class="head-r"><a class="n" href="guides.html">안내 글 모두 보기</a>{fold_btn("reads", "지금 읽을 글")}</span></div>
       <div class="reads">{"".join(read_card(*x) for x in HOME_READS)}</div>
     </section>'''
     main = f'''    <section class="hero tile-hero">
       <div class="hero-text">
         <p class="kicker">부동산·생활 계산기</p>
         <h1>전국부동산계산기</h1>
-        <p class="hero-sub">계산기 {n_tools}개와 안내 글 {len(GUIDES)}편. 회원가입 없이 브라우저에서만 계산하고 입력값은 보내지 않습니다. <a href="about.html#how">100lab</a>이 만들고, 글의 숫자는 이 계산기로 뽑아 고칠 때마다 대조합니다.</p>
+        <p class="hero-sub">가입 없이 바로 보는 부동산 계산기와 핵심 정보</p>
       </div>{promo_top}
     </section>
     <div class="tool-search-wrap">
@@ -554,11 +555,11 @@ def home():
     <section class="facts-sec" id="facts-sec" aria-labelledby="facts-title">
       <div class="sec-head"><h2 id="facts-title">지금 적용 중인 기준</h2><span class="n">바뀌면 계산기와 함께 고칩니다</span></div>
       <div class="facts">{facts_html}</div>
-    </section>
+    </section>{home_upcoming()}{reads_html}
     <section class="sec fav-sec" id="fav-sec" hidden>
       <div class="sec-head"><h2>즐겨찾기</h2><span class="n">이 기기에만 저장</span></div>
       <div class="tiles mini" id="fav-tiles"></div>
-    </section>{section("많이 찾는 계산기", pop, 0, cls=" hot")}{reads_html}{home_upcoming()}
+    </section>{section("많이 찾는 계산기", pop, 0, cls=" hot")}
 {season_html}{promo_html}{cats_html}{mini_sec}{ref_sec}{links_sec}
     <section class="card" id="principles" style="margin-top:28px">
       <h2>이 사이트의 원칙</h2>

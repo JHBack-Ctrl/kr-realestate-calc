@@ -32,6 +32,14 @@
     up.classList.add('ready');
     extras.push(up);
   }
+  // 접기 단추(「다가오는 분양·청약 일정」, 「지금 읽을 글」): 접으면 제목 줄만 남고, 이 기기에 기억해 다음에 열 때도 접혀 있다
+  var FOLD = 'jipcalc:fold', folded = window.Site ? (Site.lsGet(FOLD) || '').split(',').filter(Boolean) : [];
+  [].forEach.call(document.querySelectorAll('.fold-btn'), function (b) {
+    var id = b.getAttribute('data-fold'), sec = document.getElementById(id);
+    var paint = function () { var off = folded.indexOf(id) >= 0; sec.classList.toggle('folded', off); b.setAttribute('aria-expanded', off ? 'false' : 'true'); b.querySelector('.w').textContent = off ? '펼치기' : '접기'; };
+    b.addEventListener('click', function () { var i = folded.indexOf(id); if (i < 0) folded.push(id); else folded.splice(i, 1); if (window.Site) Site.lsSet(FOLD, folded.join(',')); paint(); });
+    b.hidden = false; paint();
+  });
   if (!q) return;
 
   // NEW: 처음 게시한 지 14일 안 된 쪽(data-pub는 빌드가 page_dates.json에서 넣는다). 2026-11에 30일 → 14일: 계산기 38개 중 14개에 붙어 뜻이 흐려졌다

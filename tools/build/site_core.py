@@ -1308,7 +1308,7 @@ def fill_rules_date(main, scripts):
 
 def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False, sticky=None, with_rails=True, disclaimer=None, og_type="website"):
     main_html = link_terms(path, calc_button(calc_head(with_crumbs(path, fill_rules_date(main_html, scripts)), path)))
-    main_html = fit_tables(fit_suffixes(example_placeholders(main_html)))
+    main_html = place_promo(path, fit_tables(fit_suffixes(example_placeholders(main_html))))
     # "lib:js/fee.js"처럼 적은 것은 식만 빌려 쓰는 다른 계산기 스크립트다(js/common.js asLib). 기준일(RULES_DATE)도 그 파일에서는 읽지 않는다
     sc = "".join(f'\n  <script src="{asset(s[4:])}" data-lib></script>' if s.startswith("lib:") else f'\n  <script src="{asset(s)}"></script>' for s in scripts)
     sticky_html = f'''
@@ -1384,7 +1384,7 @@ INLINE_AD = ''  # 본문 광고 자리. rail() 주석 참고
 # 광고 배너(쿠팡 파트너스, 2026-12-22 운영자 요청: 「2026 크리스마스 선물마켓」 기획전). 쪽마다 하나:
 # - 홈: 넓은 화면(900px 이상)은 머리 오른쪽(운영자가 고른 자리), 폰은 제철 묶음 아래(pages_guides.home). 같은 배너를 두 곳에 두고 CSS가 하나만 보인다
 # - 계산기: 「다음 계산·함께 읽는 안내 글」 상자 다음(with_related_guides). 입력·결과 칸 밖이라 계산 결과와 섞이지 않는다
-# - 안내 글: 본문 카드 다음, 「이 글과 함께 쓰는 계산기」 앞(pages_guides.article)
+# - 안내 글: 본문 카드 다음, 「이 글과 함께 쓰는 계산기」 앞(pages_guides.article의 body_promo). 계산기·안내 글은 지금 아래 PROMO_DYN을 쓴다
 # 배너 바로 위에 「광고」, 아래에 대가성 문구를 글자로 둔다. 그림은 이 사이트에 올려 둔 파일이라 화면을 여는 것만으로는 쿠팡에 아무것도 가지 않는다.
 # 처음에는 hidden이고 js/common.js가 until(그날까지) 안이면 보인다. 그림을 못 불러오면 배너째 숨긴다. 쪽 수정일(page_dates)에는 치지 않는다.
 # 기획전이 끝나면 None으로 바꾸고 img 파일을 지우고, 개인정보처리방침 6항을 확인할 것
@@ -1393,6 +1393,13 @@ INLINE_AD = ''  # 본문 광고 자리. rail() 주석 참고
 # {"href": "https://link.coupang.com/re/기획전?lptag=운영자ID", "img": "img/파일.jpg", "w": 720, "h": 380, "alt": "기획전 이름", "until": "마지막 날"}
 # 2026-12-27부터: 쿠팡 파트너스 배너 만들기 화면의 728x90 상시 배너(운영자가 준 HTML 태그의 링크. 그림은 그 화면에서 잘라 올림)
 PROMO = {"href": "https://link.coupang.com/a/jPfXXaxfiu", "img": "img/coupang-today.jpg", "w": 705, "h": 83, "alt": "오늘의 쿠팡 특가 바로가기", "until": None}
+# 쿠팡 다이나믹 배너(2026-12-29, 운영자가 준 iframe 코드). 홈만 위 PROMO 그대로이고 계산기·안내 글·표·서식·용어·참고 자료에는 이것을 건다. None이면 계산기·안내 글은 PROMO로, 나머지는 배너 없음으로 돌아간다.
+# - 자리: 넓은 화면(900px 이상)은 머리 오른쪽(운영자가 고른 자리. 계산기는 즐겨찾기 단추 왼쪽), 폰은 본문 아래. 두 곳에 두고 CSS가 하나만 보이며, 가려진 쪽은 불러오지 않는다. 안내 글은 어디서나 본문 카드 다음
+# - 상품을 쿠팡 서버에서 불러오므로 화면에 가까워지면(loading="lazy") 방문자 접속이 쿠팡에 전해진다. 개인정보처리방침 6항에 적어 둠
+# - 스크립트 코드(g.js)는 쓰지 않는다. 우리 쪽 안에서 돌아 입력값까지 읽을 수 있는데, iframe은 다른 주소라 읽지 못한다
+# - 받은 코드의 referrerpolicy="unsafe-url"은 보던 쪽 주소를 통째로 넘겨서 strict-origin(사이트 주소만)으로 바꿨다
+PROMO_DYN = {"src": "https://ads-partners.coupang.com/widgets.html?id=1073689&template=carousel&trackingCode=AF6591570&subId=&width=320&height=140&tsource=", "w": 320, "h": 140, "until": None}
+PROMO_NOTE = "이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
 PROMO_RE = r'\n *<aside class="promo [^"]*".*?</aside>'   # 다시 읽는 계산기에서 빼고 넣을 때, 수정일 해시에서 뺄 때
 
 def promo_block(id_, cls, ind):
@@ -1402,8 +1409,37 @@ def promo_block(id_, cls, ind):
 {ind}<aside class="promo {cls}{strip}" id="{id_}" data-until="{PROMO["until"] or ""}" aria-label="광고" hidden>
 {ind}  <p class="promo-label">광고</p>
 {ind}  <a class="promo-link" href="{PROMO["href"]}" target="_blank" rel="sponsored noopener"><img src="{PROMO["img"]}" width="{PROMO["w"]}" height="{PROMO["h"]}" alt="{PROMO["alt"]}" loading="lazy" decoding="async"></a>
-{ind}  <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+{ind}  <p class="promo-note">{PROMO_NOTE}</p>
 {ind}</aside>'''
+
+def dyn_promo(id_, cls, ind):
+    g = PROMO_DYN
+    return f'''
+{ind}<aside class="promo {cls} promo-dyn" id="{id_}" data-until="{g["until"] or ""}" aria-label="광고" hidden>
+{ind}  <p class="promo-label">광고</p>
+{ind}  <div class="promo-frame"><iframe src="{html_mod.escape(g["src"])}" width="{g["w"]}" height="{g["h"]}" title="쿠팡 파트너스 광고" loading="lazy" scrolling="no" referrerpolicy="strict-origin"></iframe></div>
+{ind}  <p class="promo-note">{PROMO_NOTE}</p>
+{ind}</aside>'''
+
+def body_promo(ind, cls="promo-page"):
+    return dyn_promo("promo", cls, ind) if PROMO_DYN else promo_block("promo", "promo-page", ind)
+
+def has_top_promo(path):
+    """머리 오른쪽에 배너를 두는 쪽: 계산기, 표·서식·참고 자료와 그 목록, 용어. 문서(소개·약관 등)·안내 글 목록에는 없다"""
+    return path in {t[0] for t in TOOLS + TABLES + FORMS} | {"tables.html", "forms.html", "refs.html", "glossary.html", "checklist.html", "policy.html"} or path.startswith("term-")
+
+def place_promo(path, main):
+    if not PROMO_DYN or not has_top_promo(path): return main
+    if path in ("checklist.html", "policy.html"): main = re.sub(PROMO_RE, "", main, flags=re.S)      # 본문을 HTML에서 다시 읽는 쪽
+    i = main.index('<section class="hero'); j = main.index("</section>", i); j = main.rindex("\n", 0, j)
+    main = main[:j] + dyn_promo("promo-top", "promo-top", "      ") + main[j:]
+    if path in {t[0] for t in TOOLS}: return main      # 폰 자리는 with_related_guides가 이미 넣었다
+    low = body_promo("    ", "promo-page promo-low"); k = main.find('\n    <section class="card related"')
+    return main[:k] + low + main[k:] if k >= 0 else main + low
+
+def fold_btn(sec, name):
+    """홈 묶음 제목 오른쪽 위의 「접기」 단추(2026-12-29 운영자 요청). js/home.js가 보이고, 접은 상태는 이 기기에만 저장한다. 스크립트가 없으면 숨은 채로 다 펼쳐져 있다"""
+    return f'<button type="button" class="fold-btn" data-fold="{sec}" aria-controls="{sec}" aria-expanded="true" hidden><span class="w">접기</span><span class="sr-only"> {name}</span></button>'
 
 def action_buttons(extra=""):
     return f'''            <div class="btn-row">
@@ -1488,7 +1524,7 @@ def with_related_guides(cur, main):
     j = main.find('\n    </div>', i)
     assert i >= 0 and j >= 0, cur + ": 계산기 layout을 찾지 못했습니다"
     j += len('\n    </div>')
-    return main[:j] + related_guides(cur) + promo_block("promo", "promo-page", "    ") + main[j:]
+    return main[:j] + related_guides(cur) + body_promo("    ", "promo-page promo-low") + main[j:]
 
 def read(path): return open(os.path.join(ROOT, path), encoding="utf-8").read()
 def today_kst():

@@ -201,7 +201,7 @@ def home_upcoming(data=None):
         </ul></div>''' for i, (name, show, li) in enumerate(groups))
     return f'''
     <section class="sec sch-home" id="sch-home" aria-labelledby="sch-home-t">
-      <div class="sec-head"><h2 id="sch-home-t">다가오는 분양·청약 일정</h2><a class="n" href="{SCHEDULE_PAGE}">청약 달력 보기</a></div>{tabs}
+      <div class="sec-head"><h2 id="sch-home-t">다가오는 <span style="white-space:nowrap">분양·청약</span> 일정</h2><span class="head-r"><a class="n" href="{SCHEDULE_PAGE}">달력 보기</a>{fold_btn("sch-home", "다가오는 분양·청약 일정")}</span></div>{tabs}
       <div class="sch-grps{" one" if len(groups) == 1 else ""}">{body}
       </div>
     </section>'''
