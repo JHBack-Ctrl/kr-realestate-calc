@@ -117,6 +117,12 @@ def cat_tabs(data, items):
 
 def options(vals): return "".join(f'<option value="{v}">{t}</option>' for v, t in vals)
 
+def lh_link(data, attr=""):
+    """홈 일정 묶음과 달력 임대주택 탭에서 LH 임대 모집공고로 가는 줄(2026-12-29). LH 임대 공고가 없으면 넣지 않는다"""
+    if not any(it["kind"] == "LH 임대" and receipt_rows(it) for it in data["items"]): return ""
+    return f'''
+      <p class="sch-more"{attr}><a href="{LH_PAGE}"><span><b>LH 임대 모집공고</b> <span class="m">국민임대·행복주택·영구임대를 유형별로</span></span></a></p>'''
+
 def schedule_list(data):
     """달력과 목록. 공고가 없으면(저장소에 든 빈 자료) 안내만 보인다. 달력 칸은 js가 이번 달로 그린다"""
     items = [it for it in data["items"] if receipt_rows(it)]
@@ -145,7 +151,7 @@ def schedule_list(data):
         <button type="button" class="cal-nav" id="cal-next" aria-label="다음 달">›</button>
       </div>
       <p class="notice" id="sch-stale" hidden>자료가 며칠째 새로 받아지지 않았습니다. 그 사이 올라온 공고는 빠져 있으니 <a href="{APPLYHOME_HOME}" target="_blank" rel="noopener">청약홈</a>이나 <a href="{LH_HOME}" target="_blank" rel="noopener">LH청약플러스</a>에서 확인하세요.</p>
-      {chips("f-region", "지역", region_chips)}
+      {chips("f-region", "지역", region_chips)}{lh_link(data, ' id="lh-link" hidden')}
       <div class="sch-filter">
         <div class="field" id="sido-field" hidden><label for="f-sido">시·도</label><select id="f-sido" autocomplete="off">{options([("", "그 외 지역 모두")] + [(r, r) for r in others])}</select></div>
         <div class="field" id="kind-field"><label for="f-kind">종류</label><select id="f-kind" autocomplete="off">{options([("", "모든 종류")] + [(k, k) for k in kinds])}</select></div>
@@ -203,7 +209,7 @@ def home_upcoming(data=None):
     <section class="sec sch-home" id="sch-home" aria-labelledby="sch-home-t">
       <div class="sec-head"><h2 id="sch-home-t">다가오는 <span style="white-space:nowrap">분양·청약</span> 일정</h2><span class="head-r"><a class="n" href="{SCHEDULE_PAGE}">달력 보기</a>{fold_btn("sch-home", "다가오는 분양·청약 일정")}</span></div>{tabs}
       <div class="sch-grps{" one" if len(groups) == 1 else ""}">{body}
-      </div>
+      </div>{lh_link(data)}
     </section>'''
 
 def how_to(data):
