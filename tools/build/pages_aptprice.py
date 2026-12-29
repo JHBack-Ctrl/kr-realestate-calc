@@ -203,10 +203,11 @@ def apt_files(data=None, k="apt"):
         s, n = SGG[c]; out[f"{pre}{c}.json"] = dump({"n": n if n.startswith(s) else f"{s} {n}", "s": s, "at": r["at"], "from": r["from"], "g": r["g"], "h": r["h"]})
     return out
 
-def write_apt_files():
-    files = {f: t for k in KINDS for f, t in apt_files(k=k).items()}; d = os.path.join(ROOT, "apt")
+def write_apt_files(more=None):
+    """more: 다른 쪽이 같은 폴더에 두는 파일(공매 목록 onbid.json)"""
+    files = {**{f: t for k in KINDS for f, t in apt_files(k=k).items()}, **(more or {})}; d = os.path.join(ROOT, "apt")
     for p in glob.glob(os.path.join(d, "*.json")):   # 시안 자료로 빌드했다가 그냥 다시 빌드하면 남은 것을 지운다. 이 폴더는 빌드가 만든 것만 있다
-        if re.fullmatch(r"(?:[vo]-)?(?:index|\d{5})\.json", os.path.basename(p)) and os.path.basename(p) not in files: os.remove(p)
+        if re.fullmatch(r"(?:[vo]-)?(?:index|\d{5})\.json|onbid\.json", os.path.basename(p)) and os.path.basename(p) not in files: os.remove(p)
     if files: os.makedirs(d, exist_ok=True)
     for n, t in files.items(): write("apt/" + n, t)
 

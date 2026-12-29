@@ -38,6 +38,9 @@ MONTHS = 3          # 이번 달 말고 앞의 몇 달
 PAGE, MAX_PAGES, WORKERS, TRIES = 1000, 30, 8, 5
 
 
+STOP = [float("inf")]   # 이 시각(monotonic)이 지나면 더 묻지 않는다(--seconds). 서버가 느린 날 작업이 시간 제한에 걸려 받은 것까지 잃지 않게(2026-12-30)
+
+
 class Failed(Exception):
     """받기 실패. 문구에는 주소나 키를 넣지 않는다"""
 
@@ -62,6 +65,7 @@ def rows(service, code, ym, key):
     while page <= MAX_PAGES:
         q = urllib.parse.urlencode({"serviceKey": key, "LAWD_CD": code, "DEAL_YMD": ym, "pageNo": page, "numOfRows": PAGE})
         for i in range(TRIES):
+            if time.monotonic() > STOP[0]: raise Failed("시간이 다 됨")
             try: root = fetch(f"{BASE}{service}/get{service}?{q}"); break
             except Failed as e:
                 if i == TRIES - 1: raise Failed(f"{service} {code} {ym} {e}") from None
@@ -222,7 +226,7 @@ def denied(codes, today, key, kind):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shard", default="0/1"); ap.add_argument("--have", default=""); ap.add_argument("--out", default="")
-    ap.add_argument("--merge", nargs="*"); ap.add_argument("--into", default=""); ap.add_argument("--only", default=""); ap.add_argument("--raw", default=""); ap.add_argument("--kind", default="apt", choices=list(KINDS))
+    ap.add_argument("--merge", nargs="*"); ap.add_argument("--into", default=""); ap.add_argument("--only", default=""); ap.add_argument("--raw", default=""); ap.add_argument("--seconds", type=float, default=0); ap.add_argument("--kind", default="apt", choices=list(KINDS))
     a = ap.parse_args(); now = datetime.datetime.now(KST); today = now.date()
     codes = [c for c in json.load(open(os.path.join(HERE, "sgg.json"), encoding="utf-8")) if not a.only or any(c.startswith(x) for x in a.only.split(","))]
     if a.raw: save(a.out, from_raw(a.raw, a.kind)); return 0
@@ -237,6 +241,7 @@ def main():
         return 0
     key = urllib.parse.unquote(os.environ.get("APPLYHOME_API_KEY", "").strip())   # 인코딩 키를 넣었어도 디코딩 키로 맞춘다
     if not key: print("APPLYHOME_API_KEY가 없습니다", file=sys.stderr); return 2
+    if a.seconds: STOP[0] = time.monotonic() + a.seconds
     have = load(a.have)["regions"] if a.have else {}
     i, n = map(int, a.shard.split("/")); left = [c for c in codes if have.get(c, {}).get("at") != today.isoformat()]
     no = a.kind != "apt" and bool(left[i::n]) and denied(left[i::n], today, key, a.kind)

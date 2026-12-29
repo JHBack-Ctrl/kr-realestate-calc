@@ -955,8 +955,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "8d5d8d2ed5f2",
-  "modified": "2026-12-29",
+  "hash": "8fbfab87d58f",
+  "modified": "2026-12-30",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -1025,8 +1025,8 @@
   "published": "2026-09-17"
  },
  "privacy.html": {
-  "hash": "25e688f25bad",
-  "modified": "2026-12-29",
+  "hash": "ddf7456204db",
+  "modified": "2026-12-30",
   "published": "2026-09-17"
  },
  "property-tax.html": {
@@ -1034,9 +1034,14 @@
   "modified": "2026-12-27",
   "published": "2026-10-24"
  },
+ "public-auction.html": {
+  "hash": "4b7e8ad49033",
+  "modified": "2026-12-30",
+  "published": "2026-12-30"
+ },
  "public-sale.html": {
-  "hash": "cf9ea09480c0",
-  "modified": "2026-12-29",
+  "hash": "fded3392e602",
+  "modified": "2026-12-30",
   "published": "2026-12-29"
  },
  "rate-compare.html": {
@@ -1125,8 +1130,8 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "7d9eaad7c047",
-  "modified": "2026-12-29",
+  "hash": "fa72cf96def2",
+  "modified": "2026-12-30",
   "published": "2026-09-20"
  },
  "tax-calendar.html": {

@@ -745,7 +745,7 @@
     var t = document.getElementById(id); if (!t) return;
     var d = t.matches('details') ? t : t.querySelector('details.more-cards'); if (d) d.open = true;
   }
-  // 광고 배너(쿠팡 파트너스, site_core.PROMO): 처음에는 hidden. data-until(그날까지) 안이면 보이고, 지났거나 그림을 못 불러오면(오프라인·차단)
+  // 광고 배너(쿠팡 파트너스, site_core.PROMO): 처음부터 보인다. data-until(그날까지)이 지났거나 그림을 못 불러오면(오프라인·차단)
   // data-off를 달고 숨긴다. 광고라 오프라인에서는 눌러도 갈 곳이 없어 서비스 워커에 미리 담지 않는다. 홈 검색(js/home.js)은 data-off인 배너를 다시 보이지 않는다.
   // 스크립트가 쪽 맨 끝에 있어 바로 돈다(홈 스크립트보다 먼저 상태가 정해지게 ready를 기다리지 않음)
   function initPromo() {
@@ -757,7 +757,6 @@
       var img = p.querySelector('img');
       if (img) { img.addEventListener('error', off); if (img.complete && !img.naturalWidth) return off(); }   // 이 스크립트보다 먼저 실패했으면 error가 이미 지나갔다
       if (p.querySelector('iframe') && navigator.onLine === false) return off();   // 쿠팡 다이나믹 배너(iframe)는 실패를 알 수 없어 오프라인만 미리 가린다
-      p.hidden = false;
     });
   }
   initPromo();
