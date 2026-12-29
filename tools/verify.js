@@ -3080,6 +3080,41 @@ o = i.marks(sm, d("1", "2026-01-01")); print(json.dumps([i.changed(o, {}), i.cha
     expect('서비스 워커는 실거래가 자료를 담지 않음', /\\\/apt\\\/\[\^\/\]\+\\\.json/.test(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')), true);
   }
 
+  // ------------------------------------------------------------ 은행 금리 추이 (2026-12-29)
+  { const D = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/bank_rates.json'), 'utf8')).series, ks = Object.keys(D.mortgage), now = ks[ks.length - 1], at = n => ks[ks.length - 1 - n], p2 = v => v.toFixed(2) + '%', URL_ = '**/bank-rates.html*';
+    const { execFileSync } = require('child_process'), dot = k => `${k.slice(0, 4)}.${+k.slice(4)}`, ko = k => `${k.slice(0, 4)}년 ${+k.slice(4)}월`, won = x => { const m = Math.floor(x / 1e4), w = x % 1e4; return `${m.toLocaleString('en-US')}만${w ? ' ' + w.toLocaleString('en-US') : ''}원`; };
+    await fresh('bank-rates.html'); const tb = await page.$$eval('main .tbl', ts => ts.map(x => [...x.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent.trim()))));
+    expect('금리 추이: 제목에 마지막 달과 금리', (await page.title()).startsWith(`주택담보대출 금리 추이 — ${ko(now)} 은행 평균 ${p2(D.mortgage[now])}`), true);
+    const base = await page.$eval('#rt-data', e => JSON.parse(e.textContent).lines[3][1]), hist = {}; { await page.goto(BASE + 'base-rate-history.html'); for (const [d, r] of await page.$$eval('main .tbl', ts => [...ts[0].querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent.trim())))) hist[d] = parseFloat(r); await page.goto(BASE + 'bank-rates.html'); }
+    const baseAt = k => { const d = Object.keys(hist).filter(x => x.slice(0, 7).replace('-', '') <= k).sort().pop(); return hist[d]; };
+    expect('금리 추이: 기준금리가 이력과 같음', ks.map((k, i) => base[i] === baseAt(k) ? '' : k).filter(Boolean).join(','), '');
+    ['mortgage', 'mortgage_fixed', 'mortgage_var', 'jeonse', 'credit', 'deposit', 'installment'].forEach((k, i) => { const g = n => { const d = Math.round((D[k][now] - D[k][at(n)]) * 100) / 100; return d === 0 ? '그대로' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(2) + '%p'; }; expect(`금리 추이: ${tb[0][i][0]}`, tb[0][i].slice(1).join(' '), [p2(D[k][now]), g(1), g(12)].join(' ')); });
+    expect('금리 추이: 최근 13달', tb[2].map(r => r.slice(0, 3).join(' ')).join('/'), Array.from({ length: 13 }, (_, i) => [dot(at(i)), p2(D.mortgage[at(i)]), p2(D.jeonse[at(i)])].join(' ')).join('/'));
+    expect('금리 추이: 해마다 12월, 통계가 없는 해는 —', tb[3].map(r => r[0] + r[1] + r[3]).join('/'), Object.keys(D.mortgage).filter(k => k.endsWith('12')).reverse().map(k => `${k.slice(0, 4)}년${p2(D.mortgage[k])}${D.deposit[k] ? p2(D.deposit[k]) : '—'}`).join('/'));
+    const low = ks.reduce((a, k) => D.mortgage[k] <= D.mortgage[a] ? k : a); await page.goto(BASE + 'loan.html');
+    for (const [i, k] of [now, at(12), low].entries()) { const pay = Math.round(await page.evaluate(r => window.LoanSchedule(3e8, r, 360, 0, 'annuity').rows[0].pay, D.mortgage[k])); expect(`금리 추이: 3억원 ${ko(k)}`, tb[1][i].join(' '), `${dot(k)} (${p2(D.mortgage[k])}) ${won(pay)} ${won(pay * 12)}`); }
+    // 그래프: 처음에는 마지막 달, 누르면 그달, 화살표 키, 기간 바꾸기. 통계가 없는 달은 —
+    await fresh('bank-rates.html'); const keys = () => page.$$eval('#rt-keys b', e => e.map(x => x.textContent).join(' ')), when = () => page.innerText('#rt-when');
+    expect('금리 그래프: 처음 값', [await when(), await keys()].join(' '), [ko(now), p2(D.mortgage[now]), p2(D.jeonse[now]), p2(D.deposit[now]), p2(baseAt(now))].join(' '));
+    await page.focus('#rt-plot svg'); await page.keyboard.press('ArrowLeft'); expect('금리 그래프: 왼쪽 화살표는 한 달 전', [await when(), (await keys()).split(' ')[0]].join(' '), `${ko(at(1))} ${p2(D.mortgage[at(1)])}`);
+    await page.click('#rt-range .chip[data-m="0"]'); await page.focus('#rt-plot svg'); await page.keyboard.press('Home'); expect('금리 그래프: 전체의 첫 달', [await when(), await keys()].join(' '), `${ko(ks[0])} ${p2(D.mortgage[ks[0]])} — — ${p2(baseAt(ks[0]))}`);
+    { await page.$eval('#rt-plot', e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); const b = await page.locator('#rt-plot svg').boundingBox(); await page.mouse.click(b.x + b.width - 7, b.y + 60); expect('금리 그래프: 오른쪽 끝을 누르면 마지막 달', await when(), ko(now)); }
+    for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await page.goto(BASE + 'bank-rates.html'); expect(`금리 그래프 ${w}px: 칸 안에 들어감`, await page.evaluate(() => { const s = document.querySelector('#rt-plot svg').getBoundingClientRect(), p = document.getElementById('rt-plot').getBoundingClientRect(); return s.right <= p.right + 0.5 && document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('#rt-plot .ln').length === 4; }), true); }
+    await page.setViewportSize({ width: 390, height: 844 });
+    // 다음 달 자료를 받은 모습: 달과 문장이 따라 바뀐다. 받는 스크립트는 이상한 자료를 거른다
+    { const n = JSON.parse(JSON.stringify({ fetched: '2027-01-29', series: D })); for (const s of Object.values(n.series)) s['202612'] = 4; if (now < '202612') { const h = execFileSync('python3', ['-B', path.join(__dirname, 'build/pages_rates.py')], { input: JSON.stringify(n), encoding: 'utf8' }); expect('금리 추이: 새 달이 나오면 제목과 문장이 바뀜', [h.includes('<title>주택담보대출 금리 추이 — 2026년 12월 은행 평균 4.00%'), h.includes('고정형과 변동형이 같습니다'), h.includes('<th scope="row">2026년</th>')].join(' '), 'true true true'); } }
+    const py = `import sys, json; sys.path.insert(0, sys.argv[1]); import fetch_rates as f
+d = f.load(f.OUT); out = []
+def t(fn):
+    try: fn(); out.append("ok")
+    except f.Failed: out.append("막음")
+new = {k: {**v, "209901": 4.0} for k, v in d["series"].items()}
+t(lambda: f.check(d, new)); t(lambda: f.check(d, {**new, "credit": d["series"]["credit"]})); t(lambda: f.check(d, {k: dict(list(v.items())[:-1]) for k, v in d["series"].items()}))
+t(lambda: f.parse('{"RESULT":{"CODE":"INFO-100"}}')); t(lambda: f.parse('{"StatisticSearch":{"row":[{"TIME":"202611","DATA_VALUE":"496"}]}}')); t(lambda: f.parse('{"StatisticSearch":{"row":[{"TIME":"202611","DATA_VALUE":"4.96"}]}}'))
+print(" ".join(out))`;
+    expect('금리 받기: 일부만 온 자료·줄어든 자료·오류 응답·이상한 값을 거름', execFileSync('python3', ['-B', '-c', py, path.join(__dirname, 'data')], { encoding: 'utf8' }).trim(), 'ok 막음 막음 막음 막음 ok');
+    const yml = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/pages.yml'), 'utf8'); expect('배포가 금리 열쇠를 넘기고 새 자료로 바뀐 쪽을 받아들임', [yml.includes('ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}'), /bank-rates\\\.html/.test(fs.readFileSync(path.join(__dirname, 'data/refresh_schedule.sh'), 'utf8'))].join(' '), 'true true'); }
+
   // ------------------------------------------------------------ 안내 글 3편 (2026-11-25) 본문 숫자
   // guide-deposit-interest-table.html — 정기예금 [금액, 개월, 금리, 방식, 과세, 세전, 세금, 세후, 만기]
   for (const [amt, m, r, method, tax, gross, taxAmt, net, mat] of [
@@ -3549,7 +3584,7 @@ o = i.marks(sm, d("1", "2026-01-01")); print(json.dumps([i.changed(o, {}), i.cha
   { const norm = s => s.replace(/ class="promo [^"]*" id="[^"]*"/, '').replace(/\s+/g, ' ').trim(), bad = []; let ref = '', one = 0, two = 0;
     for (const f of PAGES.filter(f => f !== 'index.html')) {
       const h = fs.readFileSync(path.join(ROOT, f), 'utf8'), ps = [...h.matchAll(/<aside class="promo [\s\S]*?<\/aside>/g)].map(m => m[0]), guide = f.startsWith('guide-');
-      const want = guide || TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'apt-price.html', 'subscription-schedule.html', 'subscription-results.html', 'lh-rental.html'].includes(f) ? 1 : 0;
+      const want = guide || TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'bank-rates.html', 'apt-price.html', 'subscription-schedule.html', 'subscription-results.html', 'lh-rental.html'].includes(f) ? 1 : 0;
       if (ps.length !== want || (h.match(/<iframe/g) || []).length !== want) { bad.push(f + ' 배너 ' + ps.length + '개'); continue; }
       if (!want) continue;
       guide ? one++ : two++; if (!ref) ref = norm(ps[0]);

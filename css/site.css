@@ -1856,3 +1856,28 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
 @media (max-width: 359px) { .title-row { flex-wrap: wrap; } .title-row h1 { flex-basis: 100%; } .add-home { display: flex; align-items: center; gap: 8px; } .add-note { margin: 0; } }
 @media (display-mode: standalone) { .add-home, .add-tip { display: none; } }
 @media print { .add-home, .add-tip { display: none !important; } }
+
+/* ---------- 은행 금리 추이(bank-rates.html) ---------- 색은 세 줄이 색각 이상에서도 갈리게 고른 값이고(녹색 강조와 따로), 기준금리는 먹색 계단 */
+#rt-card { --s0: #257de0; --s1: #f47230; --s2: #00b894; --s3: var(--ink-2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #rt-card { --s0: #338ced; --s1: #e76624; --s2: #00a888; } }
+:root[data-theme="dark"] #rt-card { --s0: #338ced; --s1: #e76624; --s2: #00a888; }
+#rt-card .chips { margin-top: 10px; }
+#rt-card .chip { min-height: 44px; padding: 7px 16px; }
+.table-wrap + .prose { margin-top: 12px; }
+.rt-when { margin: 14px 0 4px; font-size: 14px; font-weight: 600; }
+.rt-keys { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; font-size: 14px; color: var(--ink-2); }
+@media (min-width: 560px) { .rt-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rt-keys li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.rt-keys .k { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+.rt-keys b { color: var(--ink); font-size: 15px; flex: 1 0 100%; padding-left: 20px; }
+.rk-0 .k { background: var(--s0); } .rk-1 .k { background: var(--s1); } .rk-2 .k { background: var(--s2); } .rk-3 .k { background: var(--s3); }
+.rt-plot { min-height: 240px; touch-action: pan-y; cursor: crosshair; }
+.rt-plot svg { display: block; max-width: 100%; border-radius: 10px; }
+.rt-plot svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rt-plot text { font-size: 12px; fill: var(--ink-3); }
+.rt-plot .grid { stroke: var(--line); stroke-width: 1; }
+.rt-plot .cross { stroke: var(--line-2); stroke-width: 1; }
+.rt-plot .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.rt-plot .dot { stroke: var(--surface); stroke-width: 2; }
+.ln.s0 { stroke: var(--s0); } .ln.s1 { stroke: var(--s1); } .ln.s2 { stroke: var(--s2); } .ln.s3 { stroke: var(--s3); stroke-width: 1.5; }
+.dot.s0 { fill: var(--s0); } .dot.s1 { fill: var(--s1); } .dot.s2 { fill: var(--s2); } .dot.s3 { fill: var(--s3); }
