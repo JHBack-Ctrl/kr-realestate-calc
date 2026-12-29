@@ -1703,6 +1703,7 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
 .sch-more a:hover { background: var(--surface-2); }
 .sch-more .m { color: var(--ink-3); font-size: 13px; white-space: normal; }
 #cal-card .sch-more { margin: 0 0 16px; }
+.sch-home .sch-more { margin: 0 0 12px; }   /* 종류 탭 바로 아래, 목록 위(2026-12-29 운영자 요청) */
 
 /* ---------- 떠 있는 것 ---------- */
 .sticky-summary a:focus-visible { outline-color: var(--float-ink); }
@@ -1838,3 +1839,20 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
   .site-footer { margin-top: 16px; padding: 8px 0 0; }
   .site-footer .menu-groups, .footer-links { display: none !important; }   /* 종이에 메뉴 목록까지 찍히지 않게 */
 }
+
+/* ---------- 자료 쪽 제목 옆 「홈 화면에 추가」 단추 (2026-12-29, site_core.with_add) ---------- */
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 0 8px; }
+.title-row h1 { flex: 1 1 auto; min-width: 0; margin: 0; }
+.add-home { flex: none; text-align: center; }
+.add-home .p { display: none; }
+.add-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--accent-2); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.add-btn::after { content: ""; position: absolute; inset: -5px; }
+.add-note { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+.add-tip { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 14px; line-height: 1.6; }
+.add-tip[hidden] { display: none; }
+.add-tip p { margin: 0 0 8px; }
+.add-tip .btn { width: auto; }
+@media (hover: hover) and (pointer: fine) { .add-home .m { display: none; } .add-home .p { display: inline; } }
+@media (max-width: 359px) { .title-row { flex-wrap: wrap; } .title-row h1 { flex-basis: 100%; } .add-home { display: flex; align-items: center; gap: 8px; } .add-note { margin: 0; } }
+@media (display-mode: standalone) { .add-home, .add-tip { display: none; } }
+@media print { .add-home, .add-tip { display: none !important; } }

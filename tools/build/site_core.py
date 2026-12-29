@@ -1044,7 +1044,8 @@ def head(title, desc, path, extra="", noindex=False, og_type="website"):
   <link rel="canonical" href="{url}">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="{manifest_of(path)}">{f'''
+  <meta name="apple-mobile-web-app-title" content="{ADD_PAGES[path]}">''' if path in ADD_PAGES else ""}
   <meta property="og:type" content="{og_type}">
   <meta property="og:site_name" content="전국부동산계산기">
   <meta property="og:locale" content="ko_KR">
@@ -1179,6 +1180,17 @@ def with_crumbs(path, main):
     if c is None: return main
     if 'id="calc-form"' in main: c = c.replace('class="hero-top"', 'class="hero-top has-fav"', 1)   # 계산기: 즐겨찾기 단추(js/common.js)가 붙을 자리를 CSS가 미리 비운다
     return re.sub(r'<p class="eyebrow">.*?</p>|<div class="hero-top(?: has-fav)?">.*?</div>', lambda m: c, main, count=1, flags=re.S)
+
+# 날마다 바뀌는 자료 쪽의 「홈 화면에 추가」 단추(2026-12-29 운영자 요청). (쪽, 아이콘 이름). 쪽마다 매니페스트를 따로 두어야 아이콘이 홈이 아니라 그 쪽을 연다(build.py)
+ADD_PAGES = {SCHEDULE_PAGE: "청약 달력", RESULT_PAGE: "청약 경쟁률", LH_PAGE: "LH 임대 공고", APT_PAGE: "아파트 실거래가"}
+def manifest_of(path): return "manifest-" + path[:-5] + ".json" if path in ADD_PAGES else "manifest.json"
+
+def with_add(path, main):
+    if path not in ADD_PAGES: return main
+    btn = '''<div class="add-home"><button type="button" class="add-btn" id="add-btn" aria-expanded="false" aria-controls="add-tip"><span aria-hidden="true">＋</span> <span class="m">홈 화면에 추가</span><span class="p">즐겨찾기 추가</span></button><p class="add-note"><span class="m">앱처럼 바로 열려요</span><span class="p">다음에 바로 열 수 있어요</span></p></div>'''
+    main, n = re.subn(r'(<h1[^>]*>.*?</h1>)', lambda m: '<div class="title-row">' + m.group(1) + btn + '</div>\n      <div class="add-tip" id="add-tip" role="status" hidden></div>', main, count=1, flags=re.S)
+    assert n == 1, path
+    return main
 
 # 계산기 「이 계산기는」 칸 끝의 용어 링크(2026-12-14). 구글 서치콘솔에서 검색 대상 용어 19쪽이 한 달 가까이 「발견됨 - 색인 안 됨」으로
 # 크롤링조차 되지 않았고, 용어 쪽이 받는 링크가 대부분 안내 글에서 오고 자주 크롤링되는 계산기에서는 0~2개뿐이었다.
@@ -1371,7 +1383,7 @@ def fill_rules_date(main, scripts):
     return main
 
 def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False, sticky=None, with_rails=True, disclaimer=None, og_type="website"):
-    main_html = link_terms(path, calc_button(calc_head(with_crumbs(path, fill_rules_date(main_html, scripts)), path)))
+    main_html = link_terms(path, calc_button(calc_head(with_add(path, with_crumbs(path, fill_rules_date(main_html, scripts))), path)))
     main_html = place_promo(path, fit_tables(fit_suffixes(example_placeholders(main_html))))
     # "lib:js/fee.js"처럼 적은 것은 식만 빌려 쓰는 다른 계산기 스크립트다(js/common.js asLib). 기준일(RULES_DATE)도 그 파일에서는 읽지 않는다
     sc = "".join(f'\n  <script src="{asset(s[4:])}" data-lib></script>' if s.startswith("lib:") else f'\n  <script src="{asset(s)}"></script>' for s in scripts)

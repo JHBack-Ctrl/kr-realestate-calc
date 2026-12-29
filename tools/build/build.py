@@ -139,6 +139,7 @@ manifest = {
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
 }
 write("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+for f, name in ADD_PAGES.items(): write(manifest_of(f), json.dumps({**manifest, "id": "./" + f, "start_url": "./" + f, "name": name + " — 전국부동산계산기", "short_name": name}, ensure_ascii=False, indent=2) + "\n")
 
 # ads.txt — 애드센스 게시자 ID는 site_core.ADSENSE_PUB 한 곳에서. 파일에는 "ca-" 없이 pub-만 쓴다.
 # f08c47fec0942fa0는 구글의 공인 인증기관 ID(고정값).

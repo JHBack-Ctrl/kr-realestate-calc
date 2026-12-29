@@ -128,7 +128,7 @@ def results_page(data=None):
     rel = "".join(f'<a class="tool-card" href="{p}"><p class="t">{n}</p><p class="d">{d}</p></a>' for p in related_ for (q, n, _t, _d, _c, d) in TOOLS if q == p)
     main = f'''    <section class="hero">
       <p class="eyebrow">Results</p>
-      <h1>청약 경쟁률·당첨 가점</h1>
+      <h1>청약 <span style="white-space:nowrap">경쟁률·</span>당첨 가점</h1>
       <p class="hero-sub">접수가 끝난 아파트가 몇 대 1이었고 몇 점에 당첨됐는지 단지와 주택형별로 정리했습니다</p>
     </section>{results_list(data)}{INLINE_AD}
     <section class="card">
