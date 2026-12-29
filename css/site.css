@@ -1852,6 +1852,7 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
 .add-tip[hidden] { display: none; }
 .add-tip p { margin: 0 0 8px; }
 .add-tip .btn { width: auto; }
+.add-ico { width: 20px; height: 20px; margin: 0 2px 0 4px; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) and (pointer: fine) { .add-home .m { display: none; } .add-home .p { display: inline; } }
 @media (max-width: 359px) { .title-row { flex-wrap: wrap; } .title-row h1 { flex-basis: 100%; } .add-home { display: flex; align-items: center; gap: 8px; } .add-note { margin: 0; } }
 @media (display-mode: standalone) { .add-home, .add-tip { display: none; } }

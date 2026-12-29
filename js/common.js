@@ -508,6 +508,8 @@
       if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) return '<strong>' + (/Mac/.test(navigator.platform) ? '⌘ + D' : 'Ctrl + D') + '</strong>를 누르면 이 페이지가 브라우저 즐겨찾기에 들어갑니다.';
       if (/NAVER\(|KAKAOTALK|Instagram|FBA[NV]|; wv\)/i.test(ua)) return '지금 열어 본 앱에서는 바로 추가되지 않을 수 있습니다. 주소를 복사해 <strong>' + (ios ? '사파리' : '크롬이나 삼성 인터넷') + '</strong>에 붙여 연 뒤 이 단추를 다시 누르세요.';
       if (ios) return '브라우저의 <strong>공유 단추</strong>(네모에서 화살표가 나오는 모양)를 누르고 <strong>「홈 화면에 추가」</strong>를 고르세요. 공유 단추가 안 보이면 <strong>⋯</strong>를 먼저 누르세요.';
+      // 삼성 인터넷은 설치 창을 안 줄 때가 많고 메뉴 이름도 다르다(2026-12-29 운영자 갤럭시 화면으로 확인)
+      if (/SamsungBrowser/.test(ua)) return '주소창 오른쪽의 <strong>화살표 단추</strong><svg class="add-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M12 7v9M8.5 12.5 12 16l3.5-3.5"/></svg>를 누르세요. 안 보이면 메뉴(<strong>⋮</strong> 또는 <strong>≡</strong>)에서 <strong>「현재 페이지 추가」</strong>, <strong>「홈 화면」</strong>을 차례로 고르세요.';
       return '브라우저 메뉴(<strong>⋮</strong> 또는 <strong>≡</strong>)를 열고 <strong>「홈 화면에 추가」</strong>를 고르세요.';
     }
     btn.addEventListener('click', function () {
