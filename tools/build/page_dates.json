@@ -10,17 +10,17 @@
   "published": "2026-09-17"
  },
  "acquisition-tax.html": {
-  "hash": "b1192d0ccbea",
+  "hash": "d0c613c249a6",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "annual-leave.html": {
-  "hash": "e3a61e8fab3f",
+  "hash": "558194f1b31c",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
  "apartment-multiple.html": {
-  "hash": "182281ae9236",
+  "hash": "49937eb4e104",
   "modified": "2026-12-27",
   "published": "2026-11-03"
  },
@@ -30,7 +30,7 @@
   "published": "2026-12-27"
  },
  "area.html": {
-  "hash": "5c6db5baeda1",
+  "hash": "73d724908bea",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -40,17 +40,17 @@
   "published": "2026-09-17"
  },
  "buy-vs-rent.html": {
-  "hash": "233c39fe1081",
+  "hash": "f1b216e33989",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "capital-gains-tax.html": {
-  "hash": "fad1382ef5dc",
+  "hash": "67cd819c1125",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "car-tax.html": {
-  "hash": "72b32a1da733",
+  "hash": "bde4039529e7",
   "modified": "2026-12-29",
   "published": "2026-12-29"
  },
@@ -60,27 +60,27 @@
   "published": "2026-09-17"
  },
  "commercial-rent.html": {
-  "hash": "88408da7b3c9",
+  "hash": "fe62a7814972",
   "modified": "2026-12-22",
   "published": "2026-12-22"
  },
  "comprehensive-property-tax.html": {
-  "hash": "c67f031865d3",
+  "hash": "ab59aff47beb",
   "modified": "2026-12-27",
   "published": "2026-10-24"
  },
  "conversion.html": {
-  "hash": "a6e381a3bf70",
+  "hash": "1cb7fbbf9dad",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "dsr.html": {
-  "hash": "3a3e0f58a251",
+  "hash": "35f5a03ad0dc",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "fee.html": {
-  "hash": "6cd18f4f40dc",
+  "hash": "42afa25d1646",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -105,7 +105,7 @@
   "published": "2026-09-20"
  },
  "gift-tax.html": {
-  "hash": "169ffcd4efda",
+  "hash": "36ec6745b8c0",
   "modified": "2026-12-27",
   "published": "2026-10-24"
  },
@@ -930,22 +930,22 @@
   "published": "2026-09-17"
  },
  "holding-tax.html": {
-  "hash": "8fae3fe0e35d",
+  "hash": "1cfc5f37c250",
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
  "home-buying-cash.html": {
-  "hash": "db1a9a24f286",
+  "hash": "c33687e58fc0",
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
  "hourly-wage.html": {
-  "hash": "ad082a8fd696",
+  "hash": "eb930a15d9a4",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },
  "income-tax.html": {
-  "hash": "e180a2e5afd1",
+  "hash": "ea48cc19e5af",
   "modified": "2026-12-27",
   "published": "2026-10-31"
  },
@@ -955,27 +955,27 @@
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
-  "hash": "13c7c19af533",
+  "hash": "64ad3cb18ec7",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },
  "jeonse-fraud-check.html": {
-  "hash": "1a9c0a2d5149",
+  "hash": "66bb009cdb5a",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "jeonse-insurance.html": {
-  "hash": "75ebc6e6db87",
+  "hash": "f4ad9ea95029",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "jeonse-loan.html": {
-  "hash": "d06af79095ac",
+  "hash": "12e28d798342",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },
  "land-multiple.html": {
-  "hash": "f88dd72ade22",
+  "hash": "c1b4e3b01dc5",
   "modified": "2026-12-21",
   "published": "2026-11-02"
  },
@@ -985,22 +985,22 @@
   "published": "2026-12-29"
  },
  "loan.html": {
-  "hash": "b4ee5429fc4c",
+  "hash": "2640629041d7",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "moving.html": {
-  "hash": "3c128b98b428",
+  "hash": "6ba96544a623",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "parental-leave.html": {
-  "hash": "50716a6124e3",
+  "hash": "1124b941095f",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
  "pension-tax-credit.html": {
-  "hash": "9d798d3d482c",
+  "hash": "4a2ff92e3a49",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
@@ -1010,7 +1010,7 @@
   "published": "2026-09-17"
  },
  "prepayment.html": {
-  "hash": "da3f867f1743",
+  "hash": "0f09041d0c95",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1020,12 +1020,12 @@
   "published": "2026-09-17"
  },
  "property-tax.html": {
-  "hash": "e33aacefbc99",
+  "hash": "97b0fe8f6383",
   "modified": "2026-12-27",
   "published": "2026-10-24"
  },
  "rate-compare.html": {
-  "hash": "8cec1c9a64ef",
+  "hash": "8861c91e206c",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1035,42 +1035,42 @@
   "published": "2026-09-20"
  },
  "registration-cost.html": {
-  "hash": "01c8def3b9ec",
+  "hash": "67d9277f45e4",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
  "renewal.html": {
-  "hash": "5259f926a574",
+  "hash": "1d33b4a35165",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "rent-tax-credit.html": {
-  "hash": "8b7efd411545",
+  "hash": "4cdc467a247e",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "rent.html": {
-  "hash": "4f3f03b2afcf",
+  "hash": "7ff7c1a641e3",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "rental-income-tax.html": {
-  "hash": "44af4833ca50",
+  "hash": "9a1688d6b8ac",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
  "salary.html": {
-  "hash": "18b3ddc5ddc5",
+  "hash": "6f953117e4cb",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "savings.html": {
-  "hash": "b2bc1df9bb0f",
+  "hash": "aa5c5d760f6d",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },
  "severance.html": {
-  "hash": "28ca54c397ed",
+  "hash": "89b1dc1bc797",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1085,7 +1085,7 @@
   "published": "2026-12-22"
  },
  "subscription.html": {
-  "hash": "f6066ef2ebf5",
+  "hash": "ac61fb241096",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1115,7 +1115,7 @@
   "published": "2026-09-20"
  },
  "tax-calendar.html": {
-  "hash": "ff1ca578cade",
+  "hash": "ef48bfaca10c",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -1320,17 +1320,17 @@
   "published": "2026-09-17"
  },
  "unemployment-benefit.html": {
-  "hash": "21958ac27843",
+  "hash": "87c3d6108591",
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },
  "year-end-tax.html": {
-  "hash": "05dbe0baf572",
+  "hash": "3b071d91e3a2",
   "modified": "2026-12-27",
   "published": "2026-10-27"
  },
  "yield.html": {
-  "hash": "8828b282944f",
+  "hash": "f85a34e0db5a",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  }

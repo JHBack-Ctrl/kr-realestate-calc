@@ -1177,7 +1177,8 @@ def crumbs(path):
 def with_crumbs(path, main):
     c = crumbs(path)
     if c is None: return main
-    return re.sub(r'<p class="eyebrow">.*?</p>|<div class="hero-top">.*?</div>', lambda m: c, main, count=1, flags=re.S)
+    if 'id="calc-form"' in main: c = c.replace('class="hero-top"', 'class="hero-top has-fav"', 1)   # 계산기: 즐겨찾기 단추(js/common.js)가 붙을 자리를 CSS가 미리 비운다
+    return re.sub(r'<p class="eyebrow">.*?</p>|<div class="hero-top(?: has-fav)?">.*?</div>', lambda m: c, main, count=1, flags=re.S)
 
 # 계산기 「이 계산기는」 칸 끝의 용어 링크(2026-12-14). 구글 서치콘솔에서 검색 대상 용어 19쪽이 한 달 가까이 「발견됨 - 색인 안 됨」으로
 # 크롤링조차 되지 않았고, 용어 쪽이 받는 링크가 대부분 안내 글에서 오고 자주 크롤링되는 계산기에서는 0~2개뿐이었다.

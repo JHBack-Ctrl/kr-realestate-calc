@@ -3386,6 +3386,11 @@ o = i.marks(sm, d("1", "2026-01-01")); print(json.dumps([i.changed(o, {}), i.cha
           const over = [...t.parentNode.querySelectorAll('h1, .hero-sub, .hero-body, .lead, .meta, .crumbs, .fav-btn')].filter(e => { const q = e.getBoundingClientRect(); return q.right > a.left + 1 && q.left < a.right - 1 && q.bottom > a.top && q.top < a.bottom; }).map(e => e.className || e.tagName);
           return over.concat(a.width !== 320 || a.bottom > h.bottom || Math.abs(a.right - h.right) > (t.parentNode.querySelector('.fav-btn') ? 121 : 1) ? ['머리 밖'] : [], [...document.querySelectorAll('.article > :not(.hero)')].some(e => e.getBoundingClientRect().width > 720) ? ['본문 폭'] : []).join(','); }); if (bad) hit.push(`${f} ${w} ${bad}`); }
       expect('머리 오른쪽 배너가 제목·즐겨찾기와 겹치지 않음', hit.join(' / '), '');
+      // 즐겨찾기 단추는 스크립트가 늦게 붙인다. 단추를 떼어도 제목 폭·머리 높이·배너 자리가 같아야 화면이 밀리지 않는다(2026-12-29)
+      const calcs = PAGES.filter(f => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('id="calc-form"')), moved = [];
+      expect('즐겨찾기 자리를 비워 둔 쪽 = 계산기', PAGES.filter(f => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('class="hero-top has-fav"')).join(), calcs.join());
+      for (const w of [390, 900, 1280]) { await page.setViewportSize({ width: w, height: 800 }); for (const f of calcs) { await page.goto(BASE + f); const r = await page.evaluate(() => { const b = document.querySelector('.fav-btn'), m = () => ['main h1', 'main .hero', '#promo'].map(s => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left, q.top, q.width, q.height].map(Math.round).join(); }).join('|'), a = m(); if (!b) return '단추 없음'; b.remove(); return a === m() ? '' : '밀림'; }); if (r) moved.push(`${f} ${w} ${r}`); } }
+      expect('즐겨찾기 단추가 붙어도 제목·배너가 밀리지 않음', moved.join(' / '), '');
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto('about:blank'); asked = []; await page.goto(BASE + 'index.html'); await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(800); expect('홈은 쿠팡에 묻지 않음', asked.length, 0);
       await page.goto(BASE + 'form-rent-receipt.html'); await page.emulateMedia({ media: 'print' }); expect('인쇄에는 배너가 없음', await page.$$eval('.promo', ps => ps.every(p => getComputedStyle(p).display === 'none')), true); await page.emulateMedia({ media: null });
