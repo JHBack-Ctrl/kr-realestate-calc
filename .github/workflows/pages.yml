@@ -52,6 +52,17 @@ jobs:
           key: aptprice-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: aptprice-
 
+      # 빌라·오피스텔 실거래가(villa-price.html, officetel-price.html)도 같은 작업이 받아 둔다
+      - name: Restore villa and officetel prices
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            tools/data/villaprice.json
+            tools/data/offiprice.json
+          key: homeprice-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: homeprice-
+
       # 은행 평균금리(bank-rates.html). 저장소에도 받은 값이 있어 캐시가 없어도 쪽은 나간다
       - name: Restore bank rates
         continue-on-error: true

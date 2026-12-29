@@ -10,10 +10,10 @@ def money(id_, label, ph="", val=None, help_=None, unit="원"):
                 <div class="input-wrap"><input id="{id_}" type="text" inputmode="numeric" autocomplete="off"{p}{v} data-money><span class="suffix">{unit}</span></div>{h}
               </div>'''
 
-def apt_load(price, name, large=None, region=None, jeonse=None, tail=None):
+def apt_load(price, name, large=None, region=None, jeonse=None, tail=None, kinds=False):
     """금액 칸 바로 아래의 「실거래가 불러오기」(2026-12-27). 펼치면 js/apt-load.js가 지역·단지 고르기를 그리고, 고른 단지의 매매 가운데값을 price 칸에 넣는다.
-    large: 전용 85㎡ 초과 스위치, region: (지역 칸, "capital" 수도권 여부 | "metro" 특별시·광역시 여부), jeonse: 전세 칸, tail: 값을 넣은 뒤 덧붙이는 말"""
-    d = f' data-price="{price}" data-name="{name}"' + (f' data-large="{large}"' if large else "") + (f' data-region="{region[0]}" data-zone="{region[1]}"' if region else "") + (f' data-jeonse="{jeonse}"' if jeonse else "") + (f' data-tail="{tail}"' if tail else "")
+    large: 전용 85㎡ 초과 스위치, region: (지역 칸, "capital" 수도권 여부 | "metro" 특별시·광역시 여부), jeonse: 전세 칸, tail: 값을 넣은 뒤 덧붙이는 말, kinds: 빌라·오피스텔도 고를 수 있게(전세 계산기 둘)"""
+    d = f' data-price="{price}" data-name="{name}"' + (f' data-large="{large}"' if large else "") + (f' data-region="{region[0]}" data-zone="{region[1]}"' if region else "") + (f' data-jeonse="{jeonse}"' if jeonse else "") + (f' data-tail="{tail}"' if tail else "") + (" data-kinds" if kinds else "")
     return f'''
               <details class="ld" id="apt-load"{d}><summary>실거래가 불러오기</summary><div class="ld-b field"></div></details>'''
 
