@@ -71,8 +71,8 @@ def lh_page(data=None):
     rel = "".join(f'<a class="tool-card" href="{p}"><p class="t">{n}</p><p class="d">{d}</p></a>' for p in related_ for (q, n, _t, _d, _c, d) in TOOLS if q == p)
     main = f'''    <section class="hero">
       <p class="eyebrow">LH Rental</p>
-      <h1>{h1}</h1>
-      <p class="hero-sub">국민임대와 행복주택, 영구임대까지 어디가 언제까지 신청받는지 지역과 유형으로 골라 봅니다</p>
+      <h1>{h1.replace('LH 임대', 'LH&nbsp;임대')}</h1>
+      <p class="hero-sub">국민임대와 행복주택, 영구임대 신청</p>
     </section>{lh_list(data)}{INLINE_AD}
     <section class="card">
       <h2>공고문을 열면 먼저 볼 것</h2>
