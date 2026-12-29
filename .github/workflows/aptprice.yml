@@ -70,8 +70,9 @@ jobs:
           APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
           SHARD: ${{ matrix.shard }}
         run: |
+          # 서버가 느리면 종류마다 11분까지만 받고 넘어간다. 받은 지역은 저장되고 나머지는 다음 시도가 받는다
           for k in apt villa offi; do
-            python3 -B tools/data/fetch_aptprice.py --kind $k --shard $SHARD/4 --have tools/data/${k}price.json --out $k-shard-$SHARD.json || echo "::warning::$k 실거래가를 받지 못했습니다"
+            python3 -B tools/data/fetch_aptprice.py --seconds 660 --kind $k --shard $SHARD/4 --have tools/data/${k}price.json --out $k-shard-$SHARD.json || echo "::warning::$k 실거래가를 받지 못했습니다"
           done
 
       - name: Upload part

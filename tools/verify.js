@@ -3102,6 +3102,13 @@ o = i.marks(sm, d("1", "2026-01-01")); print(json.dumps([i.changed(o, {}), i.cha
     await go('apt-price.html#11110'); await page.waitForTimeout(150); expect('단지 자료를 못 받으면 안내', await get('ah-note'), '단지 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.');
     await page.unroute(T + '**'); fs.rmSync(path.dirname(tmp), { recursive: true, force: true }); await page.goto(BASE + 'apt-price.html');
     expect('저장소의 실거래가 쪽은 빈 자료이고 검색 제외', [await page.$$eval('#ap-empty', e => e.length), await page.getAttribute('meta[name=robots]', 'content')].join(' '), '1 noindex, follow');
+    { const cp = require('child_process'), code = `import sys, time, json, datetime; sys.path.insert(0, sys.argv[1])
+import fetch_aptprice as f
+f.WORKERS = 1; n = [0]
+def slow(url): n[0] += 1; time.sleep(.05); return f.ET.fromstring("<r><resultCode>000</resultCode><totalCount>0</totalCount></r>")
+f.fetch = slow; f.STOP[0] = time.monotonic() + .62
+out = f.collect(["11110", "11140", "11170", "11200", "11215"], datetime.date(2026, 9, 21), "k")
+print(0 < len(out) < 5, n[0] < 40)`; expect('실거래가 받기: 시간이 다 되면 받은 지역만 남기고 멈춤', cp.execFileSync('python3', ['-B', '-c', code, path.join(__dirname, 'data')], { encoding: 'utf8' }).trim().split('\n').at(-1), 'True True'); }
     expect('저장소에 받은 실거래가를 올리지 않음', /^\/apt\/$/m.test(fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8')) && ['apt', 'villa', 'offi'].every(k => fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8').includes(`\n/tools/data/${k}price.json\n`)), true);
     expect('서비스 워커는 실거래가 자료를 담지 않음', /\\\/apt\\\/\[\^\/\]\+\\\.json/.test(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')), true);
   }
