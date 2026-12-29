@@ -536,11 +536,11 @@ def home():
     <section class="facts-sec" id="facts-sec" aria-labelledby="facts-title">
       <div class="sec-head"><h2 id="facts-title">지금 적용 중인 기준</h2><span class="n">바뀌면 계산기와 함께 고칩니다</span></div>
       <div class="facts">{facts_html}</div>
-    </section>{home_upcoming()}{mid_promo("    ")}{reads_html}
+    </section>{home_upcoming()}{reads_html}
     <section class="sec fav-sec" id="fav-sec" hidden>
       <div class="sec-head"><h2>즐겨찾기</h2><span class="n">이 기기에만 저장</span></div>
       <div class="tiles mini" id="fav-tiles"></div>
-    </section>{section("많이 찾는 계산기", pop, 0, cls=" hot")}
+    </section>{mid_promo("    ")}{section("많이 찾는 계산기", pop, 0, cls=" hot")}
 {season_html}{cats_html}{mini_sec}{ref_sec}{links_sec}
     <section class="card" id="principles" style="margin-top:28px">
       <h2>이 사이트의 원칙</h2>
