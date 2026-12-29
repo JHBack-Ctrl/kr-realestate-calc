@@ -1851,7 +1851,7 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
 .add-tip { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 14px; line-height: 1.6; }
 .add-tip[hidden] { display: none; }
 .add-tip p { margin: 0 0 8px; }
-.add-tip .btn { width: auto; }
+.add-tip .btn { width: auto; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .add-home .m { display: none; } .add-home .p { display: inline; } }
 @media (max-width: 359px) { .title-row { flex-wrap: wrap; } .title-row h1 { flex-basis: 100%; } .add-home { display: flex; align-items: center; gap: 8px; } .add-note { margin: 0; } }
 @media (display-mode: standalone) { .add-home, .add-tip { display: none; } }

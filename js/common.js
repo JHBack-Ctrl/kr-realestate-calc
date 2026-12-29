@@ -496,25 +496,37 @@
   // 안드로이드 크롬은 브라우저가 준 설치 프롬프트를 바로 띄우고,
   // 아이폰 사파리는 자동 설치를 막아놓아 공유 버튼 경로를 글로 안내한다.
   var INSTALL_KEY = STORAGE_PREFIX + 'install-dismissed';
+  var onInstallReady = null;
   var installEvent = null;                                // 안드로이드 크롬이 주는 설치 창. 아래 안내와 자료 쪽의 「홈 화면에 추가」 단추가 같이 쓴다
-  window.addEventListener('beforeinstallprompt', function (e) { if ($('add-btn')) e.preventDefault(); installEvent = e; });
+  window.addEventListener('beforeinstallprompt', function (e) { if ($('add-btn')) e.preventDefault(); installEvent = e; if (onInstallReady) onInstallReady(); });
 
   // 자료 쪽(청약 달력·경쟁률·LH 임대·실거래가) 제목 옆 단추(site_core.with_add). 창을 띄울 수 있으면 띄우고, 아니면 기기에 맞는 방법을 글로 보인다
   function initAddButton() {
     var btn = $('add-btn'), tip = $('add-tip');
     if (!btn || !tip) return;
+    var UA = navigator.userAgent, inApp = /NAVER\(|KAKAOTALK|Instagram|FBA[NV]|; wv\)/i.test(UA);
+    // 네이버·카카오톡 같은 앱 안의 브라우저는 쪽에서 설치 창을 띄울 수 없다. 안드로이드면 같은 쪽을 크롬으로 연다
+    var chrome = /Android/.test(UA) && inApp ? 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end' : '';
+    function ask() { var e = installEvent; installEvent = null; tip.hidden = true; btn.setAttribute('aria-expanded', 'false'); e.prompt(); }
+    // 크롬은 쪽을 연 뒤 얼마 지나서야 창을 준다. 그 사이에 눌러 안내가 펼쳐져 있으면 바로 추가하는 단추로 바꾼다
+    onInstallReady = function () {
+      if (tip.hidden) return;
+      tip.innerHTML = '<p>이제 바로 추가할 수 있습니다.</p><button type="button" class="btn btn-primary btn-sm">추가</button>';
+      tip.querySelector('button').addEventListener('click', function () { if (installEvent) ask(); });
+    };
     function how() {
-      var ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var ua = UA, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
       if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) return '<strong>' + (/Mac/.test(navigator.platform) ? '⌘ + D' : 'Ctrl + D') + '</strong>를 누르면 이 페이지가 브라우저 즐겨찾기에 들어갑니다.';
-      if (/NAVER\(|KAKAOTALK|Instagram|FBA[NV]|; wv\)/i.test(ua)) return '지금 열어 본 앱에서는 바로 추가되지 않을 수 있습니다. 주소를 복사해 <strong>' + (ios ? '사파리' : '크롬이나 삼성 인터넷') + '</strong>에 붙여 연 뒤 이 단추를 다시 누르세요.';
+      if (inApp && chrome) return '지금 열어 본 앱에서는 바로 추가할 수 없습니다. <strong>「크롬으로 열기」</strong>를 누르고, 크롬에서 이 단추를 한 번 더 누르세요.';
+      if (inApp) return '지금 열어 본 앱에서는 바로 추가되지 않을 수 있습니다. 주소를 복사해 <strong>' + (ios ? '사파리' : '크롬') + '</strong>에 붙여 연 뒤 이 단추를 다시 누르세요.';
       if (ios) return '브라우저의 <strong>공유 단추</strong>(네모에서 화살표가 나오는 모양)를 누르고 <strong>「홈 화면에 추가」</strong>를 고르세요. 공유 단추가 안 보이면 <strong>⋯</strong>를 먼저 누르세요.';
       return '브라우저 메뉴(<strong>⋮</strong> 또는 <strong>≡</strong>)를 열고 <strong>「홈 화면에 추가」</strong>를 고르세요.';
     }
     btn.addEventListener('click', function () {
-      if (installEvent) { var e = installEvent; installEvent = null; e.prompt(); return; }
+      if (installEvent) { ask(); return; }
       var open = tip.hidden;
       if (open) {
-        tip.innerHTML = '<p>' + how() + '</p><button type="button" class="btn btn-ghost btn-sm">주소 복사</button>';
+        tip.innerHTML = '<p>' + how() + '</p>' + (chrome ? '<a class="btn btn-primary btn-sm" href="' + chrome + '">크롬으로 열기</a> ' : '') + '<button type="button" class="btn btn-ghost btn-sm">주소 복사</button>';
         tip.querySelector('button').addEventListener('click', function () { copyText(location.href).then(function () { toast('주소를 복사했습니다'); }).catch(function () { toast('복사하지 못했습니다. 주소창의 주소를 길게 눌러 복사하세요'); }); });
       }
       tip.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
