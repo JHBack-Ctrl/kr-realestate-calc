@@ -2,6 +2,7 @@ name: Fetch apartment prices
 
 # 아파트 실거래가(apt-price.html, 계산기의 「실거래가 불러오기」)를 하루 한 번 받아 캐시에 두고, 다 받으면 배포를 한 번 돌린다(2026-12-27).
 # 배포(pages.yml)와 나눈 까닭: 받는 데 몇 분이 걸리고, 깃허브 실행 서버 가운데 일부(AWS)는 apis.data.go.kr에 닿지 못한다.
+# 빌라·오피스텔(villa-price.html, officetel-price.html)도 여기서 이어서 받고, 자료는 따로(homeprice- 캐시) 둔다(2026-12-29). 활용신청이 안 된 종류는 건너뛴다.
 # 그래서 서버 넷이 나눠 받고, 못 받은 지역이 남으면 다른 서버를 받을 때까지 다섯 번까지 스스로 다시 돌린다. 못 받은 지역은 지난 값을 그대로 쓴다.
 on:
   workflow_dispatch:
@@ -23,7 +24,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -52,18 +53,32 @@ jobs:
           key: aptprice-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: aptprice-
 
+      - name: Restore last villa and officetel prices
+        if: steps.gate.outputs.ok == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            tools/data/villaprice.json
+            tools/data/offiprice.json
+          key: homeprice-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: homeprice-
+
       - name: Fetch
         if: steps.gate.outputs.ok == 'true'
         env:
           APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
-        run: python3 -B tools/data/fetch_aptprice.py --shard ${{ matrix.shard }}/4 --have tools/data/aptprice.json --out shard-${{ matrix.shard }}.json || echo "::warning::실거래가를 받지 못했습니다"
+          SHARD: ${{ matrix.shard }}
+        run: |
+          for k in apt villa offi; do
+            python3 -B tools/data/fetch_aptprice.py --kind $k --shard $SHARD/4 --have tools/data/${k}price.json --out $k-shard-$SHARD.json || echo "::warning::$k 실거래가를 받지 못했습니다"
+          done
 
       - name: Upload part
         if: steps.gate.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: aptprice-shard-${{ matrix.shard }}
-          path: shard-${{ matrix.shard }}.json
+          path: "*-shard-${{ matrix.shard }}.json"
           retention-days: 1
           if-no-files-found: ignore
           overwrite: true
@@ -84,6 +99,15 @@ jobs:
           key: aptprice-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: aptprice-
 
+      - name: Restore last villa and officetel prices
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            tools/data/villaprice.json
+            tools/data/offiprice.json
+          key: homeprice-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: homeprice-
+
       - name: Download parts
         uses: actions/download-artifact@v4
         with:
@@ -95,14 +119,23 @@ jobs:
         id: merge
         run: |
           shopt -s nullglob
-          python3 -B tools/data/fetch_aptprice.py --into tools/data/aptprice.json --merge parts/shard-*.json
+          for k in apt villa offi; do python3 -B tools/data/fetch_aptprice.py --kind $k --into tools/data/${k}price.json --merge parts/$k-shard-*.json; done
 
       - name: Save prices
-        if: steps.merge.outputs.changed == 'true'
+        if: steps.merge.outputs.apt_changed == 'true'
         uses: actions/cache/save@v4
         with:
           path: tools/data/aptprice.json
           key: aptprice-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save villa and officetel prices
+        if: steps.merge.outputs.villa_changed == 'true' || steps.merge.outputs.offi_changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            tools/data/villaprice.json
+            tools/data/offiprice.json
+          key: homeprice-${{ github.run_id }}-${{ github.run_attempt }}
 
       # 못 받은 지역이 남았으면 다시 돌리고, 다 받았거나 다섯 번째면 오늘 받은 것으로 배포한다
       - name: Try again or deploy
@@ -111,14 +144,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TRY: ${{ inputs.try || '1' }}
-          MISSING: ${{ steps.merge.outputs.missing }}
-          FRESH: ${{ steps.merge.outputs.fresh }}
+          MISS: ${{ steps.merge.outputs.apt_missing }} ${{ steps.merge.outputs.villa_missing }} ${{ steps.merge.outputs.offi_missing }}
+          GOT: ${{ steps.merge.outputs.apt_fresh }} ${{ steps.merge.outputs.villa_fresh }} ${{ steps.merge.outputs.offi_fresh }}
         run: |
+          MISSING=0; FRESH=0; for n in $MISS; do MISSING=$((MISSING + n)); done; for n in $GOT; do FRESH=$((FRESH + n)); done
           case "$TRY" in ''|*[!0-9]*) TRY=1;; esac
-          if [ "${MISSING:-0}" -gt 0 ] && [ "$TRY" -lt 5 ]; then
+          if [ "$MISSING" -gt 0 ] && [ "$TRY" -lt 5 ]; then
             echo "오늘 자료가 아닌 곳이 $MISSING곳이라 다시 돌립니다($((TRY + 1))번째)"
             gh workflow run aptprice.yml --ref main -f try=$((TRY + 1))
-          elif [ "${FRESH:-0}" -gt 0 ]; then
+          elif [ "$FRESH" -gt 0 ]; then
             gh workflow run pages.yml --ref main
           else
             echo "::warning::오늘은 실거래가를 한 곳도 받지 못했습니다. 지난 자료를 그대로 씁니다"

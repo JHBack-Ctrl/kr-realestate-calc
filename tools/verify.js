@@ -3102,8 +3102,55 @@ o = i.marks(sm, d("1", "2026-01-01")); print(json.dumps([i.changed(o, {}), i.cha
     await go('apt-price.html#11110'); await page.waitForTimeout(150); expect('단지 자료를 못 받으면 안내', await get('ah-note'), '단지 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.');
     await page.unroute(T + '**'); fs.rmSync(path.dirname(tmp), { recursive: true, force: true }); await page.goto(BASE + 'apt-price.html');
     expect('저장소의 실거래가 쪽은 빈 자료이고 검색 제외', [await page.$$eval('#ap-empty', e => e.length), await page.getAttribute('meta[name=robots]', 'content')].join(' '), '1 noindex, follow');
-    expect('저장소에 받은 실거래가를 올리지 않음', /^\/apt\/$/m.test(fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8')) && /^\/tools\/data\/aptprice\.json$/m.test(fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8')), true);
+    expect('저장소에 받은 실거래가를 올리지 않음', /^\/apt\/$/m.test(fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8')) && ['apt', 'villa', 'offi'].every(k => fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8').includes(`\n/tools/data/${k}price.json\n`)), true);
     expect('서비스 워커는 실거래가 자료를 담지 않음', /\\\/apt\\\/\[\^\/\]\+\\\.json/.test(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')), true);
+  }
+
+  // ------------------------------------------------------------ 빌라·오피스텔 실거래가 (2026-12-29)
+  // 아파트와 같은 스크립트라 다른 점만 본다: 면적 구간, 끝수 보증금, 건물 묶기, 동별 표, 종류 탭, 계산기에서 종류 고르기. 자료는 모두 지어낸 것
+  { const { execFileSync } = require('child_process'), os = require('os'), T = 'http://home.test/', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'home-'));
+    const py = (f, a, input) => execFileSync('python3', ['-B', path.join(__dirname, f), ...a], { input, encoding: 'utf8', maxBuffer: 1 << 26 });
+    const read = (k, f) => { const o = path.join(dir, k + '.json'); py('data/fetch_aptprice.py', ['--kind', k, '--raw', path.join(__dirname, 'data/sample', f), '--out', o]); return JSON.parse(fs.readFileSync(o, 'utf8')); };
+    const data = { apt: read('apt', 'aptprice_raw_sample.json'), villa: read('villa', 'homeprice_raw_sample.json'), offi: read('offi', 'homeprice_raw_sample.json') }, all = JSON.stringify(data), v = data.villa.regions['11110'], o = data.offi.regions['11110'];
+    expect('빌라 셈: 직거래·해제·갱신·월세를 빼고 끝수 보증금은 넣음', JSON.stringify([v.g.m.s, v.g.m.sm, v.g.m.j, v.g.m.jm, v.g.m.direct, v.g.m.cancel, v.g.m.renew, v.g.m.w, v.g.m.odd]), '[7,31000,7,23000,1,1,1,1,0]');
+    expect('빌라 셈: 이름이 같아도 번지가 다르면 다른 건물', v.h.filter(h => h[0] === '같은이름').map(h => `${h[10]} ${h[5]} ${h[7]} ${h[9]}`).join(', '), '40-1 24000 null null, 40-9 null 20000 null');
+    expect('빌라 셈: 40㎡는 40㎡ 이하, 85.4㎡는 60㎡ 초과', v.h.filter(h => [40, 85].includes(h[3])).map(h => h[4]).join(','), 's,l'); expect('빌라 동별 셈', JSON.stringify(v.g.m.d), '[["시험동",5,32000,5,23000,5,71.9],["견본동",2,25000,2,22830,0,null]]');
+    expect('오피스텔 셈: 끝수 보증금은 뺌', [o.g.s.j, o.g.s.odd, o.g.s.r].join(' '), '12 4 94.3');
+    const html = { 'apt-price.html': py('build/pages_aptprice.py', [], all), 'villa-price.html': py('build/pages_aptprice.py', ['villa'], all), 'officetel-price.html': py('build/pages_aptprice.py', ['offi'], all) }, files = JSON.parse(py('build/pages_aptprice.py', ['files'], all));
+    const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', svg: 'image/svg+xml' };
+    await page.route(T + '**', r => { const p = new URL(r.request().url()).pathname.slice(1) || 'index.html', b = html[p] || (p.startsWith('apt/') ? files[p.slice(4)] : fs.existsSync(path.join(ROOT, p)) ? fs.readFileSync(path.join(ROOT, p)) : null);
+      return b == null ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ contentType: TYPES[p.split('.').pop()] || 'application/octet-stream', body: b }); });
+    const go = async u => { await page.goto('about:blank'); await page.goto(T + u); }, open = async u => { await go(u); await page.waitForSelector('.ap-home'); }, chip = (g, x) => page.click(`#${g} .chip[data-v="${x}"]`);
+    const rowsOf = s => page.$$eval(s, t => t.map(r => [...r.children].map(c => c.textContent.replace(/\s+/g, ' ').trim()).join('/')).join(' ')), cards = () => page.$$eval('.ap-home h3', e => e.map(x => x.textContent));
+    const tab = () => page.$$eval('.ap-kind', n => n.filter(x => x.offsetParent).map(x => [...x.children].map(a => a.textContent + (a.classList.contains('on') ? '*' : '') + ' ' + a.getAttribute('href')).join(', ')).join(' | '));
+    await go('villa-price.html'); expect('빌라 제목·설명', [(await page.title()).startsWith('빌라 실거래가·전세가율 — 2026년 9월'), (await page.getAttribute('meta[name=description]', 'content')).length <= 160, /noindex/.test(html['villa-price.html'])].join(' '), 'true true false');
+    expect('집 종류 탭', await tab(), '아파트 apt-price.html, 빌라* villa-price.html, 오피스텔 officetel-price.html'); expect('빌라는 40~60㎡부터', await rowsOf('#ap-rows tr:not([hidden])'), '종로구/3억 1,000만7건/2억 3,000만7건/71.9%');
+    expect('빌라 요약', (await get('ap-sum')).startsWith('6월 1일부터 자료를 받은 2026년 9월 20일까지 맺은 빌라 매매 42건과 새 전세 23건을 시·군·구 3곳으로 나눠 셌습니다. 전용 40~60㎡의 가운데값은 서울 매매 3억 1,000만원·새 전세 2억 3,000만원, 경기 매매 2억 2,900만원·새 전세 1억 7,500만원입니다.'), true);
+    expect('넣은 글자가 태그로 풀리지 않음', Object.values(html).some(x => /<i>기울임/.test(x)), false);
+    await page.click('#ap-rows a[href="#11110"]'); await page.waitForSelector('.ap-home'); expect('빌라 지역 화면', [await page.textContent('h1'), await get('ah-t'), await get('ah-r'), await tab()].join(' | '), '서울 종로구 빌라 시세 | 전용 40~60㎡ | 71.9% | 아파트 apt-price.html, 빌라* villa-price.html, 오피스텔 officetel-price.html');
+    expect('빌라 동별 표: 3건보다 적으면 「—」', await rowsOf('#ad-rows tr'), '시험동/3억 2,000만5건/2억 3,000만5건/71.9% 견본동/—2건/—2건/—');
+    expect('이름이 번지뿐이면 동과 번지로', (await cards()).includes('견본동 20-1'), true); expect('이름의 글자는 그대로', (await cards()).includes('견본 <i>기울임</i> 빌라'), true);
+    await page.fill('#al-q', '견본동 40-9'); expect('번지로 찾기', (await cards()).join(','), '같은이름'); await page.fill('#al-q', '40'); const by40 = (await cards()).length; await page.fill('#al-q', '견본동 40-9'); expect('본번으로 찾기', by40, 2); expect('매매가 없으면 링크 없음', await page.$$eval('.ap-home .go', e => e.length), 0);
+    await page.fill('#al-q', '시험빌라 1'); const L = await page.$$eval('.ap-home .go a', e => e.map(a => [a.textContent, a.getAttribute('href')])); expect('빌라 링크', L.map(x => x[0]).join(','), '보증보험 되는지,전세 사기 체크,필요한 현금');
+    await go(L[1][1]); expect('전세 사기 체크로 넘긴 값', await get('out-ratio'), '70.00'); await go(L[2][1]); expect('필요한 현금으로 넘긴 값', await page.inputValue('#price'), '300,000,000');
+    await open('villa-price.html#41135'); expect('동이 많으면 여덟 곳만', [await page.$$eval('#ad-rows tr', e => e.length), await get('ad-more')].join(' '), '8 나머지 3개 동 더 보기'); await page.click('#ad-more'); expect('나머지 동 펼침', [await page.$$eval('#ad-rows tr', e => e.length), await page.isVisible('#ad-more')].join(' '), '11 false');
+    await chip('al-band', 's'); expect('면적을 바꾸면 동별 표도', [await page.$$eval('#ad-rows tr', e => e.length), await page.isVisible('#ad-tbl')].join(' '), '0 false');
+    await go('officetel-price.html'); expect('오피스텔은 40㎡ 이하부터', await rowsOf('#ap-rows tr:not([hidden])'), '종로구/1억 9,250만12건/1억 9,250만12건/94.3%');
+    await open('officetel-price.html#11110'); await page.fill('#al-q', '시험오피스텔'); expect('전세가 매매보다 비싸면 그대로', (await page.textContent('.ap-home dl')).includes('104.9%'), true);
+    await go(await page.$$eval('.ap-home .go a', e => e[2].getAttribute('href'))); expect('오피스텔 취득세 4.6%로 넘김', [await page.isChecked('input[name=kind][value=nonhouse]'), await page.inputValue('#price')].join(' '), 'true 202,500,000');
+    await go('apt-price.html'); expect('아파트 쪽에도 탭과 링크', [(await tab()).startsWith('아파트*'), await page.$$eval('.result-note a[href="villa-price.html"], .result-note a[href="officetel-price.html"]', e => e.length)].join(' '), 'true 2');
+    expect('한 종류만 받았으면 탭 없음', /class="ap-kind"/.test(py('build/pages_aptprice.py', [], JSON.stringify(data.apt))), false);
+    for (const w of [320, 360, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); for (const u of ['villa-price.html', 'villa-price.html#41135', 'officetel-price.html#11110']) { await (u.includes('#') ? open(u) : go(u)); await page.waitForTimeout(60);
+      expect(`빌라·오피스텔 넘침 없음(${u}, ${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.table-wrap, .ap-kind, .ap-stat b, .ap-home, .ap-home dd')].every(e => e.scrollWidth <= e.clientWidth + 1 || !e.offsetParent)), true); } }
+    await page.setViewportSize({ width: 390, height: 844 });
+    // 계산기의 「실거래가 불러오기」: 전세 계산기 둘만 종류를 고른다
+    const pick = async (kind, sido, code) => { await page.click('#apt-load > summary'); await page.waitForSelector('.ld-kind'); await page.selectOption('.ld-kind', kind); await page.waitForTimeout(80); const s = await page.$$('#apt-load select'); await s[1].selectOption(sido); await s[2].selectOption(code); await page.waitForSelector('#apt-load .ld-item'); };
+    await go('jeonse-insurance.html'); await pick('v-', '서울', '11110'); await page.fill('#apt-load input', '시험빌라 5'); await page.click('.ld-item'); expect('불러오기: 빌라', [await page.inputValue('#price'), await page.inputValue('#region'), /공시가격의 140%/.test(await page.textContent('#apt-load .field-help'))].join(' '), '340,000,000 metro true');
+    await page.selectOption('.ld-kind', 'o-'); await page.waitForSelector('.ld-item:has-text("견본타워")'); expect('종류를 바꿔도 고른 지역은 그대로', await page.$$eval('#apt-load .ld-row select', e => e.map(x => x.value).join(' ')), '서울 11110');
+    await go('jeonse-fraud-check.html'); await pick('o-', '서울', '11110'); await page.click('.ld-item'); expect('불러오기: 오피스텔', await page.inputValue('#price'), '202,500,000');
+    await go('dsr.html'); await page.click('#apt-load > summary'); await page.waitForSelector('#apt-load select'); expect('다른 계산기는 아파트만', await page.$$eval('.ld-kind', e => e.length), 0);
+    await page.unroute(T + '**'); fs.rmSync(dir, { recursive: true, force: true });
+    for (const f of ['villa-price.html', 'officetel-price.html']) { await fresh(f); expect(`${f}: 저장소에서는 빈 자료이고 검색 제외`, [await page.$$eval('#ap-empty', e => e.length), await page.getAttribute('meta[name=robots]', 'content')].join(' '), '1 noindex, follow'); }
   }
 
   // ------------------------------------------------------------ 은행 금리 추이 (2026-12-29)
@@ -3610,7 +3657,7 @@ print(" ".join(out))`;
   { const norm = s => s.replace(/ class="promo [^"]*" id="[^"]*"/, '').replace(/\s+/g, ' ').trim(), bad = []; let ref = '', one = 0, two = 0;
     for (const f of PAGES.filter(f => f !== 'index.html')) {
       const h = fs.readFileSync(path.join(ROOT, f), 'utf8'), ps = [...h.matchAll(/<aside class="promo [\s\S]*?<\/aside>/g)].map(m => m[0]), guide = f.startsWith('guide-');
-      const want = guide || TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'bank-rates.html', 'apt-price.html', 'subscription-schedule.html', 'subscription-results.html', 'lh-rental.html', 'public-sale.html'].includes(f) ? 1 : 0;
+      const want = guide || TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'bank-rates.html', 'apt-price.html', 'villa-price.html', 'officetel-price.html', 'subscription-schedule.html', 'subscription-results.html', 'lh-rental.html', 'public-sale.html'].includes(f) ? 1 : 0;
       if (ps.length !== want || (h.match(/<iframe/g) || []).length !== want) { bad.push(f + ' 배너 ' + ps.length + '개'); continue; }
       if (!want) continue;
       guide ? one++ : two++; if (!ref) ref = norm(ps[0]);

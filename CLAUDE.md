@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 269쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 271쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -30,7 +30,7 @@ python3 tools/build/build.py
 - `pages_schedule.py` — 청약 달력(`subscription-schedule.html`)과 홈의 「다가오는 분양·청약 일정」(아래 「청약 달력」)
 - `pages_results.py` — 청약 경쟁률·당첨 가점(`subscription-results.html`, 아래 「청약 경쟁률·당첨 가점」)
 - `pages_lh.py` — LH 임대 모집공고(`lh-rental.html`, 아래 「LH 임대 모집공고」)
-- `pages_aptprice.py` — 아파트 실거래가·전세가율(`apt-price.html`)과 단지별 값 `apt/<시군구 코드>.json`(아래 「아파트 실거래가」)
+- `pages_aptprice.py` — 아파트 실거래가·전세가율(`apt-price.html`)과 단지별 값 `apt/<시군구 코드>.json`(아래 「아파트 실거래가」). 빌라 `villa-price.html`·오피스텔 `officetel-price.html`도 여기서
 - `pages_rates.py` — 은행 금리 추이(`bank-rates.html`, 아래 「은행 금리 추이」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
@@ -57,10 +57,10 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 269쪽 중 20쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 249쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 쪽이 더해져 254쪽입니다(2026-12-29). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 271쪽 중 22쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 249쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔)이 더해져 256쪽입니다(2026-12-29. 빌라 매매 활용신청 전이면 255쪽). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
-- 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 링크 모음 `policy`와 숫자 없는 확인 목록 `checklist`(2026-12-27부터), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, LH 임대, 공공분양, 아파트 실거래가 쪽
+- 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 링크 모음 `policy`와 숫자 없는 확인 목록 `checklist`(2026-12-27부터), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, LH 임대, 공공분양, 아파트·빌라·오피스텔 실거래가 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
   계약갱신요구권·전월세 전환율·중개보수·중도상환수수료·취득세,
   깡통전세·근저당권·장기보유특별공제·스트레스 DSR·원리금균등,
@@ -753,6 +753,19 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 미리 �
   전세보증보험 링크는 전입신고·확정일자와 공인중개사 계약서 칸을 켜고 엽니다. 끈 채로 열면 어느 단지나 「가입 어려움」이 나왔습니다
 - 추천이나 전망은 쓰지 않습니다. 은행·보증기관이 쓰는 시세와 다를 수 있다고 적어 둠
 - 시안은 `python3 tools/data/fetch_aptprice.py --raw tools/data/sample/aptprice_raw_sample.json --out <임시 파일>` 뒤 `APTPRICE_FILE=<임시 파일> python3 tools/build/build.py`로 보고, 그 뒤 반드시 그냥 다시 빌드할 것(그러면 `apt/`도 지워짐). verify는 이 지어낸 계약으로 셈과 화면을 함께 시험합니다
+
+### 빌라·오피스텔 실거래가 (2026-12-29)
+
+`villa-price.html`과 `officetel-price.html`. 아파트와 같은 빌더(`pages_aptprice.KINDS`·`home_page`), 같은 스크립트(`js/apt-price.js`), 같은 예약 작업(`aptprice.yml`)을 씁니다. 다른 점만 적습니다.
+
+- **자료**: 국토교통부 연립다세대 매매(`RTMSDataSvcRHTrade`)·전월세(`RTMSDataSvcRHRent`), 오피스텔 매매(`RTMSDataSvcOffiTrade`)·전월세(`RTMSDataSvcOffiRent`). 활용신청은 서비스마다 따로입니다. **연립다세대 매매는 2026-12-29에 아직 신청 전(403)**이라, 받는 스크립트가 403이면 그 종류를 건너뛰고 다시 돌리지도 않습니다(`denied`). 신청이 되면 다음 날 저절로 채워집니다
+- 받은 자료는 `tools/data/villaprice.json`·`offiprice.json`(저장소에는 없음)이고 Actions 캐시는 `homeprice-…`로 따로입니다. `aptprice-` 캐시의 파일 목록을 바꾸면 지난 자료를 못 찾으니 합치지 말 것. 단지별 값은 `apt/v-<코드>.json`·`apt/o-<코드>.json`
+- **면적 구간**은 40㎡ 이하·40~60·60㎡ 초과. 단지 번호가 없어 동·번지·이름을 묶어 한 건물로 봅니다. 계약이 적어 **동별 표**가 따로 있고, 동은 3건·3쌍부터 값을 적습니다(시·군·구는 5건)
+- **끝수 보증금**: 오피스텔은 임대 건물 몇 곳에 몰려 있어 아파트처럼 뺍니다. 빌라는 빼지 않습니다. 시·군·구 6곳의 새 전세 1,388건 가운데 13%가 끝수였는데 여러 건물에 한두 건씩 흩어져 있고 값도 다른 계약과 비슷했습니다
+- 오피스텔은 같은 건물의 전세가 매매보다 비싼 때가 흔합니다(짝지은 비율의 가운데값이 86~102%). 100%를 넘어도 고치지 않습니다
+- 집 종류 탭은 자료를 받은 종류만 나옵니다. 전세보증보험·전세 사기 체크의 「실거래가 불러오기」만 종류를 고를 수 있습니다(`apt_load(kinds=True)`). 빌라를 고르면 보증기관은 공시가격 × 140%로 본다고 알립니다
+- 단독·다가구와 월세 시세는 넣지 않았습니다
+- 시안: `fetch_aptprice.py --kind villa --raw tools/data/sample/homeprice_raw_sample.json --out <임시 파일>` 뒤 `VILLAPRICE_FILE=… OFFIPRICE_FILE=… APTPRICE_FILE=…`로 빌드하고, 그 뒤 반드시 그냥 다시 빌드할 것
 
 ## 은행 금리 추이 (2026-12-29)
 

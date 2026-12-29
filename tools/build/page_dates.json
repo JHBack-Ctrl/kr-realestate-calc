@@ -5,7 +5,7 @@
   "published": "2026-09-17"
  },
  "about.html": {
-  "hash": "f1779381d559",
+  "hash": "2fee76791dc5",
   "modified": "2026-12-29",
   "published": "2026-09-17"
  },
@@ -425,8 +425,8 @@
   "published": "2026-12-27"
  },
  "guide-jeonse-ratio.html": {
-  "hash": "d5527dbe50f0",
-  "modified": "2026-12-27",
+  "hash": "150c60c5d3d4",
+  "modified": "2026-12-29",
   "published": "2026-10-23"
  },
  "guide-jeonse-real-price.html": {
@@ -955,7 +955,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "605401057d9b",
+  "hash": "8d5d8d2ed5f2",
   "modified": "2026-12-29",
   "published": "2026-09-17"
  },
@@ -965,12 +965,12 @@
   "published": "2026-10-26"
  },
  "jeonse-fraud-check.html": {
-  "hash": "66bb009cdb5a",
+  "hash": "bb574bba03d0",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "jeonse-insurance.html": {
-  "hash": "f4ad9ea95029",
+  "hash": "230e7da30295",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -998,6 +998,11 @@
   "hash": "6ba96544a623",
   "modified": "2026-12-27",
   "published": "2026-09-17"
+ },
+ "officetel-price.html": {
+  "hash": "353a38bee9cc",
+  "modified": "2026-12-29",
+  "published": "2026-12-29"
  },
  "parental-leave.html": {
   "hash": "1124b941095f",
@@ -1120,7 +1125,7 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "1c8c3d2ff055",
+  "hash": "7d9eaad7c047",
   "modified": "2026-12-29",
   "published": "2026-09-20"
  },
@@ -1333,6 +1338,11 @@
   "hash": "87c3d6108591",
   "modified": "2026-12-27",
   "published": "2026-10-26"
+ },
+ "villa-price.html": {
+  "hash": "991e6bfc691d",
+  "modified": "2026-12-29",
+  "published": "2026-12-29"
  },
  "year-end-tax.html": {
   "hash": "3b071d91e3a2",
