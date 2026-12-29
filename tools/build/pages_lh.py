@@ -10,6 +10,7 @@ from pages_schedule import KIND_CAT, REGIONS, LH_HOME, card, close_only, esc, op
 LH_ORDER = ["국민임대", "행복주택", "영구임대", "통합공공임대", "매입임대", "전세임대", "장기전세", "공공임대", "50년 공공임대", "10년 공공임대"]
 LH_STATS = json.load(open(os.path.join(ROOT, "tools/data/guide_stats.json"), encoding="utf-8"))["lh"]
 
+MH_HOME = "https://www.myhome.go.kr/"
 SUB_NAMES = {"50년임대": "50년 공공임대", "10년임대": "10년 공공임대"}   # 마이홈이 쓰는 이름을 LH 이름에 맞춘다
 _bare = lambda n: re.sub(r"\s+", "", re.sub(r"^(\s*(\[[^\]]*(정정|재게시)[^\]]*\]|\([^)]*정정[^)]*\)))+", "", n))
 
@@ -84,7 +85,7 @@ def list_card(items, at, titles, cards, subs, hint):
     return f'''
     <section class="card" id="lh-card" aria-labelledby="lh-t" data-at="{at[:10]}">
       <h2 id="lh-t">{head} <span class="sch-n" id="lh-n" role="status"></span></h2>
-      <p class="notice" id="lh-stale" hidden>자료가 며칠째 새로 받아지지 않았습니다. 그 사이 올라온 공고는 <a href="{LH_HOME}" target="_blank" rel="noopener">LH청약플러스</a>에서 확인하세요.</p>
+      <p class="notice" id="lh-stale" hidden>자료가 며칠째 새로 받아지지 않았습니다. 그 사이 올라온 공고는 <a href="{LH_HOME}" target="_blank" rel="noopener">LH청약플러스</a>와 <a href="{MH_HOME}" target="_blank" rel="noopener">마이홈포털</a>에서 확인하세요.</p>
       <div class="grid-2">
         <div class="field"><label for="lh-region">지역</label><select id="lh-region" autocomplete="off">{options([("", "전국 모두")] + [(r, r) for r in region_opts(items)])}</select></div>
         <div class="field"><label for="lh-sub">{kind}</label><select id="lh-sub" autocomplete="off">{options([("", all_)] + [(esc(s), esc(s)) for s in subs])}</select></div>
@@ -102,7 +103,7 @@ def lh_list(data, homes):
         return f'''
     <section class="card" id="lh-empty">
       <h2>모집공고</h2>
-      <p>LH 임대 공고 자료를 아직 받지 못했습니다. 지금 모집하는 곳은 <a href="{LH_HOME}" target="_blank" rel="noopener">LH청약플러스</a>에서 볼 수 있습니다.</p>
+      <p>LH 임대 공고 자료를 아직 받지 못했습니다. 지금 모집하는 곳은 <a href="{LH_HOME}" target="_blank" rel="noopener">LH청약플러스</a>와 <a href="{MH_HOME}" target="_blank" rel="noopener">마이홈포털</a>에서 볼 수 있습니다.</p>
     </section>'''
     items = sorted(items, key=lambda it: (lh_end(it), it["name"], it["id"]))
     cards = "".join(f'<div class="lh-item" data-sub="{esc(lh_sub(it))}">{card(it, more=rent_homes(it), to=it.get("to"))[2]}</div>' for it in items)
@@ -195,7 +196,7 @@ def sale_list(homes, items):
         return f'''
     <section class="card" id="lh-empty">
       <h2>분양 공고</h2>
-      <p>공공분양 공고 자료를 아직 받지 못했습니다. 지금 파는 집은 <a href="{LH_HOME}" target="_blank" rel="noopener">LH청약플러스</a>에서 볼 수 있습니다.</p>
+      <p>공공분양 공고 자료를 아직 받지 못했습니다. 지금 파는 집은 <a href="{LH_HOME}" target="_blank" rel="noopener">LH청약플러스</a>와 <a href="{MH_HOME}" target="_blank" rel="noopener">마이홈포털</a>에서 볼 수 있습니다.</p>
     </section>'''
     at = (homes.get("got") or {}).get("sale", homes["fetched"]); day = homes["fetched"][:10]
     items = sorted(items, key=lambda m: (sale_sub(m) != SALE_NEW, m["rcpt"][1], m["name"]))
