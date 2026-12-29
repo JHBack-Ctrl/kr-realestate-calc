@@ -504,9 +504,9 @@
   function initAddButton() {
     var btn = $('add-btn'), tip = $('add-tip');
     if (!btn || !tip) return;
-    var UA = navigator.userAgent, inApp = /NAVER\(|KAKAOTALK|Instagram|FBA[NV]|; wv\)/i.test(UA), samsung = /SamsungBrowser/.test(UA);
-    // 삼성 인터넷(27부터)과 앱 안의 브라우저는 쪽에서 설치 창을 띄울 수 없다. 안드로이드면 같은 쪽을 크롬으로 연다
-    var chrome = /Android/.test(UA) && (inApp || samsung) ? 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end' : '';
+    var UA = navigator.userAgent, inApp = /NAVER\(|KAKAOTALK|Instagram|FBA[NV]|; wv\)/i.test(UA);
+    // 네이버·카카오톡 같은 앱 안의 브라우저는 쪽에서 설치 창을 띄울 수 없다. 안드로이드면 같은 쪽을 크롬으로 연다
+    var chrome = /Android/.test(UA) && inApp ? 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end' : '';
     function ask() { var e = installEvent; installEvent = null; tip.hidden = true; btn.setAttribute('aria-expanded', 'false'); e.prompt(); }
     // 크롬은 쪽을 연 뒤 얼마 지나서야 창을 준다. 그 사이에 눌러 안내가 펼쳐져 있으면 바로 추가하는 단추로 바꾼다
     onInstallReady = function () {
@@ -520,8 +520,6 @@
       if (inApp && chrome) return '지금 열어 본 앱에서는 바로 추가할 수 없습니다. <strong>「크롬으로 열기」</strong>를 누르고, 크롬에서 이 단추를 한 번 더 누르세요.';
       if (inApp) return '지금 열어 본 앱에서는 바로 추가되지 않을 수 있습니다. 주소를 복사해 <strong>' + (ios ? '사파리' : '크롬') + '</strong>에 붙여 연 뒤 이 단추를 다시 누르세요.';
       if (ios) return '브라우저의 <strong>공유 단추</strong>(네모에서 화살표가 나오는 모양)를 누르고 <strong>「홈 화면에 추가」</strong>를 고르세요. 공유 단추가 안 보이면 <strong>⋯</strong>를 먼저 누르세요.';
-      // 삼성 인터넷은 설치 창을 안 줄 때가 많고 메뉴 이름도 다르다(2026-12-29 운영자 갤럭시 화면으로 확인)
-      if (samsung) return '주소창 오른쪽의 <strong>화살표 단추</strong><svg class="add-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M12 7v9M8.5 12.5 12 16l3.5-3.5"/></svg>를 누르세요. 안 보이면 메뉴(<strong>⋮</strong> 또는 <strong>≡</strong>)에서 <strong>「현재 페이지 추가」</strong>, <strong>「홈 화면」</strong>을 차례로 고르세요. 크롬으로 열어 이 단추를 한 번 더 눌러도 됩니다.';
       return '브라우저 메뉴(<strong>⋮</strong> 또는 <strong>≡</strong>)를 열고 <strong>「홈 화면에 추가」</strong>를 고르세요.';
     }
     btn.addEventListener('click', function () {
