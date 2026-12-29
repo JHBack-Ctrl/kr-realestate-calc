@@ -188,6 +188,9 @@ TABLES = [
     ("lh-rental.html", "LH 임대 모집공고", "LH 임대 모집공고 — 국민임대·행복주택·영구임대 신청 일정과 발표일",
      "LH 임대주택 모집공고를 신청 마감이 가까운 순서로 정리했습니다. 국민임대, 행복주택, 영구임대 공고를 지역과 유형으로 골라 신청일과 서류 접수, 당첨자 발표일을 볼 수 있습니다.",
      "국민임대·행복주택·영구임대 신청 마감일"),
+    ("public-sale.html", "공공분양·잔여세대", "공공분양·LH 잔여세대 선착순 분양 — 단지별 분양가와 계약금",
+     "LH와 지방공사가 파는 공공분양 아파트와 잔여세대를 한곳에 모았습니다. 새로 분양하는 단지와 선착순으로 동·호수를 골라 계약하는 단지를 지역별로 나누고 분양가, 계약금, 신청 기간을 볼 수 있습니다.",
+     "LH 새 분양과 선착순 잔여세대 분양가"),
 ]
 # 서식 페이지
 FORMS = [
@@ -766,6 +769,7 @@ ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h1
 SCHEDULE_PAGE = "subscription-schedule.html"
 RESULT_PAGE = "subscription-results.html"
 LH_PAGE = "lh-rental.html"
+SALE_PAGE = "public-sale.html"
 APT_PAGE = "apt-price.html"
 RATES_PAGE = "bank-rates.html"
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
@@ -828,6 +832,7 @@ TILE_ICONS = {
     "bank-rates.html": '<path d="M4 4v16h16"/><path d="m7 15 4-4 3 2 5-6"/><path d="M15.5 7H19v3.5"/>',
     "apt-price.html": '<path d="M5 21V4h9v17M14 10h5v11M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3M16.5 14v.1M16.5 17.5v.1"/>',
     "subscription-schedule.html": _CAL + '<path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/>',
+    "public-sale.html": '<path d="M4 20V6h9v14M13 11h7v9M2 20h20"/><path d="M7 10h3M7 14h3"/><path d="M15.5 4.5 17 6l3-3"/>',
     "lh-rental.html": '<path d="M4 20V8l6-4 6 4v12"/><path d="M3 20h18M8.5 20v-4h3v4M8.5 11h3"/><path d="M16 12h4v8"/>',
     "subscription-results.html": '<path d="M4 20V11M10 20V5M16 20v-6"/><path d="M3 20h18"/><path d="m18 5 .9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/>',
     "form-rent-receipt.html": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 9h5M9.5 13h5"/>',
@@ -899,6 +904,7 @@ TILE_KEYS = {
     "bank-rates.html": "은행 금리 추이 주택담보대출 금리 전세대출 금리 신용대출 예금 금리 적금 금리 평균금리 그래프 변화 한국은행 가중평균금리",
     "apt-price.html": "아파트 실거래가 시세 매매가 전세가 전세가율 단지별 시군구별 국토교통부 실거래 조회 우리 동네 집값",
     "subscription-schedule.html": "청약 달력 청약 일정 분양 일정 청약홈 모집공고 특별공급 1순위 2순위 무순위 줍줍 당첨자 발표 아파트 오피스텔 도시형생활주택 민간임대 LH 임대 행복주택 국민임대 상가 토지 입찰 분양·청약",
+    "public-sale.html": "공공분양 LH 분양 잔여세대 미분양 선착순 동호지정 분양가 계약금 신혼희망타운 지방공사 일반매각",
     "lh-rental.html": "LH 임대 모집공고 국민임대 행복주택 영구임대 통합공공임대 매입임대 전세임대 공공임대 예비입주자 신청 마감",
     "subscription-results.html": "청약 경쟁률 당첨 가점 커트라인 최저 가점 평균 가점 1순위 경쟁률 무순위 줍줍 결과 몇 대 1 미달",
 }
@@ -971,7 +977,7 @@ BOTTOM_NAV = [("./", "홈", '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5
               ("#pub", "공공 사이트", '<path d="M3.5 9.5L12 4l8.5 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20.5h17"/>')]
 _BN_BTN = {"#menu": ("bottom-menu", "menu-panel"), "#pub": ("bottom-pub", "pub-panel")}
 def bottom_nav(path):
-    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE) else APT_PAGE if path == APT_PAGE else "#menu" if path in {t[0] for t in TOOLS} else None
+    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE) else APT_PAGE if path == APT_PAGE else "#menu" if path in {t[0] for t in TOOLS} else None
     def cell(h, n, i):
         if h in _BN_BTN:
             b, p = _BN_BTN[h]
@@ -1016,6 +1022,9 @@ APPLYHOME = json.load(open(APPLYHOME_FILE, encoding="utf-8"))
 # 아파트 실거래가(2026-12-27). .github/workflows/aptprice.yml이 날마다 받아 캐시에 두고 배포가 불러온다. 저장소에는 자료 파일이 없다(.gitignore)
 APTPRICE_FILE = os.environ.get("APTPRICE_FILE") or os.path.join(ROOT, "tools", "data", "aptprice.json")
 APTPRICE = json.load(open(APTPRICE_FILE, encoding="utf-8")) if os.path.exists(APTPRICE_FILE) else {"fetched": "", "regions": {}}
+# 마이홈 공공임대·공공분양 공고(2026-12-29). 배포가 fetch_myhome.py로 받는다. 저장소에는 자료 파일이 없다(.gitignore)
+MYHOME_FILE = os.environ.get("MYHOME_FILE") or os.path.join(ROOT, "tools", "data", "myhome.json")
+MYHOME = json.load(open(MYHOME_FILE, encoding="utf-8")) if os.path.exists(MYHOME_FILE) else {"fetched": "", "items": []}
 NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html", "policy.html", "checklist.html"}   # 카드 목록만 있는 허브와 404, 바깥 링크 모음(policy)과 숫자·기한이 없는 목록(checklist, 2026-12-27)
 TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "gaesinyogugwon", "jeonwolse-jeonhwanyul", "junggaebosu", "jungdosanghwan", "chwideukse",
@@ -1025,7 +1034,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]): return True
+    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):

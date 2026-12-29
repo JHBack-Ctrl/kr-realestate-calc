@@ -177,7 +177,7 @@ def sw_version():
     for f in assets + ALL_HTML + TERM_HTML:
         fp = os.path.join(ROOT, f)
         # 청약 일정은 날마다 바뀌는 자료라 버전에 넣지 않는다. 넣으면 방문자가 날마다 css·js를 통째로 다시 받는다(HTML은 네트워크 우선이라 옛 내용이 남지 않음)
-        if f in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, APT_PAGE, RATES_PAGE) or not os.path.exists(fp): continue
+        if f in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE, APT_PAGE, RATES_PAGE) or not os.path.exists(fp): continue
         b = open(fp, "rb").read()
         h.update(re.sub(SCHEDULE_HOME_RE, "", b.decode("utf-8"), flags=re.S).encode("utf-8") if f == "index.html" else b)
     return h.hexdigest()[:10]
@@ -219,7 +219,7 @@ for t in TOOLS: sm += url(t[0], "monthly", "0.9")
 for r in REFS: sm += url(r[0], "monthly", "0.6")
 for h in HUBS: sm += url(h[0], "monthly", "0.6")
 for g in GUIDES: sm += url(g[0], "monthly", "0.7")
-for x in TABLES: sm += url(x[0], "daily" if x[0] in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, APT_PAGE) else "monthly", "0.8")
+for x in TABLES: sm += url(x[0], "daily" if x[0] in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE, APT_PAGE) else "monthly", "0.8")
 for x in FORMS: sm += url(x[0], "monthly", "0.7")
 sm += url("glossary.html", "weekly", "0.8")
 for f in TERM_HTML: sm += url(f, "monthly", "0.6")

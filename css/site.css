@@ -1696,6 +1696,15 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
 .sch-up li:last-child a:focus-visible { border-radius: 6px 6px 11px 11px; }
 .sch-up li:only-child a:focus-visible { border-radius: 11px; }
 /* 홈 일정 묶음과 달력 임대주택 탭에서 LH 임대 모집공고로 가는 줄 */
+/* 공고 카드 안의 단지별 금액(LH 임대·공공분양) */
+.homes { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.homes li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.homes span { min-width: 0; overflow-wrap: anywhere; }
+.homes i { font-style: normal; font-size: 13px; color: var(--ink-3); margin-left: 6px; }
+.homes b { margin-left: auto; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.homes-more .homes { margin: 0; border-top: 0; }
+.homes-more summary { min-height: 44px; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--accent-2); cursor: pointer; }
+.sch .homes-area { margin: 10px 0 0; }
 .sch-more { margin: 12px 0 0; }
 .sch-more[hidden] { display: none; }
 .sch-more a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 14px; text-decoration: none; }
