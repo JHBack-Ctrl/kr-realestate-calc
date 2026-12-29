@@ -3153,6 +3153,35 @@ o = i.marks(sm, d("1", "2026-01-01")); print(json.dumps([i.changed(o, {}), i.cha
     for (const f of ['villa-price.html', 'officetel-price.html']) { await fresh(f); expect(`${f}: 저장소에서는 빈 자료이고 검색 제외`, [await page.$$eval('#ap-empty', e => e.length), await page.getAttribute('meta[name=robots]', 'content')].join(' '), '1 noindex, follow'); }
   }
 
+  // ------------------------------------------------------------ 공매 주택 입찰 일정 (2026-12-30)
+  // 지어낸 줄을 받는 스크립트로 정리해 쪽과 목록 파일을 함께 본다. 시계는 다른 검사와 같이 고정돼 있다
+  { const { execFileSync } = require('child_process'), os = require('os'), T = 'http://home.test/', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ob-')), out = path.join(dir, 'o.json');
+    const py = (f, a, input) => execFileSync('python3', ['-B', path.join(__dirname, f), ...a], { input, encoding: 'utf8', maxBuffer: 1 << 26 });
+    const get_ = (raw, now) => py('data/fetch_onbid.py', ['--raw', raw, '--out', out, '--now', now]), log = get_(path.join(__dirname, 'data/sample/onbid_raw_sample.json'), '2026-09-21T05:00+09:00'), d = JSON.parse(fs.readFileSync(out, 'utf8')), by = i => d.items.find(x => x.id === i);
+    expect('공매 받기: 회차를 물건으로 묶고, 임대·끝난 것·금액 비공개는 뺌', [/seize: 5줄에서 물건 3건[^]*trust: 11줄에서 물건 8건/.test(log), d.items.length].join(' '), 'true 11');
+    expect('공매 받기: 회차는 이른 것부터, 끝난 회차는 뺌', JSON.stringify(by('2026-00001-001').bids), '[["202609211400","202609231700",200000000],["202609281400","202609301700",180000000]]');
+    expect('공매 받기: 압류재산은 호수를 두지 않음', d.items.filter(x => x.kind === 'seize').map(x => x.name).join(' / '), '화곡동 1 외 2필지 시험아파트 101동 7층 / 화곡동 2-3 시험빌라 2층 (지분 1/2) / 풍기읍 동부리 1-1 (토지 및 건물)');
+    expect('공매 받기: 지분, 감정가 없음, 회사 이름', [by('2026-00002-001').part, by('2026-0900-000301').value, by('2026-0900-000101').org, by('2026-0900-000801').name].join(' | '), 'true | 0 | 시험신탁 | 석남동 8 <b>굵게</b> 공동주택 1403호');
+    const before = fs.readFileSync(out, 'utf8'), bad = path.join(dir, 'bad.json'); fs.writeFileSync(bad, '[]'); get_(bad, '2026-09-22T05:00+09:00'); expect('공매 받기: 한 줄도 오지 않으면 지난 자료를 그대로', fs.readFileSync(out, 'utf8') === before, true);
+    const html = py('build/pages_onbid.py', [], before), file = JSON.parse(py('build/pages_onbid.py', ['files'], before))['onbid.json'];
+    await page.route(T + '**', r => { const f = new URL(r.request().url()).pathname.slice(1); if (f === 'public-auction.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }); if (f === 'apt/onbid.json') return r.fulfill({ contentType: 'application/json', body: file }); const p = path.join(ROOT, f); return fs.existsSync(p) && fs.statSync(p).isFile() ? r.fulfill({ path: p }) : r.fulfill({ status: 404, body: '' }); });
+    const open = async () => { await page.goto('about:blank'); await page.goto(T + 'public-auction.html'); await page.waitForSelector('.ob'); }, n = () => page.textContent('#ob-n'), names = () => page.$$eval('.ob h3', e => e.map(x => x.textContent).join(' / ')), card_ = t => page.$$eval('.ob', (e, t) => e.find(x => x.querySelector('h3').textContent.includes(t)).innerText.replace(/\s*\n\s*/g, ' | '), t);
+    await open(); expect('공매 제목에 받은 달', (await page.title()).startsWith('공매 아파트·빌라 입찰 일정 — 2026년 9월'), true); expect('공매 본문 건수', /입찰이 남은 집은 11건입니다\. 아파트 4건, 빌라 5건, 도시형생활주택 1건, 단독·다가구 1건이고, 파는 곳은 압류재산 3건, 신탁사·금융기관 7건, 국유·공유재산 1건입니다/.test(html), true);
+    expect('공매 목록: 마감 순서, 같은 건물은 한 카드', [await n(), await names()].join(' : '), '11건 : 우만동 484 601호 / 용봉동 10 / 한경면 낙천리 1 101동 101호 외 11개호실 일괄매각 / 석남동 8 <b>굵게</b> 공동주택 1403호 / 화곡동 1 외 2필지 시험아파트 101동 7층 / 효성동 9 10동 201호 / 화곡동 2-3 시험빌라 2층 (지분 1/2) / 풍기읍 동부리 1-1 (토지 및 건물)');
+    expect('공매 카드: 입찰 중, 감정가 없음, 금액은 만원 올림', await card_('우만동'), '입찰 중 · 오늘 마감 | 도시형생활주택 | 신탁사·금융기관 | 우만동 484 601호 | 경기 수원시 팔달구 · 건물 98.2㎡ | 최저입찰가 | 6억 5,501만 | 감정가 | — | 감정가 대비 | — | 입찰 9.20(일) 10시 ~ 9.21(월) 18시 | 취득세 | 물건번호 복사 | 2026-0900-000301 · 시험신탁');
+    expect('공매 묶음 카드', await card_('용봉동'), '내일부터 | 빌라 | 신탁사·금융기관 | 용봉동 10 | 광주 북구 · 4채 · 유찰 3번 | 입찰 9.22(화) 10시 ~ 12시 | 105동 101호 | 59.9㎡ · 감정가의 50% | 1억 2,000만 | 105동 102호 | 59.9㎡ · 감정가의 50% | 1억 2,100만 | 105동 201호 | 59.9㎡ · 감정가의 54% | 1억 3,000만 | 나머지 1채 더 보기');
+    await page.click('.ob-units'); expect('공매 묶음 카드: 나머지 펼치기', await page.$$eval('.ob-unit', e => e.length), 4); await page.click('.ob-unit summary'); expect('공매 묶음 카드: 한 채를 열면 다음 회차', await page.$eval('.ob-unit[open] .homes li', e => e.textContent), '9.24(목) 10시 ~ 12시1억 800만');
+    expect('공매 카드: 지분은 취득세 링크 없음, 일괄은 면적 없음', [await page.$$eval('.ob', e => e.filter(x => /지분만/.test(x.textContent)).map(x => x.querySelectorAll('.go a').length).join()), /일괄 매각/.test(await card_('한경면')), /건물 1㎡/.test(await card_('한경면'))].join(' '), '0 true false');
+    await page.selectOption('#ob-price', '1-3'); expect('공매 금액으로 거르기', await n(), '7건'); await page.selectOption('#ob-region', '인천'); expect('공매 지역으로 거르기', await n(), '2건'); await page.selectOption('#ob-kind', 'gov'); expect('공매 파는 곳으로 거르기', await names(), '효성동 9 10동 201호');
+    for (const i of ['price', 'region', 'kind']) await page.selectOption('#ob-' + i, ''); await page.fill('#ob-q', '강서구 화곡'); expect('공매 낱말로 찾기', await n(), '2건'); await page.fill('#ob-q', '없는동'); expect('공매 맞는 것이 없으면 안내', [await n(), await page.isVisible('#ob-none')].join(' '), '0건 true'); await page.fill('#ob-q', '');
+    expect('공매 시·도 표', await page.$$eval('#ob-sum tbody tr', t => t.map(r => [...r.children].map(c => c.textContent).join(' ')).join(' / ')), '서울 2건 1건 — / 경기 1건 0건 — / 인천 2건 2건 — / 광주·전남 4건 0건 — / 경북 1건 0건 — / 제주 1건 1건 —');
+    for (const w of [320, 360, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await page.waitForTimeout(80); expect(`공매 넘침 없음(${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.table-wrap, .ob, .ob summary, .homes li')].every(e => e.scrollWidth <= e.clientWidth + 1)), true); } await page.setViewportSize({ width: 390, height: 844 });
+    const tax = await page.$$eval('.ob .go a', e => e.map(x => x.getAttribute('href')).find(h => h.includes('655000001'))); expect('공매 취득세 링크: 85㎡ 초과면 켜서 넘김', tax, 'acquisition-tax.html#v=price=655000001&large=1');
+    await page.unroute(T + '**'); fs.rmSync(dir, { recursive: true, force: true });
+    await fresh('public-auction.html'); expect('공매: 저장소에서는 빈 자료이고 검색 제외', [await page.$$eval('#ob-empty', e => e.length), await page.getAttribute('meta[name=robots]', 'content')].join(' '), '1 noindex, follow');
+    await fresh('acquisition-tax.html'); await page.fill('#price', '200000000'); expect('공매 쪽의 2억원 취득세', (await page.innerText('main')).includes('2,200,000'), true);
+  }
+
   // ------------------------------------------------------------ 은행 금리 추이 (2026-12-29)
   { const D = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/bank_rates.json'), 'utf8')).series, ks = Object.keys(D.mortgage), now = ks[ks.length - 1], at = n => ks[ks.length - 1 - n], p2 = v => v.toFixed(2) + '%', URL_ = '**/bank-rates.html*';
     const { execFileSync } = require('child_process'), dot = k => `${k.slice(0, 4)}.${+k.slice(4)}`, ko = k => `${k.slice(0, 4)}년 ${+k.slice(4)}월`, won = x => { const m = Math.floor(x / 1e4), w = x % 1e4; return `${m.toLocaleString('en-US')}만${w ? ' ' + w.toLocaleString('en-US') : ''}원`; };
@@ -3657,7 +3686,7 @@ print(" ".join(out))`;
   { const norm = s => s.replace(/ class="promo [^"]*" id="[^"]*"/, '').replace(/\s+/g, ' ').trim(), bad = []; let ref = '', one = 0, two = 0;
     for (const f of PAGES.filter(f => f !== 'index.html')) {
       const h = fs.readFileSync(path.join(ROOT, f), 'utf8'), ps = [...h.matchAll(/<aside class="promo [\s\S]*?<\/aside>/g)].map(m => m[0]), guide = f.startsWith('guide-');
-      const want = guide || TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'bank-rates.html', 'apt-price.html', 'villa-price.html', 'officetel-price.html', 'subscription-schedule.html', 'subscription-results.html', 'lh-rental.html', 'public-sale.html'].includes(f) ? 1 : 0;
+      const want = guide || TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'bank-rates.html', 'apt-price.html', 'villa-price.html', 'officetel-price.html', 'subscription-schedule.html', 'subscription-results.html', 'lh-rental.html', 'public-sale.html', 'public-auction.html'].includes(f) ? 1 : 0;
       if (ps.length !== want || (h.match(/<iframe/g) || []).length !== want) { bad.push(f + ' 배너 ' + ps.length + '개'); continue; }
       if (!want) continue;
       guide ? one++ : two++; if (!ref) ref = norm(ps[0]);

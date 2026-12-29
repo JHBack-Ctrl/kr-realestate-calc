@@ -195,6 +195,9 @@ TABLES = [
     ("public-sale.html", "공공분양·잔여세대", "공공분양·LH 잔여세대 선착순 분양 — 단지별 분양가와 계약금",
      "LH와 지방공사가 파는 공공분양 아파트와 잔여세대를 한곳에 모았습니다. 새로 분양하는 단지와 선착순으로 동·호수를 골라 계약하는 단지를 지역별로 나누고 분양가, 계약금, 신청 기간을 볼 수 있습니다.",
      "LH 새 분양과 선착순 잔여세대 분양가"),
+    ("public-auction.html", "공매 주택 입찰 일정", "공매 아파트·빌라 입찰 일정 — 온비드 최저입찰가와 유찰 횟수",
+     "온비드에 공매로 나온 아파트, 빌라, 단독주택의 입찰 일정을 마감이 가까운 순서로 정리했습니다. 지역과 금액으로 골라 최저입찰가와 감정가, 유찰되면 다음 회차에 얼마로 내려가는지 볼 수 있습니다.",
+     "온비드 아파트·빌라 입찰일과 최저입찰가"),
 ]
 # 서식 페이지
 FORMS = [
@@ -777,6 +780,7 @@ SALE_PAGE = "public-sale.html"
 APT_PAGE = "apt-price.html"
 VILLA_PAGE, OFFI_PAGE = "villa-price.html", "officetel-price.html"   # 빌라·오피스텔 실거래가(2026-12-29)
 RATES_PAGE = "bank-rates.html"
+ONBID_PAGE = "public-auction.html"   # 온비드 공매로 파는 집(2026-12-30)
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
 QUICK_NAV = [("./", "홈"), ("guides.html", "안내 글"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료")]   # 2026-12-27: 맨 끝에 있던 안내 글을 둘째로(폰에서는 끝까지 밀어야 보였음)
 MENU_TOP = [("guides.html", "안내 글"), ("tables.html", "표·자료"), ("glossary.html", "용어 사전"), ("about.html", "사이트 소개")]   # 전체 메뉴 맨 위
@@ -839,6 +843,7 @@ TILE_ICONS = {
     "subscription-schedule.html": _CAL + '<path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/>',
     "villa-price.html": '<path d="M4 21V8h16v13M4 12.5h16M4 17h16M3 21h18M4 8l3-4h10l3 4"/><path d="M8 10.3v.1M12 10.3v.1M16 10.3v.1M8 14.8v.1M12 14.8v.1M16 14.8v.1"/>',
     "officetel-price.html": '<path d="M7 21V3h10v18M4 21h16"/><path d="M10 7h4M10 11h4M10 15h4M11 21v-2.5h2V21"/>',
+    "public-auction.html": '<path d="m13 4 6 6M10.5 6.5l6 6M12 5.5 8.5 9l5.5 5.5 3.5-3.5"/><path d="M10.5 12 4 18.5l1.8 1.8L12.3 14M13 21h7"/>',
     "public-sale.html": '<path d="M4 20V6h9v14M13 11h7v9M2 20h20"/><path d="M7 10h3M7 14h3"/><path d="M15.5 4.5 17 6l3-3"/>',
     "lh-rental.html": '<path d="M4 20V8l6-4 6 4v12"/><path d="M3 20h18M8.5 20v-4h3v4M8.5 11h3"/><path d="M16 12h4v8"/>',
     "subscription-results.html": '<path d="M4 20V11M10 20V5M16 20v-6"/><path d="M3 20h18"/><path d="m18 5 .9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/>',
@@ -913,6 +918,7 @@ TILE_KEYS = {
     "subscription-schedule.html": "청약 달력 청약 일정 분양 일정 청약홈 모집공고 특별공급 1순위 2순위 무순위 줍줍 당첨자 발표 아파트 오피스텔 도시형생활주택 민간임대 LH 임대 행복주택 국민임대 상가 토지 입찰 분양·청약",
     "villa-price.html": "빌라 실거래가 시세 연립 다세대 빌라 전세가 매매가 전세가율 건물별 동별 신축 빌라 깡통전세 국토교통부 실거래 조회",
     "officetel-price.html": "오피스텔 실거래가 시세 매매가 전세가 전세가율 건물별 동별 원룸 역전세 국토교통부 실거래 조회",
+    "public-auction.html": "공매 온비드 입찰 일정 압류재산 신탁공매 캠코 자산관리공사 아파트 공매 빌라 공매 경매 유찰 최저입찰가 감정가",
     "public-sale.html": "공공분양 LH 분양 잔여세대 미분양 선착순 동호지정 분양가 계약금 신혼희망타운 지방공사 일반매각",
     "lh-rental.html": "LH 임대 모집공고 국민임대 행복주택 영구임대 통합공공임대 매입임대 전세임대 공공임대 예비입주자 신청 마감",
     "subscription-results.html": "청약 경쟁률 당첨 가점 커트라인 최저 가점 평균 가점 1순위 경쟁률 무순위 줍줍 결과 몇 대 1 미달",
@@ -1039,6 +1045,9 @@ def _price(env, name):
     f = os.environ.get(env) or os.path.join(ROOT, "tools", "data", name)
     return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {"fetched": "", "regions": {}}
 VILLAPRICE, OFFIPRICE = _price("VILLAPRICE_FILE", "villaprice.json"), _price("OFFIPRICE_FILE", "offiprice.json")
+# 온비드 공매로 파는 집(2026-12-30). aptprice.yml이 하루 한 번 fetch_onbid.py로 받아 캐시에 둔다. 저장소에는 자료 파일이 없다
+ONBID_FILE = os.environ.get("ONBID_FILE") or os.path.join(ROOT, "tools", "data", "onbid.json")
+ONBID = json.load(open(ONBID_FILE, encoding="utf-8")) if os.path.exists(ONBID_FILE) else {"fetched": "", "items": []}
 NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html", "policy.html", "checklist.html"}   # 카드 목록만 있는 허브와 404, 바깥 링크 모음(policy)과 숫자·기한이 없는 목록(checklist, 2026-12-27)
 TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "gaesinyogugwon", "jeonwolse-jeonhwanyul", "junggaebosu", "jungdosanghwan", "chwideukse",
@@ -1048,7 +1057,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]): return True
+    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]) or (path == ONBID_PAGE and not ONBID["items"]): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):

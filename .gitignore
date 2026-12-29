@@ -31,3 +31,5 @@ node_modules/
 /tools/data/rates_cache.json
 # 배포할 때 받는 마이홈 공공임대·공공분양 공고(2026-12-29)
 /tools/data/myhome.json
+# 하루 한 번 받는 온비드 공매 물건(2026-12-30)
+/tools/data/onbid.json

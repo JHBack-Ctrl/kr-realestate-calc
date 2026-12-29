@@ -63,6 +63,15 @@ jobs:
           key: homeprice-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: homeprice-
 
+      # 온비드 공매로 파는 집(public-auction.html). aptprice.yml이 하루 한 번 받아 캐시에 둔다
+      - name: Restore auction items
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/onbid.json
+          key: onbid-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: onbid-
+
       # 은행 평균금리(bank-rates.html). 저장소에도 받은 값이 있어 캐시가 없어도 쪽은 나간다
       - name: Restore bank rates
         continue-on-error: true

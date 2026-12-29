@@ -1696,6 +1696,25 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
 .sch-up li:last-child a:focus-visible { border-radius: 6px 6px 11px 11px; }
 .sch-up li:only-child a:focus-visible { border-radius: 11px; }
 /* 홈 일정 묶음과 달력 임대주택 탭에서 LH 임대 모집공고로 가는 줄 */
+/* 공매 물건 카드 */
+.ob .sch-tags { margin: 0 0 8px; }
+.ob .when { margin: 8px 0 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ob .homes-more .homes b { font-weight: 600; }
+.ob .src { margin: 6px 0 0; font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }
+.ob-copy { font: inherit; color: var(--accent-2); background: none; border: 0; padding: 12px 0; cursor: pointer; }
+#ob-list { margin-top: 12px; }
+.ob-unit { border-top: 1px solid var(--line); }
+.ob .when + .ob-unit { margin-top: 10px; }
+.ob-unit > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; font-size: 14px; cursor: pointer; }
+.ob-unit > summary span { min-width: 0; overflow-wrap: anywhere; }
+.ob-unit > summary small { display: block; font-size: 12px; color: var(--ink-3); }
+.ob-unit > summary b { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+.ob-unit > summary { list-style: none; }
+.ob-unit > summary::-webkit-details-marker { display: none; }
+.ob-unit > summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 2px 0 0; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.ob-unit[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.ob-unit[open] { padding-bottom: 12px; }
+.ob-units { font-size: 13px; font-weight: 600; border-top: 1px solid var(--line); width: 100%; text-align: left; }
 /* 공고 카드 안의 단지별 금액(LH 임대·공공분양) */
 .homes { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .homes li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
