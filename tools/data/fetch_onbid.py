@@ -12,7 +12,8 @@ import argparse, collections, datetime, json, os, re, sys, time, urllib.parse
 from fetch_applyhome import KST, Failed, get, num, sido, text
 
 API = "https://apis.data.go.kr/B010003/OnbidRlstListSrvc2/getRlstCltrList2"
-KINDS = {"0007": "seize", "0005": "trust", "0010": "state", "0002": "public"}   # 압류재산, 기타일반재산(신탁사·금융기관), 국유재산, 공유재산
+# 재산유형코드(공공데이터포털 15157207의 표). 불용품(0004)은 집이 아니라 뺀다. 기타일반재산은 대부분 신탁사와 은행이고 공사나 학교법인도 섞여 있다
+KINDS = {"0007": "seize", "0005": "trust", "0003": "bank", "0013": "bankrupt", "0010": "state", "0002": "public", "0006": "taken", "0008": "consign", "0011": "dev"}
 ROWS, MAX_PAGES, TRIES, SECONDS = 200, 40, 7, 1500
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "onbid.json")
 TYPES = {"아파트": "아파트", "주상복합": "아파트", "다세대주택": "빌라", "연립주택": "빌라", "빌라": "빌라", "도시형생활주택": "도시형생활주택", "단독주택": "단독·다가구", "다가구주택": "단독·다가구", "상가주택": "단독·다가구"}
@@ -24,7 +25,8 @@ def fetch(code, key, until):
         q = {"serviceKey": key, "pageNo": page, "numOfRows": ROWS, "resultType": "json", "prptDivCd": code, "pvctTrgtYn": "N", "cltrUsgMclsCtgrId": "10200"}
         for i in range(TRIES):
             try:
-                body = get(API + "?" + urllib.parse.urlencode(q), wait=60).get("body") or {}
+                d = get(API + "?" + urllib.parse.urlencode(q), wait=60); body = d.get("body") or {}; code_ = text((d.get("header") or {}).get("resultCode"), 10)
+                if "totalCount" not in body and code_ not in ("03", "3"): raise Failed("결과코드 " + (code_ or "없음"))   # 03은 자료 없음. 그 밖의 오류를 0건으로 보지 않게
                 rows = (body.get("items") or {}).get("item") or []; total = num(body.get("totalCount")); break
             except (Failed, AttributeError) as e:
                 why = str(e) if isinstance(e, Failed) else "모르는 응답"

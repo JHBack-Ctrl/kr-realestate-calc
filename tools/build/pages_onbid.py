@@ -8,7 +8,8 @@ from pages_schedule import REGIONS, esc, options, stamp_text
 ONBID_HOME = "https://www.onbid.co.kr/"
 SGG_CODE = {tuple(v): k for k, v in json.load(open(os.path.join(ROOT, "tools", "data", "sgg.json"), encoding="utf-8")).items()}
 TYPES = ["아파트", "빌라", "도시형생활주택", "단독·다가구", "기타"]
-SELLERS = [("seize", "압류재산"), ("trust", "신탁사·금융기관"), ("gov", "국유·공유재산")]
+SELLERS = [("seize", "압류재산"), ("trust", "신탁사·금융기관 등"), ("gov", "국유·공유재산"), ("etc", "그 밖의 공매")]
+GROUP = {"seize": "seize", "trust": "trust", "bank": "trust", "bankrupt": "trust", "state": "gov", "public": "gov"}   # 나머지(유입·수탁·공공개발재산)는 그 밖. js/onbid.js의 KIND와 같게
 PRICES = [("0-1", "1억원 이하"), ("1-3", "1억원 넘고 3억원까지"), ("3-6", "3억원 넘고 6억원까지"), ("6-", "6억원 넘음")]
 
 def first_pct(it): return it["bids"][0][2] / it["value"] * 100 if it["value"] else None
@@ -65,14 +66,15 @@ def onbid_list(data):
       <h2>입찰할 수 있는 집</h2>
       <p>공매 자료를 아직 받지 못했습니다. 지금 입찰을 받는 물건은 <a href="{ONBID_HOME}" target="_blank" rel="noopener">온비드</a>에서 볼 수 있습니다.</p>
     </section>'''
-    n = {k: sum((it["kind"] if it["kind"] in ("seize", "trust") else "gov") == k for it in items) for k, _ in SELLERS}
+    n = {k: sum(GROUP.get(it["kind"], "etc") == k for it in items) for k, _ in SELLERS}
+    sellers = ", ".join(f"{t} {n[k]:,}건" for k, t in SELLERS if n[k])
     have = [r for r in REGIONS if any(it["sido"] == r for it in items)]
     d = data["fetched"][:10]
     count = " ".join(f"{t} {sum(it['type'] == t for it in items):,}건," for t in TYPES[:-1]).rstrip(",")
     return f'''
     <section class="card" id="ob-card" aria-labelledby="ob-t" data-at="{d}">
       <h2 id="ob-t">입찰할 수 있는 집 <span class="sch-n" id="ob-n" role="status"></span></h2>
-      <p>{int(d[:4])}년 {int(d[5:7])}월 {int(d[8:])}일에 받은 온비드 자료에서 입찰이 남은 집은 {len(items):,}건입니다. {count}이고, 파는 곳은 압류재산 {n["seize"]:,}건, 신탁사·금융기관 {n["trust"]:,}건{f', 국유·공유재산 {n["gov"]:,}건' if n["gov"] else ""}입니다.</p>
+      <p>{int(d[:4])}년 {int(d[5:7])}월 {int(d[8:])}일에 받은 온비드 자료에서 입찰이 남은 집은 {len(items):,}건입니다. {count}이고, 파는 곳은 {sellers}입니다.</p>
       <p class="notice" id="ob-stale" hidden>자료가 며칠째 새로 받아지지 않았습니다. 그 사이 바뀐 일정은 <a href="{ONBID_HOME}" target="_blank" rel="noopener">온비드</a>에서 확인하세요.</p>
       <div class="grid-2">
         <div class="field"><label for="ob-region">지역</label><select id="ob-region" autocomplete="off">{options([("", "전국 모두")] + [(r, r) for r in have])}</select></div>
@@ -141,7 +143,7 @@ def onbid_page(data=None):
       <div class="tool-grid">{rel}</div>
     </section>
 ''' + faq_section([
-        ("법원 경매 물건도 나오나요?", ["나오지 않습니다. 법원 경매는 대법원 법원경매정보 누리집에서 봅니다. 여기에는 온비드에 올라온 공매 가운데 집을 파는 물건만 있습니다. 상가와 토지, 빌려주는 물건은 넣지 않았습니다."]),
+        ("법원 경매 물건도 나오나요?", ["나오지 않습니다. 법원 경매는 대법원 법원경매정보 누리집에서 봅니다. 여기에는 온비드에 올라온 공매 가운데 집을 파는 물건만 있습니다. 상가와 토지, 빌려주는 물건, 입찰 없이 수의계약으로 파는 물건은 넣지 않았습니다."]),
         ("온비드에서 같은 물건을 어떻게 찾나요?", ["카드의 「물건번호 복사」를 누른 뒤 온비드 검색창에 붙여 넣으세요. 공고문과 사진, 입찰 방법이 거기에 있습니다. 입찰은 온비드에 가입하고 인증서를 등록해야 할 수 있습니다."]),
         ("압류재산에는 왜 몇 호인지 적혀 있지 않나요?", ["개인이 살던 집이 많아 이 사이트에는 층까지만 적었습니다. 정확한 주소는 온비드에서 물건번호로 찾으면 나옵니다."]),
         ("최저입찰가에 사면 되는 건가요?", ["아닙니다. 그 금액부터 써낼 수 있다는 뜻이고 가장 높은 금액을 써낸 사람이 낙찰받습니다. 아무도 써내지 않으면 유찰되어 다음 회차로 넘어갑니다."]),

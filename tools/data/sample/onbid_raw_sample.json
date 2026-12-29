@@ -338,5 +338,25 @@
 "landSqms": 30.5,
 "bldSqms": 59.9,
 "orgNm": "인천광역시 계양구"
+},
+{
+"cltrMngNo": "2026-00010-001",
+"prptDivCd": "0008",
+"prptDivNm": "수탁재산",
+"dspsMthodNm": "매각",
+"cltrUsgSclsCtgrNm": "아파트",
+"lctnSdnm": "경기도",
+"lctnSggnm": "시흥시",
+"lctnEmdNm": "정왕동",
+"onbidCltrNm": "경기도 시흥시 정왕동 3 수탁 단지 2동 5호",
+"cltrBidBgngDt": "202610051000",
+"cltrBidEndDt": "202610071700",
+"lowstBidPrcIndctCont": "350000000",
+"apslEvlAmt": 350000000,
+"usbdNft": 0,
+"alcYn": "N",
+"landSqms": 30.5,
+"bldSqms": 59.9,
+"orgNm": "한국자산관리공사"
 }
 ]
