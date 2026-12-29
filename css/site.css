@@ -771,7 +771,7 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 .promo { max-width: 720px; }
 .promo[hidden] { display: none; }
 /* 계산기·안내 글·표·서식·용어의 쿠팡 다이나믹 배너(320x140 고정 iframe). 칸이 320px보다 좁은 폰(화면 폭 351px 이하)은 0.9배로 줄여 오른쪽 단추가 잘리지 않게 한다 */
-.promo-dyn { max-width: 320px; }
+.promo-side { max-width: 320px; }
 .promo-frame { overflow: hidden; height: 140px; }
 .promo-frame iframe { display: block; width: 320px; height: 140px; border: 0; }
 @media (max-width: 351px) { .promo-frame { height: 126px; } .promo-frame iframe { transform: scale(.9); transform-origin: 0 0; } }
@@ -779,6 +779,10 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 .promo-label { margin: 0 0 6px; font-weight: 600; color: var(--ink-3); }
 .promo-link { display: block; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); }
 .promo-link img { display: block; width: 100%; height: auto; }
+/* 홈 가운데 배너: 칸은 다른 묶음과 같은 폭, 그림은 320px 그대로 가운데. 남는 자리는 그림 바탕색 */
+.promo-mid { max-width: none; margin-top: 24px; }
+.promo-mid .promo-link { background: #4058a9; }
+.promo-mid .promo-link img { max-width: 320px; margin: 0 auto; }
 .promo-note { margin: 6px 0 0; line-height: 1.5; color: var(--ink-3); }
 /* 띠 모양 배너(728x90): 폰에서 높이가 40px 안팎이라 누르는 자리를 위아래 6px씩 넓힌다. 테두리는 링크 대신 그림에 */
 .promo-strip .promo-link { border: 0; border-radius: 0; overflow: visible; padding: 6px 0; }
@@ -799,19 +803,19 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
   .promo-top .promo-label { position: absolute; top: 6px; left: 6px; z-index: 1; margin: 0; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, .92); color: #333; }
   .promo-top .promo-note { font-size: 12px; }
   .tile-hero > .promo-top.promo-strip { flex-basis: 400px; }
-  .promo-top.promo-strip .promo-label, .promo-top.promo-dyn .promo-label { position: static; padding: 0; background: none; color: var(--ink-3); }
+  .promo-top.promo-strip .promo-label, .promo-top.promo-side .promo-label { position: static; padding: 0; background: none; color: var(--ink-3); }
   /* 계산기·표·서식·용어: 머리 오른쪽 배너(운영자가 고른 자리). 제목은 남은 폭에서 줄을 바꾸고, 계산기는 즐겨찾기 단추 왼쪽에 둔다 */
-  .hero:has(> .promo-dyn:not([hidden])) { position: relative; min-height: 232px; padding-right: 344px; }
-  .hero > .promo-top.promo-dyn { position: absolute; top: 20px; right: 0; width: 320px; margin: 0; }
-  .promo-top.promo-dyn .promo-label { margin-bottom: 4px; }
-  .promo-top.promo-dyn .promo-note { margin-top: 4px; }
+  .hero:has(> .promo-side:not([hidden])) { position: relative; min-height: 232px; padding-right: 344px; }
+  .hero > .promo-top.promo-side { position: absolute; top: 20px; right: 0; width: 320px; margin: 0; }
+  .promo-top.promo-side .promo-label { margin-bottom: 4px; }
+  .promo-top.promo-side .promo-note { margin-top: 4px; }
   /* 즐겨찾기 단추는 스크립트가 늦게 붙인다. 단추가 아니라 .has-fav(빌드가 계산기에 붙임)로 자리를 잡아야 제목과 배너가 뒤늦게 밀리지 않는다 */
-  .hero:has(> .promo-dyn:not([hidden])):has(.has-fav) { padding-right: 460px; }
-  .hero:has(.has-fav) > .promo-top.promo-dyn { right: 120px; }
-  .hero:has(> .promo-dyn:not([hidden])) .fav-btn { position: absolute; top: 40px; right: 0; }
+  .hero:has(> .promo-side:not([hidden])):has(.has-fav) { padding-right: 460px; }
+  .hero:has(.has-fav) > .promo-top.promo-side { right: 120px; }
+  .hero:has(> .promo-side:not([hidden])) .fav-btn { position: absolute; top: 40px; right: 0; }
   /* 안내 글은 본문이 720px라, 머리만 바깥 상자 폭까지 넓혀 배너 오른쪽 끝을 계산기 쪽과 같은 선에 둔다 */
-  .article:has(> .hero > .promo-dyn:not([hidden])) { max-width: none; }
-  .article:has(> .hero > .promo-dyn:not([hidden])) > :not(.hero) { max-width: 720px; }
+  .article:has(> .hero > .promo-side:not([hidden])) { max-width: none; }
+  .article:has(> .hero > .promo-side:not([hidden])) > :not(.hero) { max-width: 720px; }
 }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 900px) { .facts { grid-template-columns: repeat(4, auto); } }
