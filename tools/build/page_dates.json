@@ -5,7 +5,7 @@
   "published": "2026-09-17"
  },
  "about.html": {
-  "hash": "4add37338167",
+  "hash": "f1779381d559",
   "modified": "2026-12-29",
   "published": "2026-09-17"
  },
@@ -615,7 +615,7 @@
   "published": "2026-09-21"
  },
  "guide-public-rental-types.html": {
-  "hash": "5f8c5386b9d5",
+  "hash": "143af2808b61",
   "modified": "2026-12-29",
   "published": "2026-12-27"
  },
@@ -830,8 +830,8 @@
   "published": "2026-12-22"
  },
  "guide-subscription-unranked.html": {
-  "hash": "162bd3c685c4",
-  "modified": "2026-12-27",
+  "hash": "257ac652a57b",
+  "modified": "2026-12-29",
   "published": "2026-12-22"
  },
  "guide-temporary-two-homes.html": {
@@ -955,7 +955,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "81ad8ff37e8d",
+  "hash": "605401057d9b",
   "modified": "2026-12-29",
   "published": "2026-09-17"
  },
@@ -985,7 +985,7 @@
   "published": "2026-11-02"
  },
  "lh-rental.html": {
-  "hash": "fa19a72bbbc9",
+  "hash": "05a90988f0c9",
   "modified": "2026-12-29",
   "published": "2026-12-29"
  },
@@ -1028,6 +1028,11 @@
   "hash": "97b0fe8f6383",
   "modified": "2026-12-27",
   "published": "2026-10-24"
+ },
+ "public-sale.html": {
+  "hash": "cf9ea09480c0",
+  "modified": "2026-12-29",
+  "published": "2026-12-29"
  },
  "rate-compare.html": {
   "hash": "8861c91e206c",
@@ -1115,7 +1120,7 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "94bb219ecd87",
+  "hash": "1c8c3d2ff055",
   "modified": "2026-12-29",
   "published": "2026-09-20"
  },

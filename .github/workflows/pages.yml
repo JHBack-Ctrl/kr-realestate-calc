@@ -61,6 +61,15 @@ jobs:
           key: bankrates-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: bankrates-
 
+      # 마이홈 공공임대·공공분양 공고(lh-rental.html, public-sale.html). 못 받은 날은 지난 자료로 그린다
+      - name: Restore public housing notices
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/myhome.json
+          key: myhome-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: myhome-
+
       - name: Refresh subscription schedule and apartment prices
         id: schedule
         env:
@@ -83,6 +92,14 @@ jobs:
         with:
           path: tools/data/rates_cache.json
           key: bankrates-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save public housing notices
+        if: hashFiles('tools/data/myhome.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: tools/data/myhome.json
+          key: myhome-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
