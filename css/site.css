@@ -1703,6 +1703,7 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
 .sch-more a:hover { background: var(--surface-2); }
 .sch-more .m { color: var(--ink-3); font-size: 13px; white-space: normal; }
 #cal-card .sch-more { margin: 0 0 16px; }
+.sch-home .sch-more { margin: 0 0 12px; }   /* 종류 탭 바로 아래, 목록 위(2026-12-29 운영자 요청) */
 
 /* ---------- 떠 있는 것 ---------- */
 .sticky-summary a:focus-visible { outline-color: var(--float-ink); }

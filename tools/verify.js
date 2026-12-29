@@ -3517,7 +3517,8 @@ o = i.marks(sm, d("1", "2026-01-01")); print(json.dumps([i.changed(o, {}), i.cha
     await page.click('[data-fold="sch-home"]'); expect('홈 분양·청약 일정 접기(탭까지)', [await page.isVisible('#sch-home-tabs'), await page.isVisible('#sch-home .sch-grps'), await page.isVisible('#sch-home-t')].join(' '), 'false false true'); await page.click('[data-fold="sch-home"]'); expect('홈 분양·청약 일정 펼치기', await page.isVisible('#sch-home .sch-grps'), true);
     expect('홈 토지 5곳은 공고 마감일', await up(2), '9/22(화)내일,9/23(수)D-2,9/25(금)D-4,9/29(화)D-8,10/2(금)D-11');
     expect('홈 폰은 한 종류씩', await seen(), '아파트5'); await page.click('#sch-home-tabs .chip:nth-child(3)'); expect('홈 폰 상가 탭', await seen(), '상가3');
-    expect('홈 일정 아래 LH 임대 모집공고 링크', await page.$$eval('#sch-home .sch-more a', a => a.map(x => x.getAttribute('href') + (x.offsetHeight >= 44)).join()), 'lh-rental.htmltrue');
+    expect('홈 LH 임대 줄은 종류 탭과 목록 사이', await page.evaluate(() => { const y = s => document.querySelector('#sch-home ' + s).getBoundingClientRect(), m = y('.sch-more'); return m.top >= y('.sec-head').bottom && m.top >= y('#sch-home-tabs').bottom && m.bottom <= y('.sch-grps').top; }), true);
+    expect('홈 LH 임대 모집공고 링크', await page.$$eval('#sch-home .sch-more a', a => a.map(x => x.getAttribute('href') + (x.offsetHeight >= 44)).join()), 'lh-rental.htmltrue');
     expect('홈 청약 링크는 그 종류와 날짜로', await page.$$eval('#sch-home .sch-grp li:first-child a', a => a.map(x => x.getAttribute('href').split('#')[1]).join(',')), 'apt/2026-09-21,land/2026-09-22,land/2026-09-21,offi/2026-09-22');
     for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); expect(`홈 청약 넘침 없음(${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); }
     expect('홈 넓은 화면은 네 종류를 나란히, 탭 없음', [await seen(), await page.isVisible('#sch-home-tabs')].join(' '), '아파트5,토지5,상가3,오피스텔·도시형2 false'); await page.setViewportSize({ width: 390, height: 844 });
