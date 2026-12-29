@@ -25,7 +25,7 @@ def fetch(code, key, until):
         q = {"serviceKey": key, "pageNo": page, "numOfRows": ROWS, "resultType": "json", "prptDivCd": code, "pvctTrgtYn": "N", "cltrUsgMclsCtgrId": "10200"}
         for i in range(TRIES):
             try:
-                d = get(API + "?" + urllib.parse.urlencode(q), wait=60); body = d.get("body") or {}; code_ = text((d.get("header") or {}).get("resultCode"), 10)
+                d = get(API + "?" + urllib.parse.urlencode(q), wait=60); body = d.get("body") or {}; code_ = text((d.get("header") or d.get("result") or {}).get("resultCode"), 10)   # 자료가 없으면 {"result": {"resultCode": "03"}}로 온다
                 if "totalCount" not in body and code_ not in ("03", "3"): raise Failed("결과코드 " + (code_ or "없음"))   # 03은 자료 없음. 그 밖의 오류를 0건으로 보지 않게
                 rows = (body.get("items") or {}).get("item") or []; total = num(body.get("totalCount")); break
             except (Failed, AttributeError) as e:

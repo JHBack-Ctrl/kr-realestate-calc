@@ -3169,6 +3169,17 @@ print(*[next(iter(f.tidy([{"umdNm": "동", "jibun": "12-316", "aptSeq": "1", f.K
   { const { execFileSync } = require('child_process'), os = require('os'), T = 'http://home.test/', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ob-')), out = path.join(dir, 'o.json');
     const py = (f, a, input) => execFileSync('python3', ['-B', path.join(__dirname, f), ...a], { input, encoding: 'utf8', maxBuffer: 1 << 26 });
     const get_ = (raw, now) => py('data/fetch_onbid.py', ['--raw', raw, '--out', out, '--now', now]), log = get_(path.join(__dirname, 'data/sample/onbid_raw_sample.json'), '2026-09-21T05:00+09:00'), d = JSON.parse(fs.readFileSync(out, 'utf8')), by = i => d.items.find(x => x.id === i);
+    { const code = `import sys; sys.path.insert(0, sys.argv[1])
+import fetch_onbid as f
+f.time.sleep = lambda *_: 0
+def t(*r):
+    it, n = iter(r), [0]
+    def g(*a, **k): n[0] += 1; return next(it)
+    f.get = g
+    try: return str(len(f.fetch("0003", "k", f.time.time() + 9))) + "/" + str(n[0])
+    except f.Failed: return "실패/" + str(n[0])
+print(t({"result": {"resultCode": "03", "resultMsg": "NODATA_ERROR"}}), t({"header": {"resultCode": "00"}, "body": {"totalCount": 1, "items": {"item": {"a": 1}}}}), t(*[{"result": {"resultCode": "22"}}] * f.TRIES))`;
+      expect('공매 받기: 자료 없음은 한 번에 0건, 오류는 0건으로 보지 않음', require('child_process').execFileSync('python3', ['-B', '-c', code, path.join(__dirname, 'data')], { encoding: 'utf8' }).trim(), '0/1 1/1 실패/7'); }
     expect('공매 받기: 회차를 물건으로 묶고, 임대·끝난 것·금액 비공개는 뺌', [/seize: 5줄에서 물건 3건[^]*trust: 11줄에서 물건 8건/.test(log), d.items.length].join(' '), 'true 12');
     expect('공매 받기: 회차는 이른 것부터, 끝난 회차는 뺌', JSON.stringify(by('2026-00001-001').bids), '[["202609211400","202609231700",200000000],["202609281400","202609301700",180000000]]');
     expect('공매 받기: 압류재산은 호수를 두지 않음', d.items.filter(x => x.kind === 'seize').map(x => x.name).join(' / '), '화곡동 1 외 2필지 시험아파트 101동 7층 / 화곡동 2-3 시험빌라 2층 (지분 1/2) / 풍기읍 동부리 1-1 (토지 및 건물)');
