@@ -48,7 +48,7 @@ def region_row(code, rec, k):
 def chips(id_, label, vals, on=0):
     return f'<div class="chips" id="{id_}" role="group" aria-label="{label}">' + "".join(f'<button type="button" class="chip{" active" if i == on else ""}" data-v="{v}" aria-pressed="{"true" if i == on else "false"}">{t}</button>' for i, (v, t) in enumerate(vals)) + "</div>"
 
-def known(data): return {c: r for c, r in data["regions"].items() if c in SGG}
+def known(data): return {c: r for c, r in data["regions"].items() if c in SGG and r["h"]}   # 넉 달 동안 계약이 한 건도 없는 곳(오피스텔이 없는 군 등)은 줄을 두지 않는다
 
 def tabs(k):
     """집 종류 고르기. 자료를 받은 종류만 나오고, 둘은 되어야 띄운다"""
