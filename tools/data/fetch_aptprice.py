@@ -27,9 +27,10 @@ import xml.etree.ElementTree as ET
 
 BASE = "https://apis.data.go.kr/1613000/"
 # 종류마다 매매·전월세 서비스, 건물 이름 칸, 면적 구간, 끝수 보증금을 빼는지, 동별 셈을 남기는지. 빌라와 오피스텔은 60㎡를 넘는 집이 적어 40·60㎡로 나눈다
+# 연립다세대 매매만 끝에 2가 붙는다(공공데이터포털 15126467에 적힌 요청주소). 2가 없는 옛 주소는 신청이 돼 있어도 403이다(2026-12-30 확인)
 KINDS = {
     "apt": {"sale": "RTMSDataSvcAptTradeDev", "rent": "RTMSDataSvcAptRent", "name": "aptNm", "bands": (("s", 0, 60), ("m", 60, 85), ("l", 85, 9999)), "odd": True, "dong": False},
-    "villa": {"sale": "RTMSDataSvcRHTrade", "rent": "RTMSDataSvcRHRent", "name": "mhouseNm", "bands": (("s", 0, 40), ("m", 40, 60), ("l", 60, 9999)), "odd": False, "dong": True},
+    "villa": {"sale": "RTMSDataSvcRHTrade2", "rent": "RTMSDataSvcRHRent", "name": "mhouseNm", "bands": (("s", 0, 40), ("m", 40, 60), ("l", 60, 9999)), "odd": False, "dong": True},
     "offi": {"sale": "RTMSDataSvcOffiTrade", "rent": "RTMSDataSvcOffiRent", "name": "offiNm", "bands": (("s", 0, 40), ("m", 40, 60), ("l", 60, 9999)), "odd": True, "dong": True},
 }
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -102,6 +103,12 @@ def median(v): return round(statistics.median(v)) if v else None
 # 빌라는 끝수 보증금을 빼지 않는다. 2026-12-29에 시·군·구 6곳을 세어 보니 새 전세 1,388건의 13%가 이런 계약인데 여러 건물에 한두 건씩 흩어져 있고 값도 다른 계약과 비슷했다
 # (보증보험 한도에 맞춘 금액으로 보임). 오피스텔은 임대 건물 몇 곳에 몰려 있고 매매와 견준 비율도 낮아 아파트처럼 뺀다.
 # 빌라와 오피스텔 자료에는 단지 번호가 없어 동·번지·이름을 묶어 한 건물로 본다. 계약이 적어 동별 셈("d")도 남긴다
+def house_name(s):
+    """이름 없는 빌라는 「(12-316)」처럼 번지만 온다. 「12-316번지」로 적고, 통째로 괄호에 싸인 이름은 괄호를 벗긴다"""
+    if not re.fullmatch(r"\([^()]+\)", s): return s
+    s = s[1:-1].strip(); return s + "번지" if re.fullmatch(r"산?\d+(-\d+)?", s) else s
+
+
 def tidy(sales, rents, kind="apt"):
     """계약 목록 → (지역 셈, 단지·면적별 셈)"""
     K = KINDS[kind]; codes = [b for b, _, _ in K["bands"]]
@@ -113,7 +120,7 @@ def tidy(sales, rents, kind="apt"):
     seq = (lambda r: r.get("aptSeq", "")) if kind == "apt" else (lambda r: (text(r.get("umdNm")), text(r.get("jibun")), text(r.get(K["name"]))) if r.get("umdNm") else "")
     def put(r, a, t, v):
         b = band(a); x = pair[(seq(r), int(a))]; x[t].append(v); dong[(text(r.get("umdNm")), b)][t].append(v)
-        x.update(name=text(r.get(K["name"])), dong=text(r.get("umdNm")), year=text(r.get("buildYear"), 4), a=max(x["a"], a), lot=text(r.get("jibun"), 12))
+        x.update(name=house_name(text(r.get(K["name"]))), dong=text(r.get("umdNm")), year=text(r.get("buildYear"), 4), a=max(x["a"], a), lot=text(r.get("jibun"), 12))
     for r in sales:
         a, p = area(r), num(r.get("dealAmount", ""))
         if not a or not p: continue
@@ -215,11 +222,11 @@ def from_raw(path, kind="apt"):
 
 
 def denied(codes, today, key, kind):
-    """활용신청이 안 된 서비스는 403이다. 지역마다 다시 묻지 않게 한 번 물어 보고, 막혀 있으면 그 종류는 조용히 건너뛴다"""
+    """활용신청이 안 됐거나 요청주소가 바뀐 서비스는 403이다. 지역마다 다시 묻지 않게 한 번 물어 보고, 막혀 있으면 그 종류는 조용히 건너뛴다"""
     for s in (KINDS[kind]["sale"], KINDS[kind]["rent"]):
         try: rows(s, codes[0], months(today)[0], key)
         except Failed as e:
-            if "HTTP 403" in str(e): print(f"::notice::{s}는 활용신청이 되어 있지 않아 {kind} 자료를 받지 않습니다", flush=True); return True
+            if "HTTP 403" in str(e): print(f"::notice::{s}가 403이라 {kind} 자료를 받지 않습니다. 활용신청과 요청주소(포털에서 바뀌었는지)를 확인하세요", flush=True); return True
     return False
 
 
