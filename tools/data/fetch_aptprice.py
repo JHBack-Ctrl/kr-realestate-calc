@@ -120,7 +120,7 @@ def tidy(sales, rents, kind="apt"):
     seq = (lambda r: r.get("aptSeq", "")) if kind == "apt" else (lambda r: (text(r.get("umdNm")), text(r.get("jibun")), text(r.get(K["name"]))) if r.get("umdNm") else "")
     def put(r, a, t, v):
         b = band(a); x = pair[(seq(r), int(a))]; x[t].append(v); dong[(text(r.get("umdNm")), b)][t].append(v)
-        x.update(name=house_name(text(r.get(K["name"]))), dong=text(r.get("umdNm")), year=text(r.get("buildYear"), 4), a=max(x["a"], a), lot=text(r.get("jibun"), 12))
+        x.update(name=(house_name if kind == "villa" else str)(text(r.get(K["name"]))), dong=text(r.get("umdNm")), year=text(r.get("buildYear"), 4), a=max(x["a"], a), lot=text(r.get("jibun"), 12))
     for r in sales:
         a, p = area(r), num(r.get("dealAmount", ""))
         if not a or not p: continue
