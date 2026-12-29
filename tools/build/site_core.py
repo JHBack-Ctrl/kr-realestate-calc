@@ -177,6 +177,8 @@ TABLES = [
      "주택청약 가점표. 무주택기간 1년 미만 2점부터 15년 이상 32점, 부양가족 0명 5점부터 6명 이상 35점, 청약통장 가입기간 6개월 미만 1점부터 15년 이상 17점까지 84점 만점 배점표입니다.", "84점 만점 배점표"),
     ("base-rate-history.html", "기준금리 변동 이력", "한국은행 기준금리 변동 이력 — 2008년부터 현재까지 결정일과 금리",
      "한국은행 기준금리 변동 이력표. 2008년 금융위기 이후 인하, 2021~2023년 인상, 2024~2025년 인하, 2026년 인상까지 결정일별 금리와 변동폭을 정리하고 전월세 전환율과의 관계를 설명합니다.", "결정일별 금리와 변동폭"),
+    ("bank-rates.html", "은행 금리 추이", "주택담보대출 금리 추이 — 은행 평균 대출금리와 예금 금리 그래프",
+     "은행이 새로 내준 주택담보대출, 전세자금대출, 신용대출과 정기예금의 평균금리가 2010년부터 달마다 어떻게 바뀌었는지 그래프와 표로 정리했습니다. 한국은행 통계입니다.", "주담대·전세대출·예금 평균금리 그래프"),
     ("apt-price.html", "아파트 실거래가", "아파트 실거래가·전세가율 — 시·군·구별 매매·전세 시세와 단지별 가운데값",
      "아파트 실거래가를 시·군·구별로 정리했습니다. 서울·경기·인천과 그 외 지역의 매매·새 전세 가운데값과 전세가율, 단지와 면적마다 최근 시세를 볼 수 있습니다. 국토교통부에 신고된 계약 기준입니다.", "지역·단지별 매매·전세 시세와 전세가율"),
     ("subscription-schedule.html", "청약 달력", "청약 달력 — 아파트·오피스텔·임대·상가·토지 분양 일정을 날짜별로",
@@ -765,6 +767,7 @@ SCHEDULE_PAGE = "subscription-schedule.html"
 RESULT_PAGE = "subscription-results.html"
 LH_PAGE = "lh-rental.html"
 APT_PAGE = "apt-price.html"
+RATES_PAGE = "bank-rates.html"
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
 QUICK_NAV = [("./", "홈"), ("guides.html", "안내 글"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료")]   # 2026-12-27: 맨 끝에 있던 안내 글을 둘째로(폰에서는 끝까지 밀어야 보였음)
 MENU_TOP = [("guides.html", "안내 글"), ("tables.html", "표·자료"), ("glossary.html", "용어 사전"), ("about.html", "사이트 소개")]   # 전체 메뉴 맨 위
@@ -822,6 +825,7 @@ TILE_ICONS = {
     "table-brokerage-fee.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "table-subscription-points.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "base-rate-history.html": '<path d="M3 18c4-2 5-9 9-9s6 5 9 3"/>',
+    "bank-rates.html": '<path d="M4 4v16h16"/><path d="m7 15 4-4 3 2 5-6"/><path d="M15.5 7H19v3.5"/>',
     "apt-price.html": '<path d="M5 21V4h9v17M14 10h5v11M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3M16.5 14v.1M16.5 17.5v.1"/>',
     "subscription-schedule.html": _CAL + '<path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/>',
     "lh-rental.html": '<path d="M4 20V8l6-4 6 4v12"/><path d="M3 20h18M8.5 20v-4h3v4M8.5 11h3"/><path d="M16 12h4v8"/>',
@@ -892,6 +896,7 @@ TILE_KEYS = {
     "commercial-rent.html": "상가 임대료 월세 인상 5% 5프로 환산보증금 상가임대차보호법 갱신요구권 10년 권리금 점포 가게",
     "glossary.html": "용어 사전 대항력 확정일자 근저당 우선변제권",
     "base-rate-history.html": "기준금리 한국은행 금리 이력",
+    "bank-rates.html": "은행 금리 추이 주택담보대출 금리 전세대출 금리 신용대출 예금 금리 적금 금리 평균금리 그래프 변화 한국은행 가중평균금리",
     "apt-price.html": "아파트 실거래가 시세 매매가 전세가 전세가율 단지별 시군구별 국토교통부 실거래 조회 우리 동네 집값",
     "subscription-schedule.html": "청약 달력 청약 일정 분양 일정 청약홈 모집공고 특별공급 1순위 2순위 무순위 줍줍 당첨자 발표 아파트 오피스텔 도시형생활주택 민간임대 LH 임대 행복주택 국민임대 상가 토지 입찰 분양·청약",
     "lh-rental.html": "LH 임대 모집공고 국민임대 행복주택 영구임대 통합공공임대 매입임대 전세임대 공공임대 예비입주자 신청 마감",

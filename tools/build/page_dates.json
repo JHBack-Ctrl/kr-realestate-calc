@@ -5,8 +5,8 @@
   "published": "2026-09-17"
  },
  "about.html": {
-  "hash": "35750dfe9cbb",
-  "modified": "2026-12-27",
+  "hash": "4add37338167",
+  "modified": "2026-12-29",
   "published": "2026-09-17"
  },
  "acquisition-tax.html": {
@@ -34,9 +34,14 @@
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
+ "bank-rates.html": {
+  "hash": "790027550b6a",
+  "modified": "2026-12-29",
+  "published": "2026-12-29"
+ },
  "base-rate-history.html": {
-  "hash": "b18b4cd11ede",
-  "modified": "2026-12-27",
+  "hash": "d313801817f4",
+  "modified": "2026-12-29",
   "published": "2026-09-17"
  },
  "buy-vs-rent.html": {
@@ -505,8 +510,8 @@
   "published": "2026-09-21"
  },
  "guide-loan-rate-trend.html": {
-  "hash": "a6db28c2579f",
-  "modified": "2026-12-27",
+  "hash": "484523b8d0fb",
+  "modified": "2026-12-29",
   "published": "2026-12-27"
  },
  "guide-long-term-deduction.html": {
@@ -950,7 +955,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "a7fc15008550",
+  "hash": "81ad8ff37e8d",
   "modified": "2026-12-29",
   "published": "2026-09-17"
  },
@@ -1110,7 +1115,7 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "ff80e715644f",
+  "hash": "94bb219ecd87",
   "modified": "2026-12-29",
   "published": "2026-09-20"
  },

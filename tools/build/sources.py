@@ -77,7 +77,7 @@ TERM_SOURCES = {
     "kkangtongjeonse": "허그;실거래가", "ltv": "금융위", "muksijeokgaesin": "주임/6/계약의 갱신;주임/6의2/묵시적 갱신의 해지", "sintak": "신탁;등기소", "stress-dsr": "금융위;은행연합회", "teugyak": "생활법령;주임/10/강행규정", "useonbyeonjegwon": "주임/3의2/보증금의 회수", "wonrigeum-gyundeung": "금융상품", "yangdose": "소/88/정의;소/104/세율;홈택스",
 }
 TABLE_SOURCES = {
-    "table-acquisition-tax": "지/11/취득세 세율;지/13의2/주택 취득 중과;위택스", "table-capital-gains-tax": "소/104/세율;소/95/장기보유특별공제;홈택스", "table-brokerage-fee": "중개칙/20;중개/32/중개보수", "table-subscription-points": "공급;청약홈", "base-rate-history": "한은;주임/7의2/월차임 전환율 상한",
+    "table-acquisition-tax": "지/11/취득세 세율;지/13의2/주택 취득 중과;위택스", "table-capital-gains-tax": "소/104/세율;소/95/장기보유특별공제;홈택스", "table-brokerage-fee": "중개칙/20;중개/32/중개보수", "table-subscription-points": "공급;청약홈", "bank-rates": "한은;은행연합회", "base-rate-history": "한은;주임/7의2/월차임 전환율 상한",
 }
 OPEN, CLOSE = "<!--auto:src-->", "<!--/auto:src-->"   # 이 표시 안은 쪽 수정일 해시에서 뺀다(site_core.page_dates)
 

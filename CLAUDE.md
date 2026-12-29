@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 267쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 268쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -31,9 +31,10 @@ python3 tools/build/build.py
 - `pages_results.py` — 청약 경쟁률·당첨 가점(`subscription-results.html`, 아래 「청약 경쟁률·당첨 가점」)
 - `pages_lh.py` — LH 임대 모집공고(`lh-rental.html`, 아래 「LH 임대 모집공고」)
 - `pages_aptprice.py` — 아파트 실거래가·전세가율(`apt-price.html`)과 단지별 값 `apt/<시군구 코드>.json`(아래 「아파트 실거래가」)
+- `pages_rates.py` — 은행 금리 추이(`bank-rates.html`, 아래 「은행 금리 추이」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-29 기준 248쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-29 기준 249쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -56,8 +57,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 267쪽 중 19쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 248쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 실거래가 쪽이 더해져 252쪽입니다(2026-12-29). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 268쪽 중 19쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 249쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 실거래가 쪽이 더해져 253쪽입니다(2026-12-29). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 링크 모음 `policy`와 숫자 없는 확인 목록 `checklist`(2026-12-27부터), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, 아파트 실거래가 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -752,6 +753,16 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 미리 �
   전세보증보험 링크는 전입신고·확정일자와 공인중개사 계약서 칸을 켜고 엽니다. 끈 채로 열면 어느 단지나 「가입 어려움」이 나왔습니다
 - 추천이나 전망은 쓰지 않습니다. 은행·보증기관이 쓰는 시세와 다를 수 있다고 적어 둠
 - 시안은 `python3 tools/data/fetch_aptprice.py --raw tools/data/sample/aptprice_raw_sample.json --out <임시 파일>` 뒤 `APTPRICE_FILE=<임시 파일> python3 tools/build/build.py`로 보고, 그 뒤 반드시 그냥 다시 빌드할 것(그러면 `apt/`도 지워짐). verify는 이 지어낸 계약으로 셈과 화면을 함께 시험합니다
+
+## 은행 금리 추이 (2026-12-29)
+
+`bank-rates.html`. 은행이 새로 내준 주담대·전세대출·신용대출과 새로 받은 예금의 평균금리(한국은행 예금은행 가중평균금리, 신규취급액)를 2010년부터 달마다 그래프와 표로 보여 줍니다.
+
+- **자료**: 한국은행 경제통계시스템(ECOS) 공개 API. 열쇠는 Secrets의 **`ECOS_API_KEY`**(코드·문서·대화에 적지 말 것, 주소에 실리므로 주소도 찍지 말 것). 배포 때마다 `tools/data/fetch_rates.py`가 묻고, 새 달이 나왔을 때만 쪽이 바뀝니다. 새 달은 매달 25~30일에 나옵니다
+- 저장소의 `tools/data/bank_rates.json`에도 받은 값을 둡니다(작고 달마다 한 번만 바뀜). 그래서 이 쪽은 저장소에서도 검색 대상입니다. 배포가 받은 새 달은 Actions 캐시(`bankrates-…`)에 남고 저장소에는 커밋되지 않으니, 반년에 한 번쯤 저장소의 값도 새로 바꿔 두면 좋습니다
+- 제목·문장·표의 달과 금리는 모두 자료에서 나옵니다. 손으로 고칠 것이 없습니다. 기준금리 줄만 `RATE_HISTORY`에서 옵니다
+- 까닭과 풀이는 `guide-loan-rate-trend`, 전망은 `guide-base-rate-outlook`이 맡습니다. 이 쪽에 옮겨 적지 말 것. 코픽스와 은행채 금리는 ECOS의 이 통계에 없어 넣지 않았습니다
+- 그래프 색은 색각 이상에서도 갈리는 값입니다. 녹색 강조는 쓰지 않고, 위의 이름표가 고른 달의 값을 보여 줍니다(`js/bank-rates.js`)
 
 ## LH 임대 모집공고 (2026-12-29)
 

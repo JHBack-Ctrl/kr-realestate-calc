@@ -52,10 +52,20 @@ jobs:
           key: aptprice-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: aptprice-
 
+      # 은행 평균금리(bank-rates.html). 저장소에도 받은 값이 있어 캐시가 없어도 쪽은 나간다
+      - name: Restore bank rates
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/rates_cache.json
+          key: bankrates-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: bankrates-
+
       - name: Refresh subscription schedule and apartment prices
         id: schedule
         env:
           APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
         run: bash tools/data/refresh_schedule.sh
 
       - name: Save subscription data
@@ -65,6 +75,14 @@ jobs:
         with:
           path: tools/data/applyhome.json
           key: applyhome-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save bank rates
+        if: hashFiles('tools/data/rates_cache.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: tools/data/rates_cache.json
+          key: bankrates-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
