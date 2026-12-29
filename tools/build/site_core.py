@@ -1533,7 +1533,7 @@ def promo_block(ind):
     return promo_aside(ind, " promo-strip" if PROMO["w"] > PROMO["h"] * 4 else "", PROMO["until"], promo_img(PROMO))
 
 def mid_promo(ind):
-    """홈 가운데, 「다가오는 분양·청약 일정」과 「지금 읽을 글」 사이(2026-12-30 운영자 요청). 행사 배너가 있을 때만"""
+    """홈 가운데, 「지금 읽을 글」 아래·「많이 찾는 계산기」 바로 위(2026-12-30 운영자 요청). 행사 배너가 있을 때만"""
     return promo_aside(ind, "", PROMO_SIDE["until"], promo_img(PROMO_SIDE), PROMO_SIDE["info"], "promo-mid", "promo-mid") if PROMO_SIDE else ""
 
 def side_promo(ind):
