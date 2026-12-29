@@ -805,8 +805,9 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
   .hero > .promo-top.promo-dyn { position: absolute; top: 20px; right: 0; width: 320px; margin: 0; }
   .promo-top.promo-dyn .promo-label { margin-bottom: 4px; }
   .promo-top.promo-dyn .promo-note { margin-top: 4px; }
-  .hero:has(> .promo-dyn:not([hidden]) ):has(.fav-btn) { padding-right: 460px; }
-  .hero:has(.fav-btn) > .promo-top.promo-dyn { right: 120px; }
+  /* 즐겨찾기 단추는 스크립트가 늦게 붙인다. 단추가 아니라 .has-fav(빌드가 계산기에 붙임)로 자리를 잡아야 제목과 배너가 뒤늦게 밀리지 않는다 */
+  .hero:has(> .promo-dyn:not([hidden])):has(.has-fav) { padding-right: 460px; }
+  .hero:has(.has-fav) > .promo-top.promo-dyn { right: 120px; }
   .hero:has(> .promo-dyn:not([hidden])) .fav-btn { position: absolute; top: 40px; right: 0; }
   /* 안내 글은 본문이 720px라, 머리만 바깥 상자 폭까지 넓혀 배너 오른쪽 끝을 계산기 쪽과 같은 선에 둔다 */
   .article:has(> .hero > .promo-dyn:not([hidden])) { max-width: none; }
