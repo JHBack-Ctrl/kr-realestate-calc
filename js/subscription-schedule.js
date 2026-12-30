@@ -77,6 +77,8 @@
     $('f-what').value = 'r'; $('f-what').options[0].textContent = (DAY_WORD[cat] || DAY_BASE)[0];
     lastYm = mine.reduce(function (m, c) { var x = (c.win[c.win.length - 1] || c.rend).slice(0, 7); return x > m ? x : m; }, firstYm);
     $('cal-key').hidden = cat !== 'apt';
+    if ($('lh-link')) $('lh-link').hidden = cat !== 'rent';
+    if ($('sale-link')) $('sale-link').hidden = cat !== 'remn';
     $('cal-hint').textContent = b.getAttribute('data-hint');
     $('open-h').textContent = cat === 'land' ? '마감 전 공고' : '접수 중 · 접수 예정';
     $('sch-stale').hidden = S.daysBetween(S.parseDate(b.getAttribute('data-at')), now) <= STALE_DAYS;

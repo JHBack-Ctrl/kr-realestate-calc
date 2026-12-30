@@ -25,3 +25,11 @@ node_modules/
 # 배포할 때 받는 아파트 실거래가(2026-12-27). 4MB쯤 되고 날마다 바뀌어 저장소에는 두지 않는다
 /apt/
 /tools/data/aptprice.json
+/tools/data/villaprice.json
+/tools/data/offiprice.json
+# 배포가 캐시에 남기는 은행 금리(저장소에 두는 것은 bank_rates.json)
+/tools/data/rates_cache.json
+# 배포할 때 받는 마이홈 공공임대·공공분양 공고(2026-12-29)
+/tools/data/myhome.json
+# 하루 한 번 받는 온비드 공매 물건(2026-12-30)
+/tools/data/onbid.json

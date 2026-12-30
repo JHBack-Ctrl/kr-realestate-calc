@@ -8,10 +8,9 @@ on:
       try:
         description: 몇 번째 시도인지(LH를 못 받아 스스로 다시 돌 때 쓰는 값)
         default: "1"
-  # 청약 달력 자료를 새로 받으려고 날마다 두 번 다시 배포한다(한국 시간 오전 6시 17분, 오후 6시 17분. 깃허브 사정에 따라 늦어질 수 있음)
+  # 청약 달력 자료를 새로 받으려고 날마다 네 번 다시 배포한다(한국 시간 0시·6시·12시·18시 17분. 깃허브 예약 실행은 제시간을 보장하지 않아 2026-12-27~29에 네 시간에서 열한 시간씩 늦었고, 그래서 두 번에서 네 번으로 늘림)
   schedule:
-    - cron: "17 21 * * *"
-    - cron: "17 9 * * *"
+    - cron: "17 3,9,15,21 * * *"
 
 permissions:
   contents: read
@@ -53,10 +52,49 @@ jobs:
           key: aptprice-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: aptprice-
 
+      # 빌라·오피스텔 실거래가(villa-price.html, officetel-price.html)도 같은 작업이 받아 둔다
+      - name: Restore villa and officetel prices
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            tools/data/villaprice.json
+            tools/data/offiprice.json
+          key: homeprice-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: homeprice-
+
+      # 온비드 공매로 파는 집(public-auction.html). aptprice.yml이 하루 한 번 받아 캐시에 둔다
+      - name: Restore auction items
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/onbid.json
+          key: onbid-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: onbid-
+
+      # 은행 평균금리(bank-rates.html). 저장소에도 받은 값이 있어 캐시가 없어도 쪽은 나간다
+      - name: Restore bank rates
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/rates_cache.json
+          key: bankrates-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: bankrates-
+
+      # 마이홈 공공임대·공공분양 공고(lh-rental.html, public-sale.html). 못 받은 날은 지난 자료로 그린다
+      - name: Restore public housing notices
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/myhome.json
+          key: myhome-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: myhome-
+
       - name: Refresh subscription schedule and apartment prices
         id: schedule
         env:
           APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
         run: bash tools/data/refresh_schedule.sh
 
       - name: Save subscription data
@@ -67,10 +105,33 @@ jobs:
           path: tools/data/applyhome.json
           key: applyhome-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Save bank rates
+        if: hashFiles('tools/data/rates_cache.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: tools/data/rates_cache.json
+          key: bankrates-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save public housing notices
+        if: hashFiles('tools/data/myhome.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: tools/data/myhome.json
+          key: myhome-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
+      # 배포 뒤 네이버에 바뀐 쪽을 알릴 때 쓸 것을 따로 둔다(아래에서 tools/를 지운다)
+      - name: Keep files for IndexNow
+        run: |
+          mkdir -p "$RUNNER_TEMP/indexnow"
+          cp tools/data/indexnow.py sitemap.xml tools/build/page_dates.json "$RUNNER_TEMP/indexnow/"
+          sed -n 's/^INDEXNOW_KEY = "\([0-9a-f]*\)".*/\1/p' tools/build/site_core.py > "$RUNNER_TEMP/indexnow/key"
 
       # 개발 파일은 저장소에만 두고 사이트로는 내보내지 않는다.
       # upload-pages-artifact는 .git과 .github만 빼므로 나머지는 여기서 지운다.
@@ -99,6 +160,27 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # 새로 생기거나 바뀐 쪽만 네이버에 알린다(IndexNow, 2026-12-29). 여기서 실패해도 배포는 이미 끝난 것이라 멈추지 않는다
+      - name: Restore IndexNow state
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: indexnow-state.json
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-
+      - name: Tell Naver which pages changed
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          D="$RUNNER_TEMP/indexnow"
+          python3 -I "$D/indexnow.py" "$D/sitemap.xml" "$D/page_dates.json" indexnow-state.json "$(cat "$D/key")"
+      - name: Save IndexNow state
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: indexnow-state.json
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
 
   # LH 자료 서버에 닿지 않는 실행 서버가 걸리는 때가 있고, 같은 서버에서는 다시 물어도 안 된다.
   # 지난 LH 자료로 배포를 마친 뒤 새 서버에서 다시 돈다. 다섯 번째까지 안 되면 다음 배포를 기다린다.

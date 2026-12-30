@@ -1,8 +1,9 @@
 # 표·자료 페이지 5개 — 세율표·요율표·가점표·기준금리 이력. 값이 바뀌면 여기와 해당 js 상수를 함께 고친다.
 from site_core import *
 
-def table_page(idx, eyebrow, sub, body_sections, related_paths):
-    f, name, title, desc, short = TABLES[idx]
+def table_page(idx, eyebrow, sub, body_sections, related_paths, title=None, desc=None, scripts=()):
+    """idx는 TABLES의 순번이나 쪽 이름. 자료에 따라 제목·설명이 바뀌는 쪽은 title·desc를 준다(pages_rates)"""
+    f, name, title0, desc0, short = TABLES[idx] if isinstance(idx, int) else next(t for t in TABLES if t[0] == idx); title, desc = title or title0, desc or desc0
     # 표를 실제로 쓰거나 바로 이어지는 계산기(주소만)와 안내 글(주소, 한 줄 설명)
     names = {t[0]: (t[1], t[-1]) for t in TOOLS + TABLES + GUIDES}
     pairs = [(p, *names[p]) if isinstance(p, str) else (p[0], names[p[0]][0], p[1]) for p in related_paths]
@@ -21,7 +22,7 @@ def table_page(idx, eyebrow, sub, body_sections, related_paths):
     ld = jsonld({"@context": "https://schema.org", "@type": "Dataset", "name": name, "description": desc, "url": BASE + f, "inLanguage": "ko-KR", "dateModified": DATE_MOD,
                  "creator": {"@type": "Organization", "name": "전국부동산계산기", "url": BASE}, "isAccessibleForFree": True,
                  "license": BASE + "terms.html"})   # 서치콘솔 「license 입력란 누락」 권고(2026-12). 이용 조건은 이용약관 7항(출처를 밝힌 인용 허용)
-    return page(title, desc, f, main, extra_head=ld + breadcrumb_ld(name, f), disclaimer="본 표는 참고용이며 법령 개정에 따라 바뀔 수 있습니다. 금융·세무·법률 자문이 아닙니다.")
+    return page(title, desc, f, main, extra_head=ld + breadcrumb_ld(name, f), scripts=scripts, disclaimer="본 표는 참고용이며 법령 개정에 따라 바뀔 수 있습니다. 금융·세무·법률 자문이 아닙니다.")
 
 def tbl(head, rows, cls="tbl nowrap-head"):
     th = "".join(f'<th scope="col">{h}</th>' for h in head)
@@ -244,7 +245,7 @@ def base_rate_page():
           <li><strong>가장 오래 그대로였던 때</strong>: {ym(hold[0][0])}부터 {gap(hold[0][0], hold[1][0])}개월 동안 {hold[0][1]:.2f}%였습니다. 한 번 정하면 한 해 넘게 그대로인 때도 있습니다</li>
         </ul>
         <p>전월세 전환율 상한도 같이 움직입니다. 전세 보증금 2억원을 월세로 돌릴 때 받을 수 있는 월세 상한은 지금 {conv(cur)}입니다. 같은 식(기준금리 + 2%p)으로 셈하면 기준금리가 0.50%일 때 {conv(0.5)}, 3.50%일 때 {conv(3.5)}입니다.</p>
-        <p>다음 금융통화위원회 날짜와 국내외 기관이 낸 전망은 <a href="guide-base-rate-outlook.html">2027년 기준금리 전망</a>에, 은행 평균 대출금리가 실제로 어떻게 움직였는지는 <a href="guide-loan-rate-trend.html">2026년 대출금리 동향</a>에 있습니다.</p>
+        <p>다음 금융통화위원회 날짜와 국내외 기관이 낸 전망은 <a href="guide-base-rate-outlook.html">2027년 기준금리 전망</a>에, 은행의 평균 대출금리와 예금 금리가 달마다 어떻게 움직였는지는 <a href="bank-rates.html">은행 금리 추이</a> 그래프에, 올해 움직인 까닭은 <a href="guide-loan-rate-trend.html">2026년 대출금리 동향</a>에 있습니다.</p>
       </div>''') + \
     sec("기준금리가 내 돈에 미치는 것", '''<div class="prose">
         <ul>

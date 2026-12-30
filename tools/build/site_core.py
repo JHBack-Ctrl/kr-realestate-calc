@@ -14,6 +14,7 @@ BASE = "https://xn--989anm2s84p8on6teba611m.com/"   # = https://전국부동산�
 # 구글 서치 콘솔은 도메인 속성(가비아 TXT 레코드)으로 확인해 태그가 필요 없다.
 # 네이버 서치어드바이저(searchadvisor.naver.com)는 HTML 태그 방식. 재발급받으면 이 값만 바꾸면 된다.
 NAVER_VERIFY = "23a58d13ef990301f4ed06e8867ec8a3350cd4cb"
+INDEXNOW_KEY = "972f7adc8b2b8d53297a9d166cbcf767"   # 바뀐 쪽을 네이버에 알릴 때 쓰는 열쇠(tools/data/indexnow.py). 비밀이 아니라 사이트의 <열쇠>.txt로 공개하는 값이다
 
 # 구글 애드센스 게시자 ID. 모든 페이지 <head>의 소유확인 메타 태그와 ads.txt가 이 값에서 나온다.
 # 공개 값이다(광고가 붙으면 페이지 소스에 그대로 보임). 비밀번호가 아니다.
@@ -160,6 +161,9 @@ TOOLS = [
     ("commercial-rent.html", "상가 임대료 5%", "상가 임대료 5% 인상 계산기 — 환산보증금, 상가임대차보호법 적용 기준",
      "상가 임대료 인상 계산기. 지역과 보증금, 월세를 넣으면 환산보증금과 상가임대차보호법 5% 상한이 적용되는지, 얼마까지 올릴 수 있는지, 갱신을 요구할 수 있는 기간과 10년까지 남은 기간을 계산합니다.",
      "임대", "환산보증금과 5% 인상 상한"),
+    ("car-tax.html", "자동차세 연납", "자동차세 연납 계산기 2027 — 배기량·차 나이별 1년 세금과 1월에 내면 줄어드는 돈",
+     "자동차세 계산기. 배기량과 처음 등록한 해를 넣으면 차 나이 경감과 지방교육세 30%를 넣은 2027년 자동차세, 1월·3월·6월·9월 연납으로 줄어드는 돈, 6월과 12월에 나올 금액을 계산합니다. 전기차도 됩니다.",
+     "생활", "1년 세금과 1월에 내면 줄어드는 돈"),
 ]
 # 표·자료 페이지 (파일, 짧은 이름, 제목, description, 한 줄 설명)
 TABLES = [
@@ -173,12 +177,27 @@ TABLES = [
      "주택청약 가점표. 무주택기간 1년 미만 2점부터 15년 이상 32점, 부양가족 0명 5점부터 6명 이상 35점, 청약통장 가입기간 6개월 미만 1점부터 15년 이상 17점까지 84점 만점 배점표입니다.", "84점 만점 배점표"),
     ("base-rate-history.html", "기준금리 변동 이력", "한국은행 기준금리 변동 이력 — 2008년부터 현재까지 결정일과 금리",
      "한국은행 기준금리 변동 이력표. 2008년 금융위기 이후 인하, 2021~2023년 인상, 2024~2025년 인하, 2026년 인상까지 결정일별 금리와 변동폭을 정리하고 전월세 전환율과의 관계를 설명합니다.", "결정일별 금리와 변동폭"),
+    ("bank-rates.html", "은행 금리 추이", "주택담보대출 금리 추이 — 은행 평균 대출금리와 예금 금리 그래프",
+     "은행이 새로 내준 주택담보대출, 전세자금대출, 신용대출과 정기예금의 평균금리가 2010년부터 달마다 어떻게 바뀌었는지 그래프와 표로 정리했습니다. 한국은행 통계입니다.", "주담대·전세대출·예금 평균금리 그래프"),
     ("apt-price.html", "아파트 실거래가", "아파트 실거래가·전세가율 — 시·군·구별 매매·전세 시세와 단지별 가운데값",
      "아파트 실거래가를 시·군·구별로 정리했습니다. 서울·경기·인천과 그 외 지역의 매매·새 전세 가운데값과 전세가율, 단지와 면적마다 최근 시세를 볼 수 있습니다. 국토교통부에 신고된 계약 기준입니다.", "지역·단지별 매매·전세 시세와 전세가율"),
+    ("villa-price.html", "빌라 실거래가", "빌라 실거래가·전세가율 — 시·군·구별 연립·다세대 매매·전세 시세",
+     "빌라(연립·다세대) 실거래가를 시·군·구별로 정리했습니다. 매매와 새 전세의 가운데값과 전세가율을 지역, 동, 건물마다 볼 수 있습니다. 전세 계약 전에 주변 시세를 확인할 때 쓰세요. 국토교통부에 신고된 계약 기준입니다.", "연립·다세대 매매·전세 시세와 전세가율"),
+    ("officetel-price.html", "오피스텔 실거래가", "오피스텔 실거래가·전세가율 — 시·군·구별 매매·전세 시세와 건물별 가운데값",
+     "오피스텔 실거래가를 시·군·구별로 정리했습니다. 매매와 새 전세의 가운데값과 전세가율을 지역, 동, 건물마다 볼 수 있습니다. 전세가 매매보다 비싼 건물도 그대로 보입니다. 국토교통부에 신고된 계약 기준입니다.", "건물별 매매·전세 시세와 전세가율"),
     ("subscription-schedule.html", "청약 달력", "청약 달력 — 아파트·오피스텔·임대·상가·토지 분양 일정을 날짜별로",
      "이번 달 청약 일정을 달력으로 정리했습니다. 아파트, 오피스텔·도시형, 무순위·잔여세대, 임대주택, LH 상가·토지 공고를 날짜별로, 서울·경기·인천·그 외 지역별로 볼 수 있습니다. 당첨자 발표일과 개찰일도 나옵니다.", "아파트·오피스텔·상가·토지 일정"),
     ("subscription-results.html", "청약 경쟁률·당첨 가점", "청약 경쟁률·당첨 가점 — 단지별 1순위 경쟁률과 최저 가점",
      "접수가 끝난 아파트의 청약 경쟁률과 당첨 가점을 단지별로 정리했습니다. 주택형마다 1순위 접수 건수, 경쟁률, 최저·평균 당첨 가점을 서울·경기·인천·그 외 지역으로 나눠 보고 내 가점과 견줘 볼 수 있습니다.", "단지·주택형별 경쟁률과 최저 당첨 가점"),
+    ("lh-rental.html", "LH 임대 모집공고", "LH 임대 모집공고 — 국민임대·행복주택·영구임대 신청 일정과 발표일",
+     "LH 임대주택 모집공고를 신청 마감이 가까운 순서로 정리했습니다. 국민임대, 행복주택, 영구임대 공고를 지역과 유형으로 골라 신청일과 서류 접수, 당첨자 발표일을 볼 수 있습니다.",
+     "국민임대·행복주택·영구임대 신청 마감일"),
+    ("public-sale.html", "공공분양·잔여세대", "공공분양·LH 잔여세대 선착순 분양 — 단지별 분양가와 계약금",
+     "LH와 지방공사가 파는 공공분양 아파트와 잔여세대를 한곳에 모았습니다. 새로 분양하는 단지와 선착순으로 동·호수를 골라 계약하는 단지를 지역별로 나누고 분양가, 계약금, 신청 기간을 볼 수 있습니다.",
+     "LH 새 분양과 선착순 잔여세대 분양가"),
+    ("public-auction.html", "공매 주택 입찰 일정", "공매 아파트·빌라 입찰 일정 — 온비드 최저입찰가와 유찰 횟수",
+     "온비드에 공매로 나온 아파트, 빌라, 단독주택의 입찰 일정을 마감이 가까운 순서로 정리했습니다. 지역과 금액으로 골라 최저입찰가와 감정가, 유찰되면 다음 회차에 얼마로 내려가는지 볼 수 있습니다.",
+     "온비드 아파트·빌라 입찰일과 최저입찰가"),
 ]
 # 서식 페이지
 FORMS = [
@@ -529,6 +548,15 @@ GUIDES = [
      "새 주택담보대출의 은행 평균금리는 2025년 10월 연 3.98%에서 2026년 10월 연 4.98%로 올랐습니다. 3억원이면 한 달 17만 8,011원 차이입니다. 월별 표와 고정·변동의 순서가 바뀐 까닭을 봅니다."),
     ("guide-base-rate-outlook.html", "2027년 기준금리 전망, 한은과 기관들은 뭐라고 했나", "2027년 기준금리 전망 모음 — 3.25%·3.50%·3.75%, 한은 점도표와 기관별 표, 이자 차이",
      "2026년 12월 27일까지 나온 2027년 기준금리 전망을 날짜를 붙여 모았습니다. 3.25%에서 멈춘다, 3.50%, 3.75%로 갈립니다. 갈래마다 3억원 대출의 월 상환액이 얼마나 달라지는지도 계산했습니다."),
+    # 2026-12-29: 토지거래허가구역·특별공급·건강보험 피부양자·청년미래적금 (pages_guides5.py)
+    ("guide-youth-future-savings.html", "청년미래적금, 3년 부으면 얼마를 받나", "청년미래적금 만기 금액 표 — 월 10만~50만원, 일반형·우대형, 2027년 기여금 15%·25%",
+     "청년미래적금에 월 50만원씩 3년을 연 7%로 넣으면 일반형은 2,111만원, 우대형은 2,285만원입니다. 납입액·유형·금리별 표와 2027년에 오르는 기여금, 기존 가입자가 1월 8일까지 신청할 것, 중간에 깰 때를 봅니다."),
+    ("guide-health-insurance-dependent.html", "집이나 월세가 있으면 건강보험 피부양자에서 빠질까", "건강보험 피부양자 탈락 기준 — 월세 얼마부터, 공시가격 얼마부터, 빠지면 내는 보험료",
+     "등록하지 않은 임대는 월세가 1년 400만원을 넘으면 피부양자에서 빠질 수 있습니다. 1세대 1주택은 공시가격 12억원과 20억원이 재산 기준의 경계입니다. 월세별 소득금액과 빠진 뒤 내는 보험료를 표로 계산했습니다."),
+    ("guide-special-supply.html", "특별공급, 신혼부부·생애최초·신생아 중 어디에 넣나", "특별공급 조건 비교 2026 — 신혼부부·생애최초·신생아·다자녀 소득 기준표와 청약통장",
+     "민영주택 특별공급 여섯 유형의 자격과 소득 기준을 한 표에 놓았습니다. 맞벌이 신혼부부의 첫 단계는 3인 이하 월 904만 516원 이하입니다. 2026년 6월에 생긴 신생아 유형, 소득을 넘었을 때의 추첨, 평생 한 번의 예외를 봅니다."),
+    ("guide-land-permit-zone.html", "토지거래허가구역에서 아파트 사는 순서", "토지거래허가구역 아파트 매수 — 허가 신청부터 잔금 4개월, 실거주 2년, 이행강제금",
+     "서울 전체와 경기 일부에서 아파트를 사려면 허가를 먼저 받고 4개월 안에 등기한 뒤 2년을 살아야 합니다. 날짜 예시, 허가 전에 보낸 돈, 세입자가 있는 집, 12억원 집의 필요한 내 돈과 이행강제금을 봅니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
@@ -537,14 +565,14 @@ GUIDE_TOPICS = [
                          "renewal-rent-increase commercial-rent jeonse-ratio renewal-family implied-renewal rent-report jeonse-loan-vs-rent jeonse-loan-interest jeonse-loan-one-home brokerage brokerage-table"),
     ("rate", "금리", "loan-rate-trend base-rate-outlook variable-rate-reset mixed-rate-reset fixed-vs-variable loan-rate-structure base-rate-change rate-cut-request repay-or-deposit overdraft-interest deposit-rate-rise loan-overdue-help"),
     ("loan", "대출", "policy-loan-compare dsr-ltv mortgage-limit credit-loan-mortgage-limit repayment loan-100m-interest loan-interest-by-amount prepayment refinance loan-30-vs-40"),
-    ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs cash-to-buy-home self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
+    ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs cash-to-buy-home land-permit-zone self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
                            "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price relocation-cgt joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt redevelopment-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition lh-land-store area-84 yield-vacancy yield-leverage"),
-    ("hold", "보유세·상속·증여", "property-tax property-tax-table car-tax-prepay jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance divorce-home-tax inheritance-threshold inheritance-spouse"),
-    ("sub", "청약", "subscription-calendar subscription-cutoff subscription-schedule subscription-same-day subscription-unranked subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
+    ("hold", "보유세·상속·증여", "property-tax property-tax-table car-tax-prepay jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax health-insurance-dependent jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance divorce-home-tax inheritance-threshold inheritance-spouse"),
+    ("sub", "청약", "subscription-calendar subscription-cutoff subscription-schedule subscription-same-day subscription-unranked special-supply subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
     ("pay", "월급·연말정산", "salary-net salary-raise salary-table salary-2027 sme-tax-reduction year-end-2026-changes year-end-missing-items year-end-schedule year-end-correction year-end-december card-deduction mortgage-interest-deduction year-end-dependents dependent-income-limit year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
                           "rent-tax-credit-who rent-tax-credit-2027 rent-credit-refund pension-tax-credit freelancer-withholding freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
-                            "savings-real-rate savings-monthly-table deposit-interest-table deposit-100m"),
+                            "savings-real-rate youth-future-savings savings-monthly-table deposit-interest-table deposit-100m"),
     ("price", "집값·땅값 흐름", "apt-price-lookup apt-real-price apartment-multiple apartment-2026 seoul-apartment-gu gyeonggi-apartment land-price-lookup land-index-sido apartment-vs-land real-price-multiple"),
 ]
 GUIDE_NEW_COUNT = 6      # 「새로 올린 글」과 홈에 먼저 보이는 안내 글 수. 새 글은 GUIDES 맨 뒤에 붙이므로 뒤에서부터 센다
@@ -599,7 +627,7 @@ TOOL_GUIDES = {
     "acquisition-tax.html": ["guide-acquisition-tax.html", "guide-first-home-acquisition.html", "guide-second-home-acquisition.html"],
     "capital-gains-tax.html": ["guide-cgt-exemption.html", "guide-long-term-deduction.html", "guide-cgt-heavy.html"],
     "yield.html": ["guide-yield-vacancy.html", "guide-yield-leverage.html", "guide-mixed-use-acquisition.html"],
-    "subscription.html": ["guide-subscription-points.html", "guide-subscription-cutoff.html", "guide-subscription-first-rank.html"],
+    "subscription.html": ["guide-subscription-points.html", "guide-special-supply.html", "guide-subscription-cutoff.html"],
     "area.html": ["guide-area-84.html", "guide-officetel.html", "guide-apt-real-price.html"],
     "renewal.html": ["guide-renewal-refusal.html", "guide-renewal-family.html", "guide-renewal-rent-increase.html"],
     "jeonse-insurance.html": ["guide-jeonse-insurance-fail.html", "guide-jeonse-ratio.html", "guide-deposit-return.html"],
@@ -615,7 +643,7 @@ TOOL_GUIDES = {
     "severance.html": ["guide-severance-table.html", "guide-severance.html", "guide-severance-tax.html"],
     "inheritance-tax.html": ["guide-inheritance-threshold.html", "guide-inheritance-spouse.html", "guide-gift-vs-inheritance.html"],
     "jeonse-loan.html": ["guide-jeonse-loan-one-home.html", "guide-jeonse-loan-interest.html", "guide-jeonse-loan-vs-rent.html"],
-    "savings.html": ["guide-savings-monthly-table.html", "guide-deposit-interest-table.html", "guide-deposit-rate-rise.html"],
+    "savings.html": ["guide-savings-monthly-table.html", "guide-youth-future-savings.html", "guide-deposit-interest-table.html"],
     "unemployment-benefit.html": ["guide-unemployment-days.html", "guide-unemployment-floor.html", "guide-severance.html"],
     "hourly-wage.html": ["guide-hourly-wage-table.html", "guide-monthly-to-hourly.html", "guide-weekly-holiday-pay.html"],
     "year-end-tax.html": ["guide-year-end-2026-changes.html", "guide-year-end-result.html", "guide-sme-tax-reduction.html"],
@@ -623,19 +651,20 @@ TOOL_GUIDES = {
     "pension-tax-credit.html": ["guide-pension-tax-credit.html", "guide-year-end-december.html", "guide-freelancer-refund.html"],
     "parental-leave.html": ["guide-parental-leave-pay.html", "guide-parental-leave-vs-salary.html"],
     "annual-leave.html": ["guide-annual-leave-days.html", "guide-annual-leave-pay.html", "guide-minimum-wage-2027.html"],
-    "rental-income-tax.html": ["guide-one-home-rental-tax.html", "guide-rental-income-two-homes.html", "guide-jeonse-deemed-rent.html"],
+    "rental-income-tax.html": ["guide-one-home-rental-tax.html", "guide-rental-income-two-homes.html", "guide-health-insurance-dependent.html"],
     "income-tax.html": ["guide-freelancer-withholding.html", "guide-freelancer-refund.html", "guide-income-tax-brackets.html"],
     "land-multiple.html": ["guide-land-price-lookup.html", "guide-land-index-sido.html", "guide-apartment-vs-land.html"],
     "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-apt-price-lookup.html"],
-    "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-policy-loan-compare.html", "guide-down-payment.html"],
+    "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-land-permit-zone.html", "guide-policy-loan-compare.html"],
     "holding-tax.html": ["guide-property-tax-table.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
+    "car-tax.html": ["guide-car-tax-prepay.html", "guide-property-tax.html"],
     "commercial-rent.html": ["guide-commercial-rent.html", "guide-yield-vacancy.html", "guide-brokerage-table.html"],
 }
 # 「이 계산기는」 칸 끝에 붙는 문장형 링크(2026-11, 서치콘솔 색인 개선).
 # 이미 색인된 계산기에서 아직 색인되지 않은 계산기·안내 글로 바로 이어지게 한다. 카드(TOOL_GUIDES)와 겹쳐도 된다.
 TOOL_NEXT = {
     "comprehensive-property-tax.html": "집이 두 채 이상이면 집마다 공시가격을 넣는 <a href='holding-tax.html'>보유세 계산기</a>가 고지서에 더 가깝습니다. 재산세까지 더해 7월·9월·12월에 낼 금액으로 나눠 보여 줍니다.",
-    "property-tax.html": "종합부동산세까지 더한 1년 세금은 <a href='holding-tax.html'>보유세 계산기</a>에서, 여러 채도 한 번에 계산할 수 있습니다.",
+    "property-tax.html": "종합부동산세까지 더한 1년 세금은 <a href='holding-tax.html'>보유세 계산기</a>에서, 여러 채도 한 번에 계산할 수 있습니다. 부모님이 자녀의 건강보험에 올라 있다면 과세표준 기준은 <a href='guide-health-insurance-dependent.html'>집·월세와 건강보험 피부양자</a>에서 확인하세요.",
     "registration-cost.html": "대출을 빼고 취득세와 복비까지 더해 실제로 준비할 돈은 <a href='home-buying-cash.html'>집 살 때 필요한 현금 계산기</a>에서 한 번에 볼 수 있습니다.",
     "yield.html": "세입자의 월세를 얼마까지 올릴 수 있는지, 내 상가에 5% 상한이 적용되는지는 <a href='commercial-rent.html'>상가 임대료 5% 인상 계산기</a>에서 확인할 수 있습니다.",
     "conversion.html": "보증금 1,000만원·1억원을 전환율별로 바꾼 월세는 <a href='guide-conversion-table.html'>전환율별 월세 표</a>에 정리했습니다. 갱신 때 집주인이 실거주를 이유로 거절한다면 누가 들어와야 인정되는지는 <a href='guide-renewal-family.html'>실거주 갱신 거절</a>에 있습니다.",
@@ -746,7 +775,12 @@ ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h1
 
 SCHEDULE_PAGE = "subscription-schedule.html"
 RESULT_PAGE = "subscription-results.html"
+LH_PAGE = "lh-rental.html"
+SALE_PAGE = "public-sale.html"
 APT_PAGE = "apt-price.html"
+VILLA_PAGE, OFFI_PAGE = "villa-price.html", "officetel-price.html"   # 빌라·오피스텔 실거래가(2026-12-29)
+RATES_PAGE = "bank-rates.html"
+ONBID_PAGE = "public-auction.html"   # 온비드 공매로 파는 집(2026-12-30)
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
 QUICK_NAV = [("./", "홈"), ("guides.html", "안내 글"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료")]   # 2026-12-27: 맨 끝에 있던 안내 글을 둘째로(폰에서는 끝까지 밀어야 보였음)
 MENU_TOP = [("guides.html", "안내 글"), ("tables.html", "표·자료"), ("glossary.html", "용어 사전"), ("about.html", "사이트 소개")]   # 전체 메뉴 맨 위
@@ -795,6 +829,7 @@ TILE_ICONS = {
     "land-multiple.html": '<path d="M3 20h18"/><path d="M5 16l5-5 3 3 6-6"/><path d="M15 8h4v4"/>',
     "home-buying-cash.html": '<path d="M3 11 11 4l8 7"/><path d="M5 9.5V20h7"/><circle cx="17" cy="17" r="4.5"/><path d="M15.2 16.2l.9 2 .9-2 .9 2 .9-2"/>',
     "holding-tax.html": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="m9.5 16 5-5"/><path d="M9.6 11.6h.01M14.4 15.6h.01"/>',
+    "car-tax.html": '<path d="M4 16.5V12l2-5.5h12l2 5.5v4.5z"/><path d="M4 12h16M6.5 16.5V19M17.5 16.5V19"/><path d="M7.5 14.3h.01M16.5 14.3h.01"/>',
     "commercial-rent.html": '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5.5 11.5V20h13v-8.5M10 20v-5h4v5"/>',
     "apartment-multiple.html": '<path d="M3 21h18"/><path d="M5 21V8h7v13"/><path d="M8 11h1M8 14h1M8 17h1"/><path d="M15 12l3-3 3 3"/><path d="M18 9v9"/>',
     # 표·서식·용어
@@ -803,8 +838,14 @@ TILE_ICONS = {
     "table-brokerage-fee.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "table-subscription-points.html": '<path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/>',
     "base-rate-history.html": '<path d="M3 18c4-2 5-9 9-9s6 5 9 3"/>',
+    "bank-rates.html": '<path d="M4 4v16h16"/><path d="m7 15 4-4 3 2 5-6"/><path d="M15.5 7H19v3.5"/>',
     "apt-price.html": '<path d="M5 21V4h9v17M14 10h5v11M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3M16.5 14v.1M16.5 17.5v.1"/>',
     "subscription-schedule.html": _CAL + '<path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/>',
+    "villa-price.html": '<path d="M4 21V8h16v13M4 12.5h16M4 17h16M3 21h18M4 8l3-4h10l3 4"/><path d="M8 10.3v.1M12 10.3v.1M16 10.3v.1M8 14.8v.1M12 14.8v.1M16 14.8v.1"/>',
+    "officetel-price.html": '<path d="M7 21V3h10v18M4 21h16"/><path d="M10 7h4M10 11h4M10 15h4M11 21v-2.5h2V21"/>',
+    "public-auction.html": '<path d="m13 4 6 6M10.5 6.5l6 6M12 5.5 8.5 9l5.5 5.5 3.5-3.5"/><path d="M10.5 12 4 18.5l1.8 1.8L12.3 14M13 21h7"/>',
+    "public-sale.html": '<path d="M4 20V6h9v14M13 11h7v9M2 20h20"/><path d="M7 10h3M7 14h3"/><path d="M15.5 4.5 17 6l3-3"/>',
+    "lh-rental.html": '<path d="M4 20V8l6-4 6 4v12"/><path d="M3 20h18M8.5 20v-4h3v4M8.5 11h3"/><path d="M16 12h4v8"/>',
     "subscription-results.html": '<path d="M4 20V11M10 20V5M16 20v-6"/><path d="M3 20h18"/><path d="m18 5 .9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/>',
     "form-rent-receipt.html": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 9h5M9.5 13h5"/>',
     "form-notice.html": '<path d="M3.5 7h17v12h-17z"/><path d="m3.5 7 8.5 6 8.5-6"/>',
@@ -867,12 +908,19 @@ TILE_KEYS = {
     "land-multiple.html": "땅값 공시지가 몇배 상승률 개별공시지가 평당 토지 그때 그 땅값",
     "apartment-multiple.html": "아파트값 아파트 시세 집값 몇배 상승률 매매가격지수 그때 그 아파트",
     "home-buying-cash.html": "집 살때 필요한 현금 내돈 자기자본 매수 비용 부대비용 계약금 잔금 취득세 복비 등기비용 자금조달계획서 얼마 있어야",
+    "car-tax.html": "자동차세 연납 자동차 세금 배기량 위택스 전기차 차령 경감 1월 할인",
     "holding-tax.html": "보유세 재산세 종부세 종합부동산세 다주택 2주택 공동명의 공시가격 세부담상한 7월 9월 12월",
     "commercial-rent.html": "상가 임대료 월세 인상 5% 5프로 환산보증금 상가임대차보호법 갱신요구권 10년 권리금 점포 가게",
     "glossary.html": "용어 사전 대항력 확정일자 근저당 우선변제권",
     "base-rate-history.html": "기준금리 한국은행 금리 이력",
+    "bank-rates.html": "은행 금리 추이 주택담보대출 금리 전세대출 금리 신용대출 예금 금리 적금 금리 평균금리 그래프 변화 한국은행 가중평균금리",
     "apt-price.html": "아파트 실거래가 시세 매매가 전세가 전세가율 단지별 시군구별 국토교통부 실거래 조회 우리 동네 집값",
     "subscription-schedule.html": "청약 달력 청약 일정 분양 일정 청약홈 모집공고 특별공급 1순위 2순위 무순위 줍줍 당첨자 발표 아파트 오피스텔 도시형생활주택 민간임대 LH 임대 행복주택 국민임대 상가 토지 입찰 분양·청약",
+    "villa-price.html": "빌라 실거래가 시세 연립 다세대 빌라 전세가 매매가 전세가율 건물별 동별 신축 빌라 깡통전세 국토교통부 실거래 조회",
+    "officetel-price.html": "오피스텔 실거래가 시세 매매가 전세가 전세가율 건물별 동별 원룸 역전세 국토교통부 실거래 조회",
+    "public-auction.html": "공매 온비드 입찰 일정 압류재산 신탁공매 캠코 자산관리공사 아파트 공매 빌라 공매 경매 유찰 최저입찰가 감정가",
+    "public-sale.html": "공공분양 LH 분양 잔여세대 미분양 선착순 동호지정 분양가 계약금 신혼희망타운 지방공사 일반매각",
+    "lh-rental.html": "LH 임대 모집공고 국민임대 행복주택 영구임대 통합공공임대 매입임대 전세임대 공공임대 예비입주자 신청 마감",
     "subscription-results.html": "청약 경쟁률 당첨 가점 커트라인 최저 가점 평균 가점 1순위 경쟁률 무순위 줍줍 결과 몇 대 1 미달",
 }
 
@@ -913,6 +961,47 @@ def header():
 {menu_panel()}
   </header>'''
 
+# 「참고 자료」의 공공 사이트 링크 모음 (2026-11-25). 모두 공공기관이고, 이 사이트와 제휴 관계가 없다.
+# 주소가 바뀌면 여기만 고친다. 2026-11-25에 열어 본 곳: 공시가격 알리미·R-ONE·정부24·청약홈·HUG·금융상품 한눈에·한국은행.
+# 실거래가·토지이음·인터넷등기소·부동산거래관리시스템·홈택스·위택스는 작업 환경(해외 접속)에서 응답이 없어 열어 보지 못했다
+PUBLIC_LINKS = [
+    ("https://rt.molit.go.kr/", "국토교통부 실거래가 공개시스템", "아파트·연립·단독·토지의 실제 거래 가격과 전월세 가격", "실거래가 조회"),
+    ("https://www.realtyprice.kr/", "부동산 공시가격 알리미", "공동주택·단독주택 공시가격, 개별공시지가", "공시가격·공시지가"),
+    ("https://www.eum.go.kr/", "토지이음", "토지이용계획, 용도지역, 개발 규제 확인", "토지이용계획 (토지이음)"),
+    ("https://www.reb.or.kr/r-one/", "한국부동산원 부동산통계 (R-ONE)", "매매·전세 가격지수, 지가지수, 거래량 통계", "부동산원 통계"),
+    ("https://www.iros.go.kr/", "대법원 인터넷등기소", "등기부등본(등기사항증명서) 열람·발급, 확정일자", "등기부등본 (인터넷등기소)"),
+    ("https://www.gov.kr/", "정부24", "건축물대장, 토지대장, 전입신고, 주민등록등본", "정부24 (건축물대장)"),
+    ("https://www.applyhome.co.kr/", "청약홈", "분양 일정, 청약 신청, 당첨 조회, 청약 자격 확인", "청약홈"),
+    ("https://www.khug.or.kr/", "주택도시보증공사 (HUG)", "전세보증금 반환보증, 안심전세 정보", "전세보증 (HUG)"),
+    ("https://rtms.molit.go.kr/", "부동산거래관리시스템", "부동산 거래 신고, 주택 임대차(전월세) 신고", "거래·전월세 신고"),
+    ("https://www.hometax.go.kr/", "국세청 홈택스", "양도소득세·증여세·종합소득세 신고, 연말정산 간소화", "홈택스"),
+    ("https://www.wetax.go.kr/", "위택스", "취득세·재산세 등 지방세 신고와 납부", "위택스 (취득세·재산세)"),
+    ("https://finlife.fss.or.kr/", "금융감독원 금융상품 한눈에", "은행별 예금·적금·주택담보대출·전세대출 금리 비교", "은행 금리 비교 (금감원)"),
+    ("https://www.bok.or.kr/", "한국은행", "기준금리와 금융통화위원회 일정", "한국은행 기준금리"),
+]
+def link_host(u):
+    return u.split("//", 1)[1].split("/", 1)[0].removeprefix("www.")
+
+# 폰 아래에 떠 있는 메뉴(2026-12-29 운영자 요청, 네이버 앱처럼 반투명). 넓은 화면(900px 이상)에는 없다. 주소가 #으로 시작하는 칸은 단추:
+# 「계산기」는 전체 메뉴를, 「공공 사이트」는 메뉴 위에 뜨는 판(PUBLIC_LINKS 13곳)을 연다(js/common.js initMenu). 안내 글은 위쪽 빠른 메뉴에 늘 보여 여기서는 뺐다
+_BN = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg><span>{}</span>'
+BOTTOM_NAV = [("./", "홈", '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'),
+              ("#menu", "계산기", '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>'),
+              (SCHEDULE_PAGE, "청약 달력", '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
+              (APT_PAGE, "실거래가", '<path d="M4 20V9l6-4v15M10 20h10V11l-10-2M7 11v.01M7 15v.01M14 14v.01M14 17v.01M17 14v.01M17 17v.01"/>'),
+              ("#pub", "공공 사이트", '<path d="M3.5 9.5L12 4l8.5 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20.5h17"/>')]
+_BN_BTN = {"#menu": ("bottom-menu", "menu-panel"), "#pub": ("bottom-pub", "pub-panel")}
+def bottom_nav(path):
+    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE) else APT_PAGE if path in (APT_PAGE, VILLA_PAGE, OFFI_PAGE) else "#menu" if path in {t[0] for t in TOOLS} else None
+    def cell(h, n, i):
+        if h in _BN_BTN:
+            b, p = _BN_BTN[h]
+            return f'<li><button type="button" id="{b}" aria-expanded="false" aria-controls="{p}"' + (' class="on"' if h == cur else "") + f'>{_BN.format(i, n)}</button></li>'
+        return f'<li><a href="{h}"' + (f' aria-current="{"page" if h in ("./", path) else "true"}"' if h == cur else "") + f'>{_BN.format(i, n)}</a></li>'
+    pub = "".join(f'<li><a href="{u}" target="_blank" rel="noopener"><b>{n}</b><span>{link_host(u)}</span><span class="sr-only">(새 창)</span></a></li>' for u, _n, _d, n in PUBLIC_LINKS)
+    return ('\n\n  <nav class="bottom-nav" aria-label="아래 메뉴"><div data-nosnippet><ul class="bn">' + "".join(cell(*x) for x in BOTTOM_NAV)
+            + f'</ul><div id="pub-panel" class="pub-panel" hidden><p class="menu-h">자주 쓰는 공공 사이트</p><ul>{pub}</ul></div></div></nav>')
+
 # 광고 슬롯. 승인 전에는 빈 자리 상자를 보여주지 않는다 (미완성으로 보인다).
 # 애드센스 코드를 받으면 여기와 INLINE_AD에 넣고, 슬롯에는 '광고' 라벨을 반드시 붙인다.
 def rail():
@@ -948,6 +1037,17 @@ APPLYHOME = json.load(open(APPLYHOME_FILE, encoding="utf-8"))
 # 아파트 실거래가(2026-12-27). .github/workflows/aptprice.yml이 날마다 받아 캐시에 두고 배포가 불러온다. 저장소에는 자료 파일이 없다(.gitignore)
 APTPRICE_FILE = os.environ.get("APTPRICE_FILE") or os.path.join(ROOT, "tools", "data", "aptprice.json")
 APTPRICE = json.load(open(APTPRICE_FILE, encoding="utf-8")) if os.path.exists(APTPRICE_FILE) else {"fetched": "", "regions": {}}
+# 마이홈 공공임대·공공분양 공고(2026-12-29). 배포가 fetch_myhome.py로 받는다. 저장소에는 자료 파일이 없다(.gitignore)
+MYHOME_FILE = os.environ.get("MYHOME_FILE") or os.path.join(ROOT, "tools", "data", "myhome.json")
+MYHOME = json.load(open(MYHOME_FILE, encoding="utf-8")) if os.path.exists(MYHOME_FILE) else {"fetched": "", "items": []}
+# 빌라·오피스텔 실거래가(2026-12-29). 아파트와 같은 작업이 받는다. 파일이 없으면(활용신청 전이거나 아직 못 받음) 그 쪽은 안내만 있고 검색에서 뺀다
+def _price(env, name):
+    f = os.environ.get(env) or os.path.join(ROOT, "tools", "data", name)
+    return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {"fetched": "", "regions": {}}
+VILLAPRICE, OFFIPRICE = _price("VILLAPRICE_FILE", "villaprice.json"), _price("OFFIPRICE_FILE", "offiprice.json")
+# 온비드 공매로 파는 집(2026-12-30). aptprice.yml이 하루 한 번 fetch_onbid.py로 받아 캐시에 둔다. 저장소에는 자료 파일이 없다
+ONBID_FILE = os.environ.get("ONBID_FILE") or os.path.join(ROOT, "tools", "data", "onbid.json")
+ONBID = json.load(open(ONBID_FILE, encoding="utf-8")) if os.path.exists(ONBID_FILE) else {"fetched": "", "items": []}
 NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html", "policy.html", "checklist.html"}   # 카드 목록만 있는 허브와 404, 바깥 링크 모음(policy)과 숫자·기한이 없는 목록(checklist, 2026-12-27)
 TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "gaesinyogugwon", "jeonwolse-jeonhwanyul", "junggaebosu", "jungdosanghwan", "chwideukse",
@@ -957,7 +1057,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == APT_PAGE and not APTPRICE["regions"]): return True
+    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]) or (path == ONBID_PAGE and not ONBID["items"]): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):
@@ -981,7 +1081,8 @@ def head(title, desc, path, extra="", noindex=False, og_type="website"):
   <link rel="canonical" href="{url}">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="{manifest_of(path)}">{f'''
+  <meta name="apple-mobile-web-app-title" content="{ADD_PAGES[path]}">''' if path in ADD_PAGES else ""}
   <meta property="og:type" content="{og_type}">
   <meta property="og:site_name" content="전국부동산계산기">
   <meta property="og:locale" content="ko_KR">
@@ -1114,7 +1215,19 @@ def crumbs(path):
 def with_crumbs(path, main):
     c = crumbs(path)
     if c is None: return main
-    return re.sub(r'<p class="eyebrow">.*?</p>|<div class="hero-top">.*?</div>', lambda m: c, main, count=1, flags=re.S)
+    if 'id="calc-form"' in main: c = c.replace('class="hero-top"', 'class="hero-top has-fav"', 1)   # 계산기: 즐겨찾기 단추(js/common.js)가 붙을 자리를 CSS가 미리 비운다
+    return re.sub(r'<p class="eyebrow">.*?</p>|<div class="hero-top(?: has-fav)?">.*?</div>', lambda m: c, main, count=1, flags=re.S)
+
+# 날마다 바뀌는 자료 쪽의 「홈 화면에 추가」 단추(2026-12-29 운영자 요청). (쪽, 아이콘 이름). 쪽마다 매니페스트를 따로 두어야 아이콘이 홈이 아니라 그 쪽을 연다(build.py)
+ADD_PAGES = {SCHEDULE_PAGE: "청약 달력", RESULT_PAGE: "청약 경쟁률", LH_PAGE: "LH 임대 공고", APT_PAGE: "아파트 실거래가"}
+def manifest_of(path): return "manifest-" + path[:-5] + ".json" if path in ADD_PAGES else "manifest.json"
+
+def with_add(path, main):
+    if path not in ADD_PAGES: return main
+    btn = '''<div class="add-home"><button type="button" class="add-btn" id="add-btn" aria-expanded="false" aria-controls="add-tip"><span aria-hidden="true">＋</span> <span class="m">홈 화면에 추가</span><span class="p">즐겨찾기 추가</span></button><p class="add-note"><span class="m">앱처럼 바로 열려요</span><span class="p">다음에 바로 열 수 있어요</span></p></div>'''
+    main, n = re.subn(r'(<h1[^>]*>.*?</h1>)', lambda m: '<div class="title-row">' + m.group(1) + btn + '</div>\n      <div class="add-tip" id="add-tip" role="status" hidden></div>', main, count=1, flags=re.S)
+    assert n == 1, path
+    return main
 
 # 계산기 「이 계산기는」 칸 끝의 용어 링크(2026-12-14). 구글 서치콘솔에서 검색 대상 용어 19쪽이 한 달 가까이 「발견됨 - 색인 안 됨」으로
 # 크롤링조차 되지 않았고, 용어 쪽이 받는 링크가 대부분 안내 글에서 오고 자주 크롤링되는 계산기에서는 0~2개뿐이었다.
@@ -1307,8 +1420,8 @@ def fill_rules_date(main, scripts):
     return main
 
 def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False, sticky=None, with_rails=True, disclaimer=None, og_type="website"):
-    main_html = link_terms(path, calc_button(calc_head(with_crumbs(path, fill_rules_date(main_html, scripts)), path)))
-    main_html = fit_tables(fit_suffixes(example_placeholders(main_html)))
+    main_html = link_terms(path, calc_button(calc_head(with_add(path, with_crumbs(path, fill_rules_date(main_html, scripts))), path)))
+    main_html = place_promo(path, fit_tables(fit_suffixes(example_placeholders(main_html))))
     # "lib:js/fee.js"처럼 적은 것은 식만 빌려 쓰는 다른 계산기 스크립트다(js/common.js asLib). 기준일(RULES_DATE)도 그 파일에서는 읽지 않는다
     sc = "".join(f'\n  <script src="{asset(s[4:])}" data-lib></script>' if s.startswith("lib:") else f'\n  <script src="{asset(s)}"></script>' for s in scripts)
     sticky_html = f'''
@@ -1320,7 +1433,7 @@ def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False,
     shell_close = '\n' + rail() + '\n</div>' if with_rails else ''
     foot = footer(disclaimer) if disclaimer else footer()
     return (head(title, desc, path, extra_head, noindex, og_type) + "\n" + header() + "\n\n" + shell_open
-            + '  <main id="main" class="container">\n' + main_html + '\n  </main>' + shell_close + "\n\n" + foot + sticky_html
+            + '  <main id="main" class="container">\n' + main_html + '\n  </main>' + shell_close + "\n\n" + foot + bottom_nav(path) + sticky_html
             + '\n\n  <div id="toast" class="toast" role="status" aria-live="polite"></div>\n  <script src="' + asset('js/common.js') + '"></script>\n  <script src="' + asset('js/analytics.js') + '"></script>' + sc + '\n</body>\n</html>\n')
 
 # css·js 주소 뒤에 내용 해시를 붙인다(js/common.js?v=1a2b3c4d). 서비스 워커가 css·js를 캐시에서 먼저 꺼내므로
@@ -1381,29 +1494,69 @@ def prose_section(title, blocks, sid="guide-title"):
 
 INLINE_AD = ''  # 본문 광고 자리. rail() 주석 참고
 
-# 광고 배너(쿠팡 파트너스, 2026-12-22 운영자 요청: 「2026 크리스마스 선물마켓」 기획전). 쪽마다 하나:
-# - 홈: 넓은 화면(900px 이상)은 머리 오른쪽(운영자가 고른 자리), 폰은 제철 묶음 아래(pages_guides.home). 같은 배너를 두 곳에 두고 CSS가 하나만 보인다
-# - 계산기: 「다음 계산·함께 읽는 안내 글」 상자 다음(with_related_guides). 입력·결과 칸 밖이라 계산 결과와 섞이지 않는다
-# - 안내 글: 본문 카드 다음, 「이 글과 함께 쓰는 계산기」 앞(pages_guides.article)
+# 광고 배너(쿠팡 파트너스, 2026-12-22~). 쪽마다 하나이고 머리(hero) 맨 앞에 둔다. 폰은 메뉴 바로 아래·제목 위, 넓은 화면은 CSS가 제목 오른쪽에 놓는다.
+# - 홈: 아래 PROMO(그림 배너). 그 밖의 쪽: PROMO_SIDE(그림 배너)가 있으면 그것, 없으면 PROMO_DYN(다이나믹 배너). 자리는 place_promo
 # 배너 바로 위에 「광고」, 아래에 대가성 문구를 글자로 둔다. 그림은 이 사이트에 올려 둔 파일이라 화면을 여는 것만으로는 쿠팡에 아무것도 가지 않는다.
-# 처음에는 hidden이고 js/common.js가 until(그날까지) 안이면 보인다. 그림을 못 불러오면 배너째 숨긴다. 쪽 수정일(page_dates)에는 치지 않는다.
+# 배너는 처음부터 보이고, until(마지막 날)이 지나면 js/common.js가 숨긴다(2026-12-30. 전에는 숨겨 두었다가 보였는데 뒤늦게 나타나 제목이 밀렸음). 그림을 못 불러오면 배너째 숨긴다. 쪽 수정일(page_dates)에는 치지 않는다.
 # 기획전이 끝나면 None으로 바꾸고 img 파일을 지우고, 개인정보처리방침 6항을 확인할 것
 # 배너를 바꿀 때는 그림을 img/에 넣고 아래처럼 적은 뒤 빌드한다(tools/verify.js의 배너 링크·그림 폭 기대값도 같이). until을 None으로 두면 내릴 때까지 계속 보인다.
 # 가로가 세로의 네 배를 넘는 띠 모양 그림이면 promo-strip이 붙어 홈 머리에서 폭을 넓히고 「광고」를 그림 위가 아니라 바로 윗줄에 둔다
 # {"href": "https://link.coupang.com/re/기획전?lptag=운영자ID", "img": "img/파일.jpg", "w": 720, "h": 380, "alt": "기획전 이름", "until": "마지막 날"}
 # 2026-12-27부터: 쿠팡 파트너스 배너 만들기 화면의 728x90 상시 배너(운영자가 준 HTML 태그의 링크. 그림은 그 화면에서 잘라 올림)
 PROMO = {"href": "https://link.coupang.com/a/jPfXXaxfiu", "img": "img/coupang-today.jpg", "w": 705, "h": 83, "alt": "오늘의 쿠팡 특가 바로가기", "until": None}
+# 쿠팡 다이나믹 배너(2026-12-29, 운영자가 준 iframe 코드). 홈만 위 PROMO 그대로이고 계산기·안내 글·표·서식·용어·참고 자료에는 이것을 건다. None이면 홈 말고는 배너가 없다
+# - 자리: 쪽마다 하나. 폰은 메뉴 바로 아래·제목 위(2026-12-29 운영자 요청으로 본문 아래에서 옮김), 넓은 화면(900px 이상)은 제목 오른쪽(계산기는 즐겨찾기 단추 왼쪽)
+# - 상품을 쿠팡 서버에서 불러오므로 화면에 가까워지면(loading="lazy") 방문자 접속이 쿠팡에 전해진다. 개인정보처리방침 6항에 적어 둠
+# - 스크립트 코드(g.js)는 쓰지 않는다. 우리 쪽 안에서 돌아 입력값까지 읽을 수 있는데, iframe은 다른 주소라 읽지 못한다
+# - 받은 코드의 referrerpolicy="unsafe-url"은 보던 쪽 주소를 통째로 넘겨서 strict-origin(사이트 주소만)으로 바꿨다
+PROMO_DYN = {"src": "https://ads-partners.coupang.com/widgets.html?id=1073689&template=carousel&trackingCode=AF6591570&subId=&width=320&height=140&tsource=", "w": 320, "h": 140, "until": None}
+# 행사 배너(2026-12-30, 운영자가 준 링크. 채널 아이디 Calcsite로 발행). 다이나믹 배너가 있던 자리에 건다. 행사가 끝나면 None으로 하면 다이나믹 배너로 돌아가고(방침 6항도), 다음 행사로 바꾸면 그림도 새 이름으로 올릴 것
+# 그림은 640x280(화면 320x140). 정사각형 원본에서 제목 부분만 남기고 양옆 바탕을 넓혔다. info는 「광고」 옆에 적는 행사 조건(그림에서 잘린 안내)
+PROMO_SIDE = {"href": "https://link.coupang.com/a/jSHKSLvhfg", "img": "img/coupang-newyear.jpg", "w": 640, "h": 280, "alt": "쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인", "until": "2027-01-03", "info": "1월 3일까지, 할인율은 품목마다 다름"}
+PROMO_NOTE = "이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
 PROMO_RE = r'\n *<aside class="promo [^"]*".*?</aside>'   # 다시 읽는 계산기에서 빼고 넣을 때, 수정일 해시에서 뺄 때
 
-def promo_block(id_, cls, ind):
-    if not PROMO: return ""
-    strip = " promo-strip" if PROMO["w"] > PROMO["h"] * 4 else ""
+def promo_aside(ind, cls, until, inner, info="", eid="promo", place="promo-top"):
+    # 처음부터 보인다. 스크립트가 나중에 나타나게 하면 폰에서 읽던 제목이 아래로 밀린다. 배너가 h1보다 앞이라 검색 요약에 광고 문구가 섞이지 않게 data-nosnippet
     return f'''
-{ind}<aside class="promo {cls}{strip}" id="{id_}" data-until="{PROMO["until"] or ""}" aria-label="광고" hidden>
-{ind}  <p class="promo-label">광고</p>
-{ind}  <a class="promo-link" href="{PROMO["href"]}" target="_blank" rel="sponsored noopener"><img src="{PROMO["img"]}" width="{PROMO["w"]}" height="{PROMO["h"]}" alt="{PROMO["alt"]}" loading="lazy" decoding="async"></a>
-{ind}  <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-{ind}</aside>'''
+{ind}<aside class="promo {place}{cls}" id="{eid}" data-until="{until or ""}" aria-label="광고"><div data-nosnippet>
+{ind}  <p class="promo-label">광고{f"<span> · {info}</span>" if info else ""}</p>
+{ind}  {inner}
+{ind}  <p class="promo-note">{PROMO_NOTE}</p>
+{ind}</div></aside>'''
+
+def promo_img(p):
+    return f'<a class="promo-link" href="{p["href"]}" target="_blank" rel="sponsored noopener"><img src="{p["img"]}" width="{p["w"]}" height="{p["h"]}" alt="{p["alt"]}" decoding="async"></a>'
+
+def promo_block(ind):
+    if not PROMO: return ""
+    return promo_aside(ind, " promo-strip" if PROMO["w"] > PROMO["h"] * 4 else "", PROMO["until"], promo_img(PROMO))
+
+def mid_promo(ind):
+    """홈 가운데, 「지금 읽을 글」 아래·「많이 찾는 계산기」 바로 위(2026-12-30 운영자 요청). 행사 배너가 있을 때만"""
+    return promo_aside(ind, "", PROMO_SIDE["until"], promo_img(PROMO_SIDE), PROMO_SIDE["info"], "promo-mid", "promo-mid") if PROMO_SIDE else ""
+
+def side_promo(ind):
+    if PROMO_SIDE: return promo_aside(ind, " promo-side", PROMO_SIDE["until"], promo_img(PROMO_SIDE), PROMO_SIDE["info"])
+    g = PROMO_DYN
+    return promo_aside(ind, " promo-side", g["until"],
+        f'<div class="promo-frame"><iframe src="{html_mod.escape(g["src"])}" width="{g["w"]}" height="{g["h"]}" title="쿠팡 파트너스 광고" loading="lazy" scrolling="no" referrerpolicy="strict-origin"></iframe></div>')
+
+def has_top_promo(path):
+    """머리에 배너를 두는 쪽: 계산기, 안내 글, 표·서식·참고 자료와 그 목록, 용어. 홈은 pages_guides.home이 PROMO를 따로 넣고, 문서(소개·약관 등)·안내 글 목록에는 없다"""
+    return path in {t[0] for t in TOOLS + TABLES + FORMS} | {"tables.html", "forms.html", "refs.html", "glossary.html", "checklist.html", "policy.html"} or path.startswith(("term-", "guide-"))
+
+def place_promo(path, main):
+    """배너를 머리(hero) 맨 앞에 넣는다. 폰은 메뉴 바로 아래·제목 위, 넓은 화면은 CSS가 제목 오른쪽에 놓는다"""
+    if not has_top_promo(path): return main
+    main = re.sub(PROMO_RE, "", main, flags=re.S)      # 본문을 HTML에서 다시 읽는 쪽
+    if not (PROMO_SIDE or PROMO_DYN): return main
+    m = re.search(r'( *)<section class="hero[^>]*>', main)
+    return main[:m.end()] + side_promo(m.group(1) + "  ") + main[m.end():]
+
+def fold_btn(sec, name):
+    """홈 묶음 제목 오른쪽 위의 「접기」 단추(2026-12-29 운영자 요청). js/home.js가 보이고, 접은 상태는 이 기기에만 저장한다. 스크립트가 없으면 숨은 채로 다 펼쳐져 있다"""
+    return f'<button type="button" class="fold-btn" data-fold="{sec}" aria-controls="{sec}" aria-expanded="true" hidden><span class="w">접기</span><span class="sr-only"> {name}</span></button>'
 
 def action_buttons(extra=""):
     return f'''            <div class="btn-row">
@@ -1450,6 +1603,7 @@ TOOL_FLOW = {
     "rental-income-tax": "property-tax income-tax yield", "income-tax": "year-end-tax rental-income-tax salary",
     "land-multiple": "apartment-multiple acquisition-tax capital-gains-tax", "apartment-multiple": "land-multiple buy-vs-rent loan",
     "home-buying-cash": "dsr loan acquisition-tax", "holding-tax": "property-tax comprehensive-property-tax capital-gains-tax", "commercial-rent": "yield fee income-tax",
+    "car-tax": "tax-calendar property-tax savings",
 }
 def next_calcs(cur):
     names = {t[0]: t[1] for t in TOOLS}
@@ -1488,7 +1642,7 @@ def with_related_guides(cur, main):
     j = main.find('\n    </div>', i)
     assert i >= 0 and j >= 0, cur + ": 계산기 layout을 찾지 못했습니다"
     j += len('\n    </div>')
-    return main[:j] + related_guides(cur) + promo_block("promo", "promo-page", "    ") + main[j:]
+    return main[:j] + related_guides(cur) + main[j:]
 
 def read(path): return open(os.path.join(ROOT, path), encoding="utf-8").read()
 def today_kst():

@@ -10,7 +10,7 @@ SITES = {
     "은행연합회": ("은행연합회 소비자포털", "https://portal.kfb.or.kr/"), "금융위": ("금융위원회", "https://www.fsc.go.kr/"), "기금": ("주택도시기금", "https://nhuf.molit.go.kr/"), "주금공": ("한국주택금융공사", "https://www.hf.go.kr/"),
     "LH": ("LH청약플러스", "https://apply.lh.or.kr/"), "마이홈": ("마이홈포털", "https://www.myhome.go.kr/"), "고용24": ("고용24", "https://www.work24.go.kr/"), "노동부": ("고용노동부", "https://www.moel.go.kr/"),
     "최저임금": ("최저임금위원회", "https://www.minimumwage.go.kr/"), "국민연금": ("국민연금공단", "https://www.nps.or.kr/"), "건보": ("국민건강보험공단", "https://www.nhis.or.kr/"), "생활법령": ("찾기쉬운 생활법령정보", "https://www.easylaw.go.kr/"),
-    "신복위": ("신용회복위원회", "https://www.ccrs.or.kr/"), "예보": ("예금보험공사", "https://www.kdic.or.kr/"), "통계": ("국가통계포털", "https://kosis.kr/"), "법률구조": ("대한법률구조공단", "https://www.klac.or.kr/"),
+    "서금원": ("서민금융진흥원", "https://www.kinfa.or.kr/"), "신복위": ("신용회복위원회", "https://www.ccrs.or.kr/"), "예보": ("예금보험공사", "https://www.kdic.or.kr/"), "통계": ("국가통계포털", "https://kosis.kr/"), "법률구조": ("대한법률구조공단", "https://www.klac.or.kr/"),
 }
 LAWS = {   # 짧은 이름: 법령 이름(주소에는 빈칸 없이)
     "소": "소득세법", "소령": "소득세법 시행령", "조특": "조세특례제한법", "지": "지방세법", "지령": "지방세법 시행령", "지특": "지방세특례제한법", "종부": "종합부동산세법", "상증": "상속세 및 증여세법",
@@ -29,7 +29,8 @@ GUIDE_SOURCES = {
     "repair-reserve-refund": "공동/30/장기수선충당금;공동령/31", "commercial-rent": "상임/11/차임 증감;상임령/2/적용 범위;상임/12/월차임 전환", "rent-report": "신고/6의2/임대차 신고;거래신고", "brokerage": "중개/32/중개보수;중개칙/20", "brokerage-table": "중개/32/중개보수;중개칙/20",
     "jeonse-loan-vs-rent": "금융상품;금융위;조특/95의2/월세 세액공제", "jeonse-loan-interest": "소/52/특별소득공제;금융위;홈택스", "jeonse-loan-one-home": "금융위;주금공;허그",
     # 금리
-    "loan-rate-trend": "한은;은행연합회", "base-rate-outlook": "한은", "variable-rate-reset": "은행연합회;한은", "mixed-rate-reset": "은행연합회;금소/20/중도상환수수료", "fixed-vs-variable": "금융상품;은행연합회", "loan-rate-structure": "은행연합회;금융상품", "base-rate-change": "한은;은행연합회",
+    "loan-rate-trend": "한은;은행연합회", "base-rate-outlook": "한은", "land-permit-zone": "신고/11/토지거래계약 허가;신고/18/이행강제금;토지이음", "special-supply": "청약홈;공급;LH",
+    "health-insurance-dependent": "건보;건보법/5/적용 대상;홈택스", "youth-future-savings": "서금원;금융위;조특", "variable-rate-reset": "은행연합회;한은", "mixed-rate-reset": "은행연합회;금소/20/중도상환수수료", "fixed-vs-variable": "금융상품;은행연합회", "loan-rate-structure": "은행연합회;금융상품", "base-rate-change": "한은;은행연합회",
     "rate-cut-request": "은행/30의2/금리인하요구권;은행연합회", "repay-or-deposit": "소/129/이자소득 원천징수;금소/20/중도상환수수료", "overdraft-interest": "금융상품;은행연합회", "deposit-rate-rise": "금융상품;소/129/이자소득 원천징수", "loan-overdue-help": "신복위;채무자;주금공",
     # 대출
     "policy-loan-compare": "기금;주금공;주기", "dsr-ltv": "금융위;은행연합회", "mortgage-limit": "금융위;은행연합회", "credit-loan-mortgage-limit": "금융위;은행연합회", "repayment": "금융상품", "loan-100m-interest": "금융상품;은행연합회", "loan-interest-by-amount": "금융상품;은행연합회",
@@ -66,7 +67,7 @@ TOOL_SOURCES = {
     "jeonse-fraud-check": "허그;등기소", "moving": "정부24;공동령/31", "rate-compare": "금융상품;은행연합회", "buy-vs-rent": "부동산원;금융상품", "tax-calendar": "홈택스;위택스", "property-tax": "지/111/재산세 세율;공시가격;위택스", "comprehensive-property-tax": "종부/8/과세표준;종부/9/세율;홈택스",
     "gift-tax": "상증/53/증여재산공제;상증/56/세율;홈택스", "salary": "국민연금;건보;홈택스", "severance": "퇴직/8/퇴직금 제도;소/48/퇴직소득공제;노동부", "inheritance-tax": "상증/18/기초공제;상증/19/배우자 상속공제;홈택스", "jeonse-loan": "소/52/특별소득공제;금융상품", "savings": "소/129/이자소득 원천징수;금융상품",
     "unemployment-benefit": "고보/46/구직급여일액;고보/50/소정급여일수;고용24", "hourly-wage": "최저임금;근기/55/휴일", "year-end-tax": "소/59의4/특별세액공제;홈택스", "registration-cost": "등기소;주기", "pension-tax-credit": "소/59의3/연금계좌 세액공제;홈택스", "parental-leave": "고보/70/육아휴직 급여;고용24",
-    "annual-leave": "근기/60/연차 유급휴가;노동부", "rental-income-tax": "소/64의2/분리과세;소/25/간주임대료;홈택스", "income-tax": "소/55/세율;홈택스", "land-multiple": "부동산원;공시가격;통계", "apartment-multiple": "부동산원;통계", "home-buying-cash": "위택스;금융위;등기소", "holding-tax": "지/111/재산세 세율;종부/9/세율;공시가격", "commercial-rent": "상임/11/차임 증감;상임령/2/적용 범위",
+    "car-tax": "지/127/자동차세 세액;지/128/납기와 징수;위택스", "annual-leave": "근기/60/연차 유급휴가;노동부", "rental-income-tax": "소/64의2/분리과세;소/25/간주임대료;홈택스", "income-tax": "소/55/세율;홈택스", "land-multiple": "부동산원;공시가격;통계", "apartment-multiple": "부동산원;통계", "home-buying-cash": "위택스;금융위;등기소", "holding-tax": "지/111/재산세 세율;종부/9/세율;공시가격", "commercial-rent": "상임/11/차임 증감;상임령/2/적용 범위",
 }
 TERM_SOURCES = {
     "budambujeungyeo": "소/88/정의;상증/47/증여세 과세가액", "cheongyak-gajeom": "공급;청약홈", "choeuseonbyeonje": "주임/8/소액보증금 우선변제;주임령/10", "chwideukse": "지/11/취득세 세율;위택스", "daehangryeok": "주임/3/대항력", "deunggibu": "등기소;부등", "dsr": "금융위;은행연합회", "dti": "금융위",
@@ -76,7 +77,7 @@ TERM_SOURCES = {
     "kkangtongjeonse": "허그;실거래가", "ltv": "금융위", "muksijeokgaesin": "주임/6/계약의 갱신;주임/6의2/묵시적 갱신의 해지", "sintak": "신탁;등기소", "stress-dsr": "금융위;은행연합회", "teugyak": "생활법령;주임/10/강행규정", "useonbyeonjegwon": "주임/3의2/보증금의 회수", "wonrigeum-gyundeung": "금융상품", "yangdose": "소/88/정의;소/104/세율;홈택스",
 }
 TABLE_SOURCES = {
-    "table-acquisition-tax": "지/11/취득세 세율;지/13의2/주택 취득 중과;위택스", "table-capital-gains-tax": "소/104/세율;소/95/장기보유특별공제;홈택스", "table-brokerage-fee": "중개칙/20;중개/32/중개보수", "table-subscription-points": "공급;청약홈", "base-rate-history": "한은;주임/7의2/월차임 전환율 상한",
+    "table-acquisition-tax": "지/11/취득세 세율;지/13의2/주택 취득 중과;위택스", "table-capital-gains-tax": "소/104/세율;소/95/장기보유특별공제;홈택스", "table-brokerage-fee": "중개칙/20;중개/32/중개보수", "table-subscription-points": "공급;청약홈", "bank-rates": "한은;은행연합회", "base-rate-history": "한은;주임/7의2/월차임 전환율 상한",
 }
 OPEN, CLOSE = "<!--auto:src-->", "<!--/auto:src-->"   # 이 표시 안은 쪽 수정일 해시에서 뺀다(site_core.page_dates)
 

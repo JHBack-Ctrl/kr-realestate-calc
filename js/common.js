@@ -385,12 +385,17 @@
   function initMenu() {
     var btn = $('menu-toggle'), panel = $('menu-panel');
     if (!btn || !panel) return;
-    function close() { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
-    btn.addEventListener('click', function () {
-      var open = panel.hidden; panel.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-    document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); });
+    // 위 「전체 메뉴」와 폰 아래 메뉴의 「계산기」가 같은 판을, 「공공 사이트」는 메뉴 위의 판을 연다. 한 번에 하나만 열린다
+    var low = $('bottom-menu'), pub = $('bottom-pub'), pubPanel = $('pub-panel');
+    var sets = [{ p: panel, b: [btn, low].filter(Boolean) }];
+    if (pub && pubPanel) sets.push({ p: pubPanel, b: [pub] });
+    function set(s, open) { s.p.hidden = !open; s.b.forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
+    sets.forEach(function (s) { s.b.forEach(function (b) { b.addEventListener('click', function () {
+      set(s, s.p.hidden);
+      if (b === low && !panel.hidden) { var g = panel.querySelector('.menu-groups'); panel.scrollTop = g ? g.offsetTop - 12 : 0; }
+    }); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sets.forEach(function (s) { set(s, false); }); });
+    document.addEventListener('click', function (e) { sets.forEach(function (s) { if (!s.p.hidden && !s.p.contains(e.target) && !s.b.some(function (b) { return b.contains(e.target); })) set(s, false); }); });
   }
 
   // ---- 내비: 현재 페이지 표시 ----
@@ -491,8 +496,46 @@
   // 안드로이드 크롬은 브라우저가 준 설치 프롬프트를 바로 띄우고,
   // 아이폰 사파리는 자동 설치를 막아놓아 공유 버튼 경로를 글로 안내한다.
   var INSTALL_KEY = STORAGE_PREFIX + 'install-dismissed';
+  var onInstallReady = null;
+  var installEvent = null;                                // 안드로이드 크롬이 주는 설치 창. 아래 안내와 자료 쪽의 「홈 화면에 추가」 단추가 같이 쓴다
+  window.addEventListener('beforeinstallprompt', function (e) { if ($('add-btn')) e.preventDefault(); installEvent = e; if (onInstallReady) onInstallReady(); });
+
+  // 자료 쪽(청약 달력·경쟁률·LH 임대·실거래가) 제목 옆 단추(site_core.with_add). 창을 띄울 수 있으면 띄우고, 아니면 기기에 맞는 방법을 글로 보인다
+  function initAddButton() {
+    var btn = $('add-btn'), tip = $('add-tip');
+    if (!btn || !tip) return;
+    var UA = navigator.userAgent, inApp = /NAVER\(|KAKAOTALK|Instagram|FBA[NV]|; wv\)/i.test(UA);
+    // 네이버·카카오톡 같은 앱 안의 브라우저는 쪽에서 설치 창을 띄울 수 없다. 안드로이드면 같은 쪽을 크롬으로 연다
+    var chrome = /Android/.test(UA) && inApp ? 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end' : '';
+    function ask() { var e = installEvent; installEvent = null; tip.hidden = true; btn.setAttribute('aria-expanded', 'false'); e.prompt(); }
+    // 크롬은 쪽을 연 뒤 얼마 지나서야 창을 준다. 그 사이에 눌러 안내가 펼쳐져 있으면 바로 추가하는 단추로 바꾼다
+    onInstallReady = function () {
+      if (tip.hidden) return;
+      tip.innerHTML = '<p>이제 바로 추가할 수 있습니다.</p><button type="button" class="btn btn-primary btn-sm">추가</button>';
+      tip.querySelector('button').addEventListener('click', function () { if (installEvent) ask(); });
+    };
+    function how() {
+      var ua = UA, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) return '<strong>' + (/Mac/.test(navigator.platform) ? '⌘ + D' : 'Ctrl + D') + '</strong>를 누르면 이 페이지가 브라우저 즐겨찾기에 들어갑니다.';
+      if (inApp && chrome) return '지금 열어 본 앱에서는 바로 추가할 수 없습니다. <strong>「크롬으로 열기」</strong>를 누르고, 크롬에서 이 단추를 한 번 더 누르세요.';
+      if (inApp) return '지금 열어 본 앱에서는 바로 추가되지 않을 수 있습니다. 주소를 복사해 <strong>' + (ios ? '사파리' : '크롬') + '</strong>에 붙여 연 뒤 이 단추를 다시 누르세요.';
+      if (ios) return '브라우저의 <strong>공유 단추</strong>(네모에서 화살표가 나오는 모양)를 누르고 <strong>「홈 화면에 추가」</strong>를 고르세요. 공유 단추가 안 보이면 <strong>⋯</strong>를 먼저 누르세요.';
+      return '브라우저 메뉴(<strong>⋮</strong> 또는 <strong>≡</strong>)를 열고 <strong>「홈 화면에 추가」</strong>를 고르세요.';
+    }
+    btn.addEventListener('click', function () {
+      if (installEvent) { ask(); return; }
+      var open = tip.hidden;
+      if (open) {
+        tip.innerHTML = '<p>' + how() + '</p>' + (chrome ? '<a class="btn btn-primary btn-sm" href="' + chrome + '">크롬으로 열기</a> ' : '') + '<button type="button" class="btn btn-ghost btn-sm">주소 복사</button>';
+        tip.querySelector('button').addEventListener('click', function () { copyText(location.href).then(function () { toast('주소를 복사했습니다'); }).catch(function () { toast('복사하지 못했습니다. 주소창의 주소를 길게 눌러 복사하세요'); }); });
+      }
+      tip.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
   function initInstallPrompt() {
     if (location.protocol === 'file:') return;
+    if ($('add-btn')) return;                             // 제목 옆에 추가 단추가 있는 쪽
     if (lsGet(INSTALL_KEY)) return;                       // 이미 닫았거나 추가함
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;  // 이미 설치해서 연 화면
     if (navigator.standalone) return;                     // iOS 홈 화면에서 연 경우
@@ -702,7 +745,7 @@
     var t = document.getElementById(id); if (!t) return;
     var d = t.matches('details') ? t : t.querySelector('details.more-cards'); if (d) d.open = true;
   }
-  // 광고 배너(쿠팡 파트너스, site_core.PROMO): 처음에는 hidden. data-until(그날까지) 안이면 보이고, 지났거나 그림을 못 불러오면(오프라인·차단)
+  // 광고 배너(쿠팡 파트너스, site_core.PROMO): 처음부터 보인다. data-until(그날까지)이 지났거나 그림을 못 불러오면(오프라인·차단)
   // data-off를 달고 숨긴다. 광고라 오프라인에서는 눌러도 갈 곳이 없어 서비스 워커에 미리 담지 않는다. 홈 검색(js/home.js)은 data-off인 배너를 다시 보이지 않는다.
   // 스크립트가 쪽 맨 끝에 있어 바로 돈다(홈 스크립트보다 먼저 상태가 정해지게 ready를 기다리지 않음)
   function initPromo() {
@@ -712,11 +755,11 @@
       var until = p.getAttribute('data-until');   // 비어 있으면 기한 없는 배너
       if (until && ymd > until) return off();
       var img = p.querySelector('img');
-      if (img) img.addEventListener('error', off);
-      p.hidden = false;
+      if (img) { img.addEventListener('error', off); if (img.complete && !img.naturalWidth) return off(); }   // 이 스크립트보다 먼저 실패했으면 error가 이미 지나갔다
+      if (p.querySelector('iframe') && navigator.onLine === false) return off();   // 쿠팡 다이나믹 배너(iframe)는 실패를 알 수 없어 오프라인만 미리 가린다
     });
   }
   initPromo();
-  ready(function () { initTheme(); initMenu(); markCurrentNav(); initNavScroll(); initSoonLinks(); initServiceWorker(); initInstallPrompt(); initFavButton(); initTables(); openHashTarget(); });
+  ready(function () { initTheme(); initMenu(); markCurrentNav(); initNavScroll(); initSoonLinks(); initServiceWorker(); initInstallPrompt(); initAddButton(); initFavButton(); initTables(); openHashTarget(); });
   window.addEventListener('hashchange', openHashTarget);
 })(window);

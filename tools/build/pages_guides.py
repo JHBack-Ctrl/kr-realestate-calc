@@ -49,7 +49,7 @@ def article(path, h1, lead, blocks, cta, related_tools):
         <div class="prose">
 {body}
         </div>{cta_html}
-      </section>{sources.card(sources.GUIDE_SOURCES[path[6:-5]])}{INLINE_AD}{promo_block("promo", "promo-page", "      ")}
+      </section>{sources.card(sources.GUIDE_SOURCES[path[6:-5]])}{INLINE_AD}
       <section class="card related" aria-labelledby="rel-title">
         <h2 id="rel-title">이 글과 함께 쓰는 계산기</h2>
         <div class="tool-grid">{rel}</div>
@@ -310,25 +310,6 @@ def forms_index():
                 [("서식", None, [(f, n, d) for (f, n, _t, _d, d) in FORMS]),
                  ("용어 사전", "대항력, 확정일자, 근저당, DSR… 계약·등기·세금·대출 용어를 쉬운 말로.", [("glossary.html", "부동산 용어 사전", "39개 용어, 항목마다 관련 계산기 연결")])])
 
-# 「참고 자료」의 공공 사이트 링크 모음 (2026-11-25). 모두 공공기관이고, 이 사이트와 제휴 관계가 없다.
-# 주소가 바뀌면 여기만 고친다. 2026-11-25에 열어 본 곳: 공시가격 알리미·R-ONE·정부24·청약홈·HUG·금융상품 한눈에·한국은행.
-# 실거래가·토지이음·인터넷등기소·부동산거래관리시스템·홈택스·위택스는 작업 환경(해외 접속)에서 응답이 없어 열어 보지 못했다
-PUBLIC_LINKS = [
-    ("https://rt.molit.go.kr/", "국토교통부 실거래가 공개시스템", "아파트·연립·단독·토지의 실제 거래 가격과 전월세 가격", "실거래가 조회"),
-    ("https://www.realtyprice.kr/", "부동산 공시가격 알리미", "공동주택·단독주택 공시가격, 개별공시지가", "공시가격·공시지가"),
-    ("https://www.eum.go.kr/", "토지이음", "토지이용계획, 용도지역, 개발 규제 확인", "토지이용계획 (토지이음)"),
-    ("https://www.reb.or.kr/r-one/", "한국부동산원 부동산통계 (R-ONE)", "매매·전세 가격지수, 지가지수, 거래량 통계", "부동산원 통계"),
-    ("https://www.iros.go.kr/", "대법원 인터넷등기소", "등기부등본(등기사항증명서) 열람·발급, 확정일자", "등기부등본 (인터넷등기소)"),
-    ("https://www.gov.kr/", "정부24", "건축물대장, 토지대장, 전입신고, 주민등록등본", "정부24 (건축물대장)"),
-    ("https://www.applyhome.co.kr/", "청약홈", "분양 일정, 청약 신청, 당첨 조회, 청약 자격 확인", "청약홈"),
-    ("https://www.khug.or.kr/", "주택도시보증공사 (HUG)", "전세보증금 반환보증, 안심전세 정보", "전세보증 (HUG)"),
-    ("https://rtms.molit.go.kr/", "부동산거래관리시스템", "부동산 거래 신고, 주택 임대차(전월세) 신고", "거래·전월세 신고"),
-    ("https://www.hometax.go.kr/", "국세청 홈택스", "양도소득세·증여세·종합소득세 신고, 연말정산 간소화", "홈택스"),
-    ("https://www.wetax.go.kr/", "위택스", "취득세·재산세 등 지방세 신고와 납부", "위택스 (취득세·재산세)"),
-    ("https://finlife.fss.or.kr/", "금융감독원 금융상품 한눈에", "은행별 예금·적금·주택담보대출·전세대출 금리 비교", "은행 금리 비교 (금감원)"),
-    ("https://www.bok.or.kr/", "한국은행", "기준금리와 금융통화위원회 일정", "한국은행 기준금리"),
-]
-
 def refs_index():
     return _hub("refs.html", "References", "참고 자료", "계약과 세금 전에 확인할 것",
                 "세율이나 법령을 해석하지 않습니다. 무엇을 어디서 확인해야 하는지, 숫자를 어떻게 읽어야 하는지 안내합니다.",
@@ -454,7 +435,8 @@ def home():
                    "guide-policy-loan-compare.html": "디딤돌·보금자리론 비교", "guide-car-tax-prepay.html": "자동차세 연납", "guide-loan-overdue-help.html": "이자가 밀리기 전에",
                    "guide-deposit-rate-rise.html": "예금 깨고 다시 넣기", "guide-repay-or-deposit.html": "대출 갚기 vs 예금", "guide-overdraft-interest.html": "마이너스통장 이자",
                    "guide-rate-cut-request.html": "금리인하요구권", "guide-mixed-rate-reset.html": "5년 고정이 끝나면", "guide-variable-rate-reset.html": "변동금리 언제 오르나",
-                   "guide-loan-rate-trend.html": "대출금리 1년 동향", "guide-base-rate-outlook.html": "2027 기준금리 전망"}
+                   "guide-loan-rate-trend.html": "대출금리 1년 동향", "guide-base-rate-outlook.html": "2027 기준금리 전망",
+                   "guide-youth-future-savings.html": "청년미래적금 만기 금액", "guide-health-insurance-dependent.html": "집·월세와 피부양자", "guide-special-supply.html": "특별공급 조건 비교", "guide-land-permit-zone.html": "토지거래허가구역 매수"}
     gtile = lambda g: (f'<a class="tile" href="{g[0]}" data-k="{g[1]}" data-pub="{PAGE_DATES.get(g[0], {}).get("published", "")}">'
                        f'{tile_icon(g[0])}<span class="t">{GUIDE_SHORT.get(g[0], g[1])}</span></a>')
     # 안내 글은 새 글 몇 편만 먼저 보이고 나머지는 접어 둔다(2026-11: 타일 78개가 폰에서 화면 4개 분량이었다).
@@ -477,9 +459,8 @@ def home():
     ext_icon = '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>'
     # 2026-12-20: 어느 사이트로 나가는지 보이게 이름 아래 주소(도메인)를 적고, 새 창으로 열린다는 것을 화면낭독기에도 알린다.
     # 바깥 링크 표시는 아이콘(네모에서 나가는 화살표)이 한다. 주소 뒤에 ↗를 붙였더니 좁은 칸에서 화살표만 다음 줄로 떨어졌다
-    dom = lambda u: u.split("//", 1)[1].split("/", 1)[0].removeprefix("www.")
     links = "".join(f'<a class="tile ext" href="{f}" target="_blank" rel="noopener" data-k="{n} {d} {sn}">{ext_icon}'
-                    f'<span class="tx"><span class="t">{sn}</span><span class="dom">{dom(f)}</span></span><span class="sr-only">(새 창)</span></a>' for (f, n, d, sn) in PUBLIC_LINKS)
+                    f'<span class="tx"><span class="t">{sn}</span><span class="dom">{link_host(f)}</span></span><span class="sr-only">(새 창)</span></a>' for (f, n, d, sn) in PUBLIC_LINKS)
     links_sec = f'''
     <section class="sec" id="c-links" data-sec>
       <div class="sec-head"><h2>자주 쓰는 공공 사이트</h2><a class="n" href="refs.html">설명 보기</a></div>
@@ -509,11 +490,12 @@ def home():
       <div class="tiles mini">{"".join(stile(f) for f in fs[:SEASON_SHOW])}</div>{more_}
     </section>'''
     season_html = "".join(season_sec(*s_) for s_ in SEASONS)
-    # 광고 배너(site_core.PROMO): 넓은 화면은 머리 오른쪽(#promo-top), 폰은 제철 묶음 아래(#promo). 둘 중 하나만 CSS가 보인다
-    promo_html, promo_top = promo_block("promo", "promo-low", "    "), promo_block("promo-top", "promo-top", "      ")
+    # 광고 배너(site_core.PROMO): 머리 맨 앞. 폰은 메뉴 바로 아래, 넓은 화면은 CSS가 제목 오른쪽에 놓는다
+    promo_top = promo_block("      ")
 
     # 지금 적용 중인 기준(2026-11): 사이트가 숫자 기준을 공개하고 제때 고친다는 것을 첫 화면에서 보여 준다.
     # 2026-12-21: 운영자 결정으로 다시 검색창 바로 아래(즐겨찾기·「많이 찾는 계산기」보다 위)에 둔다. 12-20에는 제철 묶음 아래로 내렸었다
+    # 2026-12-29 운영자 요청: 칸을 낮게 줄이고, 그 아래를 「다가오는 분양·청약 일정」 → 「지금 읽을 글」 → (즐겨찾기) → 「많이 찾는 계산기」 순서로 둔다
     # 값은 계산기와 같은 곳에서 읽는다(기준금리는 RATE_HISTORY, 나머지는 계산기 js 상수). 손으로 적지 말 것
     fmt_rate = lambda x: (f"{x:.2f}".rstrip("0").rstrip(".") if x != int(x) else str(int(x)))
     mw, mw_y = js_const("js/hourly-wage.js", "MIN_WAGE"), js_const("js/hourly-wage.js", "MIN_WAGE_YEAR")
@@ -535,15 +517,15 @@ def home():
         return f'<a class="read" href="{g_[0]}"><span class="t">{g_[1]}</span><span class="v">{v_}</span><span class="k">{l_}</span><span class="d">{first}</span></a>'
     reads_html = f'''
     <section class="reads-sec" id="reads" aria-labelledby="reads-title">
-      <div class="sec-head"><h2 id="reads-title">지금 읽을 글</h2><a class="n" href="guides.html">안내 글 모두 보기</a></div>
+      <div class="sec-head"><h2 id="reads-title">지금 읽을 글</h2><span class="head-r"><a class="n" href="guides.html">안내 글 모두 보기</a>{fold_btn("reads", "지금 읽을 글")}</span></div>
       <div class="reads">{"".join(read_card(*x) for x in HOME_READS)}</div>
     </section>'''
-    main = f'''    <section class="hero tile-hero">
+    main = f'''    <section class="hero tile-hero">{promo_top}
       <div class="hero-text">
         <p class="kicker">부동산·생활 계산기</p>
         <h1>전국부동산계산기</h1>
-        <p class="hero-sub">계산기 {n_tools}개와 안내 글 {len(GUIDES)}편. 회원가입 없이 브라우저에서만 계산하고 입력값은 보내지 않습니다. <a href="about.html#how">100lab</a>이 만들고, 글의 숫자는 이 계산기로 뽑아 고칠 때마다 대조합니다.</p>
-      </div>{promo_top}
+        <p class="hero-sub">가입 없이 바로 보는 부동산 계산기와 핵심 정보</p>
+      </div>
     </section>
     <div class="tool-search-wrap">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -554,12 +536,12 @@ def home():
     <section class="facts-sec" id="facts-sec" aria-labelledby="facts-title">
       <div class="sec-head"><h2 id="facts-title">지금 적용 중인 기준</h2><span class="n">바뀌면 계산기와 함께 고칩니다</span></div>
       <div class="facts">{facts_html}</div>
-    </section>
+    </section>{home_upcoming()}{reads_html}
     <section class="sec fav-sec" id="fav-sec" hidden>
       <div class="sec-head"><h2>즐겨찾기</h2><span class="n">이 기기에만 저장</span></div>
       <div class="tiles mini" id="fav-tiles"></div>
-    </section>{section("많이 찾는 계산기", pop, 0, cls=" hot")}{reads_html}{home_upcoming()}
-{season_html}{promo_html}{cats_html}{mini_sec}{ref_sec}{links_sec}
+    </section>{mid_promo("    ")}{section("많이 찾는 계산기", pop, 0, cls=" hot")}
+{season_html}{cats_html}{mini_sec}{ref_sec}{links_sec}
     <section class="card" id="principles" style="margin-top:28px">
       <h2>이 사이트의 원칙</h2>
       <div class="prose">

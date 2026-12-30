@@ -227,7 +227,7 @@ def jeonse_insurance_page():
     ]
     left = form_open([("ok", "가입 가능 예시"), ("risky", "미충족 예시"), ("clear", "지우기")]) + \
         select("region", "지역", [("metro", "수도권 (서울·경기·인천)"), ("other", "그 외 지역")]) + \
-        money("price", "주택가격", "500,000,000", help_="아파트·오피스텔은 시세, 빌라·단독·다가구는 공시가격 × 140%를 넣으세요. 심사에 쓰는 가격은 시세보다 낮을 수 있습니다") + apt_load("price", "주택가격", region=("region", "capital")) + \
+        money("price", "주택가격", "500,000,000", help_="아파트·오피스텔은 시세, 빌라·단독·다가구는 공시가격 × 140%를 넣으세요. 심사에 쓰는 가격은 시세보다 낮을 수 있습니다") + apt_load("price", "주택가격", region=("region", "capital"), kinds=True) + \
         money("deposit", "전세 보증금", "350,000,000") + money("senior", "선순위 근저당 채권최고액", "0", help_="등기부 을구. 없으면 0") + money("multi", "다른 세입자 선순위 보증금 합계", "0", help_="단독·다중·다가구주택만. 아파트·빌라는 0") + \
         num("term", "계약기간", "24", "개월", step="1") + num("elapsed", "계약 시작 후 경과", "0", "개월", step="1", help_="갱신했다면 갱신한 계약이 시작된 날부터 세세요") + \
         check("registered", "전입신고와 확정일자(또는 임대차신고) 완료, 또는 잔금일에 할 예정") + check("broker", "공인중개사 날인 계약서") + \
@@ -274,7 +274,7 @@ def jeonse_fraud_check_page():
                 <p class="field-help">{d}</p>
               </div>''' for i, (w, t, d) in enumerate(RISK_ITEMS))
     left = form_open([("safe", "전세가율 60%"), ("risky", "전세가율 100%"), ("clear", "지우기")]) + \
-        money("price", "집 시세 (매매가)", "300,000,000", help_="실거래가나 KB시세. 신축 빌라는 주변 거래와 공시가격을 함께") + apt_load("price", "집 시세") + money("deposit", "전세 보증금", "180,000,000") + money("senior", "선순위 근저당 채권최고액", "0") + f'''
+        money("price", "집 시세 (매매가)", "300,000,000", help_="실거래가나 KB시세. 신축 빌라는 주변 거래와 공시가격을 함께") + apt_load("price", "집 시세", kinds=True) + money("deposit", "전세 보증금", "180,000,000") + money("senior", "선순위 근저당 채권최고액", "0") + f'''
             <fieldset><legend>위험 신호</legend>{items}
             </fieldset>
 ''' + form_close("위험도 보기")
