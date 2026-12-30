@@ -3485,6 +3485,12 @@ print(" ".join(out))`;
   // 홈 「지금 적용 중인 기준」은 계산기와 같은 값
   await page.goto(BASE + 'index.html'); const facts = await page.$$eval('.fact', a => a.map(x => [x.getAttribute('href'), x.querySelector('.v').textContent, x.querySelector('.s').textContent, [...x.querySelectorAll('.s')].slice(1).map(s => s.textContent).join('')]));
   expect('홈 기준 띠 4칸', facts.length, 4);
+  for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); expect(`홈 기준금리 칸의 「추이 보기」 ${w}px: 글자와 겹치지 않고 누르는 높이 44px`, await page.evaluate(() => { const g = document.querySelector('.fact-w .fact-go'), b = g.getBoundingClientRect(), c = document.querySelector('.fact-w').getBoundingClientRect();
+    const hit = [...document.querySelectorAll('.fact-w .fact > span')].some(s => { const r = document.createRange(); r.selectNodeContents(s); return [...r.getClientRects()].some(t => t.left < b.right && b.left < t.right && t.top + 2 < b.bottom && b.top < t.bottom - 2); });
+    return [hit, b.left >= c.left && b.right <= c.right && b.top >= c.top && b.bottom <= c.bottom, b.height + 20 >= 44].join(' '); }), 'false true true'); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('.fact-w .fact-go'); expect('홈 「추이 보기」를 누르면 금리 그래프로', [page.url().split('/').pop(), await page.waitForFunction(() => { const t = document.getElementById('rt-t').getBoundingClientRect().top; return t > 50 && t < 200; }, null, { timeout: 5000 }).then(() => true, () => false), await page.isVisible('#rt-plot')].join(' '), 'bank-rates.html#rt-t true true');
+  await page.goto(BASE + 'index.html');
   // 홈 첫 화면(2026-12-29 운영자 요청): 검색창 → 지금 적용 중인 기준(낮게) → 다가오는 분양·청약 일정(자료가 있을 때) → 지금 읽을 글 → (즐겨찾기) → 많이 찾는 계산기 → 제철 묶음.
   // 검색하면 결과 수를 알리고 기준·원칙 묶음을 숨긴다
   expect('홈 기준 띠가 검색창 바로 아래', await page.evaluate(() => { let e = document.querySelector('.tool-search-wrap').nextElementSibling;
