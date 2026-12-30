@@ -37,7 +37,7 @@ def article(path, h1, lead, blocks, cta, related_tools):
     cta_html = f'''
         <div class="cta-box"><p>{cta[0]}</p><a class="btn btn-primary" href="{cta[1]}">{cta[2]}</a></div>'''
     rel = "".join(f'<a class="tool-card" href="{f}"><p class="t">{n}</p><p class="d">{d}</p></a>' for (f, n, _t, _d, _c, d) in [t for t in TOOLS if t[0] in related_tools])
-    body, toc_html = toc("\n".join(blocks))
+    body, toc_html = toc(with_now(path, "\n".join(blocks)))
     return f'''    <article class="article">
       <section class="hero">
         <p class="eyebrow">Guide</p>
@@ -541,7 +541,7 @@ def home():
     <section class="facts-sec" id="facts-sec" aria-labelledby="facts-title">
       <div class="sec-head"><h2 id="facts-title">지금 적용 중인 기준</h2><span class="n">바뀌면 계산기와 함께 고칩니다</span></div>
       <div class="facts">{facts_html}</div>
-    </section>{home_upcoming()}{reads_html}
+    </section>{news_row()}{home_upcoming()}{reads_html}
     <section class="sec fav-sec" id="fav-sec" hidden>
       <div class="sec-head"><h2>즐겨찾기</h2><span class="n">이 기기에만 저장</span></div>
       <div class="tiles mini" id="fav-tiles"></div>

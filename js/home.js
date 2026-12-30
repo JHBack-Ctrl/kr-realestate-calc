@@ -32,6 +32,12 @@
     up.classList.add('ready');
     extras.push(up);
   }
+  // 새로 나온 기능: 올린 지 data-days일이 지난 쪽은 빼고, 남은 것이 없으면 줄째 숨긴다. 검색 중에도 숨긴다
+  var news = document.getElementById('news');
+  if (news) {
+    var left = [].filter.call(news.querySelectorAll('a'), function (a) { a.hidden = (new Date() - new Date(a.getAttribute('data-pub') + 'T00:00:00')) / 86400000 > +news.getAttribute('data-days'); return !a.hidden; });
+    if (left.length) extras.push(news); else news.hidden = true;
+  }
   // 접기 단추(「다가오는 분양·청약 일정」, 「지금 읽을 글」): 접으면 제목 줄만 남고, 이 기기에 기억해 다음에 열 때도 접혀 있다
   var FOLD = 'jipcalc:fold', folded = window.Site ? (Site.lsGet(FOLD) || '').split(',').filter(Boolean) : [];
   [].forEach.call(document.querySelectorAll('.fold-btn'), function (b) {

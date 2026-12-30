@@ -1360,6 +1360,19 @@ a.chip { display: inline-flex; align-items: center; }
 .fact-go:hover { border-color: var(--accent); }
 @media (max-width: 359px) { .fact-go { right: 8px; padding: 3px 6px; transform: translateY(calc(-50% - 11px)); } }
 /* 홈 「지금 읽을 글」(2026-12-27): 제목 · 핵심 숫자 · 한 문장 요약 */
+/* 새로 나온 기능(2026-12-30): 기준 칸 아래 한 줄. 폰에서는 옆으로 밀고, 넓은 화면에서는 줄을 바꾼다 */
+.news { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; min-width: 0; }
+.news[hidden], .news a[hidden] { display: none; }
+.news-k { flex: none; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.news-l { display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
+@media (min-width: 900px) { .news-l { flex-wrap: wrap; } }
+.news-l::-webkit-scrollbar { display: none; }
+.news a { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.news a::after { content: ""; position: absolute; inset: -5px -4px; }
+.news a:hover { border-color: var(--accent); }
+/* 안내 글에서 자료 쪽으로 가는 한 줄(site_core.GUIDE_NOW) */
+.prose .see-now { background: var(--fill); border-radius: 10px; padding: 12px 16px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.see-now a { font-weight: 700; }
 .reads-sec { margin-top: 28px; }
 .reads { display: grid; grid-template-columns: 1fr; gap: 10px; }
 @media (min-width: 720px) { .reads { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
