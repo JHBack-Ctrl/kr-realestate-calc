@@ -372,7 +372,7 @@ def salary_page():
           <div class="table-wrap"><table class="tbl nowrap-head drop-last-sm"><thead><tr><th scope="col">연봉</th><th scope="col">월 실수령</th><th scope="col">월 공제</th><th scope="col">연 실수령</th></tr></thead><tbody id="table-body"></tbody></table></div>
         </section>'''
     guide = prose_section("실수령액 읽는 법", [
-        "<p>연봉 5,000만원이면 월 세전은 약 417만원이지만 손에 쥐는 돈은 350만원 안팎입니다. 차이는 4대보험 약 9.5%와 소득세·지방소득세입니다. 연봉이 오를수록 소득세 누진 구간이 올라가 실수령 비율은 조금씩 내려갑니다.</p>",
+        "<p>연봉 5,000만원이면 월 세전은 약 417만원이지만 손에 쥐는 돈은 350만원 안팎입니다. 차이는 4대보험 약 9.6%와 소득세·지방소득세입니다. 연봉이 오를수록 소득세 누진 구간이 올라가 실수령 비율은 조금씩 내려갑니다.</p>",
         "<h3>실수령액을 높이는 합법적 방법</h3><ul><li>식대 등 비과세 수당을 급여 구조에 포함</li><li>부양가족 등록 누락 확인</li><li>연금저축·IRP 세액공제, 월세 세액공제(<a href='rent-tax-credit.html'>계산기</a>) 등 연말정산 공제 챙기기</li></ul>",
         "<p>월 실수령액이 나왔으면 <a href='rent.html'>월세 실부담 계산기</a>와 <a href='dsr.html'>DSR 계산기</a>에서 주거비와 대출 한도를 이어서 확인할 수 있습니다.</p>",
     ])

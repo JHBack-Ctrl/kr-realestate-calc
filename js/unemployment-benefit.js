@@ -9,7 +9,7 @@
   var YEAR = 2027;                // 퇴직일을 비웠을 때 쓰는 해
   var RULES = {                   // MIN_WAGE 최저임금(시간당), DAILY_MAX 1일 상한액
     2026: { MIN_WAGE: 10320, DAILY_MAX: 68100 },
-    2027: { MIN_WAGE: 10700, DAILY_MAX: 68100 }   // 상한을 약 70,568원으로 올리는 시행령은 2026-12-27 현재 공포 전. 공포되면 DAILY_MAX를 고칠 것
+    2027: { MIN_WAGE: 10700, DAILY_MAX: 70568 }   // 하한이 예전 상한 68,100원을 넘어 시행령으로 상한도 올렸다
   };
   var FIRST_YEAR = 2026;          // RULES에서 가장 앞선 해. 그보다 먼저 퇴직했으면 이 해의 값으로 계산하고 화면에 알린다
   var FLOOR_RATE = 80;            // 하한액 = 최저임금 × 80% × 1일 소정근로시간
@@ -31,7 +31,7 @@
     var avg = d3 > 0 ? i.wage * 3 / d3 : 0;
     var raw = won(avg * BENEFIT_RATE / 100);
     var floor = won(RULES[year].MIN_WAGE * FLOOR_RATE / 100 * i.hours);
-    // 하한이 상한보다 높으면(2027년 하루 8시간) 월급과 관계없이 하한을 받는다
+    // 하한이 상한보다 높은 해가 있으면 월급과 관계없이 하한을 받는다
     var daily = Math.max(floor, Math.min(raw, max)), kind = floor >= max || raw < floor ? '하한액' : raw > max ? '상한액' : '평균임금의 60%';
     var days = (DAYS[i.age] || DAYS.under50)[i.years] || 0;
     return { year: year, d3: d3, avg: avg, raw: raw, floor: floor, max: max, daily: daily, kind: kind, days: days, total: daily * days, monthly: daily * 30 };
