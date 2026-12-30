@@ -161,7 +161,7 @@ def tidy(sales, rents, kind="apt"):
 def rent_deals(rents, kind="apt"):
     """새 월세 계약을 건물마다 모은다. 갱신과 끝수 보증금은 뺀다(매매·전세 셈과 같은 까닭). 끝수는 빌라도 뺀다:
     2026-12-30에 시·군·구 14곳을 세어 보니 빌라의 끝수 월세는 청년주택과 협동조합주택에 몰려 있었다. 전세와 달리 보증보험 한도에 맞출 일도 없다"""
-    K, b, x = KINDS[kind], {}, {"renew": 0, "odd": 0}
+    K, b, x, one = KINDS[kind], {}, {"renew": 0, "odd": 0}, {}
     for r in rents:
         a, d, m = area(r), num(r.get("deposit", "")), num(r.get("monthlyRent", ""))
         if not a or d is None or d < 0 or not m or m < 0: continue
@@ -170,6 +170,7 @@ def rent_deals(rents, kind="apt"):
         name = text(r.get(K["name"])); name = house_name(name) if kind == "villa" else name
         key = (text(r.get("umdNm")), name, text(r.get("jibun"), 12), text(r.get("buildYear"), 4))
         if not key[0] or not key[1]: continue
+        if kind == "apt" and r.get("aptSeq"): key = one.setdefault(r["aptSeq"], key)   # 아파트는 매매·전세처럼 단지 번호로 묶는다. 한 단지가 번지 둘로 신고된 것을 두 건물로 나누지 않게
         ym = (r.get("dealYear") or "")[-2:] + (r.get("dealMonth") or "").zfill(2)
         band = next(c for c, lo, hi in K["bands"] if lo < a <= hi)
         b.setdefault(key, []).append([int(a), band, int(d), round(m), ym if re.fullmatch(r"\d{4}", ym) else "", text(r.get("floor"), 3)])
@@ -253,7 +254,7 @@ def merge(old, parts, codes, today):
     for p in parts:
         for c, rec in p["regions"].items():
             if c not in codes: continue
-            if c in regions and deals(regions[c]) >= 30 and not deals(rec): print(f"{c}: 0건이 와서 지난 값을 둡니다"); continue
+            if c in regions and deals(regions[c]) >= 30 and not deals(rec) and not rec.get("w", {}).get("b"): print(f"{c}: 0건이 와서 지난 값을 둡니다"); continue
             if c not in regions or rec["at"] >= regions[c]["at"]: regions[c] = {**rec, **({"t": {**regions.get(c, {}).get("t", {}), **rec["t"]}} if "t" in rec else {})}
         stamp = max(stamp, p["fetched"])
     for p in parts:   # 지난 달은 없는 달만 넣는다. 날마다 받는 최근 달을 옛 값으로 덮지 않게
