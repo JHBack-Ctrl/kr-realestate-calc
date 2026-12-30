@@ -135,6 +135,13 @@ def price_table(data, k="apt"):
         <p class="hint" id="ah-note"></p>
         <p class="mt-more"><a id="ah-town" href="{TOWN_PAGE}">이 동네 월세와 청약, 공매까지 한눈에</a></p>{dongs}
       </section>
+      <section class="card" id="ap-trend" aria-labelledby="at-t" hidden>
+        <h2 id="at-t">달마다 본 값 <span class="sch-n" id="at-band"></span></h2>
+        <p class="rt-when" id="at-when" role="status"></p>
+        <ul class="rt-keys two"><li class="rk-0"><span class="k" aria-hidden="true"></span>매매 <b id="at-v0"><span></span> <small></small></b></li><li class="rk-1"><span class="k" aria-hidden="true"></span>새 전세 <b id="at-v1"><span></span> <small></small></b></li></ul>
+        <div class="rt-plot" id="at-plot"></div>
+        <p class="hint">계약한 달마다 신고된 값의 가운데값입니다. 그래프를 누르면 그달의 값이 나옵니다. 달마다 팔린 집이 달라서 오르내리는 것이라 같은 집의 값이 그만큼 움직였다는 뜻은 아닙니다. 계약이 {MIN_N}건보다 적은 달은 비웠고, 이번 달과 지난달은 신고가 덜 들어와 값이 바뀔 수 있습니다.</p>
+      </section>
       <section class="card ap" aria-labelledby="al-t">
         <h2 id="al-t">{u} 찾기 <span class="sch-n" id="al-n" role="status"></span></h2>
         <div class="field"><label for="al-q">{"단지 이름이나 동" if k == "apt" else "건물 이름이나 동, 번지"}</label><div class="input-wrap"><input id="al-q" class="ap-q" type="text" autocomplete="off" enterkeyhint="search"></div></div>
@@ -189,9 +196,17 @@ def aptprice_page(data=None):
         ("계산기에 값을 바로 넣을 수 있나요?", ["단지 아래의 「전세보증보험 되는지」「대출 한도」「필요한 현금」을 누르면 그 값이 채워진 계산기가 열립니다. 대출 한도에는 서울이면 LTV 40%, 수도권이면 금액 상한이 함께 들어가고, 경기의 규제지역이면 LTV를 40%(생애최초 70%)로 바꿔야 합니다. 전세보증보험, 전세 사기 위험 체크, 대출 한도, 취득세, 필요한 현금, 매매 vs 전세 계산기 안에서도 「실거래가 불러오기」를 열어 단지를 찾아 넣을 수 있습니다."]),
         ("이 값으로 계약해도 되나요?", ["참고용입니다. 층과 향, 수리 상태가 반영되지 않은 가운데값이고 계약이 한두 건뿐인 단지도 있습니다. 은행과 보증기관은 KB시세나 한국부동산원 시세, 공시가격 같은 다른 값을 씁니다. 특정 단지나 지역을 추천하지 않습니다."]),
     ])
-    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/apt-load.js", "js/apt-price.js"],
+    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/apt-load.js", "js/price-trend.js", "js/apt-price.js"],
                 disclaimer="본 시세는 국토교통부에 신고된 계약을 셈한 참고용입니다. 은행이나 보증기관이 쓰는 시세와 다를 수 있습니다.")
 
+def trend(r):
+    """{"t": {from, s, m, l}}: 끝 달부터 거꾸로 이어지는 달만. 중간에 못 받은 달이 있으면 그 뒤부터 그린다"""
+    t = r.get("t") or {}; ks = sorted(t)[::-1]; run = ks[:1]
+    for k in ks[1:]:
+        y, m = int(run[-1][:4]), int(run[-1][4:])
+        if k != (f"{y}{m - 1:02d}" if m > 1 else f"{y - 1}12"): break
+        run.append(k)
+    return {"t": {"from": run[-1], **{b: [t[k][b] for k in run[::-1]] for b in "sml"}}} if len(run) > 1 else {}
 def apt_files(data=None, k="apt"):
     """apt/ 아래에 둘 파일 이름 → 내용. 지역 목록(index.json)과 시·군·구마다 하나. 빌라는 v-, 오피스텔은 o-로 시작한다"""
     regs, pre = known(data or DATA[k]), KINDS[k]["pre"]
@@ -201,7 +216,7 @@ def apt_files(data=None, k="apt"):
     if k == "apt": idx["k"] = [[KINDS[x]["pre"], KINDS[x]["name"]] for x in KINDS if x == "apt" or known(DATA[x])]   # 전세 계산기의 「실거래가 불러오기」에서 고를 수 있는 종류
     out = {pre + "index.json": dump(idx)}
     for c, r in regs.items():
-        s, n = SGG[c]; out[f"{pre}{c}.json"] = dump({"n": n if n.startswith(s) else f"{s} {n}", "s": s, "at": r["at"], "from": r["from"], "g": r["g"], "h": [h[:10] for h in r["h"]] if k == "apt" else r["h"]})   # 아파트의 번지(h[10])는 공매와 짝지을 때만 쓴다(pages_onbid.deal_of)
+        s, n = SGG[c]; out[f"{pre}{c}.json"] = dump({"n": n if n.startswith(s) else f"{s} {n}", "s": s, "at": r["at"], "from": r["from"], "g": r["g"], "h": [h[:10] for h in r["h"]] if k == "apt" else r["h"], **trend(r)})   # 아파트의 번지(h[10])는 공매와 짝지을 때만 쓴다(pages_onbid.deal_of)
     return out
 
 def write_apt_files(more=None):
@@ -285,7 +300,7 @@ def home_page(k, data=None):
       <div class="tool-grid">{rel}</div>
     </section>
 ''' + faq_section(faq)
-    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/apt-load.js", "js/apt-price.js"],
+    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/apt-load.js", "js/price-trend.js", "js/apt-price.js"],
                 disclaimer="본 시세는 국토교통부에 신고된 계약을 셈한 참고용입니다. 은행이나 보증기관이 쓰는 시세와 다를 수 있습니다.")
 
 APTPRICE_PAGES = {APT_PAGE: aptprice_page, VILLA_PAGE: lambda: home_page("villa"), OFFI_PAGE: lambda: home_page("offi")}

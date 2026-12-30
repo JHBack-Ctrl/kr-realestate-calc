@@ -19,6 +19,7 @@
 
 돌리는 법(.github/workflows/aptprice.yml이 날마다 한 번):
   받기    fetch_aptprice.py --shard 0/4 --have aptprice.json --out shard-0.json   오늘 받은 지역은 건너뛰고 나머지를 나눠 받는다
+  지난 달  fetch_aptprice.py --history 600 --shard 0/4 --have aptprice.json --out hist-0.json   추이 그래프에 쓸 지난 달을 조금씩 채운다
   합치기  fetch_aptprice.py --into aptprice.json --merge shard-*.json              받은 지역만 바꾸고 못 받은 지역은 지난 값을 둔다
   가짜    fetch_aptprice.py --raw sample/aptprice_raw_sample.json --out 자료.json  지어낸 계약을 같은 식으로 셈한다(검증과 시안용)
 깃허브 실행 서버 가운데 일부(AWS)는 apis.data.go.kr에 닿지 못해, 못 받은 지역이 남으면 워크플로가 다른 서버로 다시 돌린다.
@@ -38,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KST = datetime.timezone(datetime.timedelta(hours=9))
 MONTHS = 3          # 이번 달 말고 앞의 몇 달
 PAGE, MAX_PAGES, WORKERS, TRIES = 1000, 30, 8, 5
+HIST, KEEP = 24, 60   # 추이 그래프: 지난 달을 이번 달까지 24달이 될 때까지 거꾸로 채우고, 그 뒤로는 날마다 받는 달이 쌓여 60달까지 둔다
 
 
 STOP = [float("inf")]   # 이 시각(monotonic)이 지나면 더 묻지 않는다(--seconds). 서버가 느린 날 작업이 시간 제한에 걸려 받은 것까지 잃지 않게(2026-12-30)
@@ -175,12 +177,18 @@ def rent_deals(rents, kind="apt"):
     return {"x": x, "b": [[k[1], k[0], k[3], k[2], sorted(v, key=lambda c: (-int(c[4] or 0), c[0], c[2], c[3], c[5]))] for k, v in sorted(b.items())]}
 
 
-def fresh(rec, today): return bool(rec) and rec.get("at") == today.isoformat() and "w" in rec   # 월세를 담기 전에 받은 자료는 오늘 것이라도 다시 받는다
+def fresh(rec, today): return bool(rec) and rec.get("at") == today.isoformat() and "w" in rec and "t" in rec   # 월세나 달별 값을 담기 전에 받은 자료는 오늘 것이라도 다시 받는다
 
 
-def months(today):
+def month_of(sales, rents, kind):
+    """한 달치 계약의 면적 구간별 [매매 가운데값, 건수, 새 전세 가운데값, 건수]. 지역 값과 같은 셈이다"""
+    g = tidy(sales, rents, kind)[0]
+    return {b: [g[b]["sm"], g[b]["s"], g[b]["jm"], g[b]["j"]] for b in "sml"}
+
+
+def months(today, n=MONTHS + 1):
     y, m, out = today.year, today.month, []
-    for _ in range(MONTHS + 1):
+    for _ in range(n):
         out.append(f"{y}{m:02d}"); m -= 1
         if not m: y, m = y - 1, 12
     return out[::-1]
@@ -204,19 +212,39 @@ def deals(rec): return sum(rec["g"][b]["s"] + rec["g"][b]["j"] for b in "sml")
 def collect(codes, today, key, kind="apt"):
     """지역마다 {at, from, g(지역 셈), h(단지 셈)}. 한 달이라도 빠진 지역은 이번에는 뺀다"""
     SALE, RENT = KINDS[kind]["sale"], KINDS[kind]["rent"]
-    yms, got, bad, out, t0 = months(today), collections.defaultdict(list), {}, {}, time.monotonic()
+    yms, got, by, bad, out, t0 = months(today), collections.defaultdict(list), {}, {}, {}, time.monotonic()
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as ex:
-        jobs = {ex.submit(rows, s, c, ym, key): (s, c) for c in codes for ym in yms for s in (SALE, RENT)}
+        jobs = {ex.submit(rows, s, c, ym, key): (s, c, ym) for c in codes for ym in yms for s in (SALE, RENT)}
         for f in concurrent.futures.as_completed(jobs):
-            try: got[jobs[f]] += f.result()
-            except Failed as e: bad[jobs[f][1]] = str(e)
+            s, c, ym = jobs[f]
+            try: by[(s, c, ym)] = f.result()
+            except Failed as e: bad[c] = str(e)
+    for (s, c, ym), v in sorted(by.items()): got[(s, c)] += v
     for c in codes:
         if c in bad: continue
         g, h = tidy(got[(SALE, c)], got[(RENT, c)], kind)
-        out[c] = {"at": today.isoformat(), "from": f"{yms[0][:4]}-{yms[0][4:]}-01", "g": g, "h": h, "w": rent_deals(got[(RENT, c)], kind)}
+        out[c] = {"at": today.isoformat(), "from": f"{yms[0][:4]}-{yms[0][4:]}-01", "g": g, "h": h, "w": rent_deals(got[(RENT, c)], kind),
+                  "t": {ym: month_of(by[(SALE, c, ym)], by[(RENT, c, ym)], kind) for ym in yms}}
     print(f"실거래가 {kind}: 지역 {len(out)}/{len(codes)}곳, 매매 {sum(len(v) for (s, _), v in got.items() if s == SALE):,}건, "
           f"전월세 {sum(len(v) for (s, _), v in got.items() if s == RENT):,}건, {time.monotonic() - t0:.0f}초" + (f", 못 받음 {list(bad.values())[:3]}" if bad else ""), flush=True)
     return out
+
+
+def history(codes, have, today, key, kind, limit):
+    """추이 그래프에 쓸 지난 달을 새 달부터 거꾸로 채운다. {지역: {달: 면적별 값}}. 한 번 받은 달은 다시 묻지 않는다(신고와 해제가 거의 끝난 달이라).
+    포털의 하루 요청 한도(서비스마다 1만 건으로 알려짐)를 넘지 않게 한 번에 limit개(지역 × 달)까지만 받아 며칠에 나눠 채운다"""
+    SALE, RENT = KINDS[kind]["sale"], KINDS[kind]["rent"]; out, fail, t0 = collections.defaultdict(dict), 0, time.monotonic()
+    todo = [(c, ym) for ym in months(today, HIST)[:-(MONTHS + 1)][::-1] for c in codes if c in have and ym not in have[c].get("t", {})]
+    with concurrent.futures.ThreadPoolExecutor(WORKERS // 2) as ex:
+        jobs = {ex.submit(lambda c, ym: (rows(SALE, c, ym, key), rows(RENT, c, ym, key)), c, ym): (c, ym) for c, ym in todo[:limit]}
+        for f in concurrent.futures.as_completed(jobs):
+            c, ym = jobs[f]
+            try: s, r = f.result()
+            except Failed: fail += 1; continue
+            if not s and not r and deals(have[c]) >= 30: fail += 1; continue   # 계약이 많은 곳이 통째로 비어 오면 잘못된 응답으로 보고 다음에 다시 묻는다
+            out[c][ym] = month_of(s, r, kind)
+    n = sum(len(v) for v in out.values()); print(f"지난 달 {kind}: {n}/{len(todo)}개 채움, 못 받음 {fail}, {time.monotonic() - t0:.0f}초", flush=True)
+    return dict(out)
 
 
 def merge(old, parts, codes, today):
@@ -226,8 +254,13 @@ def merge(old, parts, codes, today):
         for c, rec in p["regions"].items():
             if c not in codes: continue
             if c in regions and deals(regions[c]) >= 30 and not deals(rec): print(f"{c}: 0건이 와서 지난 값을 둡니다"); continue
-            if c not in regions or rec["at"] >= regions[c]["at"]: regions[c] = rec
+            if c not in regions or rec["at"] >= regions[c]["at"]: regions[c] = {**rec, **({"t": {**regions.get(c, {}).get("t", {}), **rec["t"]}} if "t" in rec else {})}
         stamp = max(stamp, p["fetched"])
+    for p in parts:   # 지난 달은 없는 달만 넣는다. 날마다 받는 최근 달을 옛 값으로 덮지 않게
+        for c, t in p.get("hist", {}).items():
+            if c in regions and "t" in regions[c]: regions[c]["t"] = {**t, **regions[c]["t"]}
+    for r in regions.values():
+        if len(r.get("t", {})) > KEEP: r["t"] = {k: r["t"][k] for k in sorted(r["t"])[-KEEP:]}
     return {"fetched": stamp, "regions": regions}, [c for c in codes if not fresh(regions.get(c), today)]
 
 
@@ -241,7 +274,7 @@ def from_raw(path, kind="apt"):
     for c, x in d["regions"].items():
         s, r = ([{names.get(k, k): str(v) for k, v in zip(RAW[t], y)} for y in x[t]] for t in "sr")
         g, h = tidy(s, r, kind)
-        out["regions"][c] = {"at": x.get("at", d["fetched"][:10]), "from": d["from"], "g": g, "h": h, "w": rent_deals(r, kind)}
+        out["regions"][c] = {"at": x.get("at", d["fetched"][:10]), "from": d["from"], "g": g, "h": h, "w": rent_deals(r, kind), **({"t": x["t"]} if "t" in x else {})}
     return out
 
 
@@ -257,13 +290,13 @@ def denied(codes, today, key, kind):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shard", default="0/1"); ap.add_argument("--have", default=""); ap.add_argument("--out", default="")
-    ap.add_argument("--merge", nargs="*"); ap.add_argument("--into", default=""); ap.add_argument("--only", default=""); ap.add_argument("--raw", default=""); ap.add_argument("--seconds", type=float, default=0); ap.add_argument("--kind", default="apt", choices=list(KINDS))
+    ap.add_argument("--merge", nargs="*"); ap.add_argument("--into", default=""); ap.add_argument("--only", default=""); ap.add_argument("--raw", default=""); ap.add_argument("--seconds", type=float, default=0); ap.add_argument("--history", type=int, default=0); ap.add_argument("--kind", default="apt", choices=list(KINDS))
     a = ap.parse_args(); now = datetime.datetime.now(KST); today = now.date()
     codes = [c for c in json.load(open(os.path.join(HERE, "sgg.json"), encoding="utf-8")) if not a.only or any(c.startswith(x) for x in a.only.split(","))]
     if a.raw: save(a.out, from_raw(a.raw, a.kind)); return 0
     if a.into:
         old = load(a.into); parts = [load(p) for p in a.merge or []]
-        d, missing = merge(old, parts, codes, today); new = sum(len(p["regions"]) for p in parts)
+        d, missing = merge(old, parts, codes, today); new = sum(len(p["regions"]) + len(p.get("hist", {})) for p in parts)
         if new: save(a.into, d)
         if any(p.get("denied") for p in parts): missing = []   # 활용신청 전이라 받을 수 없는 종류. 다시 돌려도 같다
         print(f"합침 {a.kind}: 지역 {len(d['regions'])}/{len(codes)}곳, 이번에 {new}곳, 오늘 자료가 아닌 곳 {len(missing)}곳")
@@ -274,7 +307,10 @@ def main():
     if not key: print("APPLYHOME_API_KEY가 없습니다", file=sys.stderr); return 2
     if a.seconds: STOP[0] = time.monotonic() + a.seconds
     have = load(a.have)["regions"] if a.have else {}
-    i, n = map(int, a.shard.split("/")); left = [c for c in codes if not fresh(have.get(c), today)]
+    i, n = map(int, a.shard.split("/"))
+    if a.history:
+        save(a.out, {"fetched": "", "regions": {}, "hist": history(codes[i::n], have, today, key, a.kind, a.history)}); return 0
+    left = [c for c in codes if not fresh(have.get(c), today)]
     no = a.kind != "apt" and bool(left[i::n]) and denied(left[i::n], today, key, a.kind)
     out = {"fetched": now.strftime("%Y-%m-%dT%H:%M+09:00"), "regions": {} if no else collect(left[i::n], today, key, a.kind), **({"denied": True} if no else {})}
     if a.out: save(a.out, out)

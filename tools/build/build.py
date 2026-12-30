@@ -170,7 +170,7 @@ assets = ["css/site.css", "js/common.js", "js/analytics.js", "js/forms.js", "js/
                                  "property-tax", "comprehensive-property-tax", "gift-tax",
                                  "inheritance-tax", "jeonse-loan", "savings", "unemployment-benefit", "hourly-wage", "car-tax",
                                  "year-end-tax", "registration-cost", "pension-tax-credit", "parental-leave", "annual-leave", "rental-income-tax",
-                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "subscription-results", "lh-rental", "bank-rates", "apt-price", "apt-load", "rent-price", "my-town", "find-data", "home-buying-cash", "holding-tax", "commercial-rent"]]
+                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "subscription-results", "lh-rental", "bank-rates", "apt-price", "apt-load", "rent-price", "my-town", "price-trend", "find-data", "home-buying-cash", "holding-tax", "commercial-rent"]]
 
 
 

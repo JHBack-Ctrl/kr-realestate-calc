@@ -3100,6 +3100,35 @@ o = i.marks(sm, d("1", "2026-01-01")); print(json.dumps([i.changed(o, {}), i.cha
     await page.setViewportSize({ width: 390, height: 844 });
     gone = true; await go('dsr.html'); await open(); await page.waitForTimeout(150); expect('자료가 없으면 안내만', await note(), '실거래가 자료를 아직 받지 못했습니다.');
     await go('apt-price.html#11110'); await page.waitForTimeout(150); expect('단지 자료를 못 받으면 안내', await get('ah-note'), '단지 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.');
+    // 달마다 본 값(2026-12-30). 지어낸 24달 가운데 한 달은 매매가 4건이라 비고, 넉 달째는 자료가 없어 그 앞은 그리지 않는다
+    { gone = false; const d2 = JSON.parse(raw), ms = Array.from({ length: 24 }, (_, i) => { const n = 2024 * 12 + 9 + i; return Math.floor(n / 12) + String(n % 12 + 1).padStart(2, '0'); }), T_ = {};
+      ms.forEach((k, i) => { if (i !== 3) T_[k] = { s: [50000, 4, 30000, 4], m: [100000 + i * 1000, i === 10 ? 4 : 12, 60000 + i * 500, 8], l: [150000, 6, i < 22 ? 90000 : null, i < 22 ? 5 : 0] }; }); d2.regions['11110'].t = T_; d2.regions['41135'].t = { 202608: T_['202608'], 202609: T_['202609'] };
+      const f2 = JSON.parse(py('build/pages_aptprice.py', ['files'], JSON.stringify(d2))), t2 = JSON.parse(f2['11110.json']).t; expect('달별 값: 끝에서 이어지는 달만', [t2.from, t2.m.length, JSON.stringify(t2.m[19])].join(' '), '202502 20 [123000,12,71500,8]'); expect('달별 값이 없던 지역은 그대로', [files['11110.json'].includes('"t":'), JSON.parse(f2['11110.json']).h.every(h => h.length === 10)].join(' '), 'false true'); Object.assign(files, f2);
+      const now = async () => [await get('at-when'), await get('at-v0'), await get('at-v1')].map(x => x.trim()).join(' / '), key = async k => { await page.focus('#at-plot svg'); await page.keyboard.press(k); return now(); };
+      await go('apt-price.html#11110'); await page.waitForSelector('#at-plot svg'); expect('추이 그래프: 처음은 마지막 달', [await now(), await get('at-band')].join(' | '), '2026년 9월 / 12억 3,000만 12건 / 7억 1,500만 8건 | 전용 60~85㎡'); expect('추이 그래프: 왼쪽 화살표, 첫 달', [await key('ArrowLeft'), await key('Home')].join(' | '), '2026년 8월 / 12억 2,000만 12건 / 7억 1,000만 8건 | 2025년 2월 / 10억 4,000만 12건 / 6억 2,000만 8건');
+      for (let i = 0; i < 6; i++) await key('ArrowRight'); expect('추이 그래프: 5건보다 적은 달은 비우고 선을 끊음', [await now(), await page.$$eval('#at-plot .ln', e => e.map(p => (p.getAttribute('d').match(/M/g) || []).length).join())].join(' '), '2025년 8월 / — 4건 / 6억 5,000만 8건 2,1');
+      { const b = await page.$eval('#at-plot', e => { e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.querySelector('svg').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width }; }); await page.mouse.click(b.x + b.w - 8, b.y + 60); expect('추이 그래프: 오른쪽 끝을 누르면 마지막 달', (await now()).slice(0, 9), '2026년 9월'); }
+      await page.click('#al-band .chip[data-v="l"]'); expect('추이 그래프: 면적을 바꾸면 따라 바뀌고, 전세가 없는 달은 —', await now(), '2026년 9월 / 15억 6건 / — 0건'); await page.click('#al-band .chip[data-v="s"]'); expect('추이 그래프: 그릴 달이 모자라면 숨김', await page.isVisible('#ap-trend'), false);
+      await go('apt-price.html#41135'); await page.waitForTimeout(120); expect('추이 그래프: 여섯 달이 안 쌓인 지역은 숨김', await page.isVisible('#ap-trend'), false);
+      for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await go('apt-price.html#11110'); await page.waitForSelector('#at-plot svg'); expect(`추이 그래프 ${w}px: 칸 안에 들어감`, await page.evaluate(() => { const r = document.querySelector('#at-plot svg').getBoundingClientRect(), p = document.getElementById('at-plot').getBoundingClientRect(); return r.right <= p.right + .5 && document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#at-plot text')].every(t => t.getBoundingClientRect().left >= p.left - .5); }), true); } await page.setViewportSize({ width: 390, height: 844 });
+      const code = `import sys, json, datetime; sys.path.insert(0, sys.argv[1])
+import fetch_aptprice as f
+D = datetime.date(2027, 1, 5); asked = []
+S = lambda p: {"aptSeq": "1", "aptNm": "가", "umdNm": "동", "buildYear": "2001", "excluUseAr": "84", "dealAmount": str(p)}
+def rows(svc, c, ym, key):
+    asked.append(ym)
+    if c == "B" and ym == "202608": return []
+    if ym == "202607": raise f.Failed("x")
+    return [S(int(ym[-2:]) * 1000)] * 5 if "Trade" in svc else []
+f.rows = rows; g = {b: {"s": 40 if b == "m" else 0, "j": 0} for b in "sml"}
+have = {"A": {"g": g, "t": {"202609": {"m": [1, 1, 1, 1]}}}, "B": {"g": g}}
+h = f.history(["A", "B", "C"], have, D, "k", "apt", 6)
+print(json.dumps({c: sorted(v) for c, v in h.items()}), h["B"]["202609"]["m"], f.months(D, f.HIST)[0], len(f.history(["A"], have, D, "k", "apt", 99)["A"]))
+rec = lambda at, t: {"at": at, "g": g, "h": [], "w": {}, "t": t}
+old = {"fetched": "2027-01-04T05:00+09:00", "regions": {"A": rec("2027-01-04", {"202609": 1, "202610": 1, "202612": 1}), "B": {"at": "2027-01-04", "g": g, "h": []}}}
+d, miss = f.merge(old, [{"fetched": "2027-01-05T05:00+09:00", "regions": {"A": rec("2027-01-05", {"202610": 2, "202611": 2, "202612": 2, "202701": 2})}}, {"fetched": "", "regions": {}, "hist": {"A": {"202608": 3, "202609": 3}, "B": {"202608": 3}, "C": {"202608": 3}}}], ["A", "B"], D)
+print(json.dumps(d["regions"]["A"]["t"], sort_keys=True), "t" in d["regions"]["B"], miss, d["fetched"][:10])
+f.KEEP = 3; print(sorted(f.merge(d, [], ["A"], D)[0]["regions"]["A"]["t"]))`; expect('지난 달 채우기와 합치기', execFileSync('python3', ['-B', '-c', code, path.join(__dirname, 'data')], { encoding: 'utf8' }).trim().split('\n').filter(l => !/^지난 달/.test(l)).join(' ; '), '{"B": ["202609"], "A": ["202606", "202608"]} [9000, 5, None, 0] 202502 18 ; {"202608": 3, "202609": 1, "202610": 2, "202611": 2, "202612": 2, "202701": 2} False [\'B\'] 2027-01-05 ; [\'202611\', \'202612\', \'202701\']'); }
     await page.unroute(T + '**'); fs.rmSync(path.dirname(tmp), { recursive: true, force: true }); await page.goto(BASE + 'apt-price.html');
     expect('저장소의 실거래가 쪽은 빈 자료이고 검색 제외', [await page.$$eval('#ap-empty', e => e.length), await page.getAttribute('meta[name=robots]', 'content')].join(' '), '1 noindex, follow');
     { const cp = require('child_process'), code = `import sys, time, json, datetime; sys.path.insert(0, sys.argv[1])
@@ -3170,7 +3199,7 @@ print(*[next(iter(f.tidy([{"umdNm": "동", "jibun": "12-316", "aptSeq": "1", f.K
     const py = (f, a, input) => execFileSync('python3', ['-B', path.join(__dirname, f), ...a], { input, encoding: 'utf8', maxBuffer: 1 << 26 }), data = {};
     for (const k of ['apt', 'villa', 'offi']) { const o = path.join(dir, k + '.json'); py('data/fetch_aptprice.py', ['--kind', k, '--raw', path.join(__dirname, 'data/sample/rent_raw_sample.json'), '--out', o]); data[k] = JSON.parse(fs.readFileSync(o, 'utf8')); }
     const w = data.offi.regions['11110'].w; expect('월세 셈: 갱신·끝수·전세를 빼고 건물로 묶음', JSON.stringify([w.x.renew, w.x.odd, w.b.map(h => h[4].length)]), '[1,1,[1,2,5]]'); expect('월세 셈: 새 계약부터', w.b[2][4].map(c => c[4]).join(' '), '2609 2609 2609 2608 2607');
-    expect('월세 자료를 담기 전에 받은 지역은 다시 받음', py('data/fetch_aptprice.py', ['--help']).length > 0 && execFileSync('python3', ['-B', '-c', 'import sys,datetime;sys.path.insert(0,sys.argv[1]);import fetch_aptprice as f;t=datetime.date(2026,12,30);print(f.fresh({"at":"2026-12-30"},t),f.fresh({"at":"2026-12-30","w":{}},t),f.fresh({"at":"2026-12-29","w":{}},t),f.fresh(None,t))', path.join(__dirname, 'data')], { encoding: 'utf8' }).trim(), 'False True False False');
+    expect('월세와 달별 값을 담기 전에 받은 지역은 다시 받음', py('data/fetch_aptprice.py', ['--help']).length > 0 && execFileSync('python3', ['-B', '-c', 'import sys,datetime;sys.path.insert(0,sys.argv[1]);import fetch_aptprice as f;t=datetime.date(2026,12,30);print(f.fresh({"at":"2026-12-30"},t),f.fresh({"at":"2026-12-30","w":{}},t),f.fresh({"at":"2026-12-30","w":{},"t":{}},t),f.fresh({"at":"2026-12-29","w":{},"t":{}},t),f.fresh(None,t))', path.join(__dirname, 'data')], { encoding: 'utf8' }).trim(), 'False False True False False');
     const all = JSON.stringify(data), html = py('build/pages_rent.py', [], all), files = JSON.parse(py('build/pages_rent.py', ['files'], all)), TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', svg: 'image/svg+xml' }; let cut = '';
     await page.route(T + '**', r => { const p = new URL(r.request().url()).pathname.slice(1) || 'index.html'; if (cut && p === cut) return r.abort(); const b = p === 'rent-price.html' ? html : p.startsWith('apt/') ? files[p.slice(4)] : fs.existsSync(path.join(ROOT, p)) ? fs.readFileSync(path.join(ROOT, p)) : null;
       return b == null ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ contentType: TYPES[p.split('.').pop()] || 'application/octet-stream', body: b }); });
