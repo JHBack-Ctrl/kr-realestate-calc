@@ -509,6 +509,11 @@ def home():
              ("salary.html", "국민연금 보험료율", f"{fmt_rate(pen * 2)}%", f"근로자 부담 {fmt_rate(pen)}%", pen_next)]
     facts_html = "".join(f'<a class="fact" href="{x[0]}"><span class="k">{x[1]}</span><span class="v">{x[2]}</span><span class="s">{x[3]}</span>'
                          + (f'<span class="s">{x[4]}</span>' if len(x) > 4 and x[4] else "") + '</a>' for x in facts)
+    # 기준금리 칸의 「추이 보기」(2026-12-30 운영자 요청): 은행 금리 추이 쪽의 그래프로 바로 간다. 칸을 누르면 예전처럼 기준금리 변동 이력.
+    # 링크 안에 링크를 넣을 수 없어 칸을 상자로 감싸고 단추를 그 위에 얹는다
+    first_end = facts_html.index("</a>") + 4
+    facts_html = (f'<div class="fact-w">{facts_html[:first_end]}<a class="fact-go" href="bank-rates.html#rt-t"><span class="sr-only">기준금리와 대출금리 </span>추이 보기</a></div>'
+                  + facts_html[first_end:])
     n_tools = len(TOOLS)
     # 지금 읽을 글(2026-12-27): 홈이 링크 모음으로만 보인다는 점검 지적으로 넣은 세 편. 숫자는 그 글의 핵심 숫자 첫 칸, 요약은 검색 설명의 첫 문장
     def read_card(slug, k_):
