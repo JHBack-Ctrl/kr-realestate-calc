@@ -111,6 +111,7 @@ def rent_table():
         {lab("보증금을 맞춰서 비교")}{base_chips("rh-base")}
         <div class="ap-stat rp-stat"><div><span>월세 가운데값</span><b id="rh-m">—</b></div><div><span>계약의 절반이 든 범위</span><b id="rh-q">—</b></div></div>
         <p class="hint" id="rh-note" role="status"></p>
+        <p class="mt-more"><a id="rh-town" href="{TOWN_PAGE}">이 동네 매매와 전세, 청약까지 한눈에</a></p>
         <h3 id="rd-t">동별로 보면</h3>
         <div class="table-wrap"><table class="tbl nowrap-head ap-tbl" id="rd-tbl"><thead><tr><th scope="col">동</th><th scope="col">월세</th><th scope="col">범위</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
         <button type="button" class="btn btn-ghost sch-all" id="rd-more" hidden></button>

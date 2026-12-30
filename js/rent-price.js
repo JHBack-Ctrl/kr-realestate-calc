@@ -126,7 +126,7 @@
   function toTable() { code = ''; region = one = null; regionAsked++; view('rp-region'); document.title = title; $('rp-h1').textContent = h1; $('rp-sub').textContent = sub; count(); }
   function toRegion(user) { one = null; view('rp-home'); regionPaint(); if (user) $('rl-t').scrollIntoView(); }
   function openRegion(c, user) {
-    var mine = ++regionAsked, K = C.kinds[st.kind]; code = K.key + '-' + c; region = one = null; max = SHOW; dongMax = DONGS; view('rp-home');
+    var mine = ++regionAsked, K = C.kinds[st.kind]; code = K.key + '-' + c; region = one = null; max = SHOW; dongMax = DONGS; view('rp-home'); $('rh-town').href = 'my-town.html#' + c;
     $('rl-q').value = ''; $('rl-list').textContent = $('rd-rows').textContent = ''; ['rd-tbl', 'rd-t', 'rd-more', 'rl-more', 'rl-none'].forEach(function (i) { $(i).hidden = true; }); S.setText('rl-n', ''); S.setText('rh-m', '—'); S.setText('rh-q', '—'); S.setText('rh-note', '불러오는 중입니다.');
     if (user) { window.scrollTo(0, 0); $('rh-t').focus({ preventScroll: true }); }
     A.get('r-' + code).then(function (d) {

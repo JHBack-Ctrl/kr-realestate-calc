@@ -8,7 +8,7 @@
 import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 ENDPOINT = "https://searchadvisor.naver.com/indexnow"
-DAILY = {"subscription-schedule.html", "subscription-results.html", "lh-rental.html", "apt-price.html", "villa-price.html", "officetel-price.html", "public-auction.html", "rent-price.html"}
+DAILY = {"subscription-schedule.html", "subscription-results.html", "lh-rental.html", "apt-price.html", "villa-price.html", "officetel-price.html", "public-auction.html", "rent-price.html", "my-town.html"}
 
 def marks(sitemap, dates):
     """{주소: 표시}. 표시가 지난번과 다르면 바뀐 쪽"""

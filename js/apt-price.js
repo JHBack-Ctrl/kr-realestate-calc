@@ -90,7 +90,7 @@
     ['ah-s', 'ah-j', 'ah-r'].forEach(function (i) { S.setText(i, '—'); }); $('ah-t').textContent = BAND_NAME[state.band]; $('al-list').textContent = ''; $('al-more').hidden = $('al-none').hidden = true; S.setText('al-n', '');
     var link_ = tr.querySelector('a'), small = link_.querySelector('small'), name = small ? small.textContent + ' ' + link_.lastChild.textContent : (tr.getAttribute('data-r') === link_.textContent.slice(0, 2) ? '' : tr.getAttribute('data-r') + ' ') + link_.textContent;
     $('ap-h1').textContent = name + ' ' + KIND + ' 시세'; $('ap-sub').textContent = (PRE ? '동과 건물마다' : '단지와 면적마다') + ' 최근 매매와 새 전세의 가운데값, 전세가율입니다'; document.title = name + ' ' + KIND + ' 실거래가·전세가율 — 전국부동산계산기';
-    S.setText('ah-note', '불러오는 중입니다.');
+    S.setText('ah-note', '불러오는 중입니다.'); $('ah-town').href = 'my-town.html#' + c;
     if (user) { window.scrollTo(0, 0); $('ah-t').focus({ preventScroll: true }); }
     A.get(PRE + c).then(function (d) { if (mine !== asked) return; home = d; if (d.h[0]) $('al-q').placeholder = '예: ' + A.find(d.h, '')[0][1]; stat(); dongs(); list(); },
       function () { if (mine === asked) S.setText('ah-note', UNIT + ' 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.'); });

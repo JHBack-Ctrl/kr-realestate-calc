@@ -955,7 +955,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "f1d8a060a5d4",
+  "hash": "ae5e05beca29",
   "modified": "2026-12-30",
   "published": "2026-09-17"
  },
@@ -998,6 +998,11 @@
   "hash": "6ba96544a623",
   "modified": "2026-12-27",
   "published": "2026-09-17"
+ },
+ "my-town.html": {
+  "hash": "57bb90045caa",
+  "modified": "2026-12-30",
+  "published": "2026-12-30"
  },
  "officetel-price.html": {
   "hash": "127f69d74739",
@@ -1135,7 +1140,7 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "bcaf48176d1c",
+  "hash": "0939944c0327",
   "modified": "2026-12-30",
   "published": "2026-09-20"
  },

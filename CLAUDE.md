@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 273쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 274쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -32,6 +32,7 @@ python3 tools/build/build.py
 - `pages_lh.py` — LH 임대 모집공고(`lh-rental.html`, 아래 「LH 임대 모집공고」)
 - `pages_aptprice.py` — 아파트 실거래가·전세가율(`apt-price.html`)과 단지별 값 `apt/<시군구 코드>.json`(아래 「아파트 실거래가」). 빌라 `villa-price.html`·오피스텔 `officetel-price.html`도 여기서
 - `pages_rent.py` — 월세 시세(`rent-price.html`, 아래 「월세 시세」)
+- `pages_town.py` — 우리 동네 한눈에(`my-town.html`, 아래 「우리 동네 한눈에」)
 - `pages_onbid.py` — 공매 주택 입찰 일정(`public-auction.html`, 아래 「공매 주택 입찰 일정」)
 - `pages_rates.py` — 은행 금리 추이(`bank-rates.html`, 아래 「은행 금리 추이」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
@@ -59,8 +60,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 273쪽 중 24쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 249쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔), 월세 시세, 공매가 더해져 258쪽입니다(2026-12-30). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 274쪽 중 25쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 249쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔), 월세 시세, 우리 동네, 공매가 더해져 259쪽입니다(2026-12-30). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 링크 모음 `policy`와 숫자 없는 확인 목록 `checklist`(2026-12-27부터), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, LH 임대, 공공분양, 아파트·빌라·오피스텔 실거래가, 공매 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -785,6 +786,17 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 미리 �
 - 처음 표(오피스텔 40㎡ 이하, 1,000만원)만 HTML에 있고 나머지는 `apt/r-<a·v·o>.json`과 `apt/r-<글자>-<코드>.json`을 받아 그립니다
 - 월세 자료를 담기 전에 받은 지역은 오늘 것이라도 다시 받습니다(`fresh`). 머지하면 `aptprice.yml`을 한 번 돌려야 이 쪽이 채워집니다
 - 시안: `tools/data/sample/rent_raw_sample.json`을 종류마다 `fetch_aptprice.py --kind … --raw`로 돌려 세 자료 파일로 빌드하고, 그 뒤 반드시 그냥 다시 빌드할 것
+
+### 우리 동네 한눈에 (2026-12-30)
+
+`my-town.html#11110`. 시·군·구를 고르면 매매·전세, 월세, 청약·분양, 공공임대, 공매를 한 화면에 모읍니다(`pages_town.py`, `js/my-town.js`). 새로 받는 자료는 없고, 배포 때 시·군·구마다 `apt/t-<코드>.json`을 만듭니다.
+
+- 값은 원래 쪽의 셈을 그대로 부릅니다(`ap.cells`, `rt.stat`). 여기서 따로 셈하지 말 것
+- 시·군·구는 청약홈은 주소, 마이홈은 단지의 시·군·구, LH 목록은 공고 이름에서 찾습니다(`codes_at`·`codes_in`). 2026년 12월 자료로 보니 청약홈 주소 151건은 모두, LH 임대는 149건 가운데 115건이 가려졌습니다. 가리지 못한 공고는 건수만 적습니다.
+  이름에서 찾을 때 「공공주택」의 공주, 「분양주택」의 양주, 「지원주택」의 원주처럼 낱말 안에 든 지명은 먼저 지웁니다. 구가 안 적힌 큰 시는 그 시의 모든 구에 넣습니다
+- 행정구역이 바뀌면 `sgg.json`과 함께 `OLD_GU`(옛 구 이름)를 볼 것. 끝난 공고·입찰은 방문한 날로 브라우저가 가립니다
+- 동네를 견주거나 추천하지 않습니다. 고른 곳은 저장하지 않고 주소 끝에만 둡니다
+- 시안: `tools/data/sample/town_sample.json`(공고·공매)과 실거래가·월세 시험 자료로 다섯 환경변수를 채워 `pages_town.py`를 부릅니다(verify의 「우리 동네 한눈에」 블록)
 
 ## 공매 주택 입찰 일정 (2026-12-30)
 

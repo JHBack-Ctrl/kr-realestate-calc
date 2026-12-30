@@ -132,7 +132,8 @@ def price_table(data, k="apt"):
         <p class="ap-back"><a href="#list">‹ 시·군·구 표로</a></p>
         <h2 id="ah-t" tabindex="-1">전용 {dict(B)[K["band"]]}</h2>
         <div class="ap-stat"><div><span>매매</span><b id="ah-s">—</b></div><div><span>새 전세</span><b id="ah-j">—</b></div><div><span>전세가율</span><b id="ah-r">—</b></div></div>
-        <p class="hint" id="ah-note"></p>{dongs}
+        <p class="hint" id="ah-note"></p>
+        <p class="mt-more"><a id="ah-town" href="{TOWN_PAGE}">이 동네 월세와 청약, 공매까지 한눈에</a></p>{dongs}
       </section>
       <section class="card ap" aria-labelledby="al-t">
         <h2 id="al-t">{u} 찾기 <span class="sch-n" id="al-n" role="status"></span></h2>
@@ -207,7 +208,7 @@ def write_apt_files(more=None):
     """more: 다른 쪽이 같은 폴더에 두는 파일(공매 목록 onbid.json, 월세 계약 r-….json)"""
     files = {**{f: t for k in KINDS for f, t in apt_files(k=k).items()}, **(more or {})}; d = os.path.join(ROOT, "apt")
     for p in glob.glob(os.path.join(d, "*.json")):   # 시안 자료로 빌드했다가 그냥 다시 빌드하면 남은 것을 지운다. 이 폴더는 빌드가 만든 것만 있다
-        if re.fullmatch(r"(?:[vo]-)?(?:index|\d{5})\.json|r-[avo](?:-\d{5})?\.json|onbid\.json", os.path.basename(p)) and os.path.basename(p) not in files: os.remove(p)
+        if re.fullmatch(r"(?:[vo]-)?(?:index|\d{5})\.json|r-[avo](?:-\d{5})?\.json|t-\d{5}\.json|onbid\.json", os.path.basename(p)) and os.path.basename(p) not in files: os.remove(p)
     if files: os.makedirs(d, exist_ok=True)
     for n, t in files.items(): write("apt/" + n, t)
 

@@ -1,0 +1,543 @@
+{
+ "applyhome": {
+  "fetched": "2026-09-21T06:10+09:00",
+  "since": "2026-08-01",
+  "got": {},
+  "results": [],
+  "items": [
+   {
+    "src": "apt",
+    "id": "W1",
+    "name": "동네시험 하나",
+    "region": "서울",
+    "addr": "서울특별시 종로구 시험동 1",
+    "units": 100,
+    "kind": "민영",
+    "sub": "",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [
+     "2026-09-18",
+     "2026-09-22"
+    ],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [
+     "2026-09-18",
+     "2026-09-22"
+    ],
+    "winner": "2026-10-01",
+    "contract": [],
+    "movein": "",
+    "url": "https://www.applyhome.co.kr/test?id=W1",
+    "close": ""
+   },
+   {
+    "src": "apt",
+    "id": "W2",
+    "name": "동네시험 <i>둘</i>",
+    "region": "서울",
+    "addr": "서울특별시 종로구 시험동 2",
+    "units": 100,
+    "kind": "무순위·잔여",
+    "sub": "",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [
+     "2026-09-28",
+     "2026-09-28"
+    ],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [
+     "2026-09-28",
+     "2026-09-28"
+    ],
+    "winner": "2026-10-02",
+    "contract": [],
+    "movein": "",
+    "url": "https://www.applyhome.co.kr/test?id=W2",
+    "close": ""
+   },
+   {
+    "src": "apt",
+    "id": "W3",
+    "name": "끝난 단지",
+    "region": "서울",
+    "addr": "서울특별시 종로구 시험동 3",
+    "units": 100,
+    "kind": "민영",
+    "sub": "",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [
+     "2026-09-14",
+     "2026-09-18"
+    ],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [
+     "2026-09-14",
+     "2026-09-18"
+    ],
+    "winner": "2026-09-29",
+    "contract": [],
+    "movein": "",
+    "url": "https://www.applyhome.co.kr/test?id=W3",
+    "close": ""
+   },
+   {
+    "src": "apt",
+    "id": "W4",
+    "name": "다른 구 단지",
+    "region": "서울",
+    "addr": "서울특별시 강서구 시험동 4",
+    "units": 100,
+    "kind": "민영",
+    "sub": "",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [
+     "2026-09-18",
+     "2026-09-22"
+    ],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [
+     "2026-09-18",
+     "2026-09-22"
+    ],
+    "winner": "2026-10-01",
+    "contract": [],
+    "movein": "",
+    "url": "https://www.applyhome.co.kr/test?id=W4",
+    "close": ""
+   },
+   {
+    "src": "apt",
+    "id": "W5",
+    "name": "동네시험 공공분양",
+    "region": "서울",
+    "addr": "서울특별시 종로구 시험동 5",
+    "units": 100,
+    "kind": "국민",
+    "sub": "",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [
+     "2026-09-22",
+     "2026-09-30"
+    ],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [
+     "2026-09-22",
+     "2026-09-30"
+    ],
+    "winner": "2026-10-20",
+    "contract": [],
+    "movein": "",
+    "url": "https://www.applyhome.co.kr/test?id=W5",
+    "close": ""
+   },
+   {
+    "src": "apt",
+    "id": "W6",
+    "name": "구를 안 적은 단지",
+    "region": "경기",
+    "addr": "경기도 성남시 시험동 6",
+    "units": 100,
+    "kind": "민영",
+    "sub": "",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [
+     "2026-09-21",
+     "2026-09-23"
+    ],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [
+     "2026-09-21",
+     "2026-09-23"
+    ],
+    "winner": "2026-10-01",
+    "contract": [],
+    "movein": "",
+    "url": "https://www.applyhome.co.kr/test?id=W6",
+    "close": ""
+   },
+   {
+    "src": "apt",
+    "id": "W7",
+    "name": "옆 구 단지",
+    "region": "경기",
+    "addr": "경기도 성남시 수정구 시험동 7",
+    "units": 100,
+    "kind": "민영",
+    "sub": "",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [
+     "2026-09-21",
+     "2026-09-23"
+    ],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [
+     "2026-09-21",
+     "2026-09-23"
+    ],
+    "winner": "2026-10-01",
+    "contract": [],
+    "movein": "",
+    "url": "https://www.applyhome.co.kr/test?id=W7",
+    "close": ""
+   },
+   {
+    "src": "apt",
+    "id": "W8",
+    "name": "주소 없는 단지",
+    "region": "서울",
+    "addr": "",
+    "units": 100,
+    "kind": "민영",
+    "sub": "",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [
+     "2026-09-21",
+     "2026-09-23"
+    ],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [
+     "2026-09-21",
+     "2026-09-23"
+    ],
+    "winner": "2026-10-01",
+    "contract": [],
+    "movein": "",
+    "url": "https://www.applyhome.co.kr/test?id=W8",
+    "close": ""
+   },
+   {
+    "src": "lh06",
+    "id": "V1",
+    "name": "시험지구 국민임대 예비입주자 모집",
+    "region": "서울",
+    "addr": "",
+    "units": 100,
+    "kind": "LH 임대",
+    "sub": "국민임대",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [],
+    "winner": "",
+    "contract": [],
+    "movein": "",
+    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=V1",
+    "close": "2026-09-25"
+   },
+   {
+    "src": "lh06",
+    "id": "V2",
+    "name": "끝난 국민임대 모집",
+    "region": "서울",
+    "addr": "",
+    "units": 100,
+    "kind": "LH 임대",
+    "sub": "국민임대",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [],
+    "winner": "",
+    "contract": [],
+    "movein": "",
+    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=V2",
+    "close": "2026-09-18"
+   },
+   {
+    "src": "lh06",
+    "id": "V3",
+    "name": "성남시험 국민임대주택 예비입주자 모집",
+    "region": "경기",
+    "addr": "",
+    "units": 100,
+    "kind": "LH 임대",
+    "sub": "국민임대",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [
+     "2026-09-16",
+     "2026-09-21"
+    ],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [],
+    "winner": "",
+    "contract": [],
+    "movein": "",
+    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=V3",
+    "close": "2026-09-21"
+   },
+   {
+    "src": "lh06",
+    "id": "V4",
+    "name": "통합공공주택 입주자 모집",
+    "region": "경기",
+    "addr": "",
+    "units": 100,
+    "kind": "LH 임대",
+    "sub": "국민임대",
+    "flags": [],
+    "notice": "2026-09-10",
+    "rcpt": [],
+    "special": [],
+    "r1": {},
+    "r2": {},
+    "general": [],
+    "winner": "",
+    "contract": [],
+    "movein": "",
+    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=V4",
+    "close": "2026-10-30"
+   }
+  ]
+ },
+ "myhome": {
+  "fetched": "2026-09-21T06:10+09:00",
+  "got": {},
+  "items": [
+   {
+    "homes": [
+     {
+      "addr": "",
+      "area": "종로구",
+      "deposit": 0,
+      "name": "",
+      "rent": 0,
+      "down": 0,
+      "mid": 0,
+      "rest": 0,
+      "sido": "서울",
+      "units": 10
+     },
+     {
+      "addr": "",
+      "area": "중구",
+      "deposit": 0,
+      "name": "",
+      "rent": 0,
+      "down": 0,
+      "mid": 0,
+      "rest": 0,
+      "sido": "서울",
+      "units": 10
+     }
+    ],
+    "house": "아파트",
+    "id": "91",
+    "name": "동네시험 매입임대",
+    "notice": "2026-09-10",
+    "op": "rent",
+    "org": "LH",
+    "page": "https://www.myhome.go.kr/hws/portal/sch/x.do?pblancId=91",
+    "pan": "",
+    "rcpt": [
+     "2026-09-21",
+     "2027-06-30"
+    ],
+    "region": "서울",
+    "sub": "매입임대",
+    "url": "https://apply.lh.or.kr/x?panId=91",
+    "win": "2026-12-15"
+   },
+   {
+    "homes": [
+     {
+      "addr": "",
+      "area": "종로구",
+      "deposit": 0,
+      "name": "",
+      "rent": 0,
+      "down": 0,
+      "mid": 0,
+      "rest": 0,
+      "sido": "서울",
+      "units": 10
+     }
+    ],
+    "house": "아파트",
+    "id": "92",
+    "name": "시험지구 공공분양주택",
+    "notice": "2026-09-10",
+    "op": "sale",
+    "org": "LH",
+    "page": "https://www.myhome.go.kr/hws/portal/sch/x.do?pblancId=92",
+    "pan": "",
+    "rcpt": [
+     "2026-09-24",
+     "2026-09-30"
+    ],
+    "region": "서울",
+    "sub": "",
+    "url": "https://apply.lh.or.kr/x?panId=92",
+    "win": "2026-10-20"
+   },
+   {
+    "homes": [
+     {
+      "addr": "",
+      "area": "종로구",
+      "deposit": 0,
+      "name": "",
+      "rent": 0,
+      "down": 0,
+      "mid": 0,
+      "rest": 0,
+      "sido": "서울",
+      "units": 10
+     }
+    ],
+    "house": "아파트",
+    "id": "93",
+    "name": "시험지구 잔여세대 추가모집",
+    "notice": "2026-09-10",
+    "op": "sale",
+    "org": "LH",
+    "page": "https://www.myhome.go.kr/hws/portal/sch/x.do?pblancId=93",
+    "pan": "",
+    "rcpt": [
+     "2026-09-10",
+     "2026-12-20"
+    ],
+    "region": "서울",
+    "sub": "",
+    "url": "https://apply.lh.or.kr/x?panId=93",
+    "win": ""
+   }
+  ]
+ },
+ "onbid": {
+  "fetched": "2026-09-21T05:00+09:00",
+  "got": {},
+  "items": [
+   {
+    "area": 59.9,
+    "bids": [
+     [
+      "202609201000",
+      "202609211800",
+      655000001
+     ],
+     [
+      "202609271000",
+      "202609281800",
+      589000000
+     ]
+    ],
+    "emd": "시험동",
+    "fail": 2,
+    "id": "2026-1",
+    "kind": "trust",
+    "land": 0,
+    "name": "시험동 시험아파트 101동 1203호",
+    "org": "시험신탁",
+    "part": false,
+    "sgg": "종로구",
+    "sido": "서울",
+    "type": "아파트",
+    "value": 1000000000
+   },
+   {
+    "area": 59.9,
+    "bids": [
+     [
+      "202609141000",
+      "202609181800",
+      200000000
+     ],
+     [
+      "202609211000",
+      "202609231700",
+      180000000
+     ]
+    ],
+    "emd": "시험동",
+    "fail": 2,
+    "id": "2026-2",
+    "kind": "trust",
+    "land": 0,
+    "name": "시험동 시험빌라 2층",
+    "org": "시험신탁",
+    "part": true,
+    "sgg": "종로구",
+    "sido": "서울",
+    "type": "빌라",
+    "value": 200000000
+   },
+   {
+    "area": 59.9,
+    "bids": [
+     [
+      "202609141000",
+      "202609181800",
+      200000000
+     ]
+    ],
+    "emd": "시험동",
+    "fail": 2,
+    "id": "2026-3",
+    "kind": "trust",
+    "land": 0,
+    "name": "시험동 끝난아파트 1호",
+    "org": "시험신탁",
+    "part": false,
+    "sgg": "종로구",
+    "sido": "서울",
+    "type": "아파트",
+    "value": 200000000
+   },
+   {
+    "area": 59.9,
+    "bids": [
+     [
+      "202609211000",
+      "202609231700",
+      180000000
+     ]
+    ],
+    "emd": "시험동",
+    "fail": 2,
+    "id": "2026-4",
+    "kind": "trust",
+    "land": 0,
+    "name": "다른 구 아파트",
+    "org": "시험신탁",
+    "part": false,
+    "sgg": "강서구",
+    "sido": "서울",
+    "type": "아파트",
+    "value": 200000000
+   }
+  ]
+ }
+}

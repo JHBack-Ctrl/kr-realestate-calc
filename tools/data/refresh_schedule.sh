@@ -10,7 +10,7 @@ HOMES=tools/data/myhome.json   # 마이홈 공공임대·공공분양 공고(fet
 AUCTION=tools/data/onbid.json   # 온비드 공매로 파는 집(fetch_onbid.py). 실거래가와 같은 작업이 하루 한 번 받아 캐시에 둔다
 RATES=tools/data/bank_rates.json   # 은행 평균금리(fetch_rates.py). 달마다 한 번 바뀌고 저장소에도 있다. 배포에서 받은 것은 캐시 rates_cache.json에 남는다
 # 받은 자료로 바뀌어도 되는 파일. 이 밖의 파일이 바뀌면 빌드 결과를 커밋하지 않고 머지한 것이니 저장소에 있는 대로 내보낸다
-ALLOWED='subscription-schedule\.html|subscription-results\.html|lh-rental\.html|public-sale\.html|apt-price\.html|villa-price\.html|officetel-price\.html|public-auction\.html|rent-price\.html|bank-rates\.html|index\.html|sitemap\.xml|rss\.xml|tools/build/page_dates\.json|tools/data/(applyhome|bank_rates)\.json'
+ALLOWED='subscription-schedule\.html|subscription-results\.html|lh-rental\.html|public-sale\.html|apt-price\.html|villa-price\.html|officetel-price\.html|public-auction\.html|rent-price\.html|my-town\.html|bank-rates\.html|index\.html|sitemap\.xml|rss\.xml|tools/build/page_dates\.json|tools/data/(applyhome|bank_rates)\.json'
 has_more() { local f; for f in $MORE; do [ -s "$f" ] && return 0; done; return 1; }
 out() { [ -n "${GITHUB_OUTPUT:-}" ] && echo "fetched=$1" >> "$GITHUB_OUTPUT"; return 0; }
 
