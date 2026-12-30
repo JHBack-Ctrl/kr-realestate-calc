@@ -600,6 +600,68 @@ def guide_topics():
 
 TOPIC_OPEN, TOPIC_CLOSE = "<!--auto:topic-->", "<!--/auto:topic-->"
 
+# 안내 글에서 자료 쪽으로 가는 한 줄(2026-12-30 운영자 요청). 방문의 대부분이 검색으로 안내 글에 들어왔다가 나가는데, 월세 시세 같은 새 쪽으로 가는 길은 메뉴뿐이었다.
+# 글 → (그 줄을 넣을 소제목의 앞부분, 자료 쪽, 문장). 문장의 [ ]가 링크가 되고, 줄은 그 소제목의 맨 끝에 붙는다. 소제목이 바뀌어 못 찾으면 빌드가 멈춘다.
+# 이미 본문에서 그 쪽으로 잇는 글에는 넣지 않는다. 틀로 붙는 줄이라 글의 수정으로 치지 않는다(page_dates)
+GUIDE_NOW = {
+    "conversion": ("시장 전환율", "rent-price.html", "전환율이 아니라 실제 월세를 보려면 [월세 시세]에서 시·군·구를 고르세요. 새로 신고된 계약을 같은 보증금으로 맞춰 견줄 수 있습니다."),
+    "conversion-table": ("월세를 보증금으로", "rent-price.html", "오피스텔과 빌라 월세를 보증금 1,000만원·5,000만원·1억원으로 맞춘 동네별 값은 [월세 시세]에 있습니다."),
+    "jeonse-vs-monthly": ("계산 순서", "rent-price.html", "넣을 월세를 모르면 [월세 시세]에서 그 동네의 새 계약을 먼저 보세요."),
+    "deposit-vs-rent": ("얼마를 깎아", "rent-price.html", "부르는 월세가 최근 계약과 얼마나 다른지는 [월세 시세]에서 동과 건물까지 내려가 볼 수 있습니다."),
+    "renewal-rent-increase": ("5% 상한이 적용되지", "rent-price.html", "상한이 없는 새 계약이라면 최근 신고된 월세가 견줄 숫자가 됩니다. [월세 시세]에서 동네별로 봅니다."),
+    "jeonse-loan-vs-rent": ("한 달에 나가는 돈", "rent-price.html", "월세 쪽 금액은 [월세 시세]에서 그 동네의 새 계약을 보고 넣을 수 있습니다."),
+    "one-home-rental-tax": ("12억원을 넘으면", "rent-price.html", "세놓을 집의 월세를 아직 정하지 않았다면 [월세 시세]에서 같은 동네의 새 계약을 볼 수 있습니다."),
+    "rental-income-two-homes": ("월세별 세금", "rent-price.html", "같은 동네에서 새로 맺은 월세 계약이 얼마인지는 [월세 시세]에 있습니다."),
+    "jeonse-real-price": ("월세 계약밖에", "rent-price.html", "그 동네의 새 월세 계약은 [월세 시세]에 건물별로 모아 두었습니다."),
+    "jeonse-registry": ("2. 을구", "villa-price.html", "시세를 모르는 빌라라면 [빌라 실거래가]에서 같은 건물이나 같은 동의 최근 매매를 찾아보세요."),
+    "jeonse-fraud-signs": ("네 집을", "villa-price.html", "넣을 집값을 모르면 [빌라 실거래가]에서 같은 건물의 매매와 새 전세를 확인할 수 있습니다."),
+    "jeonse-insurance-fail": ("빌라는 시세부터", "villa-price.html", "실제로 얼마에 팔렸는지는 [빌라 실거래가]에 있습니다. 보증기관이 보는 주택가격과는 다른 값입니다."),
+    "jeonse-ratio-region": ("내 집은", "villa-price.html", "이 글은 아파트만 셌습니다. 연립·다세대의 전세가율은 [빌라 실거래가]에 시·군·구와 동별로 있습니다."),
+    "officetel": ("전용면적이 작게", "officetel-price.html", "같은 건물이 최근 얼마에 거래됐는지는 [오피스텔 실거래가]에서 전용면적별로 봅니다."),
+    "officetel-acquisition": ("취득가액은", "officetel-price.html", "아직 값을 정하지 않았다면 [오피스텔 실거래가]에서 같은 건물의 최근 매매를 볼 수 있습니다."),
+    "buy-vs-rent": ("가정을 바꾸면", "apt-price.html", "넣을 매매가와 전세금은 [아파트 실거래가]에서 단지를 골라 그대로 계산기로 넘길 수 있습니다."),
+    "buy-vs-rent-by-price": ("계산에 넣은 가정", "apt-price.html", "내 동네의 매매와 새 전세가 실제로 얼마인지는 [아파트 실거래가]에 있습니다."),
+    "mortgage-limit": ("자기 돈 3억원", "apt-price.html", "사려는 단지의 최근 매매가는 [아파트 실거래가]에서 시·군·구를 골라 찾습니다."),
+    "seoul-apartment-gu": ("지금 가격 수준", "apt-price.html", "지수나 평균이 아니라 최근 계약된 금액은 [아파트 실거래가]에서 구를 골라 단지별로 봅니다."),
+    "apartment-2026": ("평균 아파트로", "apt-price.html", "단지마다 얼마에 계약됐는지는 [아파트 실거래가]에 있습니다."),
+    "apartment-multiple": ("우리 집 숫자로", "apt-price.html", "지금 시세를 모르면 [아파트 실거래가]에서 같은 단지의 최근 매매를 찾아 넣으세요."),
+    "gyeonggi-apartment": ("지금 가격 수준", "my-town.html", "시·군·구 하나의 매매·전세와 월세, 청약 공고는 [우리 동네 한눈에]에 모아 두었습니다."),
+    "cash-to-buy-home": ("가진 돈으로", "my-town.html", "사려는 동네의 매매·전세 값과 진행 중인 청약, 공매는 [우리 동네 한눈에]에서 한 번에 볼 수 있습니다."),
+    "buying-costs": ("집값별로", "my-town.html", "집값을 아직 정하지 않았다면 [우리 동네 한눈에]에서 시·군·구를 골라 최근 매매가를 볼 수 있습니다."),
+    "first-home-acquisition": ("취득세 말고", "my-town.html", "사려는 동네의 집값과 청약·공공임대 공고는 [우리 동네 한눈에]에 있습니다."),
+    "base-rate-outlook": ("전망마다", "bank-rates.html", "지난 기준금리 인상과 인하 때 대출금리가 어떻게 움직였는지는 [은행 금리 추이] 그래프에서 볼 수 있습니다."),
+    "variable-rate-reset": ("오른 폭을", "bank-rates.html", "내가 빌린 달과 지금의 은행 평균금리는 [은행 금리 추이]에서 달을 골라 견줄 수 있습니다."),
+    "mixed-rate-reset": ("예전 금리와", "bank-rates.html", "5년 전 은행 평균금리가 몇 %였는지는 [은행 금리 추이]에서 달을 골라 볼 수 있습니다."),
+    "loan-rate-structure": ("지금 금리는", "bank-rates.html", "2010년부터의 은행 평균금리는 [은행 금리 추이]에 그래프로 있습니다."),
+    "base-rate-change": ("바로 바뀌지는", "bank-rates.html", "기준금리와 대출금리가 얼마나 다르게 움직였는지는 [은행 금리 추이]에 한 그래프로 겹쳐 두었습니다."),
+    "loan-100m-interest": ("이자만 낼 때", "bank-rates.html", "요즘 은행 평균금리가 몇 %인지는 [은행 금리 추이]에서 확인하고 가까운 줄을 보세요."),
+    "loan-interest-by-amount": ("금리별 30년", "bank-rates.html", "새로 나간 주택담보대출의 평균금리는 [은행 금리 추이]에 달마다 나와 있습니다."),
+    "refinance": ("금리 차이별로", "bank-rates.html", "내가 빌린 때와 지금의 평균금리 차이는 [은행 금리 추이]에서 볼 수 있습니다."),
+    "jeonse-loan-interest": ("금리 0.5%p", "bank-rates.html", "새로 나간 전세대출의 은행 평균금리는 [은행 금리 추이]에 달마다 나와 있습니다."),
+    "deposit-interest-table": ("금리 0.5%p", "bank-rates.html", "은행 예금의 평균금리가 달마다 어떻게 바뀌었는지는 [은행 금리 추이]에 있습니다."),
+    "deposit-rate-rise": ("예금 금리는", "bank-rates.html", "새로 받은 정기예금의 평균금리가 달마다 얼마였는지는 [은행 금리 추이]에 있습니다."),
+    "subscription-points": ("가점은 어떻게", "subscription-results.html", "지난 단지의 최저 당첨 가점은 [청약 경쟁률·당첨 가점]에서 지역별로 볼 수 있습니다."),
+    "subscription-first-rank": ("1순위가 됐다면", "subscription-results.html", "접수가 끝난 단지의 1순위 경쟁률과 당첨 가점은 [청약 경쟁률·당첨 가점]에 있습니다."),
+    "small-tenant-priority": ("나눌 돈의", "public-auction.html", "공매로 나온 집의 감정가와 최저입찰가는 [공매 주택 입찰 일정]에서 볼 수 있습니다."),
+}
+
+NOW_RE = r'\n<p class="see-now">.*?</p>'
+
+def with_now(path, body):
+    """GUIDE_NOW의 한 줄을 정한 소제목의 끝에 붙인다"""
+    slug = path[6:-5]
+    if slug not in GUIDE_NOW: return body
+    head_, page_, text = GUIDE_NOW[slug]
+    hs = [m.start() for m in re.finditer(r"<h2", body)]
+    at = [i for i, p in enumerate(hs) if re.sub(r"<[^>]*>", "", body[p:body.index("</h2>", p)]).startswith(head_)]
+    assert len(at) == 1, f"GUIDE_NOW: {path}에서 소제목 「{head_}」을 {len(at)}개 찾았습니다"
+    assert not re.search("href=[\"']" + re.escape(page_), body), f"GUIDE_NOW: {path}는 이미 {page_}로 잇고 있습니다"
+    assert text.count("[") == 1 == text.count("]"), "GUIDE_NOW 문장에는 [링크]가 하나: " + path
+    end = hs[at[0] + 1] if at[0] + 1 < len(hs) else len(body)
+    line = "\n" + '<p class="see-now">' + re.sub(r"\[(.+?)\]", lambda m: f'<a href="{page_}">{m.group(1)}</a>', text) + "</p>"
+    pre = body[:end].rstrip("\n")
+    return pre + line + body[len(pre):end] + body[end:]   # 줄바꿈까지 그대로 두어야 이 줄을 뺀 본문 해시가 전과 같다
+
 def topic_guides(path, n=3):
     """안내 글 맨 아래 「같은 주제의 안내 글」: 같은 묶음에서 GUIDE_TOPICS에 적힌 순서로 다음 n편(끝에서는 처음으로 돌아감).
     모든 글이 같은 주제의 다른 글 n편에서 링크를 받는다. 2026-11: 본문에서 들어오는 링크가 1개뿐인 글이 16편이었고
@@ -1584,6 +1646,18 @@ def place_promo(path, main):
     m = re.search(r'( *)<section class="hero[^>]*>', main)
     return main[:m.end()] + side_promo(m.group(1) + "  ") + main[m.end():]
 
+# 홈 「지금 적용 중인 기준」 아래 「새로 나온 기능」 한 줄(2026-12-30 운영자 요청). 처음 올린 지 NEWS_DAYS일이 지난 쪽은 js/home.js가 빼고, 다 지나면 줄째 숨긴다.
+# 자료가 비어 검색에서 뺀 쪽은 넣지 않는다(빈 화면으로 보내지 않게). 그래서 저장소의 홈에는 두 개만 보인다
+NEWS = [("rent-price.html", "월세 시세"), ("my-town.html", "우리 동네 한눈에"), ("villa-price.html", "빌라 실거래가"), ("officetel-price.html", "오피스텔 실거래가"),
+        ("public-auction.html", "공매 주택 일정"), ("bank-rates.html", "은행 금리 추이"), ("car-tax.html", "자동차세 연납")]
+NEWS_DAYS = 14
+NEWS_RE = r'\n *<nav class="news".*?</nav>'
+
+def news_row():
+    a = "".join(f'<a href="{f}" data-pub="{PAGE_DATES.get(f, {}).get("published", "")}">{n}</a>' for f, n in NEWS if not is_noindex(f))
+    return f'''
+    <nav class="news" id="news" aria-labelledby="news-k" data-days="{NEWS_DAYS}"><span class="news-k" id="news-k">새로 나온 기능</span><div class="news-l">{a}</div></nav>''' if a else ""
+
 def fold_btn(sec, name):
     """홈 묶음 제목 오른쪽 위의 「접기」 단추(2026-12-29 운영자 요청). js/home.js가 보이고, 접은 상태는 이 기기에만 저장한다. 스크립트가 없으면 숨은 채로 다 펼쳐져 있다"""
     return f'<button type="button" class="fold-btn" data-fold="{sec}" aria-controls="{sec}" aria-expanded="true" hidden><span class="w">접기</span><span class="sr-only"> {name}</span></button>'
@@ -1683,6 +1757,7 @@ def page_dates(path, s):
     body = re.sub(re.escape(TOPIC_OPEN) + ".*?" + re.escape(TOPIC_CLOSE), "", m.group(1) if m else s, flags=re.S)   # 자동으로 붙는 「같은 주제의 안내 글」은 수정으로 치지 않는다
     body = re.sub(re.escape(sources.OPEN) + ".*?" + re.escape(sources.CLOSE), "", body, flags=re.S)   # 「직접 확인할 곳」도 틀이라 수정으로 치지 않는다(2026-12-27)
     body = re.sub(SCHEDULE_HOME_RE, "", body, flags=re.S)   # 홈 「다가오는 청약 일정」은 날마다 바뀌는 자료라 홈의 수정으로 치지 않는다(2026-12-22)
+    body = re.sub(NOW_RE, "", body); body = re.sub(NEWS_RE, "", body, flags=re.S)   # 안내 글의 자료 쪽 한 줄과 홈의 「새로 나온 기능」도 틀이라 수정으로 치지 않는다(2026-12-30)
     body = re.sub(PROMO_RE, "", body, flags=re.S)   # 광고 배너를 넣고 빼는 것도 수정으로 치지 않는다(2026-12-22)
     h = hashlib.sha1(body.encode("utf-8")).hexdigest()[:12]
     d = PAGE_DATES.get(path)

@@ -178,6 +178,10 @@ function near(label, got, want, tol) {
     expect('조정대상지역 수가 글과 용어에서 같음', [/경기 12곳/.test(jo), /경기 3곳/.test(jo), /경기 15곳/.test(cash), /경기 15곳/.test(strip(raw('term-ltv.html')))].join(' '), 'true true true true');
     for (const f of ['table-acquisition-tax.html', 'table-capital-gains-tax.html', 'table-brokerage-fee.html', 'table-subscription-points.html', 'base-rate-history.html']) expect(`${f} 함께 보는 계산기와 글`, raw(f).includes('함께 보는 계산기와 글'), true);
     expect('세율표의 기준 달', ['table-acquisition-tax.html', 'table-capital-gains-tax.html'].filter(f => /2026년 1월 기준/.test(raw(f))).join(',') || '없음', '없음');
+    // 안내 글에서 자료 쪽으로 가는 한 줄(site_core.GUIDE_NOW): 글마다 하나, 링크 하나, 표나 목록 안이 아니라 소제목 끝
+    { const now = PAGES.filter(f => /^guide-/.test(f)).map(f => [f, raw(f).match(/<p class="see-now">[\s\S]*?<\/p>(?=\s*(<h2|<\/div>))/g) || [], (raw(f).match(/class="see-now"/g) || []).length]).filter(x => x[2]);
+      expect('안내 글의 자료 쪽 한 줄', [now.length >= 39, now.every(x => x[2] === 1 && x[1].length === 1 && (x[1][0].match(/<a href="/g) || []).length === 1)].join(' '), 'true true');
+      for (const p of ['rent-price', 'my-town', 'villa-price', 'officetel-price', 'public-auction', 'bank-rates']) expect(`안내 글에서 ${p}로 가는 길`, now.some(x => x[1][0].includes(`href="${p}.html"`)), true); }
     const gi = raw('guides.html'); expect('안내 글 목록: 묶음마다 먼저 읽을 글 하나', (gi.match(/먼저 읽을 글 <a /g) || []).length, 9);
     // 검색 결과에 보이는 설명의 금액은 본문에도 있어야 한다(만원 단위로 줄여 적은 것은 앞자리로 본다)
     const bad = []; for (const f of PAGES) { const h = raw(f); if (/name="robots" content="noindex/.test(h)) continue; const d = (h.match(/name="description" content="(.*?)"/) || [])[1] || '', b = (h.match(/<main[\s\S]*?<\/main>/) || [''])[0].replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
@@ -3619,7 +3623,19 @@ print(" ".join(out))`;
   // 검색하면 결과 수를 알리고 기준·원칙 묶음을 숨긴다
   expect('홈 기준 띠가 검색창 바로 아래', await page.evaluate(() => { let e = document.querySelector('.tool-search-wrap').nextElementSibling;
     while (e && e.id === 'tile-count') e = e.nextElementSibling; return !!e && e.id === 'facts-sec'; }), true);
-  expect('홈 묶음 순서', await page.$$eval('#facts-sec, #sch-home, #reads, #fav-sec, .sec:has(> .tiles.hot), .season-sec:first-of-type', e => e.map(x => x.id || 'hot').join(' ').replace('sch-home ', '')), 'facts-sec reads fav-sec hot');
+  expect('홈 묶음 순서', await page.$$eval('#facts-sec, #news, #sch-home, #reads, #fav-sec, .sec:has(> .tiles.hot), .season-sec:first-of-type', e => e.map(x => x.id || 'hot').join(' ').replace('sch-home ', '')), 'facts-sec news reads fav-sec hot');
+  // 새로 나온 기능(2026-12-30): 올린 지 14일이 지난 쪽은 빠지고, 다 지나면 줄째 숨는다. 검색 중에도 숨는다. 자료가 빈 쪽(검색 제외)은 넣지 않는다
+  { const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), nav = src.match(/<nav class="news"[\s\S]*?<\/nav>/)[0], fs_ = [...nav.matchAll(/href="([^"]+)" data-pub="([^"]+)"/g)];
+    expect('새로 나온 기능: 있는 쪽이고 자료가 빈 쪽은 없음', [fs_.length > 0, fs_.every(m => PAGES.includes(m[1]) && !/name="robots" content="noindex/.test(fs.readFileSync(path.join(ROOT, m[1]), 'utf8'))), fs_.every(m => /^\d{4}-\d\d-\d\d$/.test(m[2]))].join(' '), 'true true true');
+    const shown = () => page.evaluate(() => { const n = document.getElementById('news'); return n.offsetParent ? [...n.querySelectorAll('a')].filter(a => a.offsetParent).map(a => a.textContent).join('|') : '숨김'; });
+    const fake = src.replace(/(<div class="news-l">)[\s\S]*?(<\/div>)/, '$1<a href="loan.html" data-pub="2026-09-08">열사흘</a><a href="fee.html" data-pub="2026-09-07">열나흘</a><a href="rent.html" data-pub="2026-09-20">어제</a>$2'), U = '**/index.html*';
+    const put = async h => { await page.unroute(U).catch(() => {}); await page.route(U, x => x.fulfill({ contentType: 'text/html; charset=utf-8', body: h })); await page.goto(BASE + 'index.html'); };
+    await put(fake); const a = await shown(); await page.fill('#q', '취득세'); const b = await shown(); await page.fill('#q', ''); expect('새로 나온 기능: 14일 지난 쪽은 빼고, 검색 중에는 숨김', [a, b, await shown()].join(' / '), '열사흘|어제 / 숨김 / 열사흘|어제');
+    await put(fake.replace(/data-pub="2026-09-\d\d"/g, 'data-pub="2026-08-01"')); await page.fill('#q', '취득세'); await page.fill('#q', ''); expect('새로 나온 기능: 다 지나면 줄째 숨김', await shown(), '숨김');
+    await put(src.replace(/(<div class="news-l">)[\s\S]*?(<\/div>)/, '$1' + ['월세 시세', '우리 동네 한눈에', '빌라 실거래가', '오피스텔 실거래가', '공매 주택 일정', '은행 금리 추이', '자동차세 연납'].map(t => `<a href="loan.html" data-pub="2026-09-20">${t}</a>`).join('') + '$2'));
+    const fit = []; for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); fit.push(await page.evaluate(() => { const l = document.querySelector('.news-l'); return [document.documentElement.scrollWidth <= innerWidth, innerWidth < 900 || l.scrollWidth <= l.clientWidth + 1, [...l.children].every(a => a.getBoundingClientRect().height + 10 >= 44)].join(' '); })); }
+    expect('새로 나온 기능 일곱 개: 화면이 옆으로 밀리지 않고 넓은 화면에서는 잘리지 않음', fit.join(', '), 'true true true, true true true, true true true');
+    await page.unroute(U); await page.setViewportSize({ width: 390, height: 844 }); await page.goto(BASE + 'index.html'); }
   expect('홈 기준 띠 높이(폰 160px 이하)', await page.$eval('.facts', e => e.getBoundingClientRect().height <= 160), true);
   { const st = () => page.evaluate(() => [document.querySelector('.reads').offsetParent !== null, document.querySelector('[data-fold="reads"] .w').textContent, document.querySelector('[data-fold="reads"]').getAttribute('aria-expanded')].join(' '));
     expect('홈 지금 읽을 글 처음엔 펼침', await st(), 'true 접기 true'); await page.click('[data-fold="reads"]'); expect('홈 지금 읽을 글 접기', await st(), 'false 펼치기 false');
