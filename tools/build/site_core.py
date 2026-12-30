@@ -195,6 +195,9 @@ TABLES = [
     ("public-sale.html", "공공분양·잔여세대", "공공분양·LH 잔여세대 선착순 분양 — 단지별 분양가와 계약금",
      "LH와 지방공사가 파는 공공분양 아파트와 잔여세대를 한곳에 모았습니다. 새로 분양하는 단지와 선착순으로 동·호수를 골라 계약하는 단지를 지역별로 나누고 분양가, 계약금, 신청 기간을 볼 수 있습니다.",
      "LH 새 분양과 선착순 잔여세대 분양가"),
+    ("rent-price.html", "월세 시세", "월세 시세 — 시·군·구별 오피스텔·빌라·아파트 월세 실거래가",
+     "국토교통부에 신고된 새 월세 계약으로 정리한 월세 시세입니다. 오피스텔, 빌라, 아파트를 시·군·구와 동, 건물별로 나누고 보증금을 같게 맞춰 월세의 가운데값과 범위를 견줘 볼 수 있습니다.",
+     "보증금을 같게 맞춘 시·군·구별 월세"),
     ("public-auction.html", "공매 주택 입찰 일정", "공매 아파트·빌라 입찰 일정 — 온비드 최저입찰가와 유찰 횟수",
      "온비드에 공매로 나온 아파트, 빌라, 단독주택의 입찰 일정을 마감이 가까운 순서로 정리했습니다. 지역과 금액으로 골라 최저입찰가와 감정가, 유찰되면 다음 회차에 얼마로 내려가는지 볼 수 있습니다.",
      "온비드 아파트·빌라 입찰일과 최저입찰가"),
@@ -667,7 +670,8 @@ TOOL_NEXT = {
     "property-tax.html": "종합부동산세까지 더한 1년 세금은 <a href='holding-tax.html'>보유세 계산기</a>에서, 여러 채도 한 번에 계산할 수 있습니다. 부모님이 자녀의 건강보험에 올라 있다면 과세표준 기준은 <a href='guide-health-insurance-dependent.html'>집·월세와 건강보험 피부양자</a>에서 확인하세요.",
     "registration-cost.html": "대출을 빼고 취득세와 복비까지 더해 실제로 준비할 돈은 <a href='home-buying-cash.html'>집 살 때 필요한 현금 계산기</a>에서 한 번에 볼 수 있습니다.",
     "yield.html": "세입자의 월세를 얼마까지 올릴 수 있는지, 내 상가에 5% 상한이 적용되는지는 <a href='commercial-rent.html'>상가 임대료 5% 인상 계산기</a>에서 확인할 수 있습니다.",
-    "conversion.html": "보증금 1,000만원·1억원을 전환율별로 바꾼 월세는 <a href='guide-conversion-table.html'>전환율별 월세 표</a>에 정리했습니다. 갱신 때 집주인이 실거주를 이유로 거절한다면 누가 들어와야 인정되는지는 <a href='guide-renewal-family.html'>실거주 갱신 거절</a>에 있습니다.",
+    "conversion.html": "보증금 1,000만원·1억원을 전환율별로 바꾼 월세는 <a href='guide-conversion-table.html'>전환율별 월세 표</a>에 정리했습니다. 갱신 때 집주인이 실거주를 이유로 거절한다면 누가 들어와야 인정되는지는 <a href='guide-renewal-family.html'>실거주 갱신 거절</a>에 있습니다. 동네마다 보증금을 맞춘 월세가 얼마인지는 <a href='rent-price.html'>월세 시세</a>에서 볼 수 있습니다.",
+    "rent.html": "요즘 우리 동네 월세가 얼마에 나가는지는 <a href='rent-price.html'>월세 시세</a>에서 볼 수 있습니다. 보증금이 다른 계약을 같은 보증금으로 맞춰 두어 부르는 월세와 견주기 쉽습니다.",
     "renewal.html": "상가라면 식과 기간이 다르니 <a href='commercial-rent.html'>상가 임대료 5% 인상 계산기</a>를 쓰세요. 묵시적 갱신 뒤 이사 갈 때의 3개월 통지와 새 세입자 중개보수를 누가 내는지는 <a href='guide-implied-renewal.html'>묵시적 갱신 뒤 이사 가려면</a>에 정리했습니다.",
     "acquisition-tax.html": "오피스텔·상가·토지의 4.6%를 가격별로 1주택 세율과 나란히 놓은 표는 <a href='guide-officetel-acquisition.html'>오피스텔·상가·토지 취득세 4.6%</a>에 있습니다.",
     "jeonse-insurance.html": "보증보험과 별개로 이사 뒤 전입신고·확정일자를 늦추면 생기는 일은 <a href='guide-moving-14days.html'>이사 후 14일, 늦으면 순위가 밀린다</a>에 있습니다.",
@@ -779,6 +783,7 @@ LH_PAGE = "lh-rental.html"
 SALE_PAGE = "public-sale.html"
 APT_PAGE = "apt-price.html"
 VILLA_PAGE, OFFI_PAGE = "villa-price.html", "officetel-price.html"   # 빌라·오피스텔 실거래가(2026-12-29)
+RENT_PAGE = "rent-price.html"   # 월세 시세(2026-12-30). 실거래가와 같은 자료의 새 월세 계약
 RATES_PAGE = "bank-rates.html"
 ONBID_PAGE = "public-auction.html"   # 온비드 공매로 파는 집(2026-12-30)
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
@@ -843,6 +848,7 @@ TILE_ICONS = {
     "subscription-schedule.html": _CAL + '<path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/>',
     "villa-price.html": '<path d="M4 21V8h16v13M4 12.5h16M4 17h16M3 21h18M4 8l3-4h10l3 4"/><path d="M8 10.3v.1M12 10.3v.1M16 10.3v.1M8 14.8v.1M12 14.8v.1M16 14.8v.1"/>',
     "officetel-price.html": '<path d="M7 21V3h10v18M4 21h16"/><path d="M10 7h4M10 11h4M10 15h4M11 21v-2.5h2V21"/>',
+    "rent-price.html": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="m9 12 1.5 4.5L12 12l1.5 4.5L15 12"/>',
     "public-auction.html": '<path d="m13 4 6 6M10.5 6.5l6 6M12 5.5 8.5 9l5.5 5.5 3.5-3.5"/><path d="M10.5 12 4 18.5l1.8 1.8L12.3 14M13 21h7"/>',
     "public-sale.html": '<path d="M4 20V6h9v14M13 11h7v9M2 20h20"/><path d="M7 10h3M7 14h3"/><path d="M15.5 4.5 17 6l3-3"/>',
     "lh-rental.html": '<path d="M4 20V8l6-4 6 4v12"/><path d="M3 20h18M8.5 20v-4h3v4M8.5 11h3"/><path d="M16 12h4v8"/>',
@@ -918,6 +924,7 @@ TILE_KEYS = {
     "subscription-schedule.html": "청약 달력 청약 일정 분양 일정 청약홈 모집공고 특별공급 1순위 2순위 무순위 줍줍 당첨자 발표 아파트 오피스텔 도시형생활주택 민간임대 LH 임대 행복주택 국민임대 상가 토지 입찰 분양·청약",
     "villa-price.html": "빌라 실거래가 시세 연립 다세대 빌라 전세가 매매가 전세가율 건물별 동별 신축 빌라 깡통전세 국토교통부 실거래 조회",
     "officetel-price.html": "오피스텔 실거래가 시세 매매가 전세가 전세가율 건물별 동별 원룸 역전세 국토교통부 실거래 조회",
+    "rent-price.html": "월세 시세 월세 실거래가 원룸 월세 오피스텔 월세 빌라 월세 아파트 월세 평균 월세 보증금 우리 동네 월세 얼마 국토교통부 실거래 조회",
     "public-auction.html": "공매 온비드 입찰 일정 압류재산 신탁공매 캠코 자산관리공사 아파트 공매 빌라 공매 경매 유찰 최저입찰가 감정가",
     "public-sale.html": "공공분양 LH 분양 잔여세대 미분양 선착순 동호지정 분양가 계약금 신혼희망타운 지방공사 일반매각",
     "lh-rental.html": "LH 임대 모집공고 국민임대 행복주택 영구임대 통합공공임대 매입임대 전세임대 공공임대 예비입주자 신청 마감",
@@ -992,7 +999,7 @@ BOTTOM_NAV = [("./", "홈", '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5
               ("#pub", "공공 사이트", '<path d="M3.5 9.5L12 4l8.5 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20.5h17"/>')]
 _BN_BTN = {"#menu": ("bottom-menu", "menu-panel"), "#pub": ("bottom-pub", "pub-panel")}
 def bottom_nav(path):
-    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE) else APT_PAGE if path in (APT_PAGE, VILLA_PAGE, OFFI_PAGE) else "#menu" if path in {t[0] for t in TOOLS} else None
+    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE) else APT_PAGE if path in (APT_PAGE, VILLA_PAGE, OFFI_PAGE, RENT_PAGE) else "#menu" if path in {t[0] for t in TOOLS} else None
     def cell(h, n, i):
         if h in _BN_BTN:
             b, p = _BN_BTN[h]
@@ -1057,7 +1064,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]) or (path == ONBID_PAGE and not ONBID["items"]): return True
+    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]) or (path == ONBID_PAGE and not ONBID["items"]) or (path == RENT_PAGE and not any((r.get("w") or {}).get("b") for d in (APTPRICE, VILLAPRICE, OFFIPRICE) for r in d["regions"].values())): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):

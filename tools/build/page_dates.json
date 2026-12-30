@@ -25,8 +25,8 @@
   "published": "2026-11-03"
  },
  "apt-price.html": {
-  "hash": "a270aa53eca6",
-  "modified": "2026-12-27",
+  "hash": "560c9495ca63",
+  "modified": "2026-12-30",
   "published": "2026-12-27"
  },
  "area.html": {
@@ -75,8 +75,8 @@
   "published": "2026-10-24"
  },
  "conversion.html": {
-  "hash": "1cb7fbbf9dad",
-  "modified": "2026-12-27",
+  "hash": "f166051e5175",
+  "modified": "2026-12-30",
   "published": "2026-09-17"
  },
  "dsr.html": {
@@ -955,7 +955,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "98d9765ec0b6",
+  "hash": "f1d8a060a5d4",
   "modified": "2026-12-30",
   "published": "2026-09-17"
  },
@@ -1000,8 +1000,8 @@
   "published": "2026-09-17"
  },
  "officetel-price.html": {
-  "hash": "353a38bee9cc",
-  "modified": "2026-12-29",
+  "hash": "127f69d74739",
+  "modified": "2026-12-30",
   "published": "2026-12-29"
  },
  "parental-leave.html": {
@@ -1064,14 +1064,19 @@
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
+ "rent-price.html": {
+  "hash": "3722ff6b021b",
+  "modified": "2026-12-30",
+  "published": "2026-12-30"
+ },
  "rent-tax-credit.html": {
   "hash": "4cdc467a247e",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
  "rent.html": {
-  "hash": "7ff7c1a641e3",
-  "modified": "2026-12-27",
+  "hash": "c07834e74699",
+  "modified": "2026-12-30",
   "published": "2026-09-17"
  },
  "rental-income-tax.html": {
@@ -1130,7 +1135,7 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "fa72cf96def2",
+  "hash": "bcaf48176d1c",
   "modified": "2026-12-30",
   "published": "2026-09-20"
  },
@@ -1345,8 +1350,8 @@
   "published": "2026-10-26"
  },
  "villa-price.html": {
-  "hash": "991e6bfc691d",
-  "modified": "2026-12-29",
+  "hash": "c05c977c547a",
+  "modified": "2026-12-30",
   "published": "2026-12-29"
  },
  "year-end-tax.html": {

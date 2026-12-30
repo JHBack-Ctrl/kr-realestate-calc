@@ -175,7 +175,7 @@ def aptprice_page(data=None):
         <h3>전세가율이 높으면</h3>
         <p>집을 팔아도 보증금을 돌려주고 남는 돈이 적다는 뜻입니다. 전세보증보험은 보증금과 먼저 잡힌 빚을 더해 집값의 90% 안이어야 가입됩니다. 단지를 고른 뒤 「전세보증보험 되는지」를 누르면 그 값으로 <a href="jeonse-insurance.html">자가진단</a>을 열어 볼 수 있습니다. 전입신고와 확정일자, 공인중개사 계약서는 갖춘 것으로 놓고 여니 아니면 끄세요. 심사에 쓰는 집값은 실거래가와 다를 수 있어 결과도 달라질 수 있습니다. 전세가율을 보는 법은 <a href="guide-jeonse-ratio.html">전세가율 안내</a>, 시·도와 서울 구별로 견준 값은 <a href="guide-jeonse-ratio-region.html">지역별 전세가율</a>에 정리했습니다.</p>
       </div>
-      <p class="result-note">{others}지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 단지를 찾아 계산기로 넘기는 순서는 <a href="guide-apt-price-lookup.html">우리 아파트 시세 찾는 법</a>, 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">아파트 실거래가 보는 법</a>에 있습니다.</p>
+      <p class="result-note">{others}월세는 <a href="rent-price.html">월세 시세</a>에 따로 있습니다. 지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 단지를 찾아 계산기로 넘기는 순서는 <a href="guide-apt-price-lookup.html">우리 아파트 시세 찾는 법</a>, 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">아파트 실거래가 보는 법</a>에 있습니다.</p>
     </section>
     <section class="card related" aria-labelledby="rel-title">
       <h2 id="rel-title">함께 쓰는 계산기</h2>
@@ -204,10 +204,10 @@ def apt_files(data=None, k="apt"):
     return out
 
 def write_apt_files(more=None):
-    """more: 다른 쪽이 같은 폴더에 두는 파일(공매 목록 onbid.json)"""
+    """more: 다른 쪽이 같은 폴더에 두는 파일(공매 목록 onbid.json, 월세 계약 r-….json)"""
     files = {**{f: t for k in KINDS for f, t in apt_files(k=k).items()}, **(more or {})}; d = os.path.join(ROOT, "apt")
     for p in glob.glob(os.path.join(d, "*.json")):   # 시안 자료로 빌드했다가 그냥 다시 빌드하면 남은 것을 지운다. 이 폴더는 빌드가 만든 것만 있다
-        if re.fullmatch(r"(?:[vo]-)?(?:index|\d{5})\.json|onbid\.json", os.path.basename(p)) and os.path.basename(p) not in files: os.remove(p)
+        if re.fullmatch(r"(?:[vo]-)?(?:index|\d{5})\.json|r-[avo](?:-\d{5})?\.json|onbid\.json", os.path.basename(p)) and os.path.basename(p) not in files: os.remove(p)
     if files: os.makedirs(d, exist_ok=True)
     for n, t in files.items(): write("apt/" + n, t)
 
@@ -262,7 +262,7 @@ def home_page(k, data=None):
         faq = [
             ("자료는 어디서 오고 언제 바뀌나요?", ["국토교통부의 오피스텔 매매와 전월세 실거래가를 공공데이터포털에서 하루 한 번 받아 셈합니다. 이번 달과 그 앞 석 달에 맺은 계약을 봅니다. 자료를 받지 못한 날에는 지난번에 받은 값을 그대로 보여 줍니다."]),
             ("전세가율이 100%를 넘으면 잘못된 값인가요?", ["아닙니다. 매매보다 비싼 값에 전세가 나간 건물이 실제로 있습니다. 다만 짝지은 매매와 전세의 층이나 방향이 다를 수 있고 계약이 한두 건뿐인 건물도 많으니 건수를 함께 보세요."]),
-            ("월세 시세는 없나요?", ["월세는 보증금과 월세를 함께 봐야 해서 넣지 않았습니다. 보증금이 다른 월세를 견주려면 <a href='conversion.html'>전월세 전환율 계산기</a>로 보증금을 맞춘 뒤 비교하세요. 계약 한 건 한 건은 국토교통부 실거래가 공개시스템에서 볼 수 있습니다."]),
+            ("월세 시세는 없나요?", ["<a href='rent-price.html'>월세 시세</a>에 따로 정리했습니다. 보증금이 제각각인 월세를 같은 보증금으로 맞춰 시·군·구와 동, 건물별로 견줘 볼 수 있습니다."]),
             ("찾는 오피스텔이 나오지 않습니다", ["이번 달과 앞 석 달 사이에 신고된 매매나 새 전세가 없으면 목록에 없습니다. 신고된 이름이 부르는 이름과 다를 수도 있으니 이름 일부나 동 이름, 번지로 찾아보세요. 아파트 단지 안의 오피스텔은 단지 이름으로 나오기도 합니다."]),
             ("이 값으로 계약해도 되나요?", ["참고용입니다. 층과 방향, 수리 상태가 반영되지 않은 가운데값이고 계약이 한두 건뿐인 건물도 있습니다. 은행과 보증기관은 다른 값을 씁니다. 특정 건물이나 지역을 추천하지 않습니다."]),
         ]
@@ -277,7 +277,7 @@ def home_page(k, data=None):
         <ul>
 ''' + "".join(f"          <li><strong>{a}</strong> — {b}</li>\n" for a, b in read) + f'''        </ul>{more}
       </div>
-      <p class="result-note">{note} 지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">실거래가 보는 법</a>, 전세는 <a href="guide-jeonse-real-price.html">전세 실거래가 보는 법</a>에 있습니다.</p>
+      <p class="result-note">{note} 월세는 <a href="rent-price.html">월세 시세</a>에 따로 있습니다. 지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">실거래가 보는 법</a>, 전세는 <a href="guide-jeonse-real-price.html">전세 실거래가 보는 법</a>에 있습니다.</p>
     </section>
     <section class="card related" aria-labelledby="rel-title">
       <h2 id="rel-title">함께 쓰는 계산기</h2>
