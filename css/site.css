@@ -1352,6 +1352,13 @@ a.chip { display: inline-flex; align-items: center; }
 .fact .k { flex: 1 0 100%; font-size: 12px; font-weight: 500; color: var(--ink-3); line-height: 1.5; }
 .fact .v { font-size: 16px; font-weight: 700; letter-spacing: -.025em; line-height: 1.35; color: var(--ink); }
 .fact .s { font-size: 12px; line-height: 1.45; }
+/* 기준금리 칸의 「추이 보기」 단추: 금리 숫자와 같은 줄 오른쪽. 날짜는 늘 아랫줄에 두어 겹치지 않게 한다. 누르는 영역은 ::after로 44px */
+.fact-w { position: relative; display: grid; min-width: 0; }
+.fact-w .fact .s { flex: 1 0 100%; }
+.fact-go { position: absolute; right: 10px; top: 50%; transform: translateY(calc(-50% - 3px)); padding: 3px 8px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--accent); font-size: 12px; font-weight: 600; line-height: 1.5; text-decoration: none; white-space: nowrap; }
+.fact-go::after { content: ""; position: absolute; inset: -10px -8px; }
+.fact-go:hover { border-color: var(--accent); }
+@media (max-width: 359px) { .fact-go { right: 8px; padding: 3px 6px; transform: translateY(calc(-50% - 11px)); } }
 /* 홈 「지금 읽을 글」(2026-12-27): 제목 · 핵심 숫자 · 한 문장 요약 */
 .reads-sec { margin-top: 28px; }
 .reads { display: grid; grid-template-columns: 1fr; gap: 10px; }
