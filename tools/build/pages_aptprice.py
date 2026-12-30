@@ -201,7 +201,7 @@ def apt_files(data=None, k="apt"):
     if k == "apt": idx["k"] = [[KINDS[x]["pre"], KINDS[x]["name"]] for x in KINDS if x == "apt" or known(DATA[x])]   # 전세 계산기의 「실거래가 불러오기」에서 고를 수 있는 종류
     out = {pre + "index.json": dump(idx)}
     for c, r in regs.items():
-        s, n = SGG[c]; out[f"{pre}{c}.json"] = dump({"n": n if n.startswith(s) else f"{s} {n}", "s": s, "at": r["at"], "from": r["from"], "g": r["g"], "h": r["h"]})
+        s, n = SGG[c]; out[f"{pre}{c}.json"] = dump({"n": n if n.startswith(s) else f"{s} {n}", "s": s, "at": r["at"], "from": r["from"], "g": r["g"], "h": [h[:10] for h in r["h"]] if k == "apt" else r["h"]})   # 아파트의 번지(h[10])는 공매와 짝지을 때만 쓴다(pages_onbid.deal_of)
     return out
 
 def write_apt_files(more=None):

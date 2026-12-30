@@ -121,7 +121,7 @@ def tidy(sales, rents, kind="apt"):
     seq = (lambda r: r.get("aptSeq", "")) if kind == "apt" else (lambda r: (text(r.get("umdNm")), text(r.get("jibun")), text(r.get(K["name"]))) if r.get("umdNm") else "")
     def put(r, a, t, v):
         b = band(a); x = pair[(seq(r), int(a))]; x[t].append(v); dong[(text(r.get("umdNm")), b)][t].append(v)
-        x.update(name=(house_name if kind == "villa" else str)(text(r.get(K["name"]))), dong=text(r.get("umdNm")), year=text(r.get("buildYear"), 4), a=max(x["a"], a), lot=text(r.get("jibun"), 12))
+        x.update(name=(house_name if kind == "villa" else str)(text(r.get(K["name"]))), dong=text(r.get("umdNm")), year=text(r.get("buildYear"), 4), a=max(x["a"], a), lot=text(r.get("jibun"), 12) or x.get("lot", ""))
     for r in sales:
         a, p = area(r), num(r.get("dealAmount", ""))
         if not a or not p: continue
@@ -144,7 +144,7 @@ def tidy(sales, rents, kind="apt"):
         s, j = median(x["s"]), median(x["j"])
         q = round(j / s * 100, 1) if s and j else None
         if q: ratio[band(x["a"])].append(q); dong[(x["dong"], band(x["a"]))]["q"].append(q)
-        homes.append([x["name"], x["dong"], x["year"], a, band(x["a"]), s, len(x["s"]), j, len(x["j"]), q] + ([x["lot"]] if kind != "apt" else []))   # 순서는 js/apt-price.js·js/apt-load.js가 그대로 읽는다
+        homes.append([x["name"], x["dong"], x["year"], a, band(x["a"]), s, len(x["s"]), j, len(x["j"]), q, x["lot"]])   # 순서는 js/apt-price.js·js/apt-load.js가 그대로 읽는다
     region = {b: {"s": cnt[b]["s"], "sm": median(price[b]), "j": cnt[b]["j"], "jm": median(dep[b]), "w": cnt[b]["w"], "renew": cnt[b]["renew"], "odd": cnt[b]["odd"],
                   "direct": cnt[b]["direct"], "cancel": cnt[b]["cancel"], "p": len(ratio[b]), "r": round(statistics.median(ratio[b]), 1) if ratio[b] else None} for b in codes}
     if K["dong"]:   # 동마다 [동, 매매 수, 매매, 새 전세 수, 새 전세, 짝 수, 전세가율]. 계약이 많은 동부터
