@@ -775,6 +775,7 @@ _set_guide("guide-renewal-rent-increase.html", desc=f"갱신 때 전세를 반�
 # ---------------- 공통 조각 ----------------
 ICON_SUN = '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
 ICON_MOON = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+ICON_FIND = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>'
 ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 
 SCHEDULE_PAGE = "subscription-schedule.html"
@@ -931,6 +932,18 @@ TILE_KEYS = {
     "subscription-results.html": "청약 경쟁률 당첨 가점 커트라인 최저 가점 평균 가점 1순위 경쟁률 무순위 줍줍 결과 몇 대 1 미달",
 }
 
+def find_data_js():
+    """돋보기 검색(js/common.js openFind)과 전체 메뉴 아이콘이 읽는 자료. 돋보기나 메뉴를 처음 열 때만 받는다.
+    p: [파일, 이름, 종류, 이름에 없는 검색어], i: 아이콘(svg 안쪽), hot: 아무 말도 넣지 않았을 때 보이는 쪽"""
+    from pages_glossary import TERMS   # pages_glossary가 site_core를 읽으므로 여기서 가져온다
+    k = lambda f, d: (TILE_KEYS.get(f, "") + " " + d).strip()
+    rows = [[f, n, "계산기", k(f, d)] for (f, n, _t, _d, _c, d) in TOOLS] + [[f, n, "표·자료", k(f, d)] for (f, n, _t, _d, d) in TABLES] + [[f, n, "서식", k(f, d)] for (f, n, _t, _d, d) in FORMS]
+    rows += [[f, n, "표·자료", k(f, d)] for (f, n, _t, _d, _c, d) in REFS] + [[GLOSSARY_INDEX[0], GLOSSARY_INDEX[1], "용어", "용어 설명 뜻"]]
+    rows += [[g[0], g[1], "안내 글", ""] for g in GUIDES] + [["term-" + t[0] + ".html", t[1], "용어", "뜻"] for t in TERMS]
+    icons = {f: TILE_ICONS[f] for f, *_ in rows if f in TILE_ICONS}
+    d = {"p": rows, "i": icons, "hot": ["rent.html", "loan.html", "acquisition-tax.html", "capital-gains-tax.html", "salary.html", SCHEDULE_PAGE, APT_PAGE]}
+    return "/* 빌드가 등록부에서 만든다(site_core.find_data_js). 손으로 고치지 말 것 */\nwindow.SITE_FIND = " + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n"
+
 def menu_panel():
     groups = []
     for cat in CATS:
@@ -942,6 +955,8 @@ def menu_panel():
     docs = "".join(f'<li><a href="{f}">{n}</a></li>' for f, n in DOCS)
     return f'''      <div id="menu-panel" class="menu-panel" hidden data-nosnippet>
         <div class="container">
+          <button type="button" class="menu-find" data-find>{ICON_FIND}이름으로 찾기</button>
+          <div class="menu-tabs" role="group" aria-label="메뉴 묶음으로 가기">{"".join(f'<button type="button">{c}</button>' for c in CATS + [g[0] for g in extra_groups()])}</div>
           <ul class="menu-top">{"".join(f'<li><a href="{f}">{n}</a></li>' for f, n in MENU_TOP)}</ul>
           <div class="menu-groups">
             {"".join(groups)}
@@ -957,12 +972,14 @@ def header():
       <div class="header-row">
         <a class="brand" href="./" aria-label="전국부동산계산기 홈"><span class="brand-mark" aria-hidden="true"></span>전국부동산계산기</a>
         <div class="header-actions">
+          <button type="button" id="find-open" class="icon-btn" data-find data-src="{asset("js/find-data.js")}" aria-label="검색">{ICON_FIND}</button>
           <button type="button" id="theme-toggle" class="icon-btn" aria-pressed="false" aria-label="어두운 화면으로 전환">{ICON_SUN}{ICON_MOON}</button>
-          <button type="button" id="menu-toggle" class="icon-btn" aria-expanded="false" aria-controls="menu-panel">{ICON_MENU}<span class="btn-label">전체 메뉴</span></button>
+          <button type="button" id="menu-toggle" class="icon-btn" aria-label="전체 메뉴" aria-expanded="false" aria-controls="menu-panel">{ICON_MENU}<span class="btn-label">전체 메뉴</span></button>
         </div>
       </div>
       <nav aria-label="빠른 메뉴">
         <ul class="tool-nav">{quick}</ul>
+        <button type="button" class="icon-btn nav-find" data-find aria-label="검색">{ICON_FIND}</button>
       </nav>
     </div>
 {menu_panel()}

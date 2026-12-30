@@ -392,10 +392,98 @@
     function set(s, open) { s.p.hidden = !open; s.b.forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
     sets.forEach(function (s) { s.b.forEach(function (b) { b.addEventListener('click', function () {
       set(s, s.p.hidden);
-      if (b === low && !panel.hidden) { var g = panel.querySelector('.menu-groups'); panel.scrollTop = g ? g.offsetTop - 12 : 0; }
+      if (!panel.hidden) { panel.scrollTop = 0; markTab(); menuIcons(); }
     }); }); });
+    // 폰의 전체 메뉴: 묶음 탭을 누르면 그 묶음으로 내려가고, 내리면 지금 묶음의 탭이 켜진다
+    var bar = panel.querySelector('.menu-tabs'), tabs = bar ? [].slice.call(bar.children) : [], grps = $$('.menu-group', panel);
+    function top(g) { return g.offsetTop - bar.offsetHeight - 12; }
+    function markTab() {
+      if (!bar || !bar.offsetParent) return;
+      var y = panel.scrollTop + 4, end = y + panel.clientHeight >= panel.scrollHeight, on = 0;
+      grps.forEach(function (g, i) { if (top(g) <= y) on = i; }); if (end && panel.scrollTop > 0) on = grps.length - 1;
+      tabs.forEach(function (t, i) { if (t.classList.contains('on') === (i === on)) return; t.classList.toggle('on', i === on); if (i === on) bar.scrollLeft = t.offsetLeft - 60; });
+    }
+    tabs.forEach(function (t, i) { t.addEventListener('click', function () { panel.scrollTop = i ? top(grps[i]) : 0; markTab(); }); });
+    panel.addEventListener('scroll', markTab, { passive: true });
+    S_closeMenus = function () { sets.forEach(function (s) { set(s, false); }); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sets.forEach(function (s) { set(s, false); }); });
     document.addEventListener('click', function (e) { sets.forEach(function (s) { if (!s.p.hidden && !s.p.contains(e.target) && !s.b.some(function (b) { return b.contains(e.target); })) set(s, false); }); });
+  }
+
+  // ---- 돋보기 검색과 메뉴 아이콘(2026-12-30) ----
+  // 쪽 이름·검색어·아이콘은 js/find-data.js에 있고 처음 쓸 때만 받는다. 넣은 말은 어디로도 보내지 않고 저장하지도 않는다
+  var S_closeMenus = function () {}, findLoad = null, findBox = null, findFrom = null;
+  function findData() {
+    if (window.SITE_FIND) return Promise.resolve(window.SITE_FIND);
+    if (!findLoad) findLoad = new Promise(function (ok, no) {
+      var s = document.createElement('script'), b = $('find-open'); s.src = b ? b.getAttribute('data-src') : 'js/find-data.js';
+      s.onload = function () { if (window.SITE_FIND) ok(window.SITE_FIND); else no(); }; s.onerror = no; document.head.appendChild(s);
+    });
+    findLoad.catch(function () { findLoad = null; });
+    return findLoad;
+  }
+  function icon(d) { var t = document.createElement('span'); t.className = 'ico'; t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; return t; }   // d는 우리 빌드가 만든 것뿐
+  function menuIcons() {
+    if (!window.matchMedia('(max-width: 899px)').matches) return;
+    findData().then(function (d) {
+      $$('#menu-panel .menu-group a').forEach(function (a) { var i = d.i[a.getAttribute('href')]; if (i && !a.querySelector('.ico')) a.insertBefore(icon(i), a.firstChild); });
+    }, function () { /* 아이콘만 빠지고 이름은 그대로 보인다 */ });
+  }
+  function bare(s) { return String(s).toLowerCase().replace(/[\s·,]+/g, ''); }
+  function drawFind(d) {
+    var list = findBox.querySelector('.find-list'), note = findBox.querySelector('.find-n'), q = findBox.querySelector('input').value.trim(), words = q.split(/\s+/).map(bare).filter(Boolean), many = 0;
+    list.textContent = '';
+    function line(p) {
+      var a = document.createElement('a'), t = document.createElement('span'), at = words[0] ? p[1].toLowerCase().indexOf(words[0]) : -1; a.href = p[0];
+      if (d.i[p[0]]) a.appendChild(icon(d.i[p[0]]));
+      t.className = 't'; if (at < 0) t.textContent = p[1];
+      else { t.appendChild(document.createTextNode(p[1].slice(0, at))); var m = document.createElement('mark'); m.textContent = p[1].slice(at, at + words[0].length); t.appendChild(m); t.appendChild(document.createTextNode(p[1].slice(at + words[0].length))); }
+      a.appendChild(t); return a;
+    }
+    function group(name, rows) {
+      if (!rows.length) return; many += rows.length;
+      var h = document.createElement('h2'), box = document.createElement('div'); h.textContent = name + (words.length ? ' ' + rows.length + '개' : ''); list.appendChild(h); list.appendChild(box);
+      rows.slice(0, 8).forEach(function (p) { box.appendChild(line(p)); });
+      if (rows.length > 8) { var b = document.createElement('button'); b.type = 'button'; b.className = 'find-more'; b.textContent = (rows.length - 8) + '개 더 보기'; b.addEventListener('click', function () { rows.slice(8).forEach(function (p, i) { var a = line(p); box.appendChild(a); if (!i) a.focus(); }); b.remove(); }); list.appendChild(b); }
+    }
+    if (!words.length) { group('많이 찾는 쪽', d.hot.map(function (f) { return d.p.filter(function (p) { return p[0] === f; })[0]; }).filter(Boolean)); note.textContent = ''; return; }
+    // 넣은 말이 모두 들어 있는 쪽. 이름이 그 말로 시작하는 것, 이름에 든 것, 검색어에만 든 것 순서
+    var hit = d.p.map(function (p, i) { var n = bare(p[1]), k = n + ' ' + bare(p[3] + ' ' + p[2]), all = words.every(function (w) { return k.indexOf(w) >= 0; }); return all && [n.indexOf(words[0]) === 0 ? 0 : words.every(function (w) { return n.indexOf(w) >= 0; }) ? 1 : 2, i, p]; }).filter(Boolean)
+      .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+    [['계산기', ['계산기']], ['표·자료, 서식', ['표·자료', '서식']], ['안내 글', ['안내 글']], ['용어', ['용어']]].forEach(function (g) { group(g[0], hit.filter(function (p) { return g[1].indexOf(p[2]) >= 0; })); });
+    note.textContent = many ? '검색 결과 ' + many + '개' : '맞는 쪽이 없습니다. 짧은 낱말로 바꿔 보세요.';
+  }
+  function paintFind() {
+    var note = findBox.querySelector('.find-n'); if (!window.SITE_FIND) note.textContent = '불러오는 중입니다.';
+    findData().then(drawFind, function () { note.textContent = '검색 목록을 불러오지 못했습니다. 닫았다가 다시 눌러 보세요.'; });
+  }
+  function closeFind() {
+    if (!findBox || findBox.hidden) return;
+    findBox.hidden = true; document.documentElement.classList.remove('finding'); $$('[data-was-find]').forEach(function (e) { e.inert = false; e.removeAttribute('data-was-find'); });
+    if (findFrom && findFrom.offsetParent) findFrom.focus({ preventScroll: true });
+  }
+  function openFind(from) {
+    S_closeMenus(); findFrom = from;
+    if (!findBox) {
+      findBox = document.createElement('div'); findBox.className = 'find'; findBox.setAttribute('role', 'dialog'); findBox.setAttribute('aria-modal', 'true'); findBox.setAttribute('aria-label', '사이트 검색');
+      findBox.innerHTML = '<div class="find-in"><div class="find-bar"><input type="search" autocomplete="off" enterkeyhint="search" placeholder="예: 취득세, 월세, 청약" aria-label="계산기, 자료, 안내 글, 용어 찾기"><button type="button">닫기</button></div><p class="find-n" role="status"></p><div class="find-list"></div></div>';
+      document.body.appendChild(findBox); var q = findBox.querySelector('input');
+      q.addEventListener('input', paintFind); findBox.querySelector('.find-bar button').addEventListener('click', closeFind);
+      findBox.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { e.stopPropagation(); closeFind(); }
+        if (e.key === 'Enter' && e.target === q && !e.isComposing) { var a = q.value.trim() && findBox.querySelector('.find-list a'); if (a) location.href = a.getAttribute('href'); }
+      });
+    }
+    findBox.hidden = false; document.documentElement.classList.add('finding');
+    [].forEach.call(document.body.children, function (e) { if (e !== findBox && !e.inert && e.id !== 'toast' && e.tagName !== 'SCRIPT') { e.inert = true; e.setAttribute('data-was-find', ''); } });   // 뒤쪽 화면으로 초점이 넘어가지 않게
+    var box = findBox.querySelector('input'); box.focus(); box.select(); paintFind();   // 누른 그 자리에서 초점을 줘야 아이폰에서도 자판이 뜬다
+  }
+  function initFind() {
+    $$('[data-find]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); openFind(b); }); });
+    // 폰에서 내리면 머리의 첫 줄이 위로 올라가고(css의 top) 빠른 메뉴 줄만 남는다. 그때만 그 줄에 돋보기를 보인다
+    var head = document.querySelector('.site-header'), row = document.querySelector('.header-row'), nav = document.querySelector('.tool-nav'); if (!head || !row) return;
+    function stuck() { var on = window.scrollY >= row.offsetHeight; if (head.classList.contains('stuck') === on) return; head.classList.toggle('stuck', on); if (nav) nav.dispatchEvent(new Event('scroll')); }
+    window.addEventListener('scroll', stuck, { passive: true }); stuck();
   }
 
   // ---- 내비: 현재 페이지 표시 ----
@@ -760,6 +848,6 @@
     });
   }
   initPromo();
-  ready(function () { initTheme(); initMenu(); markCurrentNav(); initNavScroll(); initSoonLinks(); initServiceWorker(); initInstallPrompt(); initAddButton(); initFavButton(); initTables(); openHashTarget(); });
+  ready(function () { initTheme(); initMenu(); initFind(); markCurrentNav(); initNavScroll(); initSoonLinks(); initServiceWorker(); initInstallPrompt(); initAddButton(); initFavButton(); initTables(); openHashTarget(); });
   window.addEventListener('hashchange', openHashTarget);
 })(window);

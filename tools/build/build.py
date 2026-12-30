@@ -62,6 +62,7 @@ write("js/analytics.js", analytics)
 
 # 땅값·아파트값 몇 배 계산기의 지역 지수 (tools/data/*_index.json → js/*-index-data.js). 자료가 없으면 null
 from pages_tools4 import land_index_js, apt_index_js
+write("js/find-data.js", find_data_js())   # 돋보기 검색 목록과 메뉴 아이콘. 쪽마다 이 파일의 주소(내용 해시)가 들어가므로 쪽을 쓰기 전에 만든다
 write("js/land-index-data.js", land_index_js())
 write("js/apt-index-data.js", apt_index_js())
 
@@ -168,7 +169,7 @@ assets = ["css/site.css", "js/common.js", "js/analytics.js", "js/forms.js", "js/
                                  "property-tax", "comprehensive-property-tax", "gift-tax",
                                  "inheritance-tax", "jeonse-loan", "savings", "unemployment-benefit", "hourly-wage", "car-tax",
                                  "year-end-tax", "registration-cost", "pension-tax-credit", "parental-leave", "annual-leave", "rental-income-tax",
-                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "subscription-results", "lh-rental", "bank-rates", "apt-price", "apt-load", "rent-price", "home-buying-cash", "holding-tax", "commercial-rent"]]
+                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "subscription-results", "lh-rental", "bank-rates", "apt-price", "apt-load", "rent-price", "find-data", "home-buying-cash", "holding-tax", "commercial-rent"]]
 
 
 
