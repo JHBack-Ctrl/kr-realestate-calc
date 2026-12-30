@@ -37,7 +37,8 @@
   function notice(r) { return item(state(r[3], r[4], '접수 중'), [r[1]], r[2], [r[3] ? '신청 ' + day(r[3]) + (r[3] === r[4] ? '' : ' ~ ' + day(r[4])) : '공고 마감 ' + day(r[4]), r[5] ? '발표 ' + day(r[5]) : '']); }
   function auction(i) {
     var b = i[2][0], f = function (s) { return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8); };
-    return item(state(f(b[0]), f(b[1]), '입찰 중'), [i[0], i[4] ? '지분만' : ''], i[1], ['입찰 ' + day(f(b[0])) + (b[0].slice(0, 8) === b[1].slice(0, 8) ? '' : ' ~ ' + day(f(b[1]))), i[3] ? '감정가의 ' + i[3] + '%' : ''], '최저 ' + A.won(Math.ceil(b[2] / 10000)) + '원');
+    var later = b[0] > now && f(b[0]) === today;   // 오늘 시작하지만 아직 시각이 안 됐다
+    return item(later ? ['오늘 ' + +b[0].slice(8, 10) + '시' + (b[0].slice(10, 12) === '00' ? '' : ' ' + +b[0].slice(10, 12) + '분') + '부터', false] : state(f(b[0]), f(b[1]), '입찰 중'), [i[0], i[4] ? '지분만' : ''], i[1], ['입찰 ' + day(f(b[0])) + (b[0].slice(0, 8) === b[1].slice(0, 8) ? '' : ' ~ ' + day(f(b[1]))), i[3] ? '감정가의 ' + i[3] + '%' : ''], '최저 ' + A.won(Math.ceil(b[2] / 10000)) + '원');
   }
   function rest(d, k, what) { var m = (d.x[k] || []).filter(function (e) { return e >= today; }).length; return m ? hint('어느 시·군·구인지 적혀 있지 않은 ' + d.s + ' ' + what + ' 공고가 ' + n(m) + '건 더 있습니다.') : null; }
 

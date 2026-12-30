@@ -254,7 +254,10 @@ def merge(old, parts, codes, today):
     for p in parts:
         for c, rec in p["regions"].items():
             if c not in codes: continue
-            if c in regions and deals(regions[c]) >= 30 and not deals(rec) and not rec.get("w", {}).get("b"): print(f"{c}: 0건이 와서 지난 값을 둡니다"); continue
+            if c in regions and deals(regions[c]) >= 30 and not deals(rec):
+                print(f"{c}: 매매와 전세가 0건으로 와서 지난 값을 둡니다")
+                if rec.get("w", {}).get("b"): regions[c] = {**regions[c], "w": rec["w"]}   # 월세만 온 때는 월세만 바꾼다
+                continue
             if c not in regions or rec["at"] >= regions[c]["at"]: regions[c] = {**rec, **({"t": {**regions.get(c, {}).get("t", {}), **rec["t"]}} if "t" in rec else {})}
         stamp = max(stamp, p["fetched"])
     for p in parts:   # 지난 달은 없는 달만 넣는다. 날마다 받는 최근 달을 옛 값으로 덮지 않게

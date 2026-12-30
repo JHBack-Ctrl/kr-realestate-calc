@@ -1,7 +1,7 @@
 # 우리 동네 한눈에(2026-12-30) — 이미 받아 둔 다섯 자료(실거래가, 월세 계약, 청약 일정, LH·마이홈 공고, 공매)를 시·군·구 하나로 모은다.
 # 새로 받는 자료는 없다. 시·군·구마다 apt/t-<코드>.json 하나를 만들고 js/my-town.js가 고른 곳의 파일만 받아 그린다. 오늘에 따라 바뀌는 말(접수 중, D-3)과 끝난 일정을 빼는 일은 화면에서 한다.
 # 시·군·구를 알 수 없는 공고(LH 목록에는 시·도만 있다)는 지어내지 않고 시·도마다 건수만 세어 원래 쪽으로 잇는다. 동네를 견주거나 추천하지 않는다.
-import sys
+import functools, sys
 import pages_aptprice as ap, pages_rent as rt, site_core
 from site_core import *
 from pages_aptprice import DATA, KINDS, MAIN, MIN_N, SGG, chips, esc, won
@@ -31,6 +31,7 @@ def codes_in(sido, name):
         if b in left: out += base[b]; left = left.replace(b, " ")
     return out
 
+@functools.lru_cache(None)
 def notices():
     """[(코드들, 시·도, 줄)]. 줄: [묶음, 종류, 이름, 신청 시작, 끝, 발표일]. 묶음은 a(청약), l(공공임대), s(공공분양)"""
     out = []
@@ -48,6 +49,7 @@ def notices():
     home = [(set(cs), r[4:]) for cs, _s, r in out if r[0] == "a" and r[1] in ("국민", "신혼희망타운")]
     return [x for x in out if x[2][0] != "s" or not any(c & set(x[0]) and e == x[2][4:] for c, e in home)]
 
+@functools.lru_cache(None)
 def auctions():
     out = {}
     for it in ONBID["items"]:
@@ -74,7 +76,10 @@ def rents(c):
             ds = rt.deals_of(r, rt.BAND[k]); out.append([rt.R[k]["key"], KINDS[k]["name"], dict(KINDS[k]["bands"])[rt.BAND[k]], rt.R[k]["base"], len(ds), *(rt.stat(ds, rt.R[k]["base"]) or [None] * 3)])
     return out
 
-def towns(): return [c for c in SGG if any(DATA[k]["regions"].get(c, {}).get("h") or (DATA[k]["regions"].get(c, {}).get("w") or {}).get("b") for k in KINDS)]
+def towns():
+    """고를 수 있는 곳: 시세, 월세, 공고, 공매 가운데 하나라도 있는 시·군·구. 실거래가가 비어도 공고가 있으면 고를 수 있어야 한다"""
+    seen = {c for cs, _s, _r in notices() for c in cs} | set(auctions())
+    return [c for c in SGG if c in seen or any(DATA[k]["regions"].get(c, {}).get("h") or (DATA[k]["regions"].get(c, {}).get("w") or {}).get("b") for k in KINDS)]
 def town_name(c): s, n = SGG[c]; return n if n.startswith(s) else f"{s} {n}"
 
 def town_files():
