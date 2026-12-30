@@ -27,6 +27,29 @@ def place(it):
 
 def bulk(it): return bool(re.search(r"일괄|외\s*\d+\s*(?:개\s*)?(?:호|세대)|\d+개\s*호실|\d+세대", it["name"]))   # 여러 채를 한꺼번에 파는 물건
 
+LOT = re.compile(r"((?:[가-힣0-9]+[읍면]\s+)?[가-힣0-9·]+(?:동|가|리|읍|면|로))\s+((?:산\s?)?\d+(?:-\d+)?)")
+def _lots():
+    """{(시·군·구 코드, 동, 번지): [집 종류, 단지·면적 줄]}. 공매 물건과 같은 건물의 실거래가를 찾는 데 쓴다"""
+    out = {}
+    for k, d in (("a", APTPRICE), ("v", VILLAPRICE)):
+        for c, r in d["regions"].items():
+            for h in r["h"]:
+                if len(h) > 10 and h[10] and (h[6] or h[8]): out.setdefault((c, h[1], h[10].replace(" ", "")), []).append((k, h))
+    return out
+_LOTS = None
+def deal_of(it):
+    """같은 번지, 같은 전용면적(㎡ 정수)의 최근 실거래: [a 또는 v, 면적, 매매, 건수, 새 전세, 건수]. 금액은 만원.
+    한 번지에 이름이 다른 건물이 여럿이면 물건 이름에 건물 이름이 있을 때만 쓰고, 그래도 하나로 좁혀지지 않으면 적지 않는다"""
+    global _LOTS
+    if it["part"] or bulk(it) or not it["area"] or it["type"] not in ("아파트", "빌라", "도시형생활주택"): return None
+    if _LOTS is None: _LOTS = _lots()
+    m = LOT.search(it["name"]); c = SGG_CODE.get((it["sido"], it["sgg"]), "")
+    if not m: return None
+    hits = [(k, h) for k, h in _LOTS.get((c, re.sub(r"\s+", " ", m.group(1)), m.group(2).replace(" ", "")), []) if h[3] == int(it["area"])]
+    if len(hits) > 1: flat = it["name"].replace(" ", ""); hits = [(k, h) for k, h in hits if h[0].replace(" ", "") in flat]
+    if len(hits) != 1: return None
+    k, h = hits[0]; return [k, h[3], h[5], h[6], h[7], h[8]]
+
 UNIT = re.compile(r"\s*,?\s*(?:[가-힣A-Za-z0-9]{1,4}동\s*)?(?:(?:지하|반지하)?\d*층\s*)?(?:[가-힣A-Za-z]?\d[\d-]*호)?\s*$")
 def split_unit(it):
     """이름을 건물과 동·층·호로 나눈다. 같은 건물의 여러 집을 한 카드로 묶는 데 쓴다. 번지가 사라질 만큼 잘리면 나누지 않는다"""
@@ -41,7 +64,7 @@ def split_unit(it):
 def onbid_files(data=None):
     data = data or ONBID
     if not data["items"]: return {}
-    rows = [[it["id"], it["kind"], it["type"], it["sido"], place(it), *split_unit(it), it["area"], it["land"], it["value"], it["fail"], 1 if it["part"] else 2 if bulk(it) else 0, it["org"], price_link(it), it["bids"]] for it in data["items"]]
+    rows = [[it["id"], it["kind"], it["type"], it["sido"], place(it), *split_unit(it), it["area"], it["land"], it["value"], it["fail"], 1 if it["part"] else 2 if bulk(it) else 0, it["org"], price_link(it), it["bids"], deal_of(it)] for it in data["items"]]
     return {"onbid.json": json.dumps({"at": data["fetched"], "i": rows}, ensure_ascii=False, separators=(",", ":"))}
 
 def onbid_table(items):
@@ -70,6 +93,9 @@ def onbid_list(data):
     sellers = ", ".join(f"{t} {n[k]:,}건" for k, t in SELLERS if n[k])
     have = [r for r in REGIONS if any(it["sido"] == r for it in items)]
     d = data["fetched"][:10]
+    deals = sum(bool(deal_of(it)) for it in items)
+    only = f'''
+      <label class="toggle ob-only"><input type="checkbox" id="ob-deal" autocomplete="off"><span class="knob" aria-hidden="true"></span>같은 건물 실거래가가 있는 집만</label>''' if deals else ""
     count = " ".join(f"{t} {sum(it['type'] == t for it in items):,}건," for t in TYPES[:-1]).rstrip(",")
     return f'''
     <section class="card" id="ob-card" aria-labelledby="ob-t" data-at="{d}">
@@ -84,7 +110,7 @@ def onbid_list(data):
         <div class="field"><label for="ob-price">최저입찰가</label><select id="ob-price" autocomplete="off">{options([("", "모든 금액")] + PRICES)}</select></div>
         <div class="field"><label for="ob-kind">파는 곳</label><select id="ob-kind" autocomplete="off">{options([("", "모두")] + [(k, t) for k, t in SELLERS if n[k]])}</select></div>
       </div>
-      <div class="field"><label for="ob-q">시·군·구나 동, 건물 이름</label><input class="ap-q" id="ob-q" type="text" autocomplete="off" enterkeyhint="search" placeholder="예: 강서구 화곡동"></div>
+      <div class="field"><label for="ob-q">시·군·구나 동, 건물 이름</label><input class="ap-q" id="ob-q" type="text" autocomplete="off" enterkeyhint="search" placeholder="예: 강서구 화곡동"></div>{only}
       <div id="ob-list"><p class="hint">불러오는 중입니다.</p></div>
       <button type="button" class="btn btn-ghost sch-all" id="ob-more" hidden></button>
       <p class="sch-none" id="ob-none" hidden>고른 조건에 맞는 집이 없습니다. 지역이나 금액을 넓혀 보세요.</p>
@@ -136,6 +162,7 @@ def onbid_page(data=None):
       <div class="prose">
         <p>공매로 사도 취득세는 똑같이 냅니다. 무주택자가 전용면적 85㎡ 이하인 집을 2억원에 낙찰받으면 취득세와 지방교육세가 <strong>220만원</strong>입니다. 중개보수는 없지만 등기 비용, 밀린 관리비, 세입자를 내보내는 데 드는 돈, 수리비가 더 들 수 있습니다.</p>
         <p>주변에서 실제로 팔린 값과 견주는 것도 필요합니다. 감정가는 몇 달 전에 매긴 값이라 지금 시세보다 높을 수 있습니다. <a href="apt-price.html">아파트 실거래가</a>, <a href="villa-price.html">빌라 실거래가</a>에서 같은 동네의 최근 가운데값을 볼 수 있습니다.</p>
+        <p>같은 번지에서 전용면적(㎡)이 같은 집이 최근 넉 달 안에 거래됐으면 카드에 「같은 단지」나 「같은 건물」의 매매와 새 전세 가운데값을 나란히 적었습니다. 두 금액은 바로 견줄 수 있는 값이 아닙니다. 실거래가는 세입자를 내보내고 권리를 정리한 집이 팔린 값이고, 최저입찰가는 떠안을 보증금과 밀린 관리비, 층과 수리 상태가 반영되지 않은 금액입니다. 적힌 것이 없는 집은 최근 거래가 없거나 자료로 같은 건물인지 가릴 수 없는 곳입니다.</p>
       </div>
     </section>
     <section class="card related" aria-labelledby="rel-title">

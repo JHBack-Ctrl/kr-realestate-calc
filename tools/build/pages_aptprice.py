@@ -132,7 +132,15 @@ def price_table(data, k="apt"):
         <p class="ap-back"><a href="#list">‹ 시·군·구 표로</a></p>
         <h2 id="ah-t" tabindex="-1">전용 {dict(B)[K["band"]]}</h2>
         <div class="ap-stat"><div><span>매매</span><b id="ah-s">—</b></div><div><span>새 전세</span><b id="ah-j">—</b></div><div><span>전세가율</span><b id="ah-r">—</b></div></div>
-        <p class="hint" id="ah-note"></p>{dongs}
+        <p class="hint" id="ah-note"></p>
+        <p class="mt-more"><a id="ah-town" href="{TOWN_PAGE}">이 동네 월세와 청약, 공매까지 한눈에</a></p>{dongs}
+      </section>
+      <section class="card" id="ap-trend" aria-labelledby="at-t" hidden>
+        <h2 id="at-t">달마다 본 값 <span class="sch-n" id="at-band"></span></h2>
+        <p class="rt-when" id="at-when" role="status"></p>
+        <ul class="rt-keys two"><li class="rk-0"><span class="k" aria-hidden="true"></span>매매 <b id="at-v0"><span></span> <small></small></b></li><li class="rk-1"><span class="k" aria-hidden="true"></span>새 전세 <b id="at-v1"><span></span> <small></small></b></li></ul>
+        <div class="rt-plot" id="at-plot"></div>
+        <p class="hint">계약한 달마다 신고된 값의 가운데값입니다. 그래프를 누르면 그달의 값이 나옵니다. 달마다 팔린 집이 달라서 오르내리는 것이라 같은 집의 값이 그만큼 움직였다는 뜻은 아닙니다. 계약이 {MIN_N}건보다 적은 달은 비웠고, 이번 달과 지난달은 신고가 덜 들어와 값이 바뀔 수 있습니다.</p>
       </section>
       <section class="card ap" aria-labelledby="al-t">
         <h2 id="al-t">{u} 찾기 <span class="sch-n" id="al-n" role="status"></span></h2>
@@ -175,7 +183,7 @@ def aptprice_page(data=None):
         <h3>전세가율이 높으면</h3>
         <p>집을 팔아도 보증금을 돌려주고 남는 돈이 적다는 뜻입니다. 전세보증보험은 보증금과 먼저 잡힌 빚을 더해 집값의 90% 안이어야 가입됩니다. 단지를 고른 뒤 「전세보증보험 되는지」를 누르면 그 값으로 <a href="jeonse-insurance.html">자가진단</a>을 열어 볼 수 있습니다. 전입신고와 확정일자, 공인중개사 계약서는 갖춘 것으로 놓고 여니 아니면 끄세요. 심사에 쓰는 집값은 실거래가와 다를 수 있어 결과도 달라질 수 있습니다. 전세가율을 보는 법은 <a href="guide-jeonse-ratio.html">전세가율 안내</a>, 시·도와 서울 구별로 견준 값은 <a href="guide-jeonse-ratio-region.html">지역별 전세가율</a>에 정리했습니다.</p>
       </div>
-      <p class="result-note">{others}지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 단지를 찾아 계산기로 넘기는 순서는 <a href="guide-apt-price-lookup.html">우리 아파트 시세 찾는 법</a>, 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">아파트 실거래가 보는 법</a>에 있습니다.</p>
+      <p class="result-note">{others}월세는 <a href="rent-price.html">월세 시세</a>에 따로 있습니다. 지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 단지를 찾아 계산기로 넘기는 순서는 <a href="guide-apt-price-lookup.html">우리 아파트 시세 찾는 법</a>, 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">아파트 실거래가 보는 법</a>에 있습니다.</p>
     </section>
     <section class="card related" aria-labelledby="rel-title">
       <h2 id="rel-title">함께 쓰는 계산기</h2>
@@ -188,9 +196,17 @@ def aptprice_page(data=None):
         ("계산기에 값을 바로 넣을 수 있나요?", ["단지 아래의 「전세보증보험 되는지」「대출 한도」「필요한 현금」을 누르면 그 값이 채워진 계산기가 열립니다. 대출 한도에는 서울이면 LTV 40%, 수도권이면 금액 상한이 함께 들어가고, 경기의 규제지역이면 LTV를 40%(생애최초 70%)로 바꿔야 합니다. 전세보증보험, 전세 사기 위험 체크, 대출 한도, 취득세, 필요한 현금, 매매 vs 전세 계산기 안에서도 「실거래가 불러오기」를 열어 단지를 찾아 넣을 수 있습니다."]),
         ("이 값으로 계약해도 되나요?", ["참고용입니다. 층과 향, 수리 상태가 반영되지 않은 가운데값이고 계약이 한두 건뿐인 단지도 있습니다. 은행과 보증기관은 KB시세나 한국부동산원 시세, 공시가격 같은 다른 값을 씁니다. 특정 단지나 지역을 추천하지 않습니다."]),
     ])
-    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/apt-load.js", "js/apt-price.js"],
+    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/apt-load.js", "js/price-trend.js", "js/apt-price.js"],
                 disclaimer="본 시세는 국토교통부에 신고된 계약을 셈한 참고용입니다. 은행이나 보증기관이 쓰는 시세와 다를 수 있습니다.")
 
+def trend(r):
+    """{"t": {from, s, m, l}}: 끝 달부터 거꾸로 이어지는 달만. 중간에 못 받은 달이 있으면 그 뒤부터 그린다"""
+    t = r.get("t") or {}; ks = sorted(t)[::-1]; run = ks[:1]
+    for k in ks[1:]:
+        y, m = int(run[-1][:4]), int(run[-1][4:])
+        if k != (f"{y}{m - 1:02d}" if m > 1 else f"{y - 1}12"): break
+        run.append(k)
+    return {"t": {"from": run[-1], **{b: [t[k][b] for k in run[::-1]] for b in "sml"}}} if len(run) > 1 else {}
 def apt_files(data=None, k="apt"):
     """apt/ 아래에 둘 파일 이름 → 내용. 지역 목록(index.json)과 시·군·구마다 하나. 빌라는 v-, 오피스텔은 o-로 시작한다"""
     regs, pre = known(data or DATA[k]), KINDS[k]["pre"]
@@ -200,14 +216,14 @@ def apt_files(data=None, k="apt"):
     if k == "apt": idx["k"] = [[KINDS[x]["pre"], KINDS[x]["name"]] for x in KINDS if x == "apt" or known(DATA[x])]   # 전세 계산기의 「실거래가 불러오기」에서 고를 수 있는 종류
     out = {pre + "index.json": dump(idx)}
     for c, r in regs.items():
-        s, n = SGG[c]; out[f"{pre}{c}.json"] = dump({"n": n if n.startswith(s) else f"{s} {n}", "s": s, "at": r["at"], "from": r["from"], "g": r["g"], "h": r["h"]})
+        s, n = SGG[c]; out[f"{pre}{c}.json"] = dump({"n": n if n.startswith(s) else f"{s} {n}", "s": s, "at": r["at"], "from": r["from"], "g": r["g"], "h": [h[:10] for h in r["h"]] if k == "apt" else r["h"], **trend(r)})   # 아파트의 번지(h[10])는 공매와 짝지을 때만 쓴다(pages_onbid.deal_of)
     return out
 
 def write_apt_files(more=None):
-    """more: 다른 쪽이 같은 폴더에 두는 파일(공매 목록 onbid.json)"""
+    """more: 다른 쪽이 같은 폴더에 두는 파일(공매 목록 onbid.json, 월세 계약 r-….json)"""
     files = {**{f: t for k in KINDS for f, t in apt_files(k=k).items()}, **(more or {})}; d = os.path.join(ROOT, "apt")
     for p in glob.glob(os.path.join(d, "*.json")):   # 시안 자료로 빌드했다가 그냥 다시 빌드하면 남은 것을 지운다. 이 폴더는 빌드가 만든 것만 있다
-        if re.fullmatch(r"(?:[vo]-)?(?:index|\d{5})\.json|onbid\.json", os.path.basename(p)) and os.path.basename(p) not in files: os.remove(p)
+        if re.fullmatch(r"(?:[vo]-)?(?:index|\d{5})\.json|r-[avo](?:-\d{5})?\.json|t-\d{5}\.json|onbid\.json", os.path.basename(p)) and os.path.basename(p) not in files: os.remove(p)
     if files: os.makedirs(d, exist_ok=True)
     for n, t in files.items(): write("apt/" + n, t)
 
@@ -262,7 +278,7 @@ def home_page(k, data=None):
         faq = [
             ("자료는 어디서 오고 언제 바뀌나요?", ["국토교통부의 오피스텔 매매와 전월세 실거래가를 공공데이터포털에서 하루 한 번 받아 셈합니다. 이번 달과 그 앞 석 달에 맺은 계약을 봅니다. 자료를 받지 못한 날에는 지난번에 받은 값을 그대로 보여 줍니다."]),
             ("전세가율이 100%를 넘으면 잘못된 값인가요?", ["아닙니다. 매매보다 비싼 값에 전세가 나간 건물이 실제로 있습니다. 다만 짝지은 매매와 전세의 층이나 방향이 다를 수 있고 계약이 한두 건뿐인 건물도 많으니 건수를 함께 보세요."]),
-            ("월세 시세는 없나요?", ["월세는 보증금과 월세를 함께 봐야 해서 넣지 않았습니다. 보증금이 다른 월세를 견주려면 <a href='conversion.html'>전월세 전환율 계산기</a>로 보증금을 맞춘 뒤 비교하세요. 계약 한 건 한 건은 국토교통부 실거래가 공개시스템에서 볼 수 있습니다."]),
+            ("월세 시세는 없나요?", ["<a href='rent-price.html'>월세 시세</a>에 따로 정리했습니다. 보증금이 제각각인 월세를 같은 보증금으로 맞춰 시·군·구와 동, 건물별로 견줘 볼 수 있습니다."]),
             ("찾는 오피스텔이 나오지 않습니다", ["이번 달과 앞 석 달 사이에 신고된 매매나 새 전세가 없으면 목록에 없습니다. 신고된 이름이 부르는 이름과 다를 수도 있으니 이름 일부나 동 이름, 번지로 찾아보세요. 아파트 단지 안의 오피스텔은 단지 이름으로 나오기도 합니다."]),
             ("이 값으로 계약해도 되나요?", ["참고용입니다. 층과 방향, 수리 상태가 반영되지 않은 가운데값이고 계약이 한두 건뿐인 건물도 있습니다. 은행과 보증기관은 다른 값을 씁니다. 특정 건물이나 지역을 추천하지 않습니다."]),
         ]
@@ -277,14 +293,14 @@ def home_page(k, data=None):
         <ul>
 ''' + "".join(f"          <li><strong>{a}</strong> — {b}</li>\n" for a, b in read) + f'''        </ul>{more}
       </div>
-      <p class="result-note">{note} 지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">실거래가 보는 법</a>, 전세는 <a href="guide-jeonse-real-price.html">전세 실거래가 보는 법</a>에 있습니다.</p>
+      <p class="result-note">{note} 월세는 <a href="rent-price.html">월세 시세</a>에 따로 있습니다. 지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">실거래가 보는 법</a>, 전세는 <a href="guide-jeonse-real-price.html">전세 실거래가 보는 법</a>에 있습니다.</p>
     </section>
     <section class="card related" aria-labelledby="rel-title">
       <h2 id="rel-title">함께 쓰는 계산기</h2>
       <div class="tool-grid">{rel}</div>
     </section>
 ''' + faq_section(faq)
-    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/apt-load.js", "js/apt-price.js"],
+    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/apt-load.js", "js/price-trend.js", "js/apt-price.js"],
                 disclaimer="본 시세는 국토교통부에 신고된 계약을 셈한 참고용입니다. 은행이나 보증기관이 쓰는 시세와 다를 수 있습니다.")
 
 APTPRICE_PAGES = {APT_PAGE: aptprice_page, VILLA_PAGE: lambda: home_page("villa"), OFFI_PAGE: lambda: home_page("offi")}

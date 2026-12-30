@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """아파트·빌라·오피스텔 실거래가 받기 (2026-12-27, 빌라와 오피스텔은 2026-12-29).
 
-국토교통부의 두 서비스에서 최근 계약을 받아 시·군·구별, 단지별로 셈한 값만 남긴다(거래 한 건 한 건은 저장하지 않는다).
+국토교통부의 두 서비스에서 최근 계약을 받아 시·군·구별, 단지별로 셈한 값만 남긴다. 매매와 전세는 거래 한 건 한 건을 저장하지 않고,
+새 월세 계약만 건물마다 면적·보증금·월세·계약한 달·층을 남긴다("w", 2026-12-30). 월세는 보증금이 제각각이라 고른 보증금에 맞춰 화면에서 다시 셈해야 한다(pages_rent.py, js/rent-price.js).
 빌드(pages_aptprice.py)가 이 값으로 apt-price.html과 apt/<시군구 코드>.json을 만들고, 계산기의 「실거래가 불러오기」(js/apt-load.js)가 그 json을 읽는다.
   1. 「국토교통부_아파트 매매 실거래가 상세 자료」(공공데이터포털 15126468)
   2. 「국토교통부_아파트 전월세 실거래가 자료」(15126474)
@@ -18,6 +19,7 @@
 
 돌리는 법(.github/workflows/aptprice.yml이 날마다 한 번):
   받기    fetch_aptprice.py --shard 0/4 --have aptprice.json --out shard-0.json   오늘 받은 지역은 건너뛰고 나머지를 나눠 받는다
+  지난 달  fetch_aptprice.py --history 600 --shard 0/4 --have aptprice.json --out hist-0.json   추이 그래프에 쓸 지난 달을 조금씩 채운다
   합치기  fetch_aptprice.py --into aptprice.json --merge shard-*.json              받은 지역만 바꾸고 못 받은 지역은 지난 값을 둔다
   가짜    fetch_aptprice.py --raw sample/aptprice_raw_sample.json --out 자료.json  지어낸 계약을 같은 식으로 셈한다(검증과 시안용)
 깃허브 실행 서버 가운데 일부(AWS)는 apis.data.go.kr에 닿지 못해, 못 받은 지역이 남으면 워크플로가 다른 서버로 다시 돌린다.
@@ -37,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KST = datetime.timezone(datetime.timedelta(hours=9))
 MONTHS = 3          # 이번 달 말고 앞의 몇 달
 PAGE, MAX_PAGES, WORKERS, TRIES = 1000, 30, 8, 5
+HIST, KEEP = 24, 60   # 추이 그래프: 지난 달을 이번 달까지 24달이 될 때까지 거꾸로 채우고, 그 뒤로는 날마다 받는 달이 쌓여 60달까지 둔다
 
 
 STOP = [float("inf")]   # 이 시각(monotonic)이 지나면 더 묻지 않는다(--seconds). 서버가 느린 날 작업이 시간 제한에 걸려 받은 것까지 잃지 않게(2026-12-30)
@@ -120,7 +123,7 @@ def tidy(sales, rents, kind="apt"):
     seq = (lambda r: r.get("aptSeq", "")) if kind == "apt" else (lambda r: (text(r.get("umdNm")), text(r.get("jibun")), text(r.get(K["name"]))) if r.get("umdNm") else "")
     def put(r, a, t, v):
         b = band(a); x = pair[(seq(r), int(a))]; x[t].append(v); dong[(text(r.get("umdNm")), b)][t].append(v)
-        x.update(name=(house_name if kind == "villa" else str)(text(r.get(K["name"]))), dong=text(r.get("umdNm")), year=text(r.get("buildYear"), 4), a=max(x["a"], a), lot=text(r.get("jibun"), 12))
+        x.update(name=(house_name if kind == "villa" else str)(text(r.get(K["name"]))), dong=text(r.get("umdNm")), year=text(r.get("buildYear"), 4), a=max(x["a"], a), lot=text(r.get("jibun"), 12) or x.get("lot", ""))
     for r in sales:
         a, p = area(r), num(r.get("dealAmount", ""))
         if not a or not p: continue
@@ -143,7 +146,7 @@ def tidy(sales, rents, kind="apt"):
         s, j = median(x["s"]), median(x["j"])
         q = round(j / s * 100, 1) if s and j else None
         if q: ratio[band(x["a"])].append(q); dong[(x["dong"], band(x["a"]))]["q"].append(q)
-        homes.append([x["name"], x["dong"], x["year"], a, band(x["a"]), s, len(x["s"]), j, len(x["j"]), q] + ([x["lot"]] if kind != "apt" else []))   # 순서는 js/apt-price.js·js/apt-load.js가 그대로 읽는다
+        homes.append([x["name"], x["dong"], x["year"], a, band(x["a"]), s, len(x["s"]), j, len(x["j"]), q, x["lot"]])   # 순서는 js/apt-price.js·js/apt-load.js가 그대로 읽는다
     region = {b: {"s": cnt[b]["s"], "sm": median(price[b]), "j": cnt[b]["j"], "jm": median(dep[b]), "w": cnt[b]["w"], "renew": cnt[b]["renew"], "odd": cnt[b]["odd"],
                   "direct": cnt[b]["direct"], "cancel": cnt[b]["cancel"], "p": len(ratio[b]), "r": round(statistics.median(ratio[b]), 1) if ratio[b] else None} for b in codes}
     if K["dong"]:   # 동마다 [동, 매매 수, 매매, 새 전세 수, 새 전세, 짝 수, 전세가율]. 계약이 많은 동부터
@@ -155,9 +158,38 @@ def tidy(sales, rents, kind="apt"):
     return region, sorted(homes, key=lambda h: (h[1], h[0], h[3], h[10:]))
 
 
-def months(today):
+def rent_deals(rents, kind="apt"):
+    """새 월세 계약을 건물마다 모은다. 갱신과 끝수 보증금은 뺀다(매매·전세 셈과 같은 까닭). 끝수는 빌라도 뺀다:
+    2026-12-30에 시·군·구 14곳을 세어 보니 빌라의 끝수 월세는 청년주택과 협동조합주택에 몰려 있었다. 전세와 달리 보증보험 한도에 맞출 일도 없다"""
+    K, b, x, one = KINDS[kind], {}, {"renew": 0, "odd": 0}, {}
+    for r in rents:
+        a, d, m = area(r), num(r.get("deposit", "")), num(r.get("monthlyRent", ""))
+        if not a or d is None or d < 0 or not m or m < 0: continue
+        if r.get("contractType") == "갱신": x["renew"] += 1; continue
+        if d % 100: x["odd"] += 1; continue
+        name = text(r.get(K["name"])); name = house_name(name) if kind == "villa" else name
+        key = (text(r.get("umdNm")), name, text(r.get("jibun"), 12), text(r.get("buildYear"), 4))
+        if not key[0] or not key[1]: continue
+        if kind == "apt" and r.get("aptSeq"): key = one.setdefault(r["aptSeq"], key)   # 아파트는 매매·전세처럼 단지 번호로 묶는다. 한 단지가 번지 둘로 신고된 것을 두 건물로 나누지 않게
+        ym = (r.get("dealYear") or "")[-2:] + (r.get("dealMonth") or "").zfill(2)
+        band = next(c for c, lo, hi in K["bands"] if lo < a <= hi)
+        b.setdefault(key, []).append([int(a), band, int(d), round(m), ym if re.fullmatch(r"\d{4}", ym) else "", text(r.get("floor"), 3)])
+    # 줄은 [이름, 동, 준공, 번지, [[면적, 구간, 보증금, 월세, 연월, 층], …]]이고 계약은 새것부터. js/rent-price.js와 pages_rent.py가 그대로 읽는다
+    return {"x": x, "b": [[k[1], k[0], k[3], k[2], sorted(v, key=lambda c: (-int(c[4] or 0), c[0], c[2], c[3], c[5]))] for k, v in sorted(b.items())]}
+
+
+def fresh(rec, today): return bool(rec) and rec.get("at") == today.isoformat() and "w" in rec and "t" in rec   # 월세나 달별 값을 담기 전에 받은 자료는 오늘 것이라도 다시 받는다
+
+
+def month_of(sales, rents, kind):
+    """한 달치 계약의 면적 구간별 [매매 가운데값, 건수, 새 전세 가운데값, 건수]. 지역 값과 같은 셈이다"""
+    g = tidy(sales, rents, kind)[0]
+    return {b: [g[b]["sm"], g[b]["s"], g[b]["jm"], g[b]["j"]] for b in "sml"}
+
+
+def months(today, n=MONTHS + 1):
     y, m, out = today.year, today.month, []
-    for _ in range(MONTHS + 1):
+    for _ in range(n):
         out.append(f"{y}{m:02d}"); m -= 1
         if not m: y, m = y - 1, 12
     return out[::-1]
@@ -181,19 +213,39 @@ def deals(rec): return sum(rec["g"][b]["s"] + rec["g"][b]["j"] for b in "sml")
 def collect(codes, today, key, kind="apt"):
     """지역마다 {at, from, g(지역 셈), h(단지 셈)}. 한 달이라도 빠진 지역은 이번에는 뺀다"""
     SALE, RENT = KINDS[kind]["sale"], KINDS[kind]["rent"]
-    yms, got, bad, out, t0 = months(today), collections.defaultdict(list), {}, {}, time.monotonic()
+    yms, got, by, bad, out, t0 = months(today), collections.defaultdict(list), {}, {}, {}, time.monotonic()
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as ex:
-        jobs = {ex.submit(rows, s, c, ym, key): (s, c) for c in codes for ym in yms for s in (SALE, RENT)}
+        jobs = {ex.submit(rows, s, c, ym, key): (s, c, ym) for c in codes for ym in yms for s in (SALE, RENT)}
         for f in concurrent.futures.as_completed(jobs):
-            try: got[jobs[f]] += f.result()
-            except Failed as e: bad[jobs[f][1]] = str(e)
+            s, c, ym = jobs[f]
+            try: by[(s, c, ym)] = f.result()
+            except Failed as e: bad[c] = str(e)
+    for (s, c, ym), v in sorted(by.items()): got[(s, c)] += v
     for c in codes:
         if c in bad: continue
         g, h = tidy(got[(SALE, c)], got[(RENT, c)], kind)
-        out[c] = {"at": today.isoformat(), "from": f"{yms[0][:4]}-{yms[0][4:]}-01", "g": g, "h": h}
+        out[c] = {"at": today.isoformat(), "from": f"{yms[0][:4]}-{yms[0][4:]}-01", "g": g, "h": h, "w": rent_deals(got[(RENT, c)], kind),
+                  "t": {ym: month_of(by[(SALE, c, ym)], by[(RENT, c, ym)], kind) for ym in yms}}
     print(f"실거래가 {kind}: 지역 {len(out)}/{len(codes)}곳, 매매 {sum(len(v) for (s, _), v in got.items() if s == SALE):,}건, "
           f"전월세 {sum(len(v) for (s, _), v in got.items() if s == RENT):,}건, {time.monotonic() - t0:.0f}초" + (f", 못 받음 {list(bad.values())[:3]}" if bad else ""), flush=True)
     return out
+
+
+def history(codes, have, today, key, kind, limit):
+    """추이 그래프에 쓸 지난 달을 새 달부터 거꾸로 채운다. {지역: {달: 면적별 값}}. 한 번 받은 달은 다시 묻지 않는다(신고와 해제가 거의 끝난 달이라).
+    포털의 하루 요청 한도(서비스마다 1만 건으로 알려짐)를 넘지 않게 한 번에 limit개(지역 × 달)까지만 받아 며칠에 나눠 채운다"""
+    SALE, RENT = KINDS[kind]["sale"], KINDS[kind]["rent"]; out, fail, t0 = collections.defaultdict(dict), 0, time.monotonic()
+    todo = [(c, ym) for ym in months(today, HIST)[:-(MONTHS + 1)][::-1] for c in codes if c in have and ym not in have[c].get("t", {})]
+    with concurrent.futures.ThreadPoolExecutor(WORKERS // 2) as ex:
+        jobs = {ex.submit(lambda c, ym: (rows(SALE, c, ym, key), rows(RENT, c, ym, key)), c, ym): (c, ym) for c, ym in todo[:limit]}
+        for f in concurrent.futures.as_completed(jobs):
+            c, ym = jobs[f]
+            try: s, r = f.result()
+            except Failed: fail += 1; continue
+            if not s and not r and deals(have[c]) >= 30: fail += 1; continue   # 계약이 많은 곳이 통째로 비어 오면 잘못된 응답으로 보고 다음에 다시 묻는다
+            out[c][ym] = month_of(s, r, kind)
+    n = sum(len(v) for v in out.values()); print(f"지난 달 {kind}: {n}/{len(todo)}개 채움, 못 받음 {fail}, {time.monotonic() - t0:.0f}초", flush=True)
+    return dict(out)
 
 
 def merge(old, parts, codes, today):
@@ -202,22 +254,31 @@ def merge(old, parts, codes, today):
     for p in parts:
         for c, rec in p["regions"].items():
             if c not in codes: continue
-            if c in regions and deals(regions[c]) >= 30 and not deals(rec): print(f"{c}: 0건이 와서 지난 값을 둡니다"); continue
-            if c not in regions or rec["at"] >= regions[c]["at"]: regions[c] = rec
+            if c in regions and deals(regions[c]) >= 30 and not deals(rec):
+                print(f"{c}: 매매와 전세가 0건으로 와서 지난 값을 둡니다")
+                if rec.get("w", {}).get("b"): regions[c] = {**regions[c], "w": rec["w"]}   # 월세만 온 때는 월세만 바꾼다
+                continue
+            if c not in regions or rec["at"] >= regions[c]["at"]: regions[c] = {**rec, **({"t": {**regions.get(c, {}).get("t", {}), **rec["t"]}} if "t" in rec else {})}
         stamp = max(stamp, p["fetched"])
-    return {"fetched": stamp, "regions": regions}, [c for c in codes if regions.get(c, {}).get("at") != today.isoformat()]
+    for p in parts:   # 지난 달은 없는 달만 넣는다. 날마다 받는 최근 달을 옛 값으로 덮지 않게
+        for c, t in p.get("hist", {}).items():
+            if c in regions and "t" in regions[c]: regions[c]["t"] = {**t, **regions[c]["t"]}
+    for r in regions.values():
+        if len(r.get("t", {})) > KEEP: r["t"] = {k: r["t"][k] for k in sorted(r["t"])[-KEEP:]}
+    return {"fetched": stamp, "regions": regions}, [c for c in codes if not fresh(regions.get(c), today)]
 
 
 RAW = {"s": ("aptSeq", "aptNm", "umdNm", "buildYear", "excluUseAr", "dealAmount", "dealingGbn", "cdealType"),
-       "r": ("aptSeq", "aptNm", "umdNm", "buildYear", "excluUseAr", "deposit", "monthlyRent", "contractType")}
+       "r": ("aptSeq", "aptNm", "umdNm", "buildYear", "excluUseAr", "deposit", "monthlyRent", "contractType", "jibun", "dealYear", "dealMonth", "floor")}   # 뒤의 네 칸은 월세 시안 자료(rent_raw_sample.json)에만 있다
 def from_raw(path, kind="apt"):
     """지어낸 계약 목록(칸 이름을 뺀 배열)을 받은 자료와 같은 모양으로 셈한다. 네트워크를 쓰지 않는다. 빌라·오피스텔은 첫 칸이 번지다"""
     d = json.load(open(path, encoding="utf-8")); out = {"fetched": d["fetched"], "regions": {}}
     if kind != "apt": d["regions"] = d[kind]
     names = {"aptSeq": "jibun", "aptNm": KINDS[kind]["name"]} if kind != "apt" else {}
     for c, x in d["regions"].items():
-        g, h = tidy(*([{names.get(k, k): str(v) for k, v in zip(RAW[t], r)} for r in x[t]] for t in "sr"), kind)
-        out["regions"][c] = {"at": x.get("at", d["fetched"][:10]), "from": d["from"], "g": g, "h": h}
+        s, r = ([{names.get(k, k): str(v) for k, v in zip(RAW[t], y)} for y in x[t]] for t in "sr")
+        g, h = tidy(s, r, kind)
+        out["regions"][c] = {"at": x.get("at", d["fetched"][:10]), "from": d["from"], "g": g, "h": h, "w": rent_deals(r, kind), **({"t": x["t"]} if "t" in x else {})}
     return out
 
 
@@ -233,24 +294,27 @@ def denied(codes, today, key, kind):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shard", default="0/1"); ap.add_argument("--have", default=""); ap.add_argument("--out", default="")
-    ap.add_argument("--merge", nargs="*"); ap.add_argument("--into", default=""); ap.add_argument("--only", default=""); ap.add_argument("--raw", default=""); ap.add_argument("--seconds", type=float, default=0); ap.add_argument("--kind", default="apt", choices=list(KINDS))
+    ap.add_argument("--merge", nargs="*"); ap.add_argument("--into", default=""); ap.add_argument("--only", default=""); ap.add_argument("--raw", default=""); ap.add_argument("--seconds", type=float, default=0); ap.add_argument("--history", type=int, default=0); ap.add_argument("--kind", default="apt", choices=list(KINDS))
     a = ap.parse_args(); now = datetime.datetime.now(KST); today = now.date()
     codes = [c for c in json.load(open(os.path.join(HERE, "sgg.json"), encoding="utf-8")) if not a.only or any(c.startswith(x) for x in a.only.split(","))]
     if a.raw: save(a.out, from_raw(a.raw, a.kind)); return 0
     if a.into:
         old = load(a.into); parts = [load(p) for p in a.merge or []]
-        d, missing = merge(old, parts, codes, today); new = sum(len(p["regions"]) for p in parts)
+        d, missing = merge(old, parts, codes, today); new = sum(len(p["regions"]) + len(p.get("hist", {})) for p in parts)
         if new: save(a.into, d)
         if any(p.get("denied") for p in parts): missing = []   # 활용신청 전이라 받을 수 없는 종류. 다시 돌려도 같다
         print(f"합침 {a.kind}: 지역 {len(d['regions'])}/{len(codes)}곳, 이번에 {new}곳, 오늘 자료가 아닌 곳 {len(missing)}곳")
         if os.environ.get("GITHUB_OUTPUT"):
-            with open(os.environ["GITHUB_OUTPUT"], "a") as f: f.write("".join(f"{a.kind}_{k}={v}\n" for k, v in (("changed", "true" if new else "false"), ("missing", len(missing)), ("fresh", sum(r["at"] == today.isoformat() for r in d["regions"].values())))))
+            with open(os.environ["GITHUB_OUTPUT"], "a") as f: f.write("".join(f"{a.kind}_{k}={v}\n" for k, v in (("changed", "true" if new else "false"), ("missing", len(missing)), ("fresh", sum(fresh(r, today) for r in d["regions"].values())))))
         return 0
     key = urllib.parse.unquote(os.environ.get("APPLYHOME_API_KEY", "").strip())   # 인코딩 키를 넣었어도 디코딩 키로 맞춘다
     if not key: print("APPLYHOME_API_KEY가 없습니다", file=sys.stderr); return 2
     if a.seconds: STOP[0] = time.monotonic() + a.seconds
     have = load(a.have)["regions"] if a.have else {}
-    i, n = map(int, a.shard.split("/")); left = [c for c in codes if have.get(c, {}).get("at") != today.isoformat()]
+    i, n = map(int, a.shard.split("/"))
+    if a.history:
+        save(a.out, {"fetched": "", "regions": {}, "hist": history(codes[i::n], have, today, key, a.kind, a.history)}); return 0
+    left = [c for c in codes if not fresh(have.get(c), today)]
     no = a.kind != "apt" and bool(left[i::n]) and denied(left[i::n], today, key, a.kind)
     out = {"fetched": now.strftime("%Y-%m-%dT%H:%M+09:00"), "regions": {} if no else collect(left[i::n], today, key, a.kind), **({"denied": True} if no else {})}
     if a.out: save(a.out, out)
