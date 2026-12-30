@@ -24,6 +24,10 @@
   function size(i) { return i.area && i.part !== 2 ? i.area + '㎡' : ''; }
   // 다음 회차, 계산기 링크, 물건번호. 집 하나마다 붙는다
   function rest(i, box) {
+    if (i.deal) {   // 같은 번지, 같은 면적의 실거래(pages_onbid.deal_of). 금액은 만원
+      var t = el('ul', 'homes ob-deal'), who = (i.deal[0] === 'a' ? '같은 단지 ' : '같은 건물 ') + i.deal[1] + '㎡ ';
+      [['매매', 2], ['새 전세', 4]].forEach(function (k) { if (!i.deal[k[1] + 1]) return; var li = el('li'), s = el('span', '', who + k[0]); s.appendChild(el('i', '', i.deal[k[1] + 1] + '건')); li.appendChild(s); li.appendChild(el('b', '', won(i.deal[k[1]] * 10000))); t.appendChild(li); }); box.appendChild(t);
+    }
     if (i.bids.length > 1) {
       var more = el('details', 'homes-more'), ul = el('ul', 'homes'); more.appendChild(el('summary', '', '유찰되면 다음 회차 (' + (i.bids.length - 1) + '번)'));
       i.bids.slice(1).forEach(function (r) { var li = el('li'); li.appendChild(el('span', '', span(r))); li.appendChild(el('b', '', won(r[2]))); ul.appendChild(li); }); more.appendChild(ul); box.appendChild(more);
@@ -55,10 +59,10 @@
   }
   function paint() {
     if (!items) return;
-    var r = $('ob-region').value, t = $('ob-type').value, k = $('ob-kind').value, p = $('ob-price').value.split('-'), q = $('ob-q').value.trim().split(/\s+/).filter(Boolean), box = $('ob-list');
+    var r = $('ob-region').value, t = $('ob-type').value, k = $('ob-kind').value, p = $('ob-price').value.split('-'), q = $('ob-q').value.trim().split(/\s+/).filter(Boolean), box = $('ob-list'), only = $('ob-deal') && $('ob-deal').checked;
     var hits = items.filter(function (i) {
       var v = i.bids[0][2] / 1e8;
-      return (!r || i.sido === r) && (!t || i.type === t) && (!k || (KIND[i.kind] || ['', 'etc'])[1] === k) && (p.length < 2 || v > +p[0] && (!p[1] || v <= +p[1])) && q.every(function (w) { return i.text.indexOf(w) >= 0; });
+      return (!r || i.sido === r) && (!t || i.type === t) && (!k || (KIND[i.kind] || ['', 'etc'])[1] === k) && (p.length < 2 || v > +p[0] && (!p[1] || v <= +p[1])) && (!only || i.deal) && q.every(function (w) { return i.text.indexOf(w) >= 0; });
     });
     // 같은 건물, 같은 입찰 기간, 같은 파는 곳, 같은 유찰 횟수면 한 카드로 묶는다. 지분만 파는 것과 동·호가 없는 것은 묶지 않는다
     var groups = [], at = {};
@@ -70,12 +74,13 @@
   S.ready(function () {
     $('ob-stale').hidden = S.daysBetween(S.parseDate(card.getAttribute('data-at')), S.today()) <= STALE_DAYS;
     ['ob-region', 'ob-type', 'ob-price', 'ob-kind'].forEach(function (id) { $(id).addEventListener('change', function () { max = SHOW; paint(); }); });
+    if ($('ob-deal')) $('ob-deal').addEventListener('change', function () { max = SHOW; paint(); });
     $('ob-q').addEventListener('input', function () { max = SHOW; paint(); });
     $('ob-more').addEventListener('click', function () { max += SHOW; paint(); });
     $('ob-list').addEventListener('click', function (e) { var b = e.target.closest('.ob-copy'); if (b) S.copyText(b.getAttribute('data-id')).then(function () { S.toast('물건번호를 복사했습니다'); }, function () { S.toast('복사에 실패했습니다'); }); });
     fetch('apt/onbid.json').then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(function (d) {
       items = d.i.map(function (x) {
-        return { id: x[0], kind: x[1], type: x[2], sido: x[3], place: x[4], base: x[5], unit: x[6], area: x[7], land: x[8], value: x[9], fail: x[10], part: x[11], org: x[12], link: x[13], bids: x[14].filter(function (b) { return b[1] >= now; }), text: [x[4], x[5], x[6], x[0]].join(' ') };
+        return { id: x[0], kind: x[1], type: x[2], sido: x[3], place: x[4], base: x[5], unit: x[6], area: x[7], land: x[8], value: x[9], fail: x[10], part: x[11], org: x[12], link: x[13], deal: x[15], bids: x[14].filter(function (b) { return b[1] >= now; }), text: [x[4], x[5], x[6], x[0]].join(' ') };
       }).filter(function (i) { return i.bids.length; }).sort(function (a, b) { return a.bids[0][1] < b.bids[0][1] ? -1 : a.bids[0][1] > b.bids[0][1] ? 1 : a.id < b.id ? -1 : 1; });
       paint();
     }).catch(function () { $('ob-list').textContent = ''; $('ob-list').appendChild(el('p', 'hint', '목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.')); });
