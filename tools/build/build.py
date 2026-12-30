@@ -184,7 +184,8 @@ def sw_version():
         # 청약 일정은 날마다 바뀌는 자료라 버전에 넣지 않는다. 넣으면 방문자가 날마다 css·js를 통째로 다시 받는다(HTML은 네트워크 우선이라 옛 내용이 남지 않음)
         if f in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE, APT_PAGE, VILLA_PAGE, OFFI_PAGE, RATES_PAGE, ONBID_PAGE, RENT_PAGE, TOWN_PAGE) or not os.path.exists(fp): continue
         b = open(fp, "rb").read()
-        h.update(re.sub(SCHEDULE_HOME_RE, "", b.decode("utf-8"), flags=re.S).encode("utf-8") if f == "index.html" else b)
+        # 홈에서 자료에 따라 달라지는 두 묶음(청약 일정, 「새로 나온 기능」 줄)도 뺀다. 빼지 않으면 배포 때 sw.js가 바뀌어 refresh_schedule.sh가 자료를 통째로 버린다(2026-12-30 겪음)
+        h.update(re.sub(SCHEDULE_HOME_RE + "|" + NEWS_RE, "", b.decode("utf-8"), flags=re.S).encode("utf-8") if f == "index.html" else b)
     return h.hexdigest()[:10]
 
 sw = """/* 전국부동산계산기 서비스 워커: 정적 자산은 캐시 우선, HTML은 네트워크 우선(오프라인 시 캐시) */

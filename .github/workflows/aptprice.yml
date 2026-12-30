@@ -25,7 +25,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90   # 오늘 자료 33분(종류마다 11분) + 지난 달 45분(종류마다 15분)까지
     strategy:
       fail-fast: false
       matrix:
@@ -75,7 +75,7 @@ jobs:
             python3 -B tools/data/fetch_aptprice.py --seconds 660 --kind $k --shard $SHARD/4 --have tools/data/${k}price.json --out $k-shard-$SHARD.json || echo "::warning::$k 실거래가를 받지 못했습니다"
           done
 
-      # 추이 그래프에 쓸 지난 달을 며칠에 나눠 채운다. 다 채우면 물을 것이 없어 바로 끝난다. 포털의 하루 한도를 지키려고 다시 도는 시도에서는 하지 않는다
+      # 추이 그래프에 쓸 지난 달을 종류마다 15분까지, 열흘쯤에 나눠 채운다. 다 채우면 물을 것이 없어 바로 끝난다. 포털의 하루 한도를 지키려고 다시 도는 시도에서는 하지 않는다
       - name: Fill in past months
         if: steps.gate.outputs.ok == 'true' && (inputs.try == '' || inputs.try == '1')
         env:
@@ -83,7 +83,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           for k in apt villa offi; do
-            python3 -B tools/data/fetch_aptprice.py --history 600 --seconds 240 --kind $k --shard $SHARD/4 --have tools/data/${k}price.json --out $k-hist-$SHARD.json || echo "::warning::$k 지난 달을 받지 못했습니다"
+            python3 -B tools/data/fetch_aptprice.py --history 600 --seconds 900 --kind $k --shard $SHARD/4 --have tools/data/${k}price.json --out $k-hist-$SHARD.json || echo "::warning::$k 지난 달을 받지 못했습니다"
           done
 
       - name: Upload part
