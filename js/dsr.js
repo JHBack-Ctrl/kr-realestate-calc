@@ -19,6 +19,26 @@
     return r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
   }
 
+  // 대출 한도: 집값 기준(LTV)·소득 기준(DSR)·금액 상한 가운데 가장 낮은 값
+  function calc(i) {
+    var months = i.years * 12, k = pmtPerWon(i.rate + i.stress, months);
+    var ltv = Math.max(0, i.value * i.ltv / 100 - i.senior), room = Math.max(0, i.income * i.dsr / 100 - i.existing);
+    var dsr = k > 0 ? room / (12 * k) : 0, cap = i.cap > 0 ? i.cap : Infinity;   // 금액 상한: 비우면 적용하지 않는다
+    var limit = Math.min(ltv, dsr, cap);
+    return { ltvLimit: ltv, dsrLimit: dsr, limit: limit, allowedAnnual: room, monthly: limit * pmtPerWon(i.rate, months),
+      binding: cap < Math.min(ltv, dsr) ? '금액 상한' : (ltv <= dsr ? 'LTV' : 'DSR'), after: i.income > 0 ? (i.existing + 12 * limit * k) / i.income * 100 : 0 };
+  }
+  // 지역과 사는 사람에 따른 비율(내 집 마련 쪽이 쓴다). zone: reg 규제지역, cap 규제지역 밖 수도권, etc 수도권 밖. buyer: first 생애최초, none 무주택, one 살던 집을 팔기로 약정한 1주택
+  // 위 PRESETS와 같은 대책 기준이고, 수도권 밖 생애최초 80%는 대출금 6억원까지라(감독규정) 그보다 크면 70%로 돌아간다. 바뀌면 여기와 js/apt-price.js의 loan을 함께 고친다
+  var STRESS = { reg: 3.0, cap: 3.0, etc: 0.75 }, FIRST80_MAX = 600000000;
+  function rule(zone, buyer, price) {
+    var o = { ltv: zone === 'reg' && buyer !== 'first' ? 40 : 70, stress: STRESS[zone], cap: 0 };
+    if (zone !== 'etc') o.cap = price <= 1500000000 ? 600000000 : price <= 2500000000 ? 400000000 : 200000000;
+    else if (buyer === 'first' && price * 0.7 < FIRST80_MAX) { o.ltv = 80; o.cap = FIRST80_MAX; }
+    return o;
+  }
+  if (S.asLib('dsr', { calc: calc, rule: rule, DSR: DEFAULT_DSR })) return;   // 다른 계산기가 식만 불러 쓸 때
+
   function readInput() {
     return { income: S.parseMoney($('income').value), value: S.parseMoney($('value').value), ltv: S.parseNonNegative($('ltv').value), senior: S.parseMoney($('senior').value),
       existing: S.parseMoney($('existing').value), rate: S.parseNonNegative($('rate').value), years: Math.floor(S.parseNonNegative($('years').value)) || 0,
@@ -26,16 +46,7 @@
   }
   var last = null;
   function render(i) {
-    var months = i.years * 12;
-    var ltvLimit = Math.max(0, i.value * i.ltv / 100 - i.senior);
-    var allowedAnnual = Math.max(0, i.income * i.dsr / 100 - i.existing);
-    var kStress = pmtPerWon(i.rate + i.stress, months);
-    var dsrLimit = kStress > 0 ? allowedAnnual / (12 * kStress) : 0;
-    var capLimit = i.cap > 0 ? i.cap : Infinity;   // 금액 상한: 비우면 적용하지 않는다
-    var limit = Math.min(ltvLimit, dsrLimit, capLimit);
-    var binding = capLimit < Math.min(ltvLimit, dsrLimit) ? '금액 상한' : (ltvLimit <= dsrLimit ? 'LTV' : 'DSR');
-    var monthlyActual = limit * pmtPerWon(i.rate, months);
-    var dsrAfter = i.income > 0 ? (i.existing + 12 * limit * kStress) / i.income * 100 : 0;
+    var r = calc(i), limit = r.limit, ltvLimit = r.ltvLimit, dsrLimit = r.dsrLimit, allowedAnnual = r.allowedAnnual, binding = r.binding, monthlyActual = r.monthly, dsrAfter = r.after;
 
     var half = (i.income > 0) !== (i.value > 0);   // 둘 중 하나만 넣은 때. 0원으로 적으면 대출이 안 되는 것으로 읽힌다
     S.setText('out-limit', half ? '—' : S.fmtWon(limit)); S.setText('sticky-monthly', half ? (i.income > 0 ? '담보 시세를' : '연소득을') + ' 넣어 주세요' : S.fmtWon(limit) + '원');

@@ -261,9 +261,113 @@ def car_tax_page():
         layout(left, right) + INLINE_AD + guide + faq_section(faq) + related(path)
     return main, head_for(path, faq)
 
+# ============================================================ 내 집 마련 (2026-12-31)
+def _areas():
+    """시·군·구 선택지. data-z: 규제지역(reg)·규제지역 밖 수도권(cap)·수도권 밖(etc), data-m: 특별시·광역시(채권 매입률). 규제지역은 site_core.REG_GYEONGGI가 바뀌면 따라 바뀐다"""
+    sgg = json.load(open(os.path.join(ROOT, "tools", "data", "sgg.json"), encoding="utf-8"))
+    reg = {n for _d, a in REG_GYEONGGI for n in a}
+    missing = reg - {n for s, n in sgg.values() if s == "경기"}
+    assert not missing, f"규제지역 이름이 sgg.json에 없습니다: {missing}"
+    metro = {"서울", "부산", "대구", "인천", "대전", "울산"}   # js/apt-load.js의 zone.metro와 같은 기준
+    out, sidos = "", []
+    for c, (s, n) in sgg.items():
+        if s not in sidos: sidos.append(s)
+        z = "reg" if s == "서울" or (s == "경기" and n in reg) else "cap" if s in ("경기", "인천") else "etc"
+        m = " data-m" if s in metro or (s == "광주·전남" and n.endswith("구")) else ""
+        out += f'<option value="{c}" data-s="{s}" data-z="{z}"{m}>{n}</option>'
+    return sidos, out
+
+def _steps():
+    names = {t[0]: t[1] for t in TOOLS + TABLES}
+    sec = ""
+    for i, (t, d, ps) in enumerate(HOME_STEPS, 1):
+        sec += f'''
+        <section class="hm-s" id="step-{i}" aria-labelledby="step-{i}-t"><h3 id="step-{i}-t"><span aria-hidden="true">{i}</span>{t}</h3><p>{d}</p>
+          <ul class="hm-t">{"".join(f'<li><a href="{p}.html">{tile_icon(p + ".html")}{names[p + ".html"]}</a></li>' for p in ps.split())}</ul></section>'''
+    return f'''
+    <section class="card" id="steps" aria-labelledby="steps-t">
+      <h2 id="steps-t">순서대로 쓰는 도구</h2>{sec}
+    </section>'''
+
+def my_home_page():
+    path = "my-home.html"
+    faq = [
+        ("지금 팔려고 내놓은 매물도 볼 수 있나요?", ["아니요. 여기 나오는 것은 이미 계약하고 신고한 거래입니다. 공공자료에는 내놓은 집의 목록이 없습니다. 최근 얼마에 계약됐는지를 보고, 매물은 중개업소나 부동산 앱에서 확인하세요."]),
+        ("이 값이면 은행에서 대출이 나오나요?", ["보장되지 않습니다. 넣은 소득과 금리, 지금의 LTV·DSR 비율로 셈한 값입니다. 은행은 소득을 증빙 서류로 다시 보고, 소액임차보증금을 빼거나 자체 한도를 두기도 합니다. 계약하기 전에 은행에서 한도를 확인하세요."]),
+        ("집이 한 채 있으면 어떻게 넣나요?", ["살던 집을 팔기로 약정하고 새 집을 사는 경우를 「1주택」으로 골라 셈합니다. 수도권과 규제지역에서는 살던 집을 그대로 두고 한 채를 더 살 때 주택담보대출을 받을 수 없습니다. 두 채째로 취득세가 무거워지는 경우는 <a href='acquisition-tax.html'>취득세 계산기</a>에서 확인하세요."]),
+        ("디딤돌이나 보금자리론도 들어 있나요?", ["들어 있지 않습니다. 은행의 일반 주택담보대출 기준입니다. 정책대출은 소득과 집값 조건, 한도와 금리가 따로 있어 <a href='guide-policy-loan-compare.html'>정책대출 비교</a>에서 먼저 해당하는지 보세요."]),
+        ("오피스텔은 왜 없나요?", ["오피스텔은 취득세가 4.6%이고 대출 기준도 주택과 달라 같은 금액으로 견주면 틀리게 됩니다. 거래 값은 <a href='officetel-price.html'>오피스텔 실거래가</a>에서 볼 수 있습니다."]),
+        ("넣은 소득이 어디로 전송되나요?", ["전송되지 않습니다. 계산은 이 기기의 브라우저에서 하고, 거래를 보여 줄 때는 고른 시·군·구의 자료 파일 하나만 이 사이트에서 받습니다."]),
+    ]
+    sidos, opts = _areas()
+    left = form_open([("a", "남양주시, 2억원"), ("b", "노원구, 5억원"), ("c", "대전 서구, 1억 5,000만원"), ("clear", "지우기")]) + \
+        money("have", "가진 돈", "200,000,000", help_="집값과 세금, 중개보수에 쓸 수 있는 돈입니다. 이사비는 빼고 넣으세요") + \
+        money("income", "1년 소득 (세전)", "70,000,000", help_="배우자 소득을 합쳐 심사받으면 합친 금액. 대출 없이 살 거라면 0") + \
+        select("sido", "희망 지역", [("", "시·도를 고르세요")] + [(x, x) for x in sidos]) + \
+        f'''              <div class="field">
+                <label for="sgg">시·군·구</label>
+                <select id="sgg"><option value="">시·도를 먼저 고르세요</option>{opts}</select>
+              </div>
+''' + \
+        select("buyer", "사는 사람", [("first", "생애최초 (처음 사는 집)"), ("none", "무주택 (전에 집을 가진 적 있음)"), ("one", "1주택 (살던 집을 팔기로 약정)")]) + \
+        _group("기존 대출·금리·기간", money("existing", "기존 대출 1년 상환액", "0", help_="신용대출, 자동차 할부, 학자금까지 1년에 갚는 원금과 이자") +
+               num("rate", "대출 금리", "4.5", "%", step="0.1", help_="은행에서 들은 금리가 있으면 고치세요") +
+               num("years", "대출 기간", "30", "년", step="1", max_="50", help_="수도권과 규제지역은 30년까지로 셈합니다")) + \
+        form_close("살 수 있는 집값 계산")
+    right = result_hero("살 수 있는 집값", "out-total", "원", [("받을 수 있는 대출", "out-loan", "원"), ("매달 갚는 돈", "out-monthly", "원"), ("세금과 비용", "out-cost", "원")]) + \
+        _breakdown("대출 한도가 정해지는 순서", [("희망 지역", '<span id="bd-zone" class="long">—</span>', False), ('<span id="bd-ltv-k">집값 기준 (LTV)</span>', '<span id="bd-ltv">—</span>', False),
+                   ('<span id="bd-dsr-k">소득 기준 (DSR)</span>', '<span id="bd-dsr">—</span>', False), ("금액 상한", '<span id="bd-cap">—</span>', False), ("가장 낮은 값이 한도", '<span id="bd-loan">—</span>', True)],
+                   "비율은 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>, 세금과 비용은 <a href='home-buying-cash.html'>집 살 때 필요한 현금 계산기</a>와 같은 식입니다.<span id='zone-note' hidden> 규제지역은 토지거래허가구역이기도 해서 아파트를 사려면 허가를 받고 직접 들어가 살아야 합니다. <a href='guide-land-permit-zone.html'>허가 기준 보기</a></span><span id='one-note' hidden> 살던 집을 팔아 받을 돈은 「가진 돈」에 더해서 넣으세요.</span>")
+    chip = lambda v, t, on: f'<button type="button" class="chip{" active" if on else ""}" data-v="{v}" aria-pressed="{"true" if on else "false"}">{t}</button>'
+    deals = f'''
+    <section class="card" id="deals" aria-labelledby="deals-t">
+      <h2 id="deals-t">이 값 안에서 신고된 거래 <span class="sch-n" id="hd-n"></span></h2>
+      <p class="hd-note" id="hd-note" aria-live="polite">가진 돈과 소득, 희망 지역을 넣으면 살 수 있는 집값 안에서 신고된 거래가 여기에 나옵니다.</p>
+      <div id="hd-box" hidden>
+        <div class="chips" id="hd-kind" role="group" aria-label="집 종류">{chip("", "아파트", True)}{chip("v-", "빌라", False)}</div>
+        <div class="chips" id="hd-band" role="group" aria-label="전용면적"></div>
+        <div class="field"><input id="hd-q" class="ap-q" type="text" autocomplete="off" placeholder="단지나 동 이름으로 좁히기" aria-label="단지나 동 이름으로 좁히기"></div>
+        <ul class="hm-l" id="hd-list"></ul>
+        <button type="button" class="btn btn-ghost sch-all" id="hd-more" hidden>더 보기</button>
+        <p class="result-note">지금 팔려고 내놓은 집이 아니라 이미 계약하고 신고한 거래입니다. 층과 상태에 따라 값이 다르고, 특정 단지를 추천하지 않습니다.</p>
+      </div>
+      <div class="rp-go" id="hd-go" hidden><a class="btn btn-ghost" id="hd-all" href="apt-price.html">이 지역 아파트 실거래가 모두</a><a class="btn btn-ghost" id="hd-town" href="my-town.html">우리 동네 한눈에</a></div>
+    </section>'''
+    guide = prose_section("살 수 있는 집값은 이렇게 셈합니다", [
+        "<h3>계산 순서</h3>",
+        "<ul><li>집값마다 받을 수 있는 대출을 셈합니다. 집값 기준(LTV), 소득 기준(DSR), 금액 상한 가운데 가장 낮은 값입니다</li>"
+        "<li>집값에서 대출을 빼고 취득세, 중개보수, 등기비용, 대출 비용을 더해 필요한 내 돈을 구합니다</li>"
+        "<li>필요한 내 돈이 가진 돈을 넘지 않는 가장 높은 집값을 10만원 단위로 찾습니다</li></ul>",
+        "<p>경기 남양주시에서 가진 돈 2억원, 연소득 7,000만원인 사람이 처음 집을 사면 5억 2,580만원이 나옵니다. 집값의 70%는 3억 6,806만원이지만 소득으로는 3억 3,370만원까지라 대출은 3억 3,370만원입니다. 금리 4.5%, 30년 원리금균등으로 매달 169만원을 갚고, 세금과 비용으로 785만원이 듭니다.</p>",
+        "<h3>지역과 사는 사람에 따라 다른 비율</h3>",
+        _table(["지역", "생애최초", "무주택·1주택", "금액 상한"], [("규제지역", "70%", "40%", "6억원"), ("규제지역 밖 수도권", "70%", "70%", "6억원"), ("수도권 밖", "80%", "70%", "생애최초만 6억원")]),
+        f"<p>{REG_AS_OF} 기준 규제지역은 {REG_SHORT}입니다. 금액 상한은 집값이 15억원을 넘으면 4억원, 25억원을 넘으면 2억원으로 내려갑니다. 수도권 밖 생애최초의 80%는 대출금 6억원까지이고, 집값의 70%가 6억원을 넘으면 상한 없이 70%로 셈합니다. 1주택은 살던 집을 팔기로 약정한 경우입니다.</p>",
+        "<p>소득 기준을 셈할 때는 실제 금리에 수도권과 규제지역은 3.0%p, 그 밖은 0.75%p를 더합니다. 실제로 내는 이자는 더하기 전 금리로 나옵니다.</p>",
+        "<h3>가진 돈이 2억원일 때 소득별 집값</h3>",
+        _table(["1년 소득", "서울 노원구", "경기 남양주시", "대전 서구"], MY_HOME_ROWS).replace("<table ", "<table id='reach-table' "),
+        "<p>전에 집을 가진 적이 있는 무주택자이고 다른 대출이 없는 경우입니다. 규제지역인 서울은 집값의 40%까지만 빌릴 수 있어 소득이 늘어도 값이 그대로입니다. 다른 두 곳도 집값의 70%에 닿으면 멈춥니다.</p>",
+        "<h3>반영하지 않는 것</h3>",
+        "<ul><li>이사비와 수리비, 법무사 보수</li><li>신생아 특례나 디딤돌 같은 정책대출, 은행마다 다른 자체 한도와 소액임차보증금 공제</li><li>규제지역에서 부부합산 연소득 9,000만원 이하 무주택 세대주가 8억원 이하 집을 살 때 안내되는 LTV 60%</li><li>세입자가 있는 집을 전세보증금을 이어받아 사는 경우</li></ul>",
+        "<p>본 계산기는 참고용이며 금융·세무 자문이 아닙니다. 계약하기 전에 은행에서 대출 한도를, 위택스에서 취득세를 확인하세요.</p>",
+    ])
+    # 거래와 도구는 결과 바로 아래에 둔다. 「이 계산기는」과 안내 글 카드는 빌드가 layout 뒤에 붙이므로 layout 안의 넓은 칸으로 넣는다
+    base = layout(left, right); assert base.rstrip().endswith("</div>")
+    wide = base.rstrip()[:-6].rstrip() + f'''
+      <div class="layout-wide">{deals}{_steps()}
+      </div>
+    </div>'''
+    main = hero("My Home", "내 집 마련 계산기", "내 조건으로 살 수 있는 집값과 그 안의 거래, 순서대로 쓰는 도구",
+                "가진 돈과 1년 소득, 희망 지역을 넣으면 대출 한도와 세금, 비용까지 넣어 살 수 있는 집값을 계산합니다. 그 값 안에서 신고된 아파트와 빌라를 보여 주고, 예산을 잡을 때부터 잔금을 치른 뒤까지 쓰는 도구를 순서대로 모았습니다.") + \
+        wide + INLINE_AD + guide + faq_section(faq) + related(path)
+    return main, head_for(path, faq)
+
+# 위 「가진 돈이 2억원일 때」 표. js/my-home.js로 뽑은 값이고 verify가 같은 조건을 넣어 견준다. 대출 비율이나 취득세가 바뀌면 다시 뽑을 것
+MY_HOME_ROWS = [("3,000만원", "3억 2,320만원", "3억 3,680만원", "3억 7,390만원"), ("5,000만원", "3억 2,320만원", "4억 3,030만원", "4억 9,230만원"), ("7,000만원", "3억 2,320만원", "5억 2,380만원", "6억 1,030만원"), ("1억원", "3억 2,320만원", "6억 2,390만원", "6억 2,310만원")]
+
 TOOLS5_PAGES = {
     "home-buying-cash.html": (home_buying_cash_page, ["lib:js/acquisition-tax.js", "lib:js/fee.js", "lib:js/registration-cost.js", "js/home-buying-cash.js", "js/apt-load.js"], "필요한 내 돈"),
     "holding-tax.html": (holding_tax_page, ["lib:js/property-tax.js", "lib:js/comprehensive-property-tax.js", "js/holding-tax.js"], "1년 보유세"),
     "commercial-rent.html": (commercial_rent_page, "js/commercial-rent.js", "환산보증금"),
     "car-tax.html": (car_tax_page, "js/car-tax.js", "1월에 내면"),
+    "my-home.html": (my_home_page, ["lib:js/acquisition-tax.js", "lib:js/fee.js", "lib:js/registration-cost.js", "lib:js/home-buying-cash.js", "lib:js/dsr.js", "js/apt-load.js", "js/my-home.js"], "살 수 있는 집값"),
 }

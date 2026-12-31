@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>내 집 마련 계산기 — 가진 돈과 소득으로 살 수 있는 집값, 희망 지역 실거래가</title>
+  <meta name="description" content="가진 돈과 1년 소득, 희망 지역을 넣으면 대출 한도와 취득세, 중개보수까지 넣어 살 수 있는 집값을 계산하고, 그 값 안에서 신고된 아파트와 빌라 거래를 보여 줍니다. 예산부터 잔금까지 쓰는 도구도 순서대로 모았습니다.">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="naver-site-verification" content="23a58d13ef990301f4ed06e8867ec8a3350cd4cb">
+  <meta name="google-adsense-account" content="ca-pub-8294238973326626">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/site.css?v=3b64433b">
+  <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/my-home.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="전국부동산계산기">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="내 집 마련 계산기 — 가진 돈과 소득으로 살 수 있는 집값, 희망 지역 실거래가">
+  <meta property="og:description" content="가진 돈과 1년 소득, 희망 지역을 넣으면 대출 한도와 취득세, 중개보수까지 넣어 살 수 있는 집값을 계산하고, 그 값 안에서 신고된 아파트와 빌라 거래를 보여 줍니다. 예산부터 잔금까지 쓰는 도구도 순서대로 모았습니다.">
+  <meta property="og:url" content="https://xn--989anm2s84p8on6teba611m.com/my-home.html">
+  <meta property="og:image" content="https://xn--989anm2s84p8on6teba611m.com/og/my-home.jpg?v=197edbcc">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="가진 돈 2억원, 연소득 7,000만원, 생애최초 살 수 있는 집값 5억 2,580만원">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="내 집 마련 계산기 — 가진 돈과 소득으로 살 수 있는 집값, 희망 지역 실거래가">
+  <meta name="twitter:description" content="가진 돈과 1년 소득, 희망 지역을 넣으면 대출 한도와 취득세, 중개보수까지 넣어 살 수 있는 집값을 계산하고, 그 값 안에서 신고된 아파트와 빌라 거래를 보여 줍니다. 예산부터 잔금까지 쓰는 도구도 순서대로 모았습니다.">
+  <meta name="twitter:image" content="https://xn--989anm2s84p8on6teba611m.com/og/my-home.jpg?v=197edbcc">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "내 집 마련 계산기",
+  "url": "https://xn--989anm2s84p8on6teba611m.com/my-home.html",
+  "description": "가진 돈과 1년 소득, 희망 지역을 넣으면 대출 한도와 취득세, 중개보수까지 넣어 살 수 있는 집값을 계산하고, 그 값 안에서 신고된 아파트와 빌라 거래를 보여 줍니다. 예산부터 잔금까지 쓰는 도구도 순서대로 모았습니다.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "All",
+  "inLanguage": "ko-KR",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "전국부동산계산기",
+    "url": "https://xn--989anm2s84p8on6teba611m.com/"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "지금 팔려고 내놓은 매물도 볼 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아니요. 여기 나오는 것은 이미 계약하고 신고한 거래입니다. 공공자료에는 내놓은 집의 목록이 없습니다. 최근 얼마에 계약됐는지를 보고, 매물은 중개업소나 부동산 앱에서 확인하세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "이 값이면 은행에서 대출이 나오나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "보장되지 않습니다. 넣은 소득과 금리, 지금의 LTV·DSR 비율로 셈한 값입니다. 은행은 소득을 증빙 서류로 다시 보고, 소액임차보증금을 빼거나 자체 한도를 두기도 합니다. 계약하기 전에 은행에서 한도를 확인하세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "집이 한 채 있으면 어떻게 넣나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "살던 집을 팔기로 약정하고 새 집을 사는 경우를 「1주택」으로 골라 셈합니다. 수도권과 규제지역에서는 살던 집을 그대로 두고 한 채를 더 살 때 주택담보대출을 받을 수 없습니다. 두 채째로 취득세가 무거워지는 경우는 취득세 계산기에서 확인하세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "디딤돌이나 보금자리론도 들어 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "들어 있지 않습니다. 은행의 일반 주택담보대출 기준입니다. 정책대출은 소득과 집값 조건, 한도와 금리가 따로 있어 정책대출 비교에서 먼저 해당하는지 보세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "오피스텔은 왜 없나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "오피스텔은 취득세가 4.6%이고 대출 기준도 주택과 달라 같은 금액으로 견주면 틀리게 됩니다. 거래 값은 오피스텔 실거래가에서 볼 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "넣은 소득이 어디로 전송되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "전송되지 않습니다. 계산은 이 기기의 브라우저에서 하고, 거래를 보여 줄 때는 고른 시·군·구의 자료 파일 하나만 이 사이트에서 받습니다."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "전국부동산계산기",
+      "item": "https://xn--989anm2s84p8on6teba611m.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "내 집 마련",
+      "item": "https://xn--989anm2s84p8on6teba611m.com/my-home.html"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="container" data-nosnippet>
+      <div class="header-row">
+        <a class="brand" href="./" aria-label="전국부동산계산기 홈"><span class="brand-mark" aria-hidden="true"></span>전국부동산계산기</a>
+        <div class="header-actions">
+          <button type="button" id="find-open" class="icon-btn" data-find data-src="js/find-data.js?v=6128930b" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+          <button type="button" id="theme-toggle" class="icon-btn" aria-pressed="false" aria-label="어두운 화면으로 전환"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+          <button type="button" id="menu-toggle" class="icon-btn" aria-label="전체 메뉴" aria-expanded="false" aria-controls="menu-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="btn-label">전체 메뉴</span></button>
+        </div>
+      </div>
+      <nav aria-label="빠른 메뉴">
+        <ul class="tool-nav"><li><a href="./">홈</a></li><li><a href="guides.html">안내 글</a></li><li><a href="subscription-schedule.html">청약 달력</a></li><li><a href="apt-price.html">실거래가</a></li><li><a href="rent.html">월세</a></li><li><a href="loan.html">대출이자</a></li><li><a href="acquisition-tax.html">취득세</a></li><li><a href="capital-gains-tax.html">양도세</a></li><li><a href="salary.html">연봉</a></li><li><a href="subscription.html">청약 가점</a></li><li><a href="tables.html">표·자료</a></li><li><a href="forms.html">서식·용어</a></li><li><a href="refs.html">참고 자료</a></li></ul>
+        <button type="button" class="icon-btn nav-find" data-find aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      </nav>
+    </div>
+      <div id="menu-panel" class="menu-panel" hidden data-nosnippet>
+        <div class="container">
+          <button type="button" class="menu-find" data-find><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>이름으로 찾기</button>
+          <div class="menu-tabs" role="group" aria-label="메뉴 묶음으로 가기"><button type="button">임대</button><button type="button">대출</button><button type="button">매매·투자</button><button type="button">생활</button><button type="button">참고</button><button type="button">표·자료</button><button type="button">서식·용어</button></div>
+          <ul class="menu-top"><li><a href="my-home.html">내 집 마련</a></li><li><a href="guides.html">안내 글</a></li><li><a href="tables.html">표·자료</a></li><li><a href="glossary.html">용어 사전</a></li><li><a href="about.html">사이트 소개</a></li></ul>
+          <div class="menu-groups">
+            <div class="menu-group"><p class="menu-h">임대</p><ul><li><a href="rent.html">월세 실부담<small>관리비와 보증금 기회비용까지 더한 진짜 월 지출</small></a></li><li><a href="conversion.html">전월세 전환율<small>법정 전환율로 전세를 월세로, 월세를 전세로</small></a></li><li><a href="rent-tax-credit.html">월세 세액공제<small>연말정산에서 돌려받는 월세 세액공제액</small></a></li><li><a href="fee.html">중개보수<small>법정 상한 요율 기준 예상 최대 중개보수</small></a></li><li><a href="renewal.html">계약 갱신 청구권<small>갱신 요구 기간 D-day와 5% 인상 상한</small></a></li><li><a href="jeonse-insurance.html">전세보증보험 자가진단<small>HUG 요건별 판정과 가능 보증금 상한</small></a></li><li><a href="jeonse-fraud-check.html">전세 사기 위험 체크<small>전세가율과 위험 신호 점수로 계약 전 점검</small></a></li><li><a href="moving.html">이사 체크리스트<small>이사일 기준 단계별 할 일과 법정 기한</small></a></li><li><a href="rental-income-tax.html">주택임대소득세<small>월세·보증금으로 보는 임대소득세</small></a></li><li><a href="commercial-rent.html">상가 임대료 5%<small>환산보증금과 5% 인상 상한</small></a></li></ul></div><div class="menu-group"><p class="menu-h">대출</p><ul><li><a href="loan.html">대출이자<small>상환 방식별 월 상환액과 회차별 상환표</small></a></li><li><a href="dsr.html">DSR·LTV 한도<small>연소득과 담보로 보는 대출 가능 금액</small></a></li><li><a href="prepayment.html">중도상환수수료<small>잔여일수 비율로 계산한 수수료와 면제일</small></a></li><li><a href="rate-compare.html">고정 vs 변동금리<small>금리가 얼마나 올라야 고정이 유리한지</small></a></li><li><a href="jeonse-loan.html">전세자금대출 이자<small>보증금 80% 대출의 월 이자와 월 주거비</small></a></li></ul></div><div class="menu-group"><p class="menu-h">매매·투자</p><ul><li><a href="acquisition-tax.html">취득세<small>취득세·지방교육세·농특세 참고용 추정</small></a></li><li><a href="capital-gains-tax.html">양도소득세<small>비과세·장특공제·중과까지 반영한 참고용 추정</small></a></li><li><a href="yield.html">상가 수익률<small>공실과 대출을 반영한 총투자·자기자본 수익률</small></a></li><li><a href="subscription.html">청약 가점<small>무주택기간·부양가족·통장기간 84점 만점</small></a></li><li><a href="area.html">평수 변환<small>평 ↔ ㎡ 변환과 평당 가격</small></a></li><li><a href="buy-vs-rent.html">매매 vs 전세<small>보유기간 총비용과 손익분기 집값 상승률</small></a></li><li><a href="tax-calendar.html">세금 달력<small>취득·양도·보유 세금 기한을 D-day로</small></a></li><li><a href="property-tax.html">재산세<small>공시가격으로 보는 7월·9월 재산세</small></a></li><li><a href="comprehensive-property-tax.html">종합부동산세<small>공시가격 합계로 보는 12월 종부세</small></a></li><li><a href="gift-tax.html">증여세<small>관계별 공제와 10년 합산으로 보는 증여세</small></a></li><li><a href="inheritance-tax.html">상속세<small>일괄·배우자·금융재산 공제로 보는 상속세</small></a></li><li><a href="registration-cost.html">등기비용<small>국민주택채권·인지세·수수료 합계</small></a></li><li><a href="land-multiple.html">땅값 몇 배<small>공시지가로 보는 상승 배수와 연평균</small></a></li><li><a href="apartment-multiple.html">아파트값 몇 배<small>지역 아파트 지수로 보는 상승 배수</small></a></li><li><a href="home-buying-cash.html">집 살 때 필요한 현금<small>대출 빼고 세금·복비 더한 내 돈</small></a></li><li><a href="holding-tax.html">보유세<small>재산세와 종부세를 한 번에</small></a></li><li><a href="my-home.html">내 집 마련<small>살 수 있는 집값과 그 안의 거래</small></a></li></ul></div><div class="menu-group"><p class="menu-h">생활</p><ul><li><a href="salary.html">연봉 실수령액<small>4대보험·세금 뺀 월 실수령액</small></a></li><li><a href="severance.html">퇴직금<small>평균임금 × 30일 × 재직일수 ÷ 365와 세금</small></a></li><li><a href="savings.html">예금·적금 이자<small>세후 이자와 만기 수령액, 적금 실제 수익률</small></a></li><li><a href="unemployment-benefit.html">실업급여<small>하루 구직급여와 받는 기간, 총 수급액</small></a></li><li><a href="hourly-wage.html">시급·주휴수당<small>주휴수당 포함 주급·월급과 최저임금 비교</small></a></li><li><a href="year-end-tax.html">연말정산 환급액<small>공제 항목으로 보는 환급액과 결정세액</small></a></li><li><a href="pension-tax-credit.html">연금저축·IRP 세액공제<small>납입액별 세액공제와 연말까지 남은 한도</small></a></li><li><a href="parental-leave.html">육아휴직 급여<small>달마다 받는 육아휴직 급여와 합계</small></a></li><li><a href="annual-leave.html">연차휴가<small>입사일 기준 연차 개수와 연차수당</small></a></li><li><a href="income-tax.html">종합소득세<small>3.3% 뗀 수입으로 보는 5월 환급액</small></a></li><li><a href="car-tax.html">자동차세 연납<small>1년 세금과 1월에 내면 줄어드는 돈</small></a></li></ul></div><div class="menu-group"><p class="menu-h">참고</p><ul><li><a href="checklist.html">양도·취득 체크리스트<small>계약 전후 확인 항목과 준비 서류</small></a></li><li><a href="policy.html">세제·정책 참고<small>세금별 확인 포인트와 공식 기관 링크</small></a></li><li><a href="guides.html">안내 글<small>개념 설명과 계산 방법</small></a></li></ul></div><div class="menu-group"><p class="menu-h">표·자료</p><ul><li><a href="table-acquisition-tax.html">취득세율표<small>주택 수·지역·면적별 세율 한 표</small></a></li><li><a href="table-capital-gains-tax.html">양도세율표<small>누진세율·단기·중과·장특공제 한 표</small></a></li><li><a href="table-brokerage-fee.html">중개보수 요율표<small>거래금액 구간별 상한 요율과 한도액</small></a></li><li><a href="table-subscription-points.html">청약 가점표<small>84점 만점 배점표</small></a></li><li><a href="base-rate-history.html">기준금리 변동 이력<small>결정일별 금리와 변동폭</small></a></li><li><a href="bank-rates.html">은행 금리 추이<small>주담대·전세대출·예금 평균금리 그래프</small></a></li><li><a href="apt-price.html">아파트 실거래가<small>지역·단지별 매매·전세 시세와 전세가율</small></a></li><li><a href="villa-price.html">빌라 실거래가<small>연립·다세대 매매·전세 시세와 전세가율</small></a></li><li><a href="officetel-price.html">오피스텔 실거래가<small>건물별 매매·전세 시세와 전세가율</small></a></li><li><a href="subscription-schedule.html">청약 달력<small>아파트·오피스텔·상가·토지 일정</small></a></li><li><a href="subscription-results.html">청약 경쟁률·당첨 가점<small>단지·주택형별 경쟁률과 최저 당첨 가점</small></a></li><li><a href="lh-rental.html">LH 임대 모집공고<small>국민임대·행복주택·영구임대 신청 마감일</small></a></li><li><a href="public-sale.html">공공분양·잔여세대<small>LH 새 분양과 선착순 잔여세대 분양가</small></a></li><li><a href="my-town.html">우리 동네 한눈에<small>시세·월세·청약·공공임대·공매를 한 화면에</small></a></li><li><a href="rent-price.html">월세 시세<small>보증금을 같게 맞춘 시·군·구별 월세</small></a></li><li><a href="apt-weekly.html">주간 아파트 매매<small>한 주씩 센 시·군·구별 아파트 매매 건수</small></a></li><li><a href="public-auction.html">공매 주택 입찰 일정<small>온비드 아파트·빌라 입찰일과 최저입찰가</small></a></li></ul></div><div class="menu-group"><p class="menu-h">서식·용어</p><ul><li><a href="form-rent-receipt.html">월세 영수증 양식<small>입력하면 완성되는 영수증, 바로 인쇄</small></a></li><li><a href="form-notice.html">통지문 예시<small>갱신 요구·종료 통지·반환 요청 문구</small></a></li><li><a href="form-special-terms.html">특약 문구 모음<small>상황별 특약 문구 복사</small></a></li><li><a href="glossary.html">부동산 용어 사전<small>계약·등기·세금·대출 용어 설명</small></a></li></ul></div>
+          </div>
+          <ul class="footer-links" style="margin:14px 0 0"><li><a href="about.html">사이트 소개</a></li><li><a href="privacy.html">개인정보처리방침</a></li><li><a href="terms.html">이용약관</a></li></ul>
+        </div>
+      </div>
+  </header>
+
+<div class="page-shell">
+  <aside class="rail" aria-hidden="true"></aside>
+  <main id="main" class="container">
+    <section class="hero">
+      <aside class="promo promo-top promo-side" id="promo" data-until="2027-01-03" aria-label="광고"><div data-nosnippet>
+        <p class="promo-label">광고<span> · 1월 3일까지, 할인율은 품목마다 다름</span></p>
+        <a class="promo-link" href="https://link.coupang.com/a/jSHKSLvhfg" target="_blank" rel="sponsored noopener"><img src="img/coupang-newyear.jpg" width="640" height="280" alt="쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인" decoding="async"></a>
+        <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div></aside>
+      <div class="hero-top has-fav"><nav class="crumbs" aria-label="현재 위치"><a href="./">홈</a><span class="sep" aria-hidden="true">›</span><a href="./#c-buy">매매·투자</a></nav></div>
+      <h1>내 집 마련 계산기</h1>
+      <p class="hero-sub">내 조건으로 살 수 있는 집값과 그 안의 거래, 순서대로 쓰는 도구</p>
+    </section>
+    <div class="layout">
+      <div>
+        <section id="calc" class="card" aria-labelledby="calc-title">
+          <div class="card-head">
+            <h2 id="calc-title">입력</h2>
+            <span class="muted" style="font-size:13px">입력 즉시 재계산</span>
+          </div>
+          <div class="chips" role="group" aria-label="예시 값 채우기"><button type="button" class="chip" data-preset="a">남양주시, 2억원</button><button type="button" class="chip" data-preset="b">노원구, 5억원</button><button type="button" class="chip" data-preset="c">대전 서구, 1억 5,000만원</button><button type="button" class="chip" data-preset="clear">지우기</button></div>
+          <form id="calc-form" novalidate>
+              <div class="field">
+                <label for="have">가진 돈</label>
+                <div class="input-wrap"><input id="have" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 200,000,000" data-money><span class="suffix">원</span></div>
+                <p class="field-help">집값과 세금, 중개보수에 쓸 수 있는 돈입니다. 이사비는 빼고 넣으세요</p>
+              </div>              <div class="field">
+                <label for="income">1년 소득 (세전)</label>
+                <div class="input-wrap"><input id="income" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 70,000,000" data-money><span class="suffix">원</span></div>
+                <p class="field-help">배우자 소득을 합쳐 심사받으면 합친 금액. 대출 없이 살 거라면 0</p>
+              </div>              <div class="field">
+                <label for="sido">희망 지역</label>
+                <select id="sido"><option value="">시·도를 고르세요</option><option value="서울">서울</option><option value="광주·전남">광주·전남</option><option value="부산">부산</option><option value="대구">대구</option><option value="인천">인천</option><option value="대전">대전</option><option value="울산">울산</option><option value="세종">세종</option><option value="경기">경기</option><option value="충북">충북</option><option value="충남">충남</option><option value="경북">경북</option><option value="경남">경남</option><option value="제주">제주</option><option value="강원">강원</option><option value="전북">전북</option></select>
+              </div>              <div class="field">
+                <label for="sgg">시·군·구</label>
+                <select id="sgg"><option value="">시·도를 먼저 고르세요</option><option value="11110" data-s="서울" data-z="reg" data-m>종로구</option><option value="11140" data-s="서울" data-z="reg" data-m>중구</option><option value="11170" data-s="서울" data-z="reg" data-m>용산구</option><option value="11200" data-s="서울" data-z="reg" data-m>성동구</option><option value="11215" data-s="서울" data-z="reg" data-m>광진구</option><option value="11230" data-s="서울" data-z="reg" data-m>동대문구</option><option value="11260" data-s="서울" data-z="reg" data-m>중랑구</option><option value="11290" data-s="서울" data-z="reg" data-m>성북구</option><option value="11305" data-s="서울" data-z="reg" data-m>강북구</option><option value="11320" data-s="서울" data-z="reg" data-m>도봉구</option><option value="11350" data-s="서울" data-z="reg" data-m>노원구</option><option value="11380" data-s="서울" data-z="reg" data-m>은평구</option><option value="11410" data-s="서울" data-z="reg" data-m>서대문구</option><option value="11440" data-s="서울" data-z="reg" data-m>마포구</option><option value="11470" data-s="서울" data-z="reg" data-m>양천구</option><option value="11500" data-s="서울" data-z="reg" data-m>강서구</option><option value="11530" data-s="서울" data-z="reg" data-m>구로구</option><option value="11545" data-s="서울" data-z="reg" data-m>금천구</option><option value="11560" data-s="서울" data-z="reg" data-m>영등포구</option><option value="11590" data-s="서울" data-z="reg" data-m>동작구</option><option value="11620" data-s="서울" data-z="reg" data-m>관악구</option><option value="11650" data-s="서울" data-z="reg" data-m>서초구</option><option value="11680" data-s="서울" data-z="reg" data-m>강남구</option><option value="11710" data-s="서울" data-z="reg" data-m>송파구</option><option value="11740" data-s="서울" data-z="reg" data-m>강동구</option><option value="12110" data-s="광주·전남" data-z="etc">목포시</option><option value="12130" data-s="광주·전남" data-z="etc">여수시</option><option value="12150" data-s="광주·전남" data-z="etc">순천시</option><option value="12170" data-s="광주·전남" data-z="etc">나주시</option><option value="12190" data-s="광주·전남" data-z="etc">광양시</option><option value="12210" data-s="광주·전남" data-z="etc" data-m>동구</option><option value="12240" data-s="광주·전남" data-z="etc" data-m>서구</option><option value="12270" data-s="광주·전남" data-z="etc" data-m>남구</option><option value="12300" data-s="광주·전남" data-z="etc" data-m>북구</option><option value="12330" data-s="광주·전남" data-z="etc" data-m>광산구</option><option value="12710" data-s="광주·전남" data-z="etc">담양군</option><option value="12720" data-s="광주·전남" data-z="etc">곡성군</option><option value="12730" data-s="광주·전남" data-z="etc">구례군</option><option value="12740" data-s="광주·전남" data-z="etc">고흥군</option><option value="12750" data-s="광주·전남" data-z="etc">보성군</option><option value="12760" data-s="광주·전남" data-z="etc">화순군</option><option value="12770" data-s="광주·전남" data-z="etc">장흥군</option><option value="12780" data-s="광주·전남" data-z="etc">강진군</option><option value="12790" data-s="광주·전남" data-z="etc">해남군</option><option value="12800" data-s="광주·전남" data-z="etc">영암군</option><option value="12810" data-s="광주·전남" data-z="etc">무안군</option><option value="12820" data-s="광주·전남" data-z="etc">함평군</option><option value="12830" data-s="광주·전남" data-z="etc">영광군</option><option value="12840" data-s="광주·전남" data-z="etc">장성군</option><option value="12850" data-s="광주·전남" data-z="etc">완도군</option><option value="12860" data-s="광주·전남" data-z="etc">진도군</option><option value="12870" data-s="광주·전남" data-z="etc">신안군</option><option value="26110" data-s="부산" data-z="etc" data-m>중구</option><option value="26140" data-s="부산" data-z="etc" data-m>서구</option><option value="26170" data-s="부산" data-z="etc" data-m>동구</option><option value="26200" data-s="부산" data-z="etc" data-m>영도구</option><option value="26230" data-s="부산" data-z="etc" data-m>부산진구</option><option value="26260" data-s="부산" data-z="etc" data-m>동래구</option><option value="26290" data-s="부산" data-z="etc" data-m>남구</option><option value="26320" data-s="부산" data-z="etc" data-m>북구</option><option value="26350" data-s="부산" data-z="etc" data-m>해운대구</option><option value="26380" data-s="부산" data-z="etc" data-m>사하구</option><option value="26410" data-s="부산" data-z="etc" data-m>금정구</option><option value="26440" data-s="부산" data-z="etc" data-m>강서구</option><option value="26470" data-s="부산" data-z="etc" data-m>연제구</option><option value="26500" data-s="부산" data-z="etc" data-m>수영구</option><option value="26530" data-s="부산" data-z="etc" data-m>사상구</option><option value="26710" data-s="부산" data-z="etc" data-m>기장군</option><option value="27110" data-s="대구" data-z="etc" data-m>중구</option><option value="27140" data-s="대구" data-z="etc" data-m>동구</option><option value="27170" data-s="대구" data-z="etc" data-m>서구</option><option value="27200" data-s="대구" data-z="etc" data-m>남구</option><option value="27230" data-s="대구" data-z="etc" data-m>북구</option><option value="27260" data-s="대구" data-z="etc" data-m>수성구</option><option value="27290" data-s="대구" data-z="etc" data-m>달서구</option><option value="27710" data-s="대구" data-z="etc" data-m>달성군</option><option value="27720" data-s="대구" data-z="etc" data-m>군위군</option><option value="28125" data-s="인천" data-z="cap" data-m>제물포구</option><option value="28155" data-s="인천" data-z="cap" data-m>영종구</option><option value="28177" data-s="인천" data-z="cap" data-m>미추홀구</option><option value="28185" data-s="인천" data-z="cap" data-m>연수구</option><option value="28200" data-s="인천" data-z="cap" data-m>남동구</option><option value="28237" data-s="인천" data-z="cap" data-m>부평구</option><option value="28245" data-s="인천" data-z="cap" data-m>계양구</option><option value="28275" data-s="인천" data-z="cap" data-m>서해구</option><option value="28290" data-s="인천" data-z="cap" data-m>검단구</option><option value="28710" data-s="인천" data-z="cap" data-m>강화군</option><option value="28720" data-s="인천" data-z="cap" data-m>옹진군</option><option value="30110" data-s="대전" data-z="etc" data-m>동구</option><option value="30140" data-s="대전" data-z="etc" data-m>중구</option><option value="30170" data-s="대전" data-z="etc" data-m>서구</option><option value="30200" data-s="대전" data-z="etc" data-m>유성구</option><option value="30230" data-s="대전" data-z="etc" data-m>대덕구</option><option value="31110" data-s="울산" data-z="etc" data-m>중구</option><option value="31140" data-s="울산" data-z="etc" data-m>남구</option><option value="31170" data-s="울산" data-z="etc" data-m>동구</option><option value="31200" data-s="울산" data-z="etc" data-m>북구</option><option value="31710" data-s="울산" data-z="etc" data-m>울주군</option><option value="36110" data-s="세종" data-z="etc">세종시</option><option value="41111" data-s="경기" data-z="reg">수원시 장안구</option><option value="41113" data-s="경기" data-z="cap">수원시 권선구</option><option value="41115" data-s="경기" data-z="reg">수원시 팔달구</option><option value="41117" data-s="경기" data-z="reg">수원시 영통구</option><option value="41131" data-s="경기" data-z="reg">성남시 수정구</option><option value="41133" data-s="경기" data-z="reg">성남시 중원구</option><option value="41135" data-s="경기" data-z="reg">성남시 분당구</option><option value="41150" data-s="경기" data-z="cap">의정부시</option><option value="41171" data-s="경기" data-z="cap">안양시 만안구</option><option value="41173" data-s="경기" data-z="reg">안양시 동안구</option><option value="41192" data-s="경기" data-z="cap">부천시 원미구</option><option value="41194" data-s="경기" data-z="cap">부천시 소사구</option><option value="41196" data-s="경기" data-z="cap">부천시 오정구</option><option value="41210" data-s="경기" data-z="reg">광명시</option><option value="41220" data-s="경기" data-z="cap">평택시</option><option value="41250" data-s="경기" data-z="cap">동두천시</option><option value="41271" data-s="경기" data-z="cap">안산시 상록구</option><option value="41273" data-s="경기" data-z="cap">안산시 단원구</option><option value="41281" data-s="경기" data-z="cap">고양시 덕양구</option><option value="41285" data-s="경기" data-z="cap">고양시 일산동구</option><option value="41287" data-s="경기" data-z="cap">고양시 일산서구</option><option value="41290" data-s="경기" data-z="reg">과천시</option><option value="41310" data-s="경기" data-z="reg">구리시</option><option value="41360" data-s="경기" data-z="cap">남양주시</option><option value="41370" data-s="경기" data-z="cap">오산시</option><option value="41390" data-s="경기" data-z="cap">시흥시</option><option value="41410" data-s="경기" data-z="cap">군포시</option><option value="41430" data-s="경기" data-z="reg">의왕시</option><option value="41450" data-s="경기" data-z="reg">하남시</option><option value="41461" data-s="경기" data-z="cap">용인시 처인구</option><option value="41463" data-s="경기" data-z="reg">용인시 기흥구</option><option value="41465" data-s="경기" data-z="reg">용인시 수지구</option><option value="41480" data-s="경기" data-z="cap">파주시</option><option value="41500" data-s="경기" data-z="cap">이천시</option><option value="41550" data-s="경기" data-z="cap">안성시</option><option value="41570" data-s="경기" data-z="cap">김포시</option><option value="41591" data-s="경기" data-z="cap">화성시 만세구</option><option value="41593" data-s="경기" data-z="cap">화성시 효행구</option><option value="41595" data-s="경기" data-z="cap">화성시 병점구</option><option value="41597" data-s="경기" data-z="reg">화성시 동탄구</option><option value="41610" data-s="경기" data-z="cap">광주시</option><option value="41630" data-s="경기" data-z="cap">양주시</option><option value="41650" data-s="경기" data-z="cap">포천시</option><option value="41670" data-s="경기" data-z="cap">여주시</option><option value="41800" data-s="경기" data-z="cap">연천군</option><option value="41820" data-s="경기" data-z="cap">가평군</option><option value="41830" data-s="경기" data-z="cap">양평군</option><option value="43111" data-s="충북" data-z="etc">청주시 상당구</option><option value="43112" data-s="충북" data-z="etc">청주시 서원구</option><option value="43113" data-s="충북" data-z="etc">청주시 흥덕구</option><option value="43114" data-s="충북" data-z="etc">청주시 청원구</option><option value="43130" data-s="충북" data-z="etc">충주시</option><option value="43150" data-s="충북" data-z="etc">제천시</option><option value="43720" data-s="충북" data-z="etc">보은군</option><option value="43730" data-s="충북" data-z="etc">옥천군</option><option value="43740" data-s="충북" data-z="etc">영동군</option><option value="43745" data-s="충북" data-z="etc">증평군</option><option value="43750" data-s="충북" data-z="etc">진천군</option><option value="43760" data-s="충북" data-z="etc">괴산군</option><option value="43770" data-s="충북" data-z="etc">음성군</option><option value="43800" data-s="충북" data-z="etc">단양군</option><option value="44131" data-s="충남" data-z="etc">천안시 동남구</option><option value="44133" data-s="충남" data-z="etc">천안시 서북구</option><option value="44150" data-s="충남" data-z="etc">공주시</option><option value="44180" data-s="충남" data-z="etc">보령시</option><option value="44200" data-s="충남" data-z="etc">아산시</option><option value="44210" data-s="충남" data-z="etc">서산시</option><option value="44230" data-s="충남" data-z="etc">논산시</option><option value="44250" data-s="충남" data-z="etc">계룡시</option><option value="44270" data-s="충남" data-z="etc">당진시</option><option value="44710" data-s="충남" data-z="etc">금산군</option><option value="44760" data-s="충남" data-z="etc">부여군</option><option value="44770" data-s="충남" data-z="etc">서천군</option><option value="44790" data-s="충남" data-z="etc">청양군</option><option value="44800" data-s="충남" data-z="etc">홍성군</option><option value="44810" data-s="충남" data-z="etc">예산군</option><option value="44825" data-s="충남" data-z="etc">태안군</option><option value="47111" data-s="경북" data-z="etc">포항시 남구</option><option value="47113" data-s="경북" data-z="etc">포항시 북구</option><option value="47130" data-s="경북" data-z="etc">경주시</option><option value="47150" data-s="경북" data-z="etc">김천시</option><option value="47170" data-s="경북" data-z="etc">안동시</option><option value="47190" data-s="경북" data-z="etc">구미시</option><option value="47210" data-s="경북" data-z="etc">영주시</option><option value="47230" data-s="경북" data-z="etc">영천시</option><option value="47250" data-s="경북" data-z="etc">상주시</option><option value="47280" data-s="경북" data-z="etc">문경시</option><option value="47290" data-s="경북" data-z="etc">경산시</option><option value="47730" data-s="경북" data-z="etc">의성군</option><option value="47750" data-s="경북" data-z="etc">청송군</option><option value="47760" data-s="경북" data-z="etc">영양군</option><option value="47770" data-s="경북" data-z="etc">영덕군</option><option value="47820" data-s="경북" data-z="etc">청도군</option><option value="47830" data-s="경북" data-z="etc">고령군</option><option value="47840" data-s="경북" data-z="etc">성주군</option><option value="47850" data-s="경북" data-z="etc">칠곡군</option><option value="47900" data-s="경북" data-z="etc">예천군</option><option value="47920" data-s="경북" data-z="etc">봉화군</option><option value="47930" data-s="경북" data-z="etc">울진군</option><option value="47940" data-s="경북" data-z="etc">울릉군</option><option value="48121" data-s="경남" data-z="etc">창원시 의창구</option><option value="48123" data-s="경남" data-z="etc">창원시 성산구</option><option value="48125" data-s="경남" data-z="etc">창원시 마산합포구</option><option value="48127" data-s="경남" data-z="etc">창원시 마산회원구</option><option value="48129" data-s="경남" data-z="etc">창원시 진해구</option><option value="48170" data-s="경남" data-z="etc">진주시</option><option value="48220" data-s="경남" data-z="etc">통영시</option><option value="48240" data-s="경남" data-z="etc">사천시</option><option value="48250" data-s="경남" data-z="etc">김해시</option><option value="48270" data-s="경남" data-z="etc">밀양시</option><option value="48310" data-s="경남" data-z="etc">거제시</option><option value="48330" data-s="경남" data-z="etc">양산시</option><option value="48720" data-s="경남" data-z="etc">의령군</option><option value="48730" data-s="경남" data-z="etc">함안군</option><option value="48740" data-s="경남" data-z="etc">창녕군</option><option value="48820" data-s="경남" data-z="etc">고성군</option><option value="48840" data-s="경남" data-z="etc">남해군</option><option value="48850" data-s="경남" data-z="etc">하동군</option><option value="48860" data-s="경남" data-z="etc">산청군</option><option value="48870" data-s="경남" data-z="etc">함양군</option><option value="48880" data-s="경남" data-z="etc">거창군</option><option value="48890" data-s="경남" data-z="etc">합천군</option><option value="50110" data-s="제주" data-z="etc">제주시</option><option value="50130" data-s="제주" data-z="etc">서귀포시</option><option value="51110" data-s="강원" data-z="etc">춘천시</option><option value="51130" data-s="강원" data-z="etc">원주시</option><option value="51150" data-s="강원" data-z="etc">강릉시</option><option value="51170" data-s="강원" data-z="etc">동해시</option><option value="51190" data-s="강원" data-z="etc">태백시</option><option value="51210" data-s="강원" data-z="etc">속초시</option><option value="51230" data-s="강원" data-z="etc">삼척시</option><option value="51720" data-s="강원" data-z="etc">홍천군</option><option value="51730" data-s="강원" data-z="etc">횡성군</option><option value="51750" data-s="강원" data-z="etc">영월군</option><option value="51760" data-s="강원" data-z="etc">평창군</option><option value="51770" data-s="강원" data-z="etc">정선군</option><option value="51780" data-s="강원" data-z="etc">철원군</option><option value="51790" data-s="강원" data-z="etc">화천군</option><option value="51800" data-s="강원" data-z="etc">양구군</option><option value="51810" data-s="강원" data-z="etc">인제군</option><option value="51820" data-s="강원" data-z="etc">고성군</option><option value="51830" data-s="강원" data-z="etc">양양군</option><option value="52111" data-s="전북" data-z="etc">전주시 완산구</option><option value="52113" data-s="전북" data-z="etc">전주시 덕진구</option><option value="52130" data-s="전북" data-z="etc">군산시</option><option value="52140" data-s="전북" data-z="etc">익산시</option><option value="52180" data-s="전북" data-z="etc">정읍시</option><option value="52190" data-s="전북" data-z="etc">남원시</option><option value="52210" data-s="전북" data-z="etc">김제시</option><option value="52710" data-s="전북" data-z="etc">완주군</option><option value="52720" data-s="전북" data-z="etc">진안군</option><option value="52730" data-s="전북" data-z="etc">무주군</option><option value="52740" data-s="전북" data-z="etc">장수군</option><option value="52750" data-s="전북" data-z="etc">임실군</option><option value="52770" data-s="전북" data-z="etc">순창군</option><option value="52790" data-s="전북" data-z="etc">고창군</option><option value="52800" data-s="전북" data-z="etc">부안군</option></select>
+              </div>
+              <div class="field">
+                <label for="buyer">사는 사람</label>
+                <select id="buyer"><option value="first">생애최초 (처음 사는 집)</option><option value="none">무주택 (전에 집을 가진 적 있음)</option><option value="one">1주택 (살던 집을 팔기로 약정)</option></select>
+              </div>
+              <details class="field-group"><summary class="details-summary">기존 대출·금리·기간</summary>
+              <div class="field">
+                <label for="existing">기존 대출 1년 상환액</label>
+                <div class="input-wrap"><input id="existing" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-money><span class="suffix">원</span></div>
+                <p class="field-help">신용대출, 자동차 할부, 학자금까지 1년에 갚는 원금과 이자</p>
+              </div>              <div class="field">
+                <label for="rate">대출 금리</label>
+                <div class="input-wrap"><input id="rate" type="number" inputmode="decimal" step="0.1" min="0" value="4.5"><span class="suffix">%</span></div>
+                <p class="field-help">은행에서 들은 금리가 있으면 고치세요</p>
+              </div>              <div class="field">
+                <label for="years">대출 기간</label>
+                <div class="input-wrap"><input id="years" type="number" inputmode="decimal" step="1" min="0" max="50" value="30"><span class="suffix">년</span></div>
+                <p class="field-help">수도권과 규제지역은 30년까지로 셈합니다</p>
+              </div>
+              </details>            <div class="field" style="margin-top:14px">
+              <label class="toggle"><input type="checkbox" id="remember-toggle"><span class="knob" aria-hidden="true"></span>최근 계산 기억하기</label>
+              <p class="field-help">이 기기의 브라우저에만 저장되며 서버로 보내지 않습니다. 끄면 저장한 값을 지웁니다.</p>
+            </div>
+            <button type="submit" class="btn btn-primary"><span class="when-wide">살 수 있는 집값 계산</span><span class="when-narrow">결과 보기 ↓</span></button>
+            <div class="btn-row">
+              <button type="button" id="native-share-btn" class="btn btn-ghost btn-sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 16V3M7 8l5-5 5 5"/></svg>공유하기</button>
+              <button type="button" id="share-btn" class="btn btn-ghost btn-sm">링크 복사</button>
+              <button type="button" id="image-btn" class="btn btn-ghost btn-sm"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>이미지 저장</button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <div class="col-sticky">
+        <section id="result" class="card result-hero" aria-live="polite" aria-labelledby="result-title">
+          <h2 id="result-title" class="sr-only">계산 결과</h2>
+          <p class="result-kicker">살 수 있는 집값</p>
+          <p class="result-big"><span id="out-total">0</span><span class="won">원</span></p>
+          <div class="stat-row"><div class="stat"><p class="k">받을 수 있는 대출</p><p class="v"><span id="out-loan">0</span><small>원</small></p></div><div class="stat"><p class="k">매달 갚는 돈</p><p class="v"><span id="out-monthly">0</span><small>원</small></p></div><div class="stat"><p class="k">세금과 비용</p><p class="v"><span id="out-cost">0</span><small>원</small></p></div></div>
+          <p class="result-note" id="out-note"></p>
+        </section>
+        <section class="card">
+          <h2>대출 한도가 정해지는 순서</h2>
+          <div class="table-wrap"><table class="tbl"><tbody>
+            <tr><th scope="row">희망 지역</th><td><span id="bd-zone" class="long">—</span></td></tr><tr><th scope="row"><span id="bd-ltv-k">집값 기준 (LTV)</span></th><td><span id="bd-ltv">—</span></td></tr><tr><th scope="row"><span id="bd-dsr-k">소득 기준 (DSR)</span></th><td><span id="bd-dsr">—</span></td></tr><tr><th scope="row">금액 상한</th><td><span id="bd-cap">—</span></td></tr><tr class="total"><th scope="row">가장 낮은 값이 한도</th><td><span id="bd-loan">—</span></td></tr>
+          </tbody></table></div>
+          <p class="result-note"><span id="rules-date">2026년 12월 대출 규제와 취득세 기준</span>. 비율은 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>, 세금과 비용은 <a href='home-buying-cash.html'>집 살 때 필요한 현금 계산기</a>와 같은 식입니다.<span id='zone-note' hidden> 규제지역은 토지거래허가구역이기도 해서 아파트를 사려면 허가를 받고 직접 들어가 살아야 합니다. <a href='guide-land-permit-zone.html'>허가 기준 보기</a></span><span id='one-note' hidden> 살던 집을 팔아 받을 돈은 「가진 돈」에 더해서 넣으세요.</span></p>
+        </section>
+      </div>
+      <div class="layout-wide">
+    <section class="card" id="deals" aria-labelledby="deals-t">
+      <h2 id="deals-t">이 값 안에서 신고된 거래 <span class="sch-n" id="hd-n"></span></h2>
+      <p class="hd-note" id="hd-note" aria-live="polite">가진 돈과 소득, 희망 지역을 넣으면 살 수 있는 집값 안에서 신고된 거래가 여기에 나옵니다.</p>
+      <div id="hd-box" hidden>
+        <div class="chips" id="hd-kind" role="group" aria-label="집 종류"><button type="button" class="chip active" data-v="" aria-pressed="true">아파트</button><button type="button" class="chip" data-v="v-" aria-pressed="false">빌라</button></div>
+        <div class="chips" id="hd-band" role="group" aria-label="전용면적"></div>
+        <div class="field"><input id="hd-q" class="ap-q" type="text" autocomplete="off" placeholder="단지나 동 이름으로 좁히기" aria-label="단지나 동 이름으로 좁히기"></div>
+        <ul class="hm-l" id="hd-list"></ul>
+        <button type="button" class="btn btn-ghost sch-all" id="hd-more" hidden>더 보기</button>
+        <p class="result-note">지금 팔려고 내놓은 집이 아니라 이미 계약하고 신고한 거래입니다. 층과 상태에 따라 값이 다르고, 특정 단지를 추천하지 않습니다.</p>
+      </div>
+      <div class="rp-go" id="hd-go" hidden><a class="btn btn-ghost" id="hd-all" href="apt-price.html">이 지역 아파트 실거래가 모두</a><a class="btn btn-ghost" id="hd-town" href="my-town.html">우리 동네 한눈에</a></div>
+    </section>
+    <section class="card" id="steps" aria-labelledby="steps-t">
+      <h2 id="steps-t">순서대로 쓰는 도구</h2>
+        <section class="hm-s" id="step-1" aria-labelledby="step-1-t"><h3 id="step-1-t"><span aria-hidden="true">1</span>예산 잡기</h3><p>얼마짜리 집까지 볼 수 있는지</p>
+          <ul class="hm-t"><li><a href="home-buying-cash.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 11 4l8 7"/><path d="M5 9.5V20h7"/><circle cx="17" cy="17" r="4.5"/><path d="M15.2 16.2l.9 2 .9-2 .9 2 .9-2"/></svg></span>집 살 때 필요한 현금</a></li><li><a href="dsr.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4.2-5"/><circle cx="12" cy="17" r="1.4"/></svg></span>DSR·LTV 한도</a></li><li><a href="buy-vs-rent.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/><path d="M4 8h16"/><path d="M4 8 1.8 13.5h4.4zM20 8l-2.2 5.5h4.4z"/></svg></span>매매 vs 전세</a></li><li><a href="savings.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.5"/><path d="M5 6.5v5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-5"/><path d="M5 11.5v5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-5"/></svg></span>예금·적금 이자</a></li></ul></section>
+        <section class="hm-s" id="step-2" aria-labelledby="step-2-t"><h3 id="step-2-t"><span aria-hidden="true">2</span>대출 알아보기</h3><p>매달 갚을 돈과 금리</p>
+          <ul class="hm-t"><li><a href="loan.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M9.5 19V5M15 19v-7M20.5 19v-4"/><path d="M3 21h18"/></svg></span>대출이자</a></li><li><a href="rate-compare.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18"/><path d="M3 19c4-9 10 1 18-8"/></svg></span>고정 vs 변동금리</a></li><li><a href="bank-rates.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="m7 15 4-4 3 2 5-6"/><path d="M15.5 7H19v3.5"/></svg></span>은행 금리 추이</a></li><li><a href="prepayment.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>중도상환수수료</a></li></ul></section>
+        <section class="hm-s" id="step-3" aria-labelledby="step-3-t"><h3 id="step-3-t"><span aria-hidden="true">3</span>동네와 시세</h3><p>얼마에 거래되고 있는지</p>
+          <ul class="hm-t"><li><a href="my-town.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><path d="M9.3 12.5V9.700L12 7.500l2.700 2.200v2.800z"/></svg></span>우리 동네 한눈에</a></li><li><a href="apt-price.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9v17M14 10h5v11M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3M16.5 14v.1M16.5 17.5v.1"/></svg></span>아파트 실거래가</a></li><li><a href="villa-price.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8h16v13M4 12.5h16M4 17h16M3 21h18M4 8l3-4h10l3 4"/><path d="M8 10.3v.1M12 10.3v.1M16 10.3v.1M8 14.8v.1M12 14.8v.1M16 14.8v.1"/></svg></span>빌라 실거래가</a></li><li><a href="apt-weekly.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M6.5 20v-6M11 20V8M15.5 20v-9M20 20V5"/></svg></span>주간 아파트 매매</a></li></ul></section>
+        <section class="hm-s" id="step-4" aria-labelledby="step-4-t"><h3 id="step-4-t"><span aria-hidden="true">4</span>청약과 공매</h3><p>새 아파트와 입찰로 나온 집</p>
+          <ul class="hm-t"><li><a href="subscription.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span>청약 가점</a></li><li><a href="subscription-schedule.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/></svg></span>청약 달력</a></li><li><a href="subscription-results.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6"/><path d="M3 20h18"/><path d="m18 5 .9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/></svg></span>청약 경쟁률·당첨 가점</a></li><li><a href="public-sale.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6h9v14M13 11h7v9M2 20h20"/><path d="M7 10h3M7 14h3"/><path d="M15.5 4.5 17 6l3-3"/></svg></span>공공분양·잔여세대</a></li><li><a href="public-auction.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 4 6 6M10.5 6.5l6 6M12 5.5 8.5 9l5.5 5.5 3.5-3.5"/><path d="M10.5 12 4 18.5l1.8 1.8L12.3 14M13 21h7"/></svg></span>공매 주택 입찰 일정</a></li></ul></section>
+        <section class="hm-s" id="step-5" aria-labelledby="step-5-t"><h3 id="step-5-t"><span aria-hidden="true">5</span>계약과 잔금</h3><p>집값 말고 드는 돈</p>
+          <ul class="hm-t"><li><a href="acquisition-tax.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/></svg></span>취득세</a></li><li><a href="fee.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg></span>중개보수</a></li><li><a href="registration-cost.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><circle cx="12" cy="15" r="2.5"/><path d="M12 12.5V10"/></svg></span>등기비용</a></li><li><a href="area.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 9h5V4M20 15h-5v5"/></svg></span>평수 변환</a></li></ul></section>
+        <section class="hm-s" id="step-6" aria-labelledby="step-6-t"><h3 id="step-6-t"><span aria-hidden="true">6</span>산 뒤에</h3><p>해마다 내는 세금과 이사</p>
+          <ul class="hm-t"><li><a href="holding-tax.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="m9.5 16 5-5"/><path d="M9.6 11.6h.01M14.4 15.6h.01"/></svg></span>보유세</a></li><li><a href="year-end-tax.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 9.5h6M12 7v8"/><path d="m9.5 12.5 2.5 2.5 2.5-2.5"/></svg></span>연말정산 환급액</a></li><li><a href="moving.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 4l8.5 3.5v9L12 20l-8.5-3.5z"/><path d="M3.5 7.5 12 11l8.5-3.5M12 11v9"/></svg></span>이사 체크리스트</a></li><li><a href="capital-gains-tax.html"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg></span>양도소득세</a></li></ul></section>
+    </section>
+      </div>
+    </div>
+    <section class="calc-about" aria-labelledby="about-title">
+      <h2 id="about-title">이 계산기는</h2>
+      <p>가진 돈과 1년 소득, 희망 지역을 넣으면 대출 한도와 세금, 비용까지 넣어 살 수 있는 집값을 계산합니다. 그 값 안에서 신고된 아파트와 빌라를 보여 주고, 예산을 잡을 때부터 잔금을 치른 뒤까지 쓰는 도구를 순서대로 모았습니다.</p>
+      <p class="calc-terms">이 계산기에 나오는 용어: <a href='term-dsr.html'>DSR</a> · <a href='term-ltv.html'>LTV</a> · <a href='term-stress-dsr.html'>스트레스 DSR</a></p><!--auto:src-->
+      <p class="calc-src">직접 확인할 곳: <a href="https://www.fsc.go.kr/" target="_blank" rel="noopener">금융위원회</a> · <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener">국토교통부 실거래가 공개시스템</a> · <a href="https://www.wetax.go.kr/" target="_blank" rel="noopener">위택스</a> · <a href="https://portal.kfb.or.kr/" target="_blank" rel="noopener">은행연합회 소비자포털</a></p><!--/auto:src-->
+      <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.12.31</p>
+    </section>
+    <section class="card related related-guides" aria-labelledby="rel-guides-title">
+      <nav class="next-calcs" aria-label="다음에 볼 계산기"><span class="k">다음 계산</span><a class="chip" href="home-buying-cash.html">집 살 때 필요한 현금</a><a class="chip" href="dsr.html">DSR·LTV 한도</a><a class="chip" href="loan.html">대출이자</a></nav>
+      <h2 id="rel-guides-title">이 계산기와 함께 읽는 안내 글</h2>
+      <div class="tool-grid"><a class="tool-card" href="guide-cash-to-buy-home.html"><p class="t">5억·7억·10억 집, 내 돈이 얼마 있어야 하나</p><p class="d">대출을 한도까지 받아도 규제지역 5억원 집은 3억 944만원, 10억원 집은 6억 4,231만원의 내 돈이 필요합니다. 생애최초와 수도권 밖의 금액, 필요한 연봉, 계약일·중도금·잔금일에 있어야 하는 돈을 계산했습니다.</p></a><a class="tool-card" href="guide-mortgage-limit.html"><p class="t">연봉별 주택담보대출 한도 표, 3천만원부터 1억 5천만원까지</p><p class="d">연봉 3,000만원부터 1억 5,000만원까지 주택담보대출 DSR 한도를 지역별로 봅니다. 연봉 5,000만원은 수도권 2억 3,836만원, 그 밖 지역 3억 182만원입니다. 월 상환액과 자기 돈 3억원으로 살 수 있는 집값도 있습니다.</p></a><a class="tool-card" href="guide-policy-loan-compare.html"><p class="t">디딤돌·신생아 특례·보금자리론, 내 조건엔 어느 것</p><p class="d">집 살 때 쓰는 정책대출 세 가지의 소득·집값·한도·금리를 한 표에 놓고, 2억원을 빌렸을 때 월 상환액을 견줍니다. 서울 아파트의 디딤돌 한도에서 5,500만원을 먼저 빼는 까닭과 전세용 버팀목 네 가지도 봅니다.</p></a></div>
+    </section>
+    <section class="card" aria-labelledby="guide-title">
+      <h2 id="guide-title">살 수 있는 집값은 이렇게 셈합니다</h2>
+      <div class="prose">
+<h3>계산 순서</h3>
+<ul><li>집값마다 받을 수 있는 대출을 셈합니다. 집값 기준(LTV), 소득 기준(DSR), 금액 상한 가운데 가장 낮은 값입니다</li><li>집값에서 대출을 빼고 취득세, 중개보수, 등기비용, 대출 비용을 더해 필요한 내 돈을 구합니다</li><li>필요한 내 돈이 가진 돈을 넘지 않는 가장 높은 집값을 10만원 단위로 찾습니다</li></ul>
+<p>경기 남양주시에서 가진 돈 2억원, 연소득 7,000만원인 사람이 처음 집을 사면 5억 2,580만원이 나옵니다. 집값의 70%는 3억 6,806만원이지만 소득으로는 3억 3,370만원까지라 대출은 3억 3,370만원입니다. 금리 4.5%, 30년 원리금균등으로 매달 169만원을 갚고, 세금과 비용으로 785만원이 듭니다.</p>
+<h3>지역과 사는 사람에 따라 다른 비율</h3>
+<div class="table-wrap"><table class="tbl dense nowrap-head"><thead><tr><th scope="col">지역</th><th scope="col">생애최초</th><th scope="col">무주택·1주택</th><th scope="col">금액 상한</th></tr></thead><tbody><tr><th scope="row">규제지역</th><td>70%</td><td>40%</td><td>6억원</td></tr><tr><th scope="row">규제지역 밖 수도권</th><td>70%</td><td>70%</td><td>6억원</td></tr><tr><th scope="row">수도권 밖</th><td>80%</td><td>70%</td><td>생애최초만 6억원</td></tr></tbody></table></div>
+<p>2026년 12월 기준 규제지역은 서울 25개 구 전체와 경기 15곳입니다. 금액 상한은 집값이 15억원을 넘으면 4억원, 25억원을 넘으면 2억원으로 내려갑니다. 수도권 밖 생애최초의 80%는 대출금 6억원까지이고, 집값의 70%가 6억원을 넘으면 상한 없이 70%로 셈합니다. 1주택은 살던 집을 팔기로 약정한 경우입니다.</p>
+<p>소득 기준을 셈할 때는 실제 금리에 수도권과 규제지역은 3.0%p, 그 밖은 0.75%p를 더합니다. 실제로 내는 이자는 더하기 전 금리로 나옵니다.</p>
+<h3>가진 돈이 2억원일 때 소득별 집값</h3>
+<div class="table-wrap"><table id='reach-table' class="tbl nowrap-head"><thead><tr><th scope="col">1년 소득</th><th scope="col">서울 노원구</th><th scope="col">경기 남양주시</th><th scope="col">대전 서구</th></tr></thead><tbody><tr><th scope="row">3,000만원</th><td>3억 2,320만원</td><td>3억 3,680만원</td><td>3억 7,390만원</td></tr><tr><th scope="row">5,000만원</th><td>3억 2,320만원</td><td>4억 3,030만원</td><td>4억 9,230만원</td></tr><tr><th scope="row">7,000만원</th><td>3억 2,320만원</td><td>5억 2,380만원</td><td>6억 1,030만원</td></tr><tr><th scope="row">1억원</th><td>3억 2,320만원</td><td>6억 2,390만원</td><td>6억 2,310만원</td></tr></tbody></table></div>
+<p>전에 집을 가진 적이 있는 무주택자이고 다른 대출이 없는 경우입니다. 규제지역인 서울은 집값의 40%까지만 빌릴 수 있어 소득이 늘어도 값이 그대로입니다. 다른 두 곳도 집값의 70%에 닿으면 멈춥니다.</p>
+<h3>반영하지 않는 것</h3>
+<ul><li>이사비와 수리비, 법무사 보수</li><li>신생아 특례나 디딤돌 같은 정책대출, 은행마다 다른 자체 한도와 소액임차보증금 공제</li><li>규제지역에서 부부합산 연소득 9,000만원 이하 무주택 세대주가 8억원 이하 집을 살 때 안내되는 LTV 60%</li><li>세입자가 있는 집을 전세보증금을 이어받아 사는 경우</li></ul>
+<p>본 계산기는 참고용이며 금융·세무 자문이 아닙니다. 계약하기 전에 은행에서 대출 한도를, 위택스에서 취득세를 확인하세요.</p>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="faq-title">
+      <h2 id="faq-title">자주 묻는 질문</h2>
+      <div class="faq">
+        <details>
+          <summary>지금 팔려고 내놓은 매물도 볼 수 있나요?</summary>
+          <div class="a">
+          <p>아니요. 여기 나오는 것은 이미 계약하고 신고한 거래입니다. 공공자료에는 내놓은 집의 목록이 없습니다. 최근 얼마에 계약됐는지를 보고, 매물은 중개업소나 부동산 앱에서 확인하세요.</p>
+          </div>
+        </details>
+        <details>
+          <summary>이 값이면 은행에서 대출이 나오나요?</summary>
+          <div class="a">
+          <p>보장되지 않습니다. 넣은 소득과 금리, 지금의 LTV·DSR 비율로 셈한 값입니다. 은행은 소득을 증빙 서류로 다시 보고, 소액임차보증금을 빼거나 자체 한도를 두기도 합니다. 계약하기 전에 은행에서 한도를 확인하세요.</p>
+          </div>
+        </details>
+        <details>
+          <summary>집이 한 채 있으면 어떻게 넣나요?</summary>
+          <div class="a">
+          <p>살던 집을 팔기로 약정하고 새 집을 사는 경우를 「1주택」으로 골라 셈합니다. 수도권과 규제지역에서는 살던 집을 그대로 두고 한 채를 더 살 때 주택담보대출을 받을 수 없습니다. 두 채째로 취득세가 무거워지는 경우는 <a href='acquisition-tax.html'>취득세 계산기</a>에서 확인하세요.</p>
+          </div>
+        </details>
+        <details>
+          <summary>디딤돌이나 보금자리론도 들어 있나요?</summary>
+          <div class="a">
+          <p>들어 있지 않습니다. 은행의 일반 주택담보대출 기준입니다. 정책대출은 소득과 집값 조건, 한도와 금리가 따로 있어 <a href='guide-policy-loan-compare.html'>정책대출 비교</a>에서 먼저 해당하는지 보세요.</p>
+          </div>
+        </details>
+        <details>
+          <summary>오피스텔은 왜 없나요?</summary>
+          <div class="a">
+          <p>오피스텔은 취득세가 4.6%이고 대출 기준도 주택과 달라 같은 금액으로 견주면 틀리게 됩니다. 거래 값은 <a href='officetel-price.html'>오피스텔 실거래가</a>에서 볼 수 있습니다.</p>
+          </div>
+        </details>
+        <details>
+          <summary>넣은 소득이 어디로 전송되나요?</summary>
+          <div class="a">
+          <p>전송되지 않습니다. 계산은 이 기기의 브라우저에서 하고, 거래를 보여 줄 때는 고른 시·군·구의 자료 파일 하나만 이 사이트에서 받습니다.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <aside class="rail" aria-hidden="true"></aside>
+</div>
+
+  <footer class="site-footer">
+    <div class="container" data-nosnippet>
+      <div class="menu-groups" style="margin-bottom:14px"><div class="menu-group"><p class="menu-h">임대</p><ul><li><a href="rent.html">월세 실부담</a></li><li><a href="conversion.html">전월세 전환율</a></li><li><a href="rent-tax-credit.html">월세 세액공제</a></li><li><a href="fee.html">중개보수</a></li><li><a href="renewal.html">계약 갱신 청구권</a></li><li><a href="jeonse-insurance.html">전세보증보험 자가진단</a></li><li><a href="jeonse-fraud-check.html">전세 사기 위험 체크</a></li><li><a href="moving.html">이사 체크리스트</a></li><li><a href="rental-income-tax.html">주택임대소득세</a></li><li><a href="commercial-rent.html">상가 임대료 5%</a></li></ul></div><div class="menu-group"><p class="menu-h">대출</p><ul><li><a href="loan.html">대출이자</a></li><li><a href="dsr.html">DSR·LTV 한도</a></li><li><a href="prepayment.html">중도상환수수료</a></li><li><a href="rate-compare.html">고정 vs 변동금리</a></li><li><a href="jeonse-loan.html">전세자금대출 이자</a></li></ul></div><div class="menu-group"><p class="menu-h">매매·투자</p><ul><li><a href="acquisition-tax.html">취득세</a></li><li><a href="capital-gains-tax.html">양도소득세</a></li><li><a href="yield.html">상가 수익률</a></li><li><a href="subscription.html">청약 가점</a></li><li><a href="area.html">평수 변환</a></li><li><a href="buy-vs-rent.html">매매 vs 전세</a></li><li><a href="tax-calendar.html">세금 달력</a></li><li><a href="property-tax.html">재산세</a></li><li><a href="comprehensive-property-tax.html">종합부동산세</a></li><li><a href="gift-tax.html">증여세</a></li><li><a href="inheritance-tax.html">상속세</a></li><li><a href="registration-cost.html">등기비용</a></li><li><a href="land-multiple.html">땅값 몇 배</a></li><li><a href="apartment-multiple.html">아파트값 몇 배</a></li><li><a href="home-buying-cash.html">집 살 때 필요한 현금</a></li><li><a href="holding-tax.html">보유세</a></li><li><a href="my-home.html">내 집 마련</a></li></ul></div><div class="menu-group"><p class="menu-h">생활</p><ul><li><a href="salary.html">연봉 실수령액</a></li><li><a href="severance.html">퇴직금</a></li><li><a href="savings.html">예금·적금 이자</a></li><li><a href="unemployment-benefit.html">실업급여</a></li><li><a href="hourly-wage.html">시급·주휴수당</a></li><li><a href="year-end-tax.html">연말정산 환급액</a></li><li><a href="pension-tax-credit.html">연금저축·IRP 세액공제</a></li><li><a href="parental-leave.html">육아휴직 급여</a></li><li><a href="annual-leave.html">연차휴가</a></li><li><a href="income-tax.html">종합소득세</a></li><li><a href="car-tax.html">자동차세 연납</a></li></ul></div></div>
+      <ul class="footer-links footer-extra"><li><a href="glossary.html">용어 사전</a></li><li><a href="guides.html">안내 글</a></li><li><a href="checklist.html">체크리스트</a></li><li><a href="policy.html">세제·정책</a></li><li><a href="table-acquisition-tax.html">취득세율표</a></li><li><a href="table-capital-gains-tax.html">양도세율표</a></li><li><a href="table-brokerage-fee.html">중개보수 요율표</a></li><li><a href="table-subscription-points.html">청약 가점표</a></li><li><a href="base-rate-history.html">기준금리 변동 이력</a></li><li><a href="bank-rates.html">은행 금리 추이</a></li><li><a href="apt-price.html">아파트 실거래가</a></li><li><a href="villa-price.html">빌라 실거래가</a></li><li><a href="officetel-price.html">오피스텔 실거래가</a></li><li><a href="subscription-schedule.html">청약 달력</a></li><li><a href="subscription-results.html">청약 경쟁률·당첨 가점</a></li><li><a href="lh-rental.html">LH 임대 모집공고</a></li><li><a href="public-sale.html">공공분양·잔여세대</a></li><li><a href="my-town.html">우리 동네 한눈에</a></li><li><a href="rent-price.html">월세 시세</a></li><li><a href="apt-weekly.html">주간 아파트 매매</a></li><li><a href="public-auction.html">공매 주택 입찰 일정</a></li><li><a href="form-rent-receipt.html">월세 영수증 양식</a></li><li><a href="form-notice.html">통지문 예시</a></li><li><a href="form-special-terms.html">특약 문구 모음</a></li></ul>
+      <ul class="footer-links"><li><a href="about.html">사이트 소개</a></li><li><a href="privacy.html">개인정보처리방침</a></li><li><a href="terms.html">이용약관</a></li><li><a href="about.html#contact">문의·오류 신고</a></li></ul>
+      <p class="disclaimer">본 계산기는 참고용이며 금융·세무·법률 자문이 아닙니다.</p>
+      <p class="privacy">입력값은 서버로 전송되거나 저장되지 않습니다. 최근 계산 기억 기능을 켜면 이 기기 브라우저에만 저장됩니다.</p>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="아래 메뉴"><div data-nosnippet><ul class="bn"><li><a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>홈</span></a></li><li><button type="button" id="bottom-menu" aria-expanded="false" aria-controls="menu-panel" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>계산기</span></button></li><li><a href="subscription-schedule.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>청약 달력</span></a></li><li><a href="apt-price.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l6-4v15M10 20h10V11l-10-2M7 11v.01M7 15v.01M14 14v.01M14 17v.01M17 14v.01M17 17v.01"/></svg><span>실거래가</span></a></li><li><button type="button" id="bottom-pub" aria-expanded="false" aria-controls="pub-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5L12 4l8.5 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20.5h17"/></svg><span>공공 사이트</span></button></li></ul><div id="pub-panel" class="pub-panel" hidden><p class="menu-h">자주 쓰는 공공 사이트</p><ul><li><a href="https://rt.molit.go.kr/" target="_blank" rel="noopener"><b>실거래가 조회</b><span>rt.molit.go.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://www.realtyprice.kr/" target="_blank" rel="noopener"><b>공시가격·공시지가</b><span>realtyprice.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://www.eum.go.kr/" target="_blank" rel="noopener"><b>토지이용계획 (토지이음)</b><span>eum.go.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://www.reb.or.kr/r-one/" target="_blank" rel="noopener"><b>부동산원 통계</b><span>reb.or.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://www.iros.go.kr/" target="_blank" rel="noopener"><b>등기부등본 (인터넷등기소)</b><span>iros.go.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://www.gov.kr/" target="_blank" rel="noopener"><b>정부24 (건축물대장)</b><span>gov.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://www.applyhome.co.kr/" target="_blank" rel="noopener"><b>청약홈</b><span>applyhome.co.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://www.khug.or.kr/" target="_blank" rel="noopener"><b>전세보증 (HUG)</b><span>khug.or.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://rtms.molit.go.kr/" target="_blank" rel="noopener"><b>거래·전월세 신고</b><span>rtms.molit.go.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://www.hometax.go.kr/" target="_blank" rel="noopener"><b>홈택스</b><span>hometax.go.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://www.wetax.go.kr/" target="_blank" rel="noopener"><b>위택스 (취득세·재산세)</b><span>wetax.go.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://finlife.fss.or.kr/" target="_blank" rel="noopener"><b>은행 금리 비교 (금감원)</b><span>finlife.fss.or.kr</span><span class="sr-only">(새 창)</span></a></li><li><a href="https://www.bok.or.kr/" target="_blank" rel="noopener"><b>한국은행 기준금리</b><span>bok.or.kr</span><span class="sr-only">(새 창)</span></a></li></ul></div></div></nav>
+  <div id="sticky-summary" class="sticky-summary" aria-hidden="true">
+    <div><p class="k">살 수 있는 집값</p><p class="v"><span id="sticky-monthly">0</span></p></div>
+    <a href="#result">결과 보기</a>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="js/common.js?v=f70bbd8b"></script>
+  <script src="js/analytics.js?v=46b9a04d"></script>
+  <script src="js/acquisition-tax.js?v=d4c945cd" data-lib></script>
+  <script src="js/fee.js?v=53c56d1c" data-lib></script>
+  <script src="js/registration-cost.js?v=51ab5bb1" data-lib></script>
+  <script src="js/home-buying-cash.js?v=abe704dd" data-lib></script>
+  <script src="js/dsr.js?v=4d631065" data-lib></script>
+  <script src="js/apt-load.js?v=64279d27"></script>
+  <script src="js/my-home.js?v=39543849"></script>
+</body>
+</html>

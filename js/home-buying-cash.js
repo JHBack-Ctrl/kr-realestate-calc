@@ -29,7 +29,7 @@
     return { std: std, acq: acq, fee: has ? fee : 0, reg: regCost, bond: has ? reg.bondCost : 0, stamp: has ? reg.stampMine : 0, regFee: has ? reg.fee : 0, bank: bank, cost: cost,
       own: Math.max(0, i.price - i.loan - i.tenant), need: need, down: down, rest: Math.max(0, need - down), noCut: i.firstHome && has && !(tax.reduction > 0), share: i.price > 0 ? cost / i.price * 100 : 0 };
   }
-  if (S.asLib('home-buying-cash', { calc: calc })) return;
+  if (S.asLib('home-buying-cash', { calc: calc, DISCOUNT: DISCOUNT_DEFAULT })) return;
 
   function readInput() {
     var m = function (id) { return S.parseMoney($(id).value); };

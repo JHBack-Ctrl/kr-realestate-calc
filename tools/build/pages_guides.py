@@ -342,6 +342,14 @@ def home():
     pop = "".join(tile(f, n, d) for (f, n, _t, _d, _c, d) in sorted(
         [t for t in TOOLS if t[0] in POPULAR], key=lambda t: POPULAR.index(t[0])))
 
+    # 내 집 마련 묶음(2026-12-31 운영자 요청). 타일을 옮긴 것이 아니라 순서대로 모은 쪽으로 가는 길이라, 아래 분류별 타일은 그대로 다 있다. 검색 중에는 숨긴다(js/home.js)
+    my_home_sec = '''
+    <section class="sec" id="my-home-sec" aria-labelledby="my-home-t">
+      <div class="sec-head"><h2 id="my-home-t">내 집 마련</h2><span class="n">순서대로 쓰는 도구</span></div>
+      <a class="hm-lead" href="my-home.html">''' + tile_icon("my-home.html") + '''<span><b>내 조건으로 살 수 있는 집값</b><small>가진 돈과 소득, 희망 지역을 넣으면 그 값 안의 거래까지</small></span></a>
+      <ol class="hm-nav">''' + "".join(f'<li><a href="my-home.html#step-{i}"><span aria-hidden="true">{i}</span>{t}</a></li>' for i, (t, _d, _p) in enumerate(HOME_STEPS, 1)) + '''</ol>
+    </section>'''
+
     def section(title, inner, count, cls="", sid=""):
         n_ = f'<span class="n">{count}개</span>' if count else ""
         i_ = f' id="{sid}"' if sid else ""
@@ -545,7 +553,7 @@ def home():
     <section class="sec fav-sec" id="fav-sec" hidden>
       <div class="sec-head"><h2>즐겨찾기</h2><span class="n">이 기기에만 저장</span></div>
       <div class="tiles mini" id="fav-tiles"></div>
-    </section>{mid_promo("    ")}{section("많이 찾는 계산기", pop, 0, cls=" hot")}
+    </section>{mid_promo("    ")}{section("많이 찾는 계산기", pop, 0, cls=" hot")}{my_home_sec}
 {season_html}{cats_html}{mini_sec}{ref_sec}{links_sec}
     <section class="card" id="principles" style="margin-top:28px">
       <h2>이 사이트의 원칙</h2>
