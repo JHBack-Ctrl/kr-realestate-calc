@@ -3128,7 +3128,7 @@ f.rows = rows; g = {b: {"s": 40 if b == "m" else 0, "j": 0} for b in "sml"}
 have = {"A": {"g": g, "t": {"202609": {"m": [1, 1, 1, 1]}}}, "B": {"g": g}}
 h = f.history(["A", "B", "C"], have, D, "k", "apt", 6)
 print(json.dumps({c: sorted(v) for c, v in h.items()}, sort_keys=True), h["B"]["202609"]["m"], f.months(D, f.HIST)[0], len(f.history(["A"], have, D, "k", "apt", 99)["A"]))
-rec = lambda at, t: {"at": at, "g": g, "h": [], "w": {}, "t": t, "q": {"m": {"202701": 1}}}
+rec = lambda at, t: {"at": at, "g": g, "h": [], "w": {}, "t": t, "q": {"since": at, "m": {"202701": 1}, "d": {}}}
 old = {"fetched": "2027-01-04T05:00+09:00", "regions": {"A": rec("2027-01-04", {"202609": 1, "202610": 1, "202612": 1}), "B": {"at": "2027-01-04", "g": g, "h": []}}}
 d, miss = f.merge(old, [{"fetched": "2027-01-05T05:00+09:00", "regions": {"A": rec("2027-01-05", {"202610": 2, "202611": 2, "202612": 2, "202701": 2})}}, {"fetched": "", "regions": {}, "hist": {"A": {"202608": 3, "202609": 3}, "B": {"202608": 3}, "C": {"202608": 3}}}], ["A", "B"], D)
 print(json.dumps(d["regions"]["A"]["t"], sort_keys=True), "t" in d["regions"]["B"], miss, d["fetched"][:10])
