@@ -4,7 +4,7 @@
   var q = document.getElementById('q');
   var count = document.getElementById('tile-count');   // 검색 결과 수(aria-live). 결과가 없을 때 안내도 여기에
   // 검색 중에는 타일이 아닌 묶음(지금 적용 중인 기준, 지금 읽을 글, 이 사이트의 원칙)을 숨겨 결과만 보이게 한다(2026-12-20)
-  var extras = [document.getElementById('facts-sec'), document.getElementById('principles'), document.getElementById('reads'), document.getElementById('my-home-sec')].filter(Boolean);
+  var extras = [document.getElementById('facts-sec'), document.getElementById('principles'), document.getElementById('reads'), document.getElementById('my-home-sec'), document.getElementById('home-go')].filter(Boolean);
   // 다가오는 분양·청약 일정: 종류마다 빌드가 넣은 공고 가운데 오늘 이후 것만 정해진 줄 수(data-show)만큼 보인다. 자료를 며칠 못 받아도 지난 날짜가 남지 않게 여기서 고른다
   var up = document.getElementById('sch-home');
   if (up) {
