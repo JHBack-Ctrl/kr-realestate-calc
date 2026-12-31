@@ -87,7 +87,7 @@ def main():
         rows = list(csv.reader(f))
     cpi = {y: float(v) for y, v in zip(rows[0][1:], rows[1][1:])}
     meta = {"source": SOURCE, "base": BASE, "latest": f"{ly}년 {lm}월", "latest_year": ly, "latest_month": lm,
-            "cpi_source": "통계청 소비자물가지수(2020=100) 연간", "cpi_last": max(int(y) for y in cpi)}
+            "cpi_source": "국가데이터처 소비자물가지수(2025=100) 연간", "cpi_last": max(int(y) for y in cpi)}
     json.dump({"meta": meta, "regions": regions, "cpi": cpi}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=False)
     print(f"지역 {len(regions)}곳, {meta['latest']}까지, 물가 {min(cpi)}~{max(cpi)} → {OUT}")
 
