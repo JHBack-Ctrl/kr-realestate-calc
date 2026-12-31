@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 275쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 276쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -20,10 +20,10 @@ python3 tools/build/build.py
 - `pages_new.py` / `pages_cgt.py` / `pages_tools2.py` / `pages_tax.py` / `pages_tools3.py` / `pages_tools4.py` / `pages_tools5.py` — 계산기 본문
   (`pages_tax.py`는 재산세·종부세·증여세, `pages_tools3.py`는 상속세·전세대출·예적금·실업급여·시급,
   `pages_tools4.py`는 연말정산·등기비용·연금저축IRP·육아휴직·연차·주택임대소득세·종합소득세·땅값 몇 배·아파트값 몇 배,
-  `pages_tools5.py`는 집 살 때 필요한 현금·보유세·상가 임대료·자동차세 연납)
+  `pages_tools5.py`는 집 살 때 필요한 현금·보유세·상가 임대료·자동차세 연납·내 집 마련)
 - `pages_guides.py` — 홈, 안내 글 목록, 허브 3쪽, 안내 글 4편, 안내 글 틀(`article`: 핵심 숫자 상자·차례)
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
-- `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 42개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
+- `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 43개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
 - `pages_guides2.py` — 안내 글 132편, `pages_guides3.py` — 공공자료 글 8편(2026-12-26~27, 통계는 `tools/data/guide_stats.json`, 아래 「공공자료 안내 글」),
   `pages_guides4.py` — 생활·금리 글 14편(2026-12-27, 아래 「생활·금리 안내 글」), `pages_guides5.py` — 생활 글 4편(2026-12-29, 아래 「생활 안내 글 네 편」)
 - `sources.py` — 글·계산기·용어·세율표마다 붙는 「직접 확인할 곳」 링크. 새 쪽을 만들면 `GUIDE_SOURCES`·`TOOL_SOURCES`·`TERM_SOURCES`에 한 줄 넣어야 빌드가 됩니다
@@ -38,7 +38,7 @@ python3 tools/build/build.py
 - `pages_rates.py` — 은행 금리 추이(`bank-rates.html`, 아래 「은행 금리 추이」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-29 기준 249쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-31 기준 250쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -61,8 +61,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 275쪽 중 26쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 249쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔), 월세 시세, 우리 동네, 주간 아파트 매매, 공매가 더해져 260쪽입니다(2026-12-31). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 276쪽 중 26쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 250쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔), 월세 시세, 우리 동네, 주간 아파트 매매, 공매가 더해져 261쪽입니다(2026-12-31). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 링크 모음 `policy`와 숫자 없는 확인 목록 `checklist`(2026-12-27부터), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, LH 임대, 공공분양, 아파트·빌라·오피스텔 실거래가, 공매 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -888,6 +888,11 @@ https://전국부동산계산기.com/guide-prepayment.html
   재산세·종부세 상수가 바뀌면 `pages_tools5.holding_tax_page`의 표 두 개와 문장, 카드 숫자(`og_cards`)를 다시 뽑을 것(verify가 실패로 알려 줌)
 - **집 살 때 필요한 현금**: 채권 할인율 기본값이 14%입니다(등기비용 계산기는 예시 10%). 2026-10-12 15.99%, 11-24 13.8% 보도에 맞춘 값이라 **석 달에 한 번쯤 확인**하고, 바꾸면 화면 표와 카드 숫자도 다시 뽑을 것.
   공시가격을 비우면 집값의 70%(`STD_GUESS`, 2026년 공동주택 현실화율 69%)로 추정합니다. 대출 비용은 근저당 채권 1%와 인지세 절반만(등록면허세 등은 2011년부터 은행 부담)
+- **내 집 마련**(`my-home.html`, `js/my-home.js`, 2026-12-31 운영자 요청): 가진 돈·소득·희망 지역으로 살 수 있는 집값을 찾고, 그 값 이하로 신고된 아파트·빌라를 보이고, 도구 25개를 여섯 단계로 모읍니다.
+  - 대출은 `js/dsr.js`의 `calc`·`rule`(지역과 사는 사람별 LTV, 스트레스, 금액 상한), 세금과 비용은 `js/home-buying-cash.js`를 부릅니다. **대출 규제가 바뀌면 `js/dsr.js`의 `rule`·`STRESS`·`FIRST80_MAX`와 `PRESETS`, `js/apt-price.js`의 `loan`을 함께** 고치고, 화면의 비율 표·예시 문장·소득별 표(`MY_HOME_ROWS`)와 공유 카드를 다시 뽑을 것(verify가 실패로 알려 줌)
+  - 규제지역은 `site_core.REG_GYEONGGI`에서 옵니다(이름이 `sgg.json`과 다르면 빌드가 멈춤). 지정·해제 때 거기만 고치면 됩니다
+  - 내놓은 매물 자료는 없습니다. 「매물」이라 쓰지 말고 「신고된 거래」로 적을 것. 오피스텔은 취득세와 대출 기준이 달라 뺐습니다. 넣은 금액은 보내지 않고 고른 지역의 파일만 받습니다
+  - 단계별 도구는 `site_core.HOME_STEPS`. **여기 넣어도 홈의 원래 분류, 전체 메뉴, 검색에서 빼지 않습니다**(운영자 요청, verify가 확인). 새 계산기가 집 사는 일에 쓰이면 여기에도 한 칸 더할 것. 홈의 묶음은 단계 자리(`#step-1`…)로만 잇습니다
 - **상가 임대료**(`js/commercial-rent.js`): 환산보증금 기준(9억·6억 9,000만·5억 4,000만·3억 7,000만원, 상가임대차법 시행령 2조, 2019-04-02), 5%, 전환 상한 12%와 기준금리 × 4.5(기준금리는 빌드가 넣음).
   시행령이 바뀌면 계산기 상수, 화면 표, `guide-commercial-rent.html`, `guide_keys`, 카드를 함께 고칠 것. 보증금·월세를 한쪽만 올릴 때와 부가세 포함 여부는 해석이 갈려 화면에 그렇게 적었고, 법령·판례 원문은 이 환경에서 열지 못해 검색 자료로 확인했습니다.
   보증금을 줄이고 월세를 늘리는 제안은 줄인 보증금을 월세로 돌린 몫(전환 상한)을 뺀 뒤 5%와 견줍니다. 「묵시적 갱신」 용어 쪽은 주택 기준(2년)이라 이 계산기에서 잇지 않습니다

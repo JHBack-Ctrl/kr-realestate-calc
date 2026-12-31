@@ -3324,6 +3324,71 @@ print(json.dumps(q)); print(json.dumps(f.filed({"since": "2026-01-01", "m": {"20
     html = soon.replace(/2026-09-20/g, '2026-09-10'); await go(''); expect('묵은 자료면 안내', await page.isVisible('#wk-stale'), true);
     await page.unroute(T + '**'); await fresh('apt-weekly.html'); expect('주간 매매: 저장소에서는 빈 자료이고 검색 제외', [await page.$$eval('#wk-empty', e => e.length), await page.getAttribute('meta[name=robots]', 'content')].join(' '), '1 noindex, follow'); }
 
+  // ------------------------------------------------------------ 내 집 마련 (2026-12-31)
+  // 살 수 있는 집값은 원래 계산기 두 곳(대출 한도, 필요한 현금)의 화면에 그 값을 넣어 견준다. 거래는 지어낸 계약으로 그린다
+  { const { execFileSync } = require('child_process'), os = require('os'), T = 'http://home.test/', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'home-')), N = x => Number(String(x).replace(/\D/g, ''));
+    const py = (f, a, input) => execFileSync('python3', ['-B', path.join(__dirname, f), ...a], { input, encoding: 'utf8', maxBuffer: 1 << 26 });
+    const read = (k, f) => { const o = path.join(dir, k + '.json'); py('data/fetch_aptprice.py', ['--kind', k, '--raw', path.join(__dirname, 'data/sample', f), '--out', o]); return JSON.parse(fs.readFileSync(o, 'utf8')); };
+    const files = JSON.parse(py('build/pages_aptprice.py', ['files'], JSON.stringify({ apt: read('apt', 'aptprice_raw_sample.json'), villa: read('villa', 'homeprice_raw_sample.json'), offi: read('offi', 'homeprice_raw_sample.json') })));
+    const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', svg: 'image/svg+xml' }, asked = []; let gone = false;
+    await page.route(T + '**', r => { const u = new URL(r.request().url()), p = u.pathname.slice(1) || 'index.html'; if (p.startsWith('apt/')) asked.push(p + u.search); const b = p.startsWith('apt/') ? (gone ? null : files[p.slice(4)]) : fs.existsSync(path.join(ROOT, p)) ? fs.readFileSync(path.join(ROOT, p)) : null;
+      return b == null ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ contentType: TYPES[p.split('.').pop()] || 'application/octet-stream', body: b }); });
+    const go = async u => { await page.goto('about:blank'); await page.goto(T + u); }, txt = async id => (await page.textContent('#' + id)).trim();
+    // 숨은 칸(접은 묶음)에도 값을 넣고 여러 칸을 한 번에 읽는다
+    const put = (o, ids) => page.evaluate(([o, ids]) => { for (const k in o) { const e = document.getElementById(k); if (e.type === 'checkbox') e.checked = o[k]; else e.value = o[k] === '' ? '' : e.hasAttribute('data-money') ? Number(o[k]).toLocaleString('ko-KR') : String(o[k]); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } return ids.map(i => document.getElementById(i).textContent.trim()); }, [o, ids]);
+
+    await go('my-home.html'); expect('내 집 마련: 처음에는 0이고 거래 칸은 비어 있음', [await txt('out-total'), await page.isVisible('#hd-box'), await page.isVisible('#hd-go')].join(' '), '0 false false');
+    expect('내 집 마련: 하나만 넣으면 0원이 아니라 「—」', (await put({ have: 2e8 }, ['out-total', 'out-loan', 'out-note'])).join(' '), '— — 1년 소득, 희망 지역을 넣으면 계산됩니다.');
+    expect('규제지역 수 = 서울 25곳 + 경기 15곳', await page.evaluate(() => fetch('my-home.html').then(r => r.text()).then(h => { const o = [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('#sgg option[data-z=reg]')]; return [o.length, o.filter(x => x.dataset.s === '서울').length, o.filter(x => x.dataset.s === '경기').map(x => x.textContent).filter(x => /과천|동탄|기흥|구리/.test(x)).join('·')].join(' '); })), '40 25 과천시·구리시·용인시 기흥구·화성시 동탄구');
+    expect('시·도를 고르면 그 시·도만', (await put({ sido: '인천' }, [])).length + ' ' + await page.$$eval('#sgg option', o => o.length > 5 && o.slice(1).every(x => /[구군]$/.test(x.textContent))), '0 true');
+    await put({ sido: '세종' }, []); expect('한 곳뿐인 시·도는 바로 고름', await page.inputValue('#sgg'), '36110');
+
+    // 여러 조건에서: 찾은 값의 대출은 대출 한도 계산기와 같고, 필요한 현금은 가진 돈 안이며, 10만원만 올려도 넘는다
+    const CASES = [[2e8, 7e7, 'first', '경기', '41360'], [5e8, 1e8, 'none', '서울', '11350'], [1.5e8, 6e7, 'first', '대전', '30170'], [3e8, 2e8, 'first', '대전', '30170'], [12e8, 3e8, 'one', '서울', '11680'], [9e8, 4e8, 'first', '경기', '41135'], [4e8, 0, 'none', '인천', '28185'], [2e8, 1e8, 'one', '경기', '41570'], [16e8, 5e8, 'none', '인천', '28185']], got = [];
+    for (const [have, income, buyer, sido, sgg] of CASES) { await put({ have, income, buyer }, []); await put({ sido }, []); const r = await put({ sgg }, ['out-total', 'out-loan', 'out-monthly', 'out-cost', 'bd-ltv-k', 'bd-dsr-k', 'bd-cap', 'bd-zone']); got.push([N(r[0]), N(r[1]), r[2], N(r[3]), N(r[4]), Number(/\+ ([\d.]+)%p/.exec(r[5])[1]), N(r[6]), r[7]]); }
+    const LTV = { '규제지역': { first: 70, none: 40, one: 40 }, '규제지역 밖 수도권': { first: 70, none: 70, one: 70 }, '수도권 밖': { first: 80, none: 70, one: 70 } };
+    const want = (k, p) => { const [, , buyer] = CASES[k], z = got[k][7].split(' · ')[1]; let ltv = LTV[z][buyer], cap = z === '수도권 밖' ? 0 : p <= 15e8 ? 6e8 : p <= 25e8 ? 4e8 : 2e8; if (ltv === 80) { if (p * 0.7 < 6e8) cap = 6e8; else ltv = 70; } return { ltv, cap, stress: z === '수도권 밖' ? 0.75 : 3 }; };
+    expect('지역별 비율 표: 수도권 밖 생애최초의 6억원 상한도 적음', await page.$$eval('.prose .tbl:not(#reach-table) tbody tr', t => t.map(r => [...r.children].map(c => c.textContent.trim()).join('/')).join(' ')), '규제지역/70%/40%/6억원 규제지역 밖 수도권/70%/70%/6억원 수도권 밖/80%/70%/생애최초만 6억원');
+    expect('지역·사는 사람별 비율과 금액 상한', got.every((g, k) => { const w = want(k, g[0]); return g[4] === w.ltv && g[5] === w.stress && g[6] === w.cap; }), true);
+    await go('dsr.html'); const loans = [];
+    for (let k = 0; k < CASES.length; k++) { const one = []; for (const p of [got[k][0], got[k][0] + 1e5]) { const w = want(k, p), r = CASES[k][1] ? await put({ income: CASES[k][1], value: p, ltv: w.ltv, stress: w.stress, cap: w.cap || '', existing: 0, rate: 4.5, years: 30 }, ['out-limit', 'out-monthly']) : ['0', '0']; one.push(N(r[0]), r[1]); } loans.push(one); }
+    expect('대출과 매달 갚는 돈 = 대출 한도 계산기', got.every((g, k) => Math.abs(g[1] - loans[k][0]) <= 1 && g[2] === loans[k][1]), true);
+    await go('home-buying-cash.html'); const own = [];
+    for (let k = 0; k < CASES.length; k++) { const [, , buyer, sido] = CASES[k], one = []; for (const j of [0, 1]) one.push((await put({ price: got[k][0] + j * 1e5, loan: j ? loans[k][2] : got[k][1], firstHome: buyer === 'first', region: ['서울', '인천', '대전'].includes(sido) ? 'metro' : 'other' }, ['out-total', 'out-cost'])).map(N)); own.push(one); }
+    expect('필요한 현금 계산기에 넣으면 가진 돈 안이고, 10만원 오르면 넘음', own.map((o, k) => o[0][0] <= CASES[k][0] && o[1][0] > CASES[k][0] && o[0][1] === got[k][3]).join(' '), CASES.map(() => 'true').join(' '));
+
+    // 화면 글의 예시와 표
+    await go('my-home.html'); const say = (await page.textContent('.prose')).replace(/\s+/g, ' '), krw = n => { const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4); return [e ? e + '억' : '', m ? m.toLocaleString('ko-KR') + '만' : ''].filter(Boolean).join(' ') + '원'; };
+    await page.click('.chip[data-preset="a"]'); const ex = ['out-total', 'out-loan', 'out-monthly', 'out-cost', 'bd-ltv']; for (const id of ex) expect(`내 집 마련 예시 문장 ${id}`, say.includes(krw(N(await txt(id)))), true);
+    { const rows = await page.$$eval('#reach-table tbody tr', t => t.map(r => [...r.children].map(c => c.textContent.trim()))), won = s => { const m = /(?:(\d+)억)? ?(?:([\d,]+)만)?/.exec(s); return (m[1] || 0) * 1e8 + N(m[2] || 0) * 1e4; }, out = [];
+      for (const r of rows) { const line = [r[0]]; for (const [sido, sgg] of [['서울', '11350'], ['경기', '41360'], ['대전', '30170']]) { await put({ have: 2e8, income: won(r[0]), buyer: 'none', sido }, []); line.push(krw(N((await put({ sgg }, ['out-total']))[0]))); } out.push(line); }
+      expect('소득별 집값 표', JSON.stringify(rows), JSON.stringify(out)); expect('소득별 집값 표 줄 수', rows.length, 4); }
+
+    // 거래: 살 수 있는 값 이하만, 값이 높은 순서, 줄에서 넘어간 계산기의 값
+    await go('my-home.html'); asked.length = 0; await put({ have: 7e8, income: 2e8, buyer: 'first', sido: '서울' }, []); await put({ sgg: '11110' }, []); await page.waitForSelector('#hd-list li'); const top = N(await txt('out-total'));
+    const src = JSON.parse(files['11110.json']).h, vals = () => page.$$eval('#hd-list li .v', v => v.map(x => x.textContent)), man = s => { const m = /(?:([\d,]+)억)? ?(?:([\d,]+)만)?/.exec(s); return N(m[1] || 0) * 10000 + N(m[2] || 0); };
+    const under = src.filter(h => h[5] && h[5] * 1e4 <= top && !(h[3] >= 85 && h[4] === 'l')).map(h => h[5]).sort((a, b) => b - a), shown = (await vals()).map(man);
+    expect('살 수 있는 값 안의 거래만, 높은 순서로', [shown.length > 0, shown.every(v => v * 1e4 <= top), String(shown) === String([...shown].sort((a, b) => b - a)), under.every(v => shown.includes(v)), src.some(h => h[5] * 1e4 > top)].join(' '), 'true true true true true');
+    expect('받은 것은 고른 지역의 파일뿐이고 금액은 싣지 않음', asked.join(' '), 'apt/11110.json'); expect('거래 안내: 매물이 아니라고 적음', (await page.textContent('#hd-box .result-note')).startsWith('지금 팔려고 내놓은 집이 아니라 이미 계약하고 신고한 거래입니다.'), true);
+    const hrefs = await page.$$eval('#hd-list li:first-child .go a', a => a.map(x => x.getAttribute('href'))), firstV = shown[0] * 1e4, lim = await txt('bd-loan');
+    await go(hrefs[0]); expect('단지에서 필요한 현금으로', [N(await page.inputValue('#price')), N(await page.inputValue('#have')), await page.isChecked('#firstHome'), await page.inputValue('#region'), N(await txt('out-total')) <= 7e8].join(' '), `${firstV} 700000000 true metro true`); const passed = N(await page.inputValue('#loan'));
+    await go(hrefs[1]); expect('단지에서 대출 한도로', [N(await page.inputValue('#value')), await page.inputValue('#ltv'), await page.inputValue('#cap'), Math.abs(N(await txt('out-limit')) - passed) <= 1].join(' '), `${firstV} 70 600,000,000 true`); expect('단지의 대출은 그 집값으로 셈함', passed <= N(lim), true);
+    await go('my-home.html#v=have=700000000&income=200000000&buyer=first&sido=%EC%84%9C%EC%9A%B8&sgg=11110'); expect('공유 링크로 지역까지 채움', [await page.inputValue('#sgg'), N(await txt('out-total')) === top, new URL(page.url()).hash === ''].join(' '), '11110 true true'); await go('my-home.html#v=sgg=41135'); expect('시·군·구만 담긴 링크', [await page.inputValue('#sido'), await page.inputValue('#sgg'), (await txt('bd-zone'))].join(' '), '경기 41135 경기 성남시 분당구 · 규제지역'); expect('규제지역이면 토지거래허가 안내', await page.isVisible('#zone-note'), true);
+    await go('my-home.html'); await put({ have: 7e8, income: 2e8, buyer: 'first', sido: '서울' }, []); await put({ sgg: '11110' }, []); await page.waitForSelector('#hd-list li');
+    await page.click('#hd-kind .chip[data-v="v-"]'); await page.waitForFunction(() => /건물/.test(document.getElementById('hd-note').textContent)); expect('빌라로 바꾸면 빌라 거래와 구간', [(await vals()).length > 0, await page.textContent('#hd-band .chip:nth-child(2)'), await page.getAttribute('#hd-all', 'href')].join(' '), 'true 40㎡ 이하 villa-price.html#11110');
+    await page.click('#hd-band .chip[data-v="s"]'); expect('면적으로 거르기', (await page.$$eval('#hd-list li small:not(.r)', s => s.every(x => Number(/전용 (\d+)/.exec(x.textContent)[1]) <= 40))), true); await page.fill('#hd-q', '없는이름'); expect('맞는 거래가 없을 때', [(await vals()).length, /조건에 맞는 것이 없습니다/.test(await txt('hd-note'))].join(' '), '0 true');
+    await put({ have: 1e7 }, []); expect('가진 돈이 적으면 거래 없음', (await vals()).length, 0); gone = true; await go('my-home.html'); await put({ have: 7e8, income: 2e8, sido: '서울' }, []); await put({ sgg: '11110' }, []); await page.waitForFunction(() => /아직 받지 못했습니다/.test(document.getElementById('hd-note').textContent)); expect('자료가 없어도 집값은 나옴', N(await txt('out-total')) > 0, true); gone = false;
+    for (const w of [320, 360, 390, 800, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await go('my-home.html#v=have=1900000000&income=900000000&buyer=first&sido=%EC%84%9C%EC%9A%B8&sgg=11110'); await page.waitForSelector('#hd-list li'); expect(`내 집 마련 넘침 없음(${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.hm-l li, .hm-t a, .hm-s h3')].every(e => e.scrollWidth <= e.clientWidth + 1)), true); }
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    // 도구 모음은 한 번 더 보여 주는 것이다. 모든 도구가 홈의 원래 묶음과 전체 메뉴, 돋보기 검색에 그대로 있어야 한다(운영자 요청)
+    const steps = await page.$$eval('.hm-t a', a => a.map(x => x.getAttribute('href'))); expect('단계별 도구 수와 겹침', [steps.length, new Set(steps).size, await page.$$eval('.hm-s', s => s.length)].join(' '), '25 25 6');
+    await fresh('index.html'); const where = await page.evaluate(() => ({ tiles: [...document.querySelectorAll('.sec[data-sec] .tiles.mini .tile')].map(t => t.getAttribute('href')), menu: [...document.querySelectorAll('#menu-panel .menu-groups a')].map(t => t.getAttribute('href')) })), find = fs.readFileSync(path.join(ROOT, 'js/find-data.js'), 'utf8');
+    for (const [n, has] of [['홈의 원래 묶음', f => where.tiles.includes(f)], ['전체 메뉴', f => where.menu.includes(f)], ['돋보기 검색', f => find.includes(`["${f}",`)]]) expect(`내 집 마련 도구가 ${n}에도 그대로`, steps.concat('my-home.html').filter(f => !has(f)).join(' '), '');
+    expect('홈의 내 집 마련 묶음', await page.$$eval('#my-home-sec a', a => a.map(x => x.getAttribute('href')).join(' ')), 'my-home.html ' + [1, 2, 3, 4, 5, 6].map(i => 'my-home.html#step-' + i).join(' ')); await page.fill('#q', '내집마련'); expect('홈 검색: 묶음은 숨고 타일이 나옴', [await page.isVisible('#my-home-sec'), await page.$$eval('.tile:not([hidden])[href="my-home.html"]', t => t.some(x => x.offsetParent))].join(' '), 'false true');
+    await page.goto('about:blank'); await page.goto(BASE + 'my-home.html#step-3'); await page.waitForTimeout(150); expect('단계로 바로 들어오면 제목이 머리 밑에 숨지 않음', await page.evaluate(() => document.getElementById('step-3-t').getBoundingClientRect().top >= Math.min(...[...document.querySelectorAll('.site-header')].map(h => h.getBoundingClientRect().bottom)) - 1), true);
+    await page.unroute(T + '**'); fs.rmSync(dir, { recursive: true, force: true }); }
+
   // ------------------------------------------------------------ 우리 동네 한눈에 (2026-12-30)
   // 실거래가·월세는 앞의 지어낸 계약을 다시 셈하고, 공고와 공매는 sample/town_sample.json으로 한 동네에 모이는지 본다
   { const { execFileSync } = require('child_process'), T = 'http://town.test/', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'town-')), P = f => path.join(dir, f), smp = f => path.join(__dirname, 'data/sample', f);

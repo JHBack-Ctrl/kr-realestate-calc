@@ -47,7 +47,7 @@
     });
     $('ad-more').hidden = left <= 0; $('ad-more').textContent = '나머지 ' + left + '개 동 더 보기'; $('ad-tbl').hidden = !all.length; S.fitTables();
   }
-  // 대출 한도 계산기에 함께 넘기는 규제값(js/dsr.js의 PRESETS와 같은 기준, 2025-10-15 대책). 서울은 모두 규제지역이라 LTV 40%,
+  // 대출 한도 계산기에 함께 넘기는 규제값(js/dsr.js의 PRESETS·rule과 같은 기준, 2025-10-15 대책). 서울은 모두 규제지역이라 LTV 40%,
   // 경기는 섞여 있어 LTV를 넘기지 않고 화면에 적어 둔다. 금액 상한은 수도권만, 가산금리는 수도권 3.0·그 밖 0.75%p
   function loan(sido, v) {
     if (!A.zone.capital(sido)) return '&stress=0.75';

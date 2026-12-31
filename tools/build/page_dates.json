@@ -85,7 +85,7 @@
   "published": "2026-09-17"
  },
  "dsr.html": {
-  "hash": "35f5a03ad0dc",
+  "hash": "b38fcc3bcb4c",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -945,7 +945,7 @@
   "published": "2026-12-22"
  },
  "home-buying-cash.html": {
-  "hash": "c33687e58fc0",
+  "hash": "79314f2e0d90",
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
@@ -960,8 +960,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "9a34bf33e1d3",
-  "modified": "2026-12-31",
+  "hash": "d2a5dd9a3faf",
+  "modified": "2027-01-01",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -1003,6 +1003,11 @@
   "hash": "6ba96544a623",
   "modified": "2026-12-27",
   "published": "2026-09-17"
+ },
+ "my-home.html": {
+  "hash": "fdecb5b33d6a",
+  "modified": "2026-12-31",
+  "published": "2026-12-31"
  },
  "my-town.html": {
   "hash": "4ec691d53cbf",

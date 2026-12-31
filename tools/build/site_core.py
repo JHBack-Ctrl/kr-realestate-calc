@@ -164,6 +164,18 @@ TOOLS = [
     ("car-tax.html", "자동차세 연납", "자동차세 연납 계산기 2027 — 배기량·차 나이별 1년 세금과 1월에 내면 줄어드는 돈",
      "자동차세 계산기. 배기량과 처음 등록한 해를 넣으면 차 나이 경감과 지방교육세 30%를 넣은 2027년 자동차세, 1월·3월·6월·9월 연납으로 줄어드는 돈, 6월과 12월에 나올 금액을 계산합니다. 전기차도 됩니다.",
      "생활", "1년 세금과 1월에 내면 줄어드는 돈"),
+    ("my-home.html", "내 집 마련", "내 집 마련 계산기 — 가진 돈과 소득으로 살 수 있는 집값, 희망 지역 실거래가",
+     "가진 돈과 1년 소득, 희망 지역을 넣으면 대출 한도와 취득세, 중개보수까지 넣어 살 수 있는 집값을 계산하고, 그 값 안에서 신고된 아파트와 빌라 거래를 보여 줍니다. 예산부터 잔금까지 쓰는 도구도 순서대로 모았습니다.",
+     "매매·투자", "살 수 있는 집값과 그 안의 거래"),
+]
+# 「내 집 마련」 쪽과 홈의 순서대로 쓰는 도구(2026-12-31). 원래 분류에서 옮긴 것이 아니라 한 번 더 보여 주는 것이라, 여기 넣어도 홈·메뉴·검색의 원래 자리에서 빠지지 않는다(verify가 확인)
+HOME_STEPS = [
+    ("예산 잡기", "얼마짜리 집까지 볼 수 있는지", "home-buying-cash dsr buy-vs-rent savings"),
+    ("대출 알아보기", "매달 갚을 돈과 금리", "loan rate-compare bank-rates prepayment"),
+    ("동네와 시세", "얼마에 거래되고 있는지", "my-town apt-price villa-price apt-weekly"),
+    ("청약과 공매", "새 아파트와 입찰로 나온 집", "subscription subscription-schedule subscription-results public-sale public-auction"),
+    ("계약과 잔금", "집값 말고 드는 돈", "acquisition-tax fee registration-cost area"),
+    ("산 뒤에", "해마다 내는 세금과 이사", "holding-tax year-end-tax moving capital-gains-tax"),
 ]
 # 표·자료 페이지 (파일, 짧은 이름, 제목, description, 한 줄 설명)
 TABLES = [
@@ -727,6 +739,7 @@ TOOL_GUIDES = {
     "land-multiple.html": ["guide-land-price-lookup.html", "guide-land-index-sido.html", "guide-apartment-vs-land.html"],
     "apartment-multiple.html": ["guide-apartment-multiple.html", "guide-seoul-apartment-gu.html", "guide-apt-price-lookup.html"],
     "home-buying-cash.html": ["guide-cash-to-buy-home.html", "guide-land-permit-zone.html", "guide-policy-loan-compare.html"],
+    "my-home.html": ["guide-cash-to-buy-home.html", "guide-mortgage-limit.html", "guide-policy-loan-compare.html"],
     "holding-tax.html": ["guide-property-tax-table.html", "guide-jongbuse-threshold.html", "guide-2027-real-estate-tax.html"],
     "car-tax.html": ["guide-car-tax-prepay.html", "guide-property-tax.html"],
     "commercial-rent.html": ["guide-commercial-rent.html", "guide-yield-vacancy.html", "guide-brokerage-table.html"],
@@ -859,7 +872,7 @@ RATES_PAGE = "bank-rates.html"
 ONBID_PAGE = "public-auction.html"   # 온비드 공매로 파는 집(2026-12-30)
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
 QUICK_NAV = [("./", "홈"), ("guides.html", "안내 글"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료")]   # 2026-12-27: 맨 끝에 있던 안내 글을 둘째로(폰에서는 끝까지 밀어야 보였음)
-MENU_TOP = [("guides.html", "안내 글"), ("tables.html", "표·자료"), ("glossary.html", "용어 사전"), ("about.html", "사이트 소개")]   # 전체 메뉴 맨 위
+MENU_TOP = [("my-home.html", "내 집 마련"), ("guides.html", "안내 글"), ("tables.html", "표·자료"), ("glossary.html", "용어 사전"), ("about.html", "사이트 소개")]   # 전체 메뉴 맨 위
 
 # 홈 타일 아이콘. 24×24 stroke 방식, 색은 CSS가 정한다.
 _P = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg>'
@@ -904,6 +917,7 @@ TILE_ICONS = {
     "income-tax.html": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 11.5h6M9 15h3"/>',
     "land-multiple.html": '<path d="M3 20h18"/><path d="M5 16l5-5 3 3 6-6"/><path d="M15 8h4v4"/>',
     "home-buying-cash.html": '<path d="M3 11 11 4l8 7"/><path d="M5 9.5V20h7"/><circle cx="17" cy="17" r="4.5"/><path d="M15.2 16.2l.9 2 .9-2 .9 2 .9-2"/>',
+    "my-home.html": '<path d="M3.500 11.500 12 4.500l8.500 7"/><path d="M5.500 10v9.500h13V10"/><path d="m9 14.500 2.200 2.200 3.900-4.200"/>',
     "holding-tax.html": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="m9.5 16 5-5"/><path d="M9.6 11.6h.01M14.4 15.6h.01"/>',
     "car-tax.html": '<path d="M4 16.5V12l2-5.5h12l2 5.5v4.5z"/><path d="M4 12h16M6.5 16.5V19M17.5 16.5V19"/><path d="M7.5 14.3h.01M16.5 14.3h.01"/>',
     "commercial-rent.html": '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5.5 11.5V20h13v-8.5M10 20v-5h4v5"/>',
@@ -987,6 +1001,7 @@ TILE_KEYS = {
     "land-multiple.html": "땅값 공시지가 몇배 상승률 개별공시지가 평당 토지 그때 그 땅값",
     "apartment-multiple.html": "아파트값 아파트 시세 집값 몇배 상승률 매매가격지수 그때 그 아파트",
     "home-buying-cash.html": "집 살때 필요한 현금 내돈 자기자본 매수 비용 부대비용 계약금 잔금 취득세 복비 등기비용 자금조달계획서 얼마 있어야",
+    "my-home.html": "내집마련 내집마련하기 집 사기 살 수 있는 집값 예산 희망 지역 매물 거래 내역 얼마짜리 집 연봉 자기자본 대출",
     "car-tax.html": "자동차세 연납 자동차 세금 배기량 위택스 전기차 차령 경감 1월 할인",
     "holding-tax.html": "보유세 재산세 종부세 종합부동산세 다주택 2주택 공동명의 공시가격 세부담상한 7월 9월 12월",
     "commercial-rent.html": "상가 임대료 월세 인상 5% 5프로 환산보증금 상가임대차보호법 갱신요구권 10년 권리금 점포 가게",
@@ -1332,6 +1347,7 @@ def with_add(path, main):
 # 검색 대상 용어(TERMS_INDEXED)만 적는다. 그 쪽 본문에 이미 용어 링크를 거는 것(TERM_LINKS)은 본문 쪽에 맡기고 여기서는 뺀다.
 TOOL_TERMS = {
     "home-buying-cash.html": ["chwideukse", "junggaebosu", "jangam-jungdogeum"],
+    "my-home.html": ["dsr", "ltv", "stress-dsr"],
     "holding-tax.html": ["jaesanse", "ilsegae-iljutaek"],
     "rent.html": ["jeonwolse-jeonhwanyul", "gwallibi", "hwakjeongilja"],
     "conversion.html": ["jeonwolse-jeonhwanyul", "gaesinyogugwon", "jeonsegayul"],
@@ -1654,7 +1670,7 @@ def place_promo(path, main):
 
 # 홈 「지금 적용 중인 기준」 아래 「새로 나온 기능」 한 줄(2026-12-30 운영자 요청). 처음 올린 지 NEWS_DAYS일이 지난 쪽은 js/home.js가 빼고, 다 지나면 줄째 숨긴다.
 # 자료가 비어 검색에서 뺀 쪽은 넣지 않는다(빈 화면으로 보내지 않게). 그래서 저장소의 홈에는 두 개만 보인다
-NEWS = [("apt-weekly.html", "주간 아파트 매매"), ("rent-price.html", "월세 시세"), ("my-town.html", "우리 동네 한눈에"), ("villa-price.html", "빌라 실거래가"), ("officetel-price.html", "오피스텔 실거래가"),
+NEWS = [("my-home.html", "내 집 마련"), ("apt-weekly.html", "주간 아파트 매매"), ("rent-price.html", "월세 시세"), ("my-town.html", "우리 동네 한눈에"), ("villa-price.html", "빌라 실거래가"), ("officetel-price.html", "오피스텔 실거래가"),
         ("public-auction.html", "공매 주택 일정"), ("bank-rates.html", "은행 금리 추이"), ("car-tax.html", "자동차세 연납")]
 NEWS_DAYS = 14
 NEWS_RE = r'\n *<nav class="news".*?</nav>'
@@ -1699,7 +1715,7 @@ def related(cur):
 # 계산기를 새로 만들면 여기에도 한 줄 넣어야 빌드가 된다.
 TOOL_FLOW = {
     "rent": "conversion rent-tax-credit jeonse-loan", "conversion": "renewal rent jeonse-loan", "rent-tax-credit": "year-end-tax rent salary",
-    "fee": "acquisition-tax registration-cost moving", "loan": "dsr rate-compare prepayment", "dsr": "loan home-buying-cash rate-compare",
+    "fee": "acquisition-tax registration-cost moving", "loan": "dsr rate-compare prepayment", "dsr": "loan home-buying-cash my-home",
     "prepayment": "loan rate-compare dsr", "acquisition-tax": "home-buying-cash registration-cost fee", "capital-gains-tax": "fee tax-calendar acquisition-tax",
     "yield": "commercial-rent loan acquisition-tax", "subscription": "dsr acquisition-tax area", "area": "acquisition-tax fee apartment-multiple",
     "renewal": "conversion rent fee", "jeonse-insurance": "jeonse-fraud-check jeonse-loan moving", "jeonse-fraud-check": "jeonse-insurance renewal moving",
@@ -1712,7 +1728,7 @@ TOOL_FLOW = {
     "pension-tax-credit": "year-end-tax savings severance", "parental-leave": "salary annual-leave year-end-tax", "annual-leave": "severance hourly-wage parental-leave",
     "rental-income-tax": "property-tax income-tax yield", "income-tax": "year-end-tax rental-income-tax salary",
     "land-multiple": "apartment-multiple acquisition-tax capital-gains-tax", "apartment-multiple": "land-multiple buy-vs-rent loan",
-    "home-buying-cash": "dsr loan acquisition-tax", "holding-tax": "property-tax comprehensive-property-tax capital-gains-tax", "commercial-rent": "yield fee income-tax",
+    "home-buying-cash": "dsr my-home acquisition-tax", "my-home": "home-buying-cash dsr loan", "holding-tax": "property-tax comprehensive-property-tax capital-gains-tax", "commercial-rent": "yield fee income-tax",
     "car-tax": "tax-calendar property-tax savings",
 }
 def next_calcs(cur):
