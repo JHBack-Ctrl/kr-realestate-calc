@@ -183,7 +183,7 @@ def aptprice_page(data=None):
         <h3>전세가율이 높으면</h3>
         <p>집을 팔아도 보증금을 돌려주고 남는 돈이 적다는 뜻입니다. 전세보증보험은 보증금과 먼저 잡힌 빚을 더해 집값의 90% 안이어야 가입됩니다. 단지를 고른 뒤 「전세보증보험 되는지」를 누르면 그 값으로 <a href="jeonse-insurance.html">자가진단</a>을 열어 볼 수 있습니다. 전입신고와 확정일자, 공인중개사 계약서는 갖춘 것으로 놓고 여니 아니면 끄세요. 심사에 쓰는 집값은 실거래가와 다를 수 있어 결과도 달라질 수 있습니다. 전세가율을 보는 법은 <a href="guide-jeonse-ratio.html">전세가율 안내</a>, 시·도와 서울 구별로 견준 값은 <a href="guide-jeonse-ratio-region.html">지역별 전세가율</a>에 정리했습니다.</p>
       </div>
-      <p class="result-note">{others}월세는 <a href="rent-price.html">월세 시세</a>에 따로 있습니다. 지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 단지를 찾아 계산기로 넘기는 순서는 <a href="guide-apt-price-lookup.html">우리 아파트 시세 찾는 법</a>, 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">아파트 실거래가 보는 법</a>에 있습니다.</p>
+      <p class="result-note">{others}월세는 <a href="rent-price.html">월세 시세</a>, 한 주에 몇 건씩 팔렸는지는 <a href="apt-weekly.html">주간 아파트 매매</a>에 따로 있습니다. 지난 계약의 값이고 앞으로의 가격을 뜻하지 않습니다. 단지를 찾아 계산기로 넘기는 순서는 <a href="guide-apt-price-lookup.html">우리 아파트 시세 찾는 법</a>, 매매 실거래가를 볼 때 주의할 점은 <a href="guide-apt-real-price.html">아파트 실거래가 보는 법</a>에 있습니다.</p>
     </section>
     <section class="card related" aria-labelledby="rel-title">
       <h2 id="rel-title">함께 쓰는 계산기</h2>

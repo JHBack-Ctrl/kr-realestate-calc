@@ -2044,3 +2044,46 @@ html.finding { overflow: hidden; }
 .find-list mark { background: none; color: var(--accent); }
 .find-more { width: 100%; min-height: 48px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 @media print { .find { display: none; } html.finding { overflow: visible; } }
+
+/* 주간 아파트 매매(2026-12-31): 순서 목록의 막대와 지역의 주별 막대그래프. 막대는 누르는 것이 아니라 회색이다 */
+#wk-list, #wk-home { --bar: #7d8790; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(#wk-list, #wk-home) { --bar: #8b949b; } }
+:root[data-theme="dark"] :is(#wk-list, #wk-home) { --bar: #8b949b; }
+#wk-home[hidden], #wk-sido[hidden], #wk-list[hidden], #wk-week-f[hidden], #wk-sido-f[hidden] { display: none; }
+#wk-sido-f, #wk-week-f { max-width: 360px; margin-bottom: 16px; }
+#wk-sum { margin-top: 0; }
+#wk-soon { margin: 14px 0 0; }
+#wk-mode { margin-bottom: 16px; }
+.wk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; margin: 0 0 4px; }
+.wk-head h2 { margin: 0; }
+.wk-head h2:focus { outline: none; }
+.wk-head span { font-size: 13px; color: var(--ink-3); }
+.wk-head + .notice { margin: 8px 0; }
+.wk-list { list-style: none; margin: 0; padding: 0; }
+.wk-list li + li { border-top: 1px solid var(--line); }
+.wk-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 92px; column-gap: 8px; align-items: center; min-height: 56px; padding: 8px 0; color: var(--ink); text-decoration: none; }
+.wk-row:hover .t { text-decoration: underline; }
+.wk-row .n { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.wk-row .t { display: block; font-size: 15px; font-weight: 700; line-height: 20px; }
+.wk-row .t small { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+.wk-row .v { text-align: right; font-size: 16px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
+.wk-row .v small { display: block; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--ink-3); white-space: nowrap; }
+.wk-bar { display: block; height: 6px; margin-top: 6px; }
+.wk-bar i { display: block; height: 6px; background: var(--bar); border-radius: 0 3px 3px 0; }
+.wk-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 20px; }
+.wk-sum div { background: var(--fill); border-radius: var(--radius-sm); padding: 12px; min-width: 0; }
+.wk-sum p { margin: 0; font-size: 12px; color: var(--ink-3); }
+.wk-sum b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.wk-sum small { display: block; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.wk-key { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; padding: 0; font-size: 12px; color: var(--ink-2); }
+.wk-key .k { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--bar); vertical-align: -1px; }
+.wk-key .k.open { background: repeating-linear-gradient(135deg, var(--bar) 0 2px, var(--surface) 2px 4px); outline: 1px solid var(--bar); outline-offset: -1px; }
+#wh-plot { min-height: 200px; }
+#wh-plot .bar { fill: var(--bar); }
+#wh-plot .bar.open { fill: url(#wk-hatch); stroke: var(--bar); }
+#wh-plot .bar.on { fill: var(--ink); }
+#wh-plot .bar.open.on { fill: url(#wk-hatch); stroke: var(--ink); stroke-width: 2; }
+#wh-plot .h0 { fill: var(--surface); }
+#wh-plot .h1 { fill: var(--bar); }
+.wk-tbl { margin-top: 8px; }
+.wk-tbl summary { min-height: 44px; line-height: 44px; font-size: 14px; font-weight: 600; color: var(--accent); cursor: pointer; }

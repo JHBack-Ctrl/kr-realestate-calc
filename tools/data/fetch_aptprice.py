@@ -3,6 +3,7 @@
 
 국토교통부의 두 서비스에서 최근 계약을 받아 시·군·구별, 단지별로 셈한 값만 남긴다. 매매와 전세는 거래 한 건 한 건을 저장하지 않고,
 새 월세 계약만 건물마다 면적·보증금·월세·계약한 달·층을 남긴다("w", 2026-12-30). 월세는 보증금이 제각각이라 고른 보증금에 맞춰 화면에서 다시 셈해야 한다(pages_rent.py, js/rent-price.js).
+계약한 주마다의 매매 건수("c")와 새로 신고된 매매 건수("q")도 남긴다(2026-12-31, 주간 아파트 매매 apt-weekly.html. pages_weekly.py).
 빌드(pages_aptprice.py)가 이 값으로 apt-price.html과 apt/<시군구 코드>.json을 만들고, 계산기의 「실거래가 불러오기」(js/apt-load.js)가 그 json을 읽는다.
   1. 「국토교통부_아파트 매매 실거래가 상세 자료」(공공데이터포털 15126468)
   2. 「국토교통부_아파트 전월세 실거래가 자료」(15126474)
@@ -178,7 +179,37 @@ def rent_deals(rents, kind="apt"):
     return {"x": x, "b": [[k[1], k[0], k[3], k[2], sorted(v, key=lambda c: (-int(c[4] or 0), c[0], c[2], c[3], c[5]))] for k, v in sorted(b.items())]}
 
 
-def fresh(rec, today): return bool(rec) and rec.get("at") == today.isoformat() and "w" in rec and "t" in rec   # 월세나 달별 값을 담기 전에 받은 자료는 오늘 것이라도 다시 받는다
+FILED_DAYS = 70   # 날마다 새로 신고된 건수를 두는 기간
+
+def sold(r): return bool(area(r) and num(r.get("dealAmount", ""))) and r.get("dealingGbn") != "직거래"   # 지역 값의 매매와 같은 기준. 해제된 계약은 쓰는 쪽에서 가린다
+
+
+def week_counts(sales, since):
+    """계약한 주(월요일 날짜)마다 매매 건수. 해제와 직거래는 뺀다. 받은 첫 달의 1일(since)보다 먼저 시작한 주는 반쪽이라 뺀다. 계약이 없는 주는 적지 않는다"""
+    out = collections.Counter()
+    for r in sales:
+        if not sold(r) or r.get("cdealType"): continue
+        try: d = datetime.date(*(int(r.get(k, "")) for k in ("dealYear", "dealMonth", "dealDay")))
+        except ValueError: continue
+        d -= datetime.timedelta(days=d.weekday())
+        if d.isoformat() >= since: out[d.isoformat()] += 1
+    return dict(sorted(out.items()))
+
+
+def filed(old, new, at):
+    """새로 신고된 매매. 자료에 신고한 날이 없어, 계약한 달마다 그때까지 신고된 건수(m)를 적어 두고 지난번보다 늘어난 만큼을 받은 날의 건수(d)로 센다.
+    나중에 해제된 계약도 신고된 것은 맞아 m에는 넣는다(빼면 해제가 새 신고를 깎아 먹는다). 처음 적은 날(since)에는 견줄 것이 없어 다음 날부터 쌓인다.
+    자료가 덜 와서 건수가 줄면 큰 값을 그대로 둔다. 줄인 값을 적으면 다음 날 그만큼이 새 신고로 잡힌다"""
+    m = new["m"]
+    if not old: return {"since": at, "m": m, "d": {}}
+    o, last = old["m"], max(old["m"]); up = sum(max(0, n - o.get(ym, 0)) for ym, n in m.items() if ym in o or ym > last)
+    d = dict(old["d"])
+    if up: d[at] = d.get(at, 0) + up
+    cut = (datetime.date.fromisoformat(at) - datetime.timedelta(days=FILED_DAYS)).isoformat()
+    return {"since": old["since"], "m": {ym: max(n, o.get(ym, 0)) for ym, n in m.items()}, "d": {k: v for k, v in sorted(d.items()) if k > cut}}
+
+
+def fresh(rec, today): return bool(rec) and rec.get("at") == today.isoformat() and all(k in rec for k in "wtq")   # 월세나 달별 값, 신고 건수를 담기 전에 받은 자료는 오늘 것이라도 다시 받는다
 
 
 def month_of(sales, rents, kind):
@@ -225,7 +256,8 @@ def collect(codes, today, key, kind="apt"):
         if c in bad: continue
         g, h = tidy(got[(SALE, c)], got[(RENT, c)], kind)
         out[c] = {"at": today.isoformat(), "from": f"{yms[0][:4]}-{yms[0][4:]}-01", "g": g, "h": h, "w": rent_deals(got[(RENT, c)], kind),
-                  "t": {ym: month_of(by[(SALE, c, ym)], by[(RENT, c, ym)], kind) for ym in yms}}
+                  "t": {ym: month_of(by[(SALE, c, ym)], by[(RENT, c, ym)], kind) for ym in yms},
+                  "c": week_counts(got[(SALE, c)], f"{yms[0][:4]}-{yms[0][4:]}-01"), "q": {"m": {ym: sum(map(sold, by[(SALE, c, ym)])) for ym in yms}}}
     print(f"실거래가 {kind}: 지역 {len(out)}/{len(codes)}곳, 매매 {sum(len(v) for (s, _), v in got.items() if s == SALE):,}건, "
           f"전월세 {sum(len(v) for (s, _), v in got.items() if s == RENT):,}건, {time.monotonic() - t0:.0f}초" + (f", 못 받음 {list(bad.values())[:3]}" if bad else ""), flush=True)
     return out
@@ -258,7 +290,8 @@ def merge(old, parts, codes, today):
                 print(f"{c}: 매매와 전세가 0건으로 와서 지난 값을 둡니다")
                 if rec.get("w", {}).get("b"): regions[c] = {**regions[c], "w": rec["w"]}   # 월세만 온 때는 월세만 바꾼다
                 continue
-            if c not in regions or rec["at"] >= regions[c]["at"]: regions[c] = {**rec, **({"t": {**regions.get(c, {}).get("t", {}), **rec["t"]}} if "t" in rec else {})}
+            if c not in regions or rec["at"] >= regions[c]["at"]:
+                was = regions.get(c, {}); regions[c] = {**rec, **({"t": {**was.get("t", {}), **rec["t"]}} if "t" in rec else {}), **({"q": filed(was.get("q"), rec["q"], rec["at"])} if "q" in rec else {})}
         stamp = max(stamp, p["fetched"])
     for p in parts:   # 지난 달은 없는 달만 넣는다. 날마다 받는 최근 달을 옛 값으로 덮지 않게
         for c, t in p.get("hist", {}).items():
