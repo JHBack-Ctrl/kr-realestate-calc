@@ -1122,7 +1122,7 @@ function near(label, got, want, tol) {
   // land-multiple.html — 예시 100만 → 2,000만원(1990→2026) 20배·연 8.68%, 같은 20배를 20년이면 16.16%, 물가는 2015~2025년만
   await fresh('land-multiple.html'); await page.click('.chip[data-preset="ex"]');
   expect('땅값 예시 배수', await get('out-big'), '20'); expect('땅값 예시 연평균', await get('out-cagr'), '8.68'); expect('땅값 예시 기간', await get('out-years'), '36년');
-  expect('땅값 예시 평당', await get('out-s3'), '66,115,702'); expect('땅값 1990 물가 없음', await get('out-cpi'), '—');
+  expect('땅값 예시 평당', await get('out-s3'), '66,115,702'); expect('땅값 1990→2026 물가', await get('out-cpi'), '3.11배'); expect('땅값 직접 입력은 지역 지수 안내 없음', (await get('out-cpi-note')).includes('월 값입니다'), false);
   await page.selectOption('#yearThen', '2006'); expect('땅값 20배 20년 연평균', await get('out-cagr'), '16.16');
   await page.selectOption('#yearThen', '2015'); await page.selectOption('#yearNow', '2025'); await type('priceNow', '2000000');
   expect('땅값 2015→2025 물가 배수', await get('out-cpi'), '1.23배'); expect('땅값 물가 뺀 배수', await get('out-real'), '1.63배');
@@ -1137,7 +1137,7 @@ function near(label, got, want, tol) {
   await type('regionPrice', '10000000'); expect('땅값 강남구 그때 1㎡당 추정', await get('out-rp-then-m2'), '394만원'); expect('땅값 강남구 지금 평당', await get('out-rp-now-py'), '3,306만원'); expect('땅값 강남구 평당 오른 금액(보이는 값끼리 셈)', await get('out-rp-diff-py'), '2,004만원');
   expect('땅값 강남구 그때 평당 결과 칸', await get('out-s3'), '1,302만원'); await type('regionPrice', '');
   await page.selectOption('#yearThen', '1987'); expect('땅값 강남구 1987→2026 배수', await get('out-big'), '7.07'); await page.selectOption('#yearThen', '1990');
-  await page.selectOption('#region', '전국'); expect('땅값 전국 1990→2026 배수', await get('out-big'), '1.94');
+  await page.selectOption('#region', '전국'); expect('땅값 전국 1990→2026 배수', await get('out-big'), '1.94'); expect('땅값 전국 물가 기준', /2025=100.*2026년 102\.74.*2026년 지역 지수는 10월 값/.test(await get('out-cpi-note')), true);
   await page.selectOption('#yearNow', '2025');
   expect('땅값 전국 1990→2025', await get('out-big'), '1.9'); expect('땅값 전국 물가 배수', await get('out-cpi'), '3.03배'); expect('땅값 전국 물가 뺀 배수', await get('out-real'), '0.63배');
   // 연도는 그 지역 자료가 있는 해만 고를 수 있다. 해운대는 1994년부터라 1990이 1994로 옮겨지고, 다른 지역으로 바꾸면 1990으로 돌아온다
@@ -1217,7 +1217,7 @@ function near(label, got, want, tol) {
   await fresh('land-multiple.html'); await radio('mode', 'direct'); await type('priceThen', '300000'); await type('priceNow', '1200000'); await page.selectOption('#yearThen', '2006');
   expect('공시지가 글 4배', await get('out-big'), '4'); expect('공시지가 글 연평균', await get('out-cagr'), '7.18'); expect('공시지가 글 지금 평당', await get('out-s3'), '3,966,942');
   await type('area', '330'); expect('공시지가 글 330㎡ 그때', await get('out-total-then'), '99,000,000'); expect('공시지가 글 330㎡ 지금', await get('out-total-now'), '396,000,000'); expect('공시지가 글 늘어난 금액', await get('out-total-diff'), '297,000,000');
-  await page.selectOption('#yearNow', '2025'); expect('공시지가 글 물가', await get('out-cpi'), '1.53배'); expect('공시지가 글 물가 뺀 배수', await get('out-real'), '2.61배');
+  expect('공시지가 글 물가', await get('out-cpi'), '1.57배'); expect('공시지가 글 물가 뺀 배수', await get('out-real'), '2.54배');
   await fresh('land-multiple.html'); await page.selectOption('#yearThen', '2006'); await page.selectOption('#region', '전국');
   expect('공시지가 글 전국 지가 2006→2026', await get('out-big'), '1.58'); expect('공시지가 글 전국 연평균', await get('out-cagr'), '2.32');
   await type('regionPrice', '1200000'); expect('공시지가 글 120만 → 2006 추정', await get('out-rp-then-m2'), '76만 1,700원');
@@ -2166,6 +2166,10 @@ function near(label, got, want, tol) {
       const up = y => SIDO.filter(k => k !== '전국' && A[k][y] && L[k][y] && Number(R(A[k], y)) > Number(R(L[k], y))).map(nm).join('·'); expect('아파트vs땅 글 2012년부터 아파트가 앞선 시·도', up(2012), ''); expect('아파트vs땅 글 2020년부터', up(2020), '전북·제주');
       expect('아파트vs땅 글 2006년부터', up(2006).split('·').sort().join('·'), '경남·광주·대전·부산·울산·인천·전남·전북·제주·충북'); }
     // guide-real-price-multiple.html — 해마다 물가를 뺀 배수
+    { const f = cpi[2026] / cpi[2006], m = s => s[2026] / s[2006], tr = x => String(Number(x.toFixed(2))), a = A['전국'], sA = A['서울 전체'], l = L['전국'], sL = L['서울 전체'];
+      saysAll('guide-real-price-multiple.html', '물가 글 2026년', [`2025년보다 ${tr((cpi[2026] / cpi[2025] - 1) * 100)}% 올라, 2006년의 ${tr(f)}배`, `지수로 ${tr(m(a))}배라 물가를 빼면 ${tr(m(a) / f)}배, 서울 아파트는 ${tr(m(sA))}배라 ${tr(m(sA) / f)}배`, `전국 ${tr(m(l))}배, 서울 ${tr(m(sL))}배이고 물가를 빼면 각각 ${tr(m(l) / f)}배, ${tr(m(sL) / f)}배`]);
+      saysAll('guide-apartment-multiple.html', '아파트 배수 글 2026년 물가', [`물가는 ${tr(f)}배, 전국 아파트는 11월 지수로 ${tr(m(a))}배라 물가를 빼면 ${tr(m(a) / f)}배`]);
+      saysAll('guide-land-price-lookup.html', '공시지가 글 2026년 물가', [`소비자물가는 ${tr(f)}배라, 4배를 물가로 나누면 ${tr(4 / f)}배`]); }
     { const P = 'guide-real-price-multiple.html', real = (s, z) => f2(s[z] / s[2006] / (cpi[z] / cpi[2006])), cols = [A['전국'], A['서울 전체'], L['전국'], L['서울 전체']];
       for (const [y, ...c] of table(P, '해|전국 아파트|서울 아파트|전국 땅값|서울 땅값')) expect(`물가 뺀 배수 글 ${y}`, c.join(' '), cols.map(s => real(s, parseInt(y, 10))).join(' '));
       const under = (s, from, to) => { const l = []; for (let y = from; y <= to; y++) if (s[y] / s[2006] / (cpi[y] / cpi[2006]) < 1) l.push(y); return `${l[0]}~${l[l.length - 1]} ${l.length}`; };

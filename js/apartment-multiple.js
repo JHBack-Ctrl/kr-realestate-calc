@@ -3,7 +3,7 @@
   'use strict';
   var S = window.Site, $ = S.$;
 
-  // 지역 아파트 매매가격지수와 소비자물가지수(2020=100, 연간): js/apt-index-data.js(빌드가 tools/data/apt_index.json에서 만듦).
+  // 지역 아파트 매매가격지수와 소비자물가지수(2025=100, 연간): js/apt-index-data.js(빌드가 tools/data/apt_index.json에서 만듦).
   // 자료가 없으면 null — 지역 고르기와 물가 비교는 「자료 준비 중」으로 나온다
   var IDX = window.APT_INDEX || null;
   var PI = window.PriceIndex(IDX, { defaultThen: 2006 });   // 연도 목록·기간·물가 공통 (js/price-index.js)
@@ -101,8 +101,8 @@
     cn.hidden = !cmpNote; S.setText('out-cmp-note', cmpNote);
     S.setText('out-cpi', r.cpiMultiple ? times(r.cpiMultiple) + '배' : '—');
     S.setText('out-real', r.real ? times(r.real) + '배' : '—');
-    S.setText('out-cpi-note', PI.cpiNote(i.yearThen, i.yearNow, '아파트값'));
-    S.setText('rules-date', basis(i) + ' · 물가는 통계청 소비자물가지수 연간(2020=100)' + (region && IDX ? ' · 지난해까지는 12월 지수, 올해는 ' + IDX.latest + ' 지수' : ''));
+    S.setText('out-cpi-note', PI.cpiNote(i.yearThen, i.yearNow, '아파트값', region));
+    S.setText('rules-date', basis(i) + ' · 물가는 국가데이터처 소비자물가지수 연간(2025=100)' + (region && IDX ? ' · 지난해까지는 12월 지수, 올해는 ' + IDX.latest + ' 지수' : ''));
     var note;
     if (region && r.p.missing === 'data') note = '지역별 아파트 매매가격지수 자료를 준비 중입니다. 지금은 「매매가 직접 입력」으로 계산할 수 있습니다.';
     else if (region && r.p.missing === 'region') note = '지역을 고르면 바로 계산됩니다.';

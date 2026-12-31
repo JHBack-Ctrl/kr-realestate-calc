@@ -389,13 +389,14 @@ https://전국부동산계산기.com/guide-prepayment.html
 - `js/savings.js`(이자소득세 15.4%)와 `js/jeonse-loan.js`(주택임차차입금 소득공제 40%·400만원)는 거의 안 바뀜.
   바뀌면 `guide-savings-monthly-table.html`(월 납입액별 만기 수령액)·`guide-deposit-interest-table.html`(예치 금액별 세후 이자)과 `guide-jeonse-loan-interest.html`(소득공제액 표, 1주택자 2억 한도 문단)도 다시 뽑을 것.
   예금자보호 한도(1억원, 2025-09부터)와 금융소득 종합과세 기준(2,000만원)은 `guide-deposit-100m.html`에 적혀 있음
-- **땅값 몇 배 계산기 자료**(한국부동산원 지가지수 + 통계청 소비자물가지수) — 원자료는 `tools/data/raw/`(받은 그대로),
+- **땅값 몇 배 계산기 자료**(한국부동산원 지가지수 + 국가데이터처(옛 통계청) 소비자물가지수) — 원자료는 `tools/data/raw/`(받은 그대로),
   `python3 tools/data/convert_land_index.py`가 `tools/data/land_index.json`으로 정리하고, 빌드가 `js/land-index-data.js`와 지역 목록을 만든다.
   해마다 1월(또는 최신 달을 더할 때) R-ONE 연간·월별 지가지수와 KOSIS 소비자물가지수(연간)를 다시 받아 raw/를 바꾸고 변환 → 빌드 → verify 기대값 확인.
   연도 값은 12월 지수, 올해는 최신 달 지수(기간을 「35년 9개월」처럼 달 단위로 계산).
   - 2026-11에 받은 **연간 표는 경북(의성군부터)·경남·제주에서 지역 이름과 숫자가 한 줄씩 어긋나 있었다.** 변환 스크립트가 2005년 이후 값으로
     맞는 줄을 찾아 쓰고, 짝이 없는 울릉군·합천군은 2005년부터만 넣는다. 새로 받은 파일에서도 변환 결과 출력(바로잡은 지역 수)을 확인할 것
-  - 기준 시점: 지가지수 2026년 6월=100(파일 안에 없어 스크립트의 `BASE`에 적음), 물가 2020=100. 국가데이터처(옛 통계청)가 2026-12-18에 2025=100으로 바꿨음(새 지수는 12월 31일 「2026년 12월 및 연간 소비자물가동향」부터). 다음에 물가 자료를 새로 받으면 2025=100 표로 받아 계산기 FAQ(`pages_tools4.py` 두 곳)·`js/price-index.js`·`guide-real-price-multiple.html`의 「2020=100」 표기를 고칠 것. 배수는 반올림 차이뿐
+  - 기준 시점: 지가지수 2026년 6월=100(파일 안에 없어 스크립트의 `BASE`에 적음), 물가 2025=100(KOSIS 표 DT_1M25003, 2026-12-31 받아 1990~2026년. 옛 2020=100 표와 배수는 반올림 차이뿐). 해마다 12월 31일쯤 새 연간값이 나오면 raw의 `kosis_cpi_*.csv`를 하나만 두고 바꾼 뒤, `pages_tools4.py`의 「1990~2026년」 세 곳과 `guide-real-price-multiple.html`·`guide-land-price-lookup.html`·`guide-apartment-multiple.html`의 2026년 문장을 고칠 것.
+    2026년 12월 아파트·땅값 지수를 받으면 `guide-real-price-multiple.html`의 표를 2026년까지로 옮기고 「2026년까지 이어 보면」 절을 정리할 것
   - 시안 화면을 볼 때만 `LAND_INDEX_FILE=<가짜 자료 경로> python3 tools/build/build.py`로 빌드하고, 그 뒤 반드시 그냥 다시 빌드할 것
 - **아파트값 몇 배 계산기 자료**(한국부동산원 아파트 매매가격지수·평균매매가격, 월간) — 원자료는 `tools/data/raw/`(받은 그대로, 설명은 raw/README.md),
   `python3 tools/data/convert_apt_index.py`가 `tools/data/apt_index.json`으로 정리하고, 빌드가 `js/apt-index-data.js`와 지역 목록을 만든다.
