@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 276쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 277쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -34,6 +34,7 @@ python3 tools/build/build.py
 - `pages_rent.py` — 월세 시세(`rent-price.html`, 아래 「월세 시세」)
 - `pages_town.py` — 우리 동네 한눈에(`my-town.html`, 아래 「우리 동네 한눈에」)
 - `pages_weekly.py` — 주간 아파트 매매(`apt-weekly.html`, 아래 「주간 아파트 매매」)
+- `pages_stats.py` — 부동산 통계(`housing-stats.html`, 아래 「부동산 통계」)
 - `pages_onbid.py` — 공매 주택 입찰 일정(`public-auction.html`, 아래 「공매 주택 입찰 일정」)
 - `pages_rates.py` — 은행 금리 추이(`bank-rates.html`, 아래 「은행 금리 추이」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
@@ -61,8 +62,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 276쪽 중 26쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 250쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔), 월세 시세, 우리 동네, 주간 아파트 매매, 공매가 더해져 261쪽입니다(2026-12-31). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 277쪽 중 27쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 250쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔), 월세 시세, 우리 동네, 주간 아파트 매매, 부동산 통계, 공매가 더해져 262쪽입니다(2026-12-31). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 링크 모음 `policy`와 숫자 없는 확인 목록 `checklist`(2026-12-27부터), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, LH 임대, 공공분양, 아파트·빌라·오피스텔 실거래가, 공매 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -810,6 +811,17 @@ https://전국부동산계산기.com/guide-prepayment.html
   - **부동산원 서버는 짧은 사이에 여러 번 물으면 연결을 끊습니다**(2026-12-31, 스무 번쯤 뒤부터 모두 끊김). 여러 표를 받을 때는 하나씩 간격을 두고, 못 받은 것은 다음 배포로 넘길 것
   - 오름은 붉은색, 내림은 푸른색 막대이고 숫자는 먹색에 부호를 붙입니다. 순서는 숫자 순서일 뿐 추천이 아닙니다
 - 시안: `RONE_FILE=tools/data/sample/rone_sample.json python3 tools/build/pages_weekly.py < tools/data/sample/weekly_sample.json`(변동률을 빼려면 앞을 뗄 것)
+
+### 부동산 통계 (2026-12-31)
+
+`housing-stats.html`. 한국부동산원 R-ONE의 달·분기 통계 17가지를 한 쪽에 모읍니다. 첫 화면은 전국 숫자와 통계 목록, 통계를 누르면 시·도 지도, 추이, 순서가 나옵니다(`#sale`, `#sale/서울`, `#sale/11110`). 메뉴에서는 「부동산 통계」, 빠른 메뉴에서는 「통계」입니다.
+
+- **자료**: `tools/data/fetch_stats.py`가 받아 `tools/data/rstats.json`(저장소에는 없음)에 둡니다. 열쇠는 주간 변동률과 같은 `RONE_API_KEY`. `aptprice.yml`의 `stats` 작업이 하루 한 번 25분까지만 받고 Actions 캐시(`rstats-…`)로 넘깁니다. 서버가 잇달아 물으면 끊고 10분쯤 응답을 멈추기도 해서(2026-12-31) 12초씩 띄우고, 못 받은 통계는 끝에 한 번 더 묻습니다. 새 달을 먼저 묻고, 남은 시간에 지난 3년을 거꾸로 채우므로 처음 며칠은 추이가 짧습니다
+- 표 번호와 받는 법은 그 파일의 `STATS`에, 이름과 묶음, 읽는 법은 `pages_stats.py`의 `SERIES`·`VIEWS`에 있습니다. 통계를 더하면 두 곳에 넣을 것
+- 변동률은 지수를 앞 달과 견줘 소수 둘째 자리까지 냅니다(땅값만 발표된 변동률 그대로 셋째 자리). **발표값과 다르게 고치지 말 것**(R-ONE 약관). 기준 시점이 바뀌어 겹친 달의 지수가 2% 넘게 다르면 그 통계를 처음부터 다시 받습니다
+- 상가 공실률은 2026년 3분기와 2024년 3분기에 표본이 바뀌어 표가 나뉘어 있습니다. 2024년 3분기 앞은 잇지 않습니다. 거래량의 옛 지역 이름(「(구)전남」 등)은 버립니다
+- 보고서와 보도자료는 옮기지 않습니다. 까닭 풀이나 전망, 추천은 쓰지 말 것
+- 시안: `RSTATS_FILE=tools/data/sample/rstats_sample.json python3 tools/build/build.py`, 그 뒤 반드시 그냥 다시 빌드할 것
 
 ### 우리 동네 한눈에 (2026-12-30)
 
