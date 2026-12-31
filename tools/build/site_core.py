@@ -216,6 +216,9 @@ TABLES = [
     ("apt-weekly.html", "주간 아파트 매매", "주간 아파트 매매 동향 — 시·군·구별 매매 건수 순위",
      "한 주 동안 아파트 매매 계약이 많았던 시·군·구를 건수 순서로 볼 수 있습니다. 국토교통부에 신고된 계약을 계약한 주마다 세고, 지역을 누르면 최근 12주의 매매 건수가 그래프로 나옵니다.",
      "한 주마다 바뀐 시·군·구별 아파트값과 매매 건수"),
+    ("housing-stats.html", "부동산 통계", "부동산 통계 — 아파트값 변동률, 거래량, 전세가율, 땅값, 상가 공실률",
+     "아파트 매매·전세·월세 변동률, 실거래가 지수, 거래량, 나이대별 매수, 땅값, 상가 공실률, 오피스텔 수익률을 한곳에 모았습니다. 시·도 지도와 3년 추이 그래프로 볼 수 있습니다.",
+     "집값·거래량·땅값·상가 공식 통계"),
     ("public-auction.html", "공매 주택 입찰 일정", "공매 아파트·빌라 입찰 일정 — 온비드 최저입찰가와 유찰 횟수",
      "온비드에 공매로 나온 아파트, 빌라, 단독주택의 입찰 일정을 마감이 가까운 순서로 정리했습니다. 지역과 금액으로 골라 최저입찰가와 감정가, 유찰되면 다음 회차에 얼마로 내려가는지 볼 수 있습니다.",
      "온비드 아파트·빌라 입찰일과 최저입찰가"),
@@ -867,12 +870,13 @@ APT_PAGE = "apt-price.html"
 VILLA_PAGE, OFFI_PAGE = "villa-price.html", "officetel-price.html"   # 빌라·오피스텔 실거래가(2026-12-29)
 TOWN_PAGE = "my-town.html"   # 우리 동네 한눈에(2026-12-30). 받아 둔 자료를 시·군·구 하나로 모은다
 RENT_PAGE = "rent-price.html"   # 월세 시세(2026-12-30). 실거래가와 같은 자료의 새 월세 계약
+STATS_PAGE = "housing-stats.html"   # 부동산 통계(2026-12-31). 한국부동산원 통계 모음
 WEEK_PAGE = "apt-weekly.html"   # 주간 아파트 매매(2026-12-31). 실거래가와 같은 자료의 계약한 주별 건수
 RATES_PAGE = "bank-rates.html"
 ONBID_PAGE = "public-auction.html"   # 온비드 공매로 파는 집(2026-12-30)
 SCHEDULE_HOME_RE = r'\n *<section class="sec sch-home".*?</section>'   # 홈의 「다가오는 청약 일정」(pages_schedule.home_upcoming)
-QUICK_NAV = [("./", "홈"), ("guides.html", "안내 글"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료")]   # 2026-12-27: 맨 끝에 있던 안내 글을 둘째로(폰에서는 끝까지 밀어야 보였음)
-MENU_TOP = [("my-home.html", "내 집 마련"), ("guides.html", "안내 글"), ("tables.html", "표·자료"), ("glossary.html", "용어 사전"), ("about.html", "사이트 소개")]   # 전체 메뉴 맨 위
+QUICK_NAV = [("./", "홈"), ("guides.html", "안내 글"), (SCHEDULE_PAGE, "청약 달력"), (APT_PAGE, "실거래가"), (STATS_PAGE, "통계"), ("rent.html", "월세"), ("loan.html", "대출이자"), ("acquisition-tax.html", "취득세"), ("capital-gains-tax.html", "양도세"), ("salary.html", "연봉"), ("subscription.html", "청약 가점"), ("tables.html", "표·자료"), ("forms.html", "서식·용어"), ("refs.html", "참고 자료")]   # 2026-12-27: 맨 끝에 있던 안내 글을 둘째로(폰에서는 끝까지 밀어야 보였음)
+MENU_TOP = [("my-home.html", "내 집 마련"), (STATS_PAGE, "부동산 통계"), ("guides.html", "안내 글"), ("tables.html", "표·자료"), ("glossary.html", "용어 사전"), ("about.html", "사이트 소개")]   # 전체 메뉴 맨 위
 
 # 홈 타일 아이콘. 24×24 stroke 방식, 색은 CSS가 정한다.
 _P = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg>'
@@ -935,6 +939,7 @@ TILE_ICONS = {
     "officetel-price.html": '<path d="M7 21V3h10v18M4 21h16"/><path d="M10 7h4M10 11h4M10 15h4M11 21v-2.5h2V21"/>',
     "my-town.html": '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><path d="M9.3 12.5V9.700L12 7.500l2.700 2.200v2.800z"/>',
     "rent-price.html": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="m9 12 1.5 4.5L12 12l1.5 4.5L15 12"/>',
+    "housing-stats.html": '<path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
     "apt-weekly.html": '<path d="M4 20h16"/><path d="M6.5 20v-6M11 20V8M15.5 20v-9M20 20V5"/>',
     "public-auction.html": '<path d="m13 4 6 6M10.5 6.5l6 6M12 5.5 8.5 9l5.5 5.5 3.5-3.5"/><path d="M10.5 12 4 18.5l1.8 1.8L12.3 14M13 21h7"/>',
     "public-sale.html": '<path d="M4 20V6h9v14M13 11h7v9M2 20h20"/><path d="M7 10h3M7 14h3"/><path d="M15.5 4.5 17 6l3-3"/>',
@@ -1014,6 +1019,7 @@ TILE_KEYS = {
     "officetel-price.html": "오피스텔 실거래가 시세 매매가 전세가 전세가율 건물별 동별 원룸 역전세 국토교통부 실거래 조회",
     "my-town.html": "우리 동네 시세 집값 월세 청약 임대 공매 지역별 시군구 구별 한눈에 모아보기",
     "rent-price.html": "월세 시세 월세 실거래가 원룸 월세 오피스텔 월세 빌라 월세 아파트 월세 평균 월세 보증금 우리 동네 월세 얼마 국토교통부 실거래 조회",
+    "housing-stats.html": "부동산 통계 부동산통계정보 월간 아파트값 변동률 매매가격지수 전세가격지수 월세 실거래가격지수 거래량 전세가율 평균 매매가 매매수급동향 지가변동률 땅값 상가 공실률 임대료 오피스텔 수익률 나이대별 매수 한국부동산원",
     "apt-weekly.html": "주간 아파트 매매 동향 주간 아파트값 변동률 매매가 전세가 상승률 하락률 한국부동산원 거래량 매매 건수 거래 많은 지역 순위 이번 주 아파트 거래 시군구별 실거래 신고",
     "public-auction.html": "공매 온비드 입찰 일정 압류재산 신탁공매 캠코 자산관리공사 아파트 공매 빌라 공매 경매 유찰 최저입찰가 감정가",
     "public-sale.html": "공공분양 LH 분양 잔여세대 미분양 선착순 동호지정 분양가 계약금 신혼희망타운 지방공사 일반매각",
@@ -1168,6 +1174,9 @@ VILLAPRICE, OFFIPRICE = _price("VILLAPRICE_FILE", "villaprice.json"), _price("OF
 # 주간 아파트 매매·전세가격지수(한국부동산원 R-ONE, tools/data/fetch_rone.py). 배포가 받아 캐시로 넘기고 저장소에는 두지 않는다
 RONE_FILE = os.environ.get("RONE_FILE") or os.path.join(ROOT, "tools", "data", "rone_week.json")
 RONE = json.load(open(RONE_FILE, encoding="utf-8")) if os.path.exists(RONE_FILE) else {}
+# 달·분기 부동산 통계(tools/data/fetch_stats.py). aptprice.yml이 하루 한 번 받아 캐시로 넘기고 저장소에는 두지 않는다
+RSTATS_FILE = os.environ.get("RSTATS_FILE") or os.path.join(ROOT, "tools", "data", "rstats.json")
+RSTATS = json.load(open(RSTATS_FILE, encoding="utf-8")) if os.path.exists(RSTATS_FILE) else {}
 ONBID_FILE = os.environ.get("ONBID_FILE") or os.path.join(ROOT, "tools", "data", "onbid.json")
 ONBID = json.load(open(ONBID_FILE, encoding="utf-8")) if os.path.exists(ONBID_FILE) else {"fetched": "", "items": []}
 NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html", "policy.html", "checklist.html"}   # 카드 목록만 있는 허브와 404, 바깥 링크 모음(policy)과 숫자·기한이 없는 목록(checklist, 2026-12-27)
@@ -1179,7 +1188,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]) or (path == ONBID_PAGE and not ONBID["items"]) or (path == WEEK_PAGE and not RONE and not any("c" in r for r in APTPRICE["regions"].values())) or (path == TOWN_PAGE and not any(d["regions"] for d in (APTPRICE, VILLAPRICE, OFFIPRICE))) or (path == RENT_PAGE and not any((r.get("w") or {}).get("b") for d in (APTPRICE, VILLAPRICE, OFFIPRICE) for r in d["regions"].values())): return True
+    if path in NOINDEX_PAGES or (path == STATS_PAGE and not RSTATS.get("s")) or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]) or (path == ONBID_PAGE and not ONBID["items"]) or (path == WEEK_PAGE and not RONE and not any("c" in r for r in APTPRICE["regions"].values())) or (path == TOWN_PAGE and not any(d["regions"] for d in (APTPRICE, VILLAPRICE, OFFIPRICE))) or (path == RENT_PAGE and not any((r.get("w") or {}).get("b") for d in (APTPRICE, VILLAPRICE, OFFIPRICE) for r in d["regions"].values())): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):
@@ -1679,7 +1688,7 @@ def place_promo(path, main):
 
 # 홈 「지금 적용 중인 기준」 아래 「새로 나온 기능」 한 줄(2026-12-30 운영자 요청). 처음 올린 지 NEWS_DAYS일이 지난 쪽은 js/home.js가 빼고, 다 지나면 줄째 숨긴다.
 # 자료가 비어 검색에서 뺀 쪽은 넣지 않는다(빈 화면으로 보내지 않게). 그래서 저장소의 홈에는 두 개만 보인다
-NEWS = [("my-home.html", "내 집 마련"), ("apt-weekly.html", "주간 아파트 매매"), ("rent-price.html", "월세 시세"), ("my-town.html", "우리 동네 한눈에"), ("villa-price.html", "빌라 실거래가"), ("officetel-price.html", "오피스텔 실거래가"),
+NEWS = [("housing-stats.html", "부동산 통계"), ("my-home.html", "내 집 마련"), ("apt-weekly.html", "주간 아파트 매매"), ("rent-price.html", "월세 시세"), ("my-town.html", "우리 동네 한눈에"), ("villa-price.html", "빌라 실거래가"), ("officetel-price.html", "오피스텔 실거래가"),
         ("public-auction.html", "공매 주택 일정"), ("bank-rates.html", "은행 금리 추이"), ("car-tax.html", "자동차세 연납")]
 NEWS_DAYS = 14
 NEWS_RE = r'\n *<nav class="news".*?</nav>'

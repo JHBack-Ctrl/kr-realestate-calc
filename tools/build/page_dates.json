@@ -954,13 +954,18 @@
   "modified": "2026-12-27",
   "published": "2026-10-26"
  },
+ "housing-stats.html": {
+  "hash": "302253decc22",
+  "modified": "2026-12-31",
+  "published": "2026-12-31"
+ },
  "income-tax.html": {
   "hash": "ea48cc19e5af",
   "modified": "2026-12-27",
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "d603232db335",
+  "hash": "2ceff32aa4a3",
   "modified": "2026-12-31",
   "published": "2026-09-17"
  },
@@ -1150,7 +1155,7 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "5b31dbe36ad6",
+  "hash": "00d3056e80eb",
   "modified": "2026-12-31",
   "published": "2026-09-20"
  },
