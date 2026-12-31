@@ -90,6 +90,15 @@ jobs:
           key: ronewk-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ronewk-
 
+      # 한국부동산원 달·분기 통계(housing-stats.html). aptprice.yml이 하루 한 번 받아 캐시에 둔다
+      - name: Restore housing statistics
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/rstats.json
+          key: rstats-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: rstats-
+
       # 마이홈 공공임대·공공분양 공고(lh-rental.html, public-sale.html). 못 받은 날은 지난 자료로 그린다
       - name: Restore public housing notices
         continue-on-error: true

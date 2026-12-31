@@ -138,8 +138,37 @@ jobs:
           path: tools/data/onbid.json
           key: onbid-${{ github.run_id }}-${{ github.run_attempt }}
 
+  # 한국부동산원 달·분기 통계(housing-stats.html). 이 서버들은 data.go.kr과 상관없이 닿는다. 하나씩 간격을 두고 묻느라 오래 걸려 25분까지만 받고 다음 날 잇는다
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    if: inputs.try == '' || inputs.try == '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore last statistics
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/rstats.json
+          key: rstats-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: rstats-
+
+      - name: Fetch statistics
+        id: stats
+        env:
+          RONE_API_KEY: ${{ secrets.RONE_API_KEY }}
+        run: python3 -B tools/data/fetch_stats.py --seconds 1500 || echo "::warning::부동산 통계를 받지 못했습니다"
+
+      - name: Save statistics
+        if: steps.stats.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: tools/data/rstats.json
+          key: rstats-${{ github.run_id }}-${{ github.run_attempt }}
+
   merge:
-    needs: [fetch, auction]
+    needs: [fetch, auction, stats]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -9,9 +9,10 @@ MORE='tools/data/villaprice.json tools/data/offiprice.json'   # 빌라·오피�
 HOMES=tools/data/myhome.json   # 마이홈 공공임대·공공분양 공고(fetch_myhome.py). 저장소에는 없고 배포가 캐시로 넘긴다
 AUCTION=tools/data/onbid.json   # 온비드 공매로 파는 집(fetch_onbid.py). 실거래가와 같은 작업이 하루 한 번 받아 캐시에 둔다
 RONE=tools/data/rone_week.json   # 한국부동산원 주간 아파트 매매·전세가격지수(fetch_rone.py). 저장소에는 없고 배포가 캐시로 넘긴다
+STATS=tools/data/rstats.json   # 한국부동산원 달·분기 통계(fetch_stats.py). aptprice.yml이 하루 한 번 받아 캐시에 둔다
 RATES=tools/data/bank_rates.json   # 은행 평균금리(fetch_rates.py). 달마다 한 번 바뀌고 저장소에도 있다. 배포에서 받은 것은 캐시 rates_cache.json에 남는다
 # 받은 자료로 바뀌어도 되는 파일. 이 밖의 파일이 바뀌면 빌드 결과를 커밋하지 않고 머지한 것이니 저장소에 있는 대로 내보낸다
-ALLOWED='subscription-schedule\.html|subscription-results\.html|lh-rental\.html|public-sale\.html|apt-price\.html|villa-price\.html|officetel-price\.html|public-auction\.html|rent-price\.html|my-town\.html|apt-weekly\.html|bank-rates\.html|index\.html|sitemap\.xml|rss\.xml|tools/build/page_dates\.json|tools/data/(applyhome|bank_rates)\.json'
+ALLOWED='subscription-schedule\.html|subscription-results\.html|lh-rental\.html|public-sale\.html|apt-price\.html|villa-price\.html|officetel-price\.html|public-auction\.html|rent-price\.html|my-town\.html|apt-weekly\.html|housing-stats\.html|bank-rates\.html|index\.html|sitemap\.xml|rss\.xml|tools/build/page_dates\.json|tools/data/(applyhome|bank_rates)\.json'
 has_more() { local f; for f in $MORE; do [ -s "$f" ] && return 0; done; return 1; }
 out() { [ -n "${GITHUB_OUTPUT:-}" ] && echo "fetched=$1" >> "$GITHUB_OUTPUT"; return 0; }
 
@@ -33,7 +34,7 @@ timeout 300 python3 tools/data/fetch_rone.py || true   # 못 받으면 지난 �
 unset RONE_API_KEY
 
 undo() { if [ "${GITHUB_ACTIONS:-}" = true ]; then git checkout -q -- "$@" && git clean -fdq; fi; }   # 손으로 돌릴 때는 작업 중인 파일을 지우지 않는다
-# 빌드하고 자료와 상관없는 파일이 바뀌지 않았는지 본다. apt/와 aptprice.json, villaprice.json, offiprice.json, myhome.json, onbid.json, rone_week.json은 .gitignore에 있어 여기 걸리지 않는다
+# 빌드하고 자료와 상관없는 파일이 바뀌지 않았는지 본다. apt/와 aptprice.json, villaprice.json, offiprice.json, myhome.json, onbid.json, rone_week.json, rstats.json은 .gitignore에 있어 여기 걸리지 않는다
 build() {
   if ! python3 -B tools/build/build.py > /tmp/schedule-build.log 2>&1; then tail -5 /tmp/schedule-build.log; echo "::warning::$1 빌드가 실패했습니다"; return 1; fi
   local other; other=$(git status --porcelain | cut -c4- | grep -vxE "$ALLOWED")
@@ -41,10 +42,15 @@ build() {
   echo "::warning::$1 빌드에서 자료와 상관없는 파일이 바뀌었습니다: $(echo "$other" | head -5 | tr '\n' ' ')"; return 1
 }
 
-if git diff --quiet -- "$DATA" "$RATES" && [ ! -s "$APT" ] && [ ! -s "$HOMES" ] && [ ! -s "$AUCTION" ] && [ ! -s "$RONE" ] && ! has_more; then out false; exit 0; fi   # 새 자료도 받아 둔 자료도 없음
+if git diff --quiet -- "$DATA" "$RATES" && [ ! -s "$APT" ] && [ ! -s "$HOMES" ] && [ ! -s "$AUCTION" ] && [ ! -s "$RONE" ] && [ ! -s "$STATS" ] && ! has_more; then out false; exit 0; fi   # 새 자료도 받아 둔 자료도 없음
 
-# 한 자료 때문에 빌드가 막히면 그것만 빼고 다시. 청약 달력까지 멈추지 않게 주간 변동률, 공매, 빌라·오피스텔 실거래가, 아파트 실거래가, 마이홈 공고, 은행 금리 순서로 뺀다
+# 한 자료 때문에 빌드가 막히면 그것만 빼고 다시. 청약 달력까지 멈추지 않게 부동산 통계, 주간 변동률, 공매, 빌라·오피스텔 실거래가, 아파트 실거래가, 마이홈 공고, 은행 금리 순서로 뺀다
 keep() { cp "$DATA" /tmp/applyhome.json; cp "$RATES" /tmp/bank_rates.json; undo .; cp /tmp/applyhome.json "$DATA"; [ "${1:-}" = rates ] && cp /tmp/bank_rates.json "$RATES"; return 0; }
+if [ -s "$STATS" ]; then
+  if build "부동산 통계를 넣은"; then out "$fetched"; exit 0; fi
+  keep rates
+  export RSTATS_FILE=none
+fi
 if [ -s "$RONE" ]; then
   if build "주간 변동률을 넣은"; then out "$fetched"; exit 0; fi
   keep rates
