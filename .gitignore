@@ -33,3 +33,5 @@ node_modules/
 /tools/data/myhome.json
 # 하루 한 번 받는 온비드 공매 물건(2026-12-30)
 /tools/data/onbid.json
+# 배포가 받는 한국부동산원 주간 아파트 매매·전세가격지수(2026-12-31)
+/tools/data/rone_week.json

@@ -215,7 +215,7 @@ TABLES = [
      "보증금을 같게 맞춘 시·군·구별 월세"),
     ("apt-weekly.html", "주간 아파트 매매", "주간 아파트 매매 동향 — 시·군·구별 매매 건수 순위",
      "한 주 동안 아파트 매매 계약이 많았던 시·군·구를 건수 순서로 볼 수 있습니다. 국토교통부에 신고된 계약을 계약한 주마다 세고, 지역을 누르면 최근 12주의 매매 건수가 그래프로 나옵니다.",
-     "한 주씩 센 시·군·구별 아파트 매매 건수"),
+     "한 주마다 바뀐 시·군·구별 아파트값과 매매 건수"),
     ("public-auction.html", "공매 주택 입찰 일정", "공매 아파트·빌라 입찰 일정 — 온비드 최저입찰가와 유찰 횟수",
      "온비드에 공매로 나온 아파트, 빌라, 단독주택의 입찰 일정을 마감이 가까운 순서로 정리했습니다. 지역과 금액으로 골라 최저입찰가와 감정가, 유찰되면 다음 회차에 얼마로 내려가는지 볼 수 있습니다.",
      "온비드 아파트·빌라 입찰일과 최저입찰가"),
@@ -1014,7 +1014,7 @@ TILE_KEYS = {
     "officetel-price.html": "오피스텔 실거래가 시세 매매가 전세가 전세가율 건물별 동별 원룸 역전세 국토교통부 실거래 조회",
     "my-town.html": "우리 동네 시세 집값 월세 청약 임대 공매 지역별 시군구 구별 한눈에 모아보기",
     "rent-price.html": "월세 시세 월세 실거래가 원룸 월세 오피스텔 월세 빌라 월세 아파트 월세 평균 월세 보증금 우리 동네 월세 얼마 국토교통부 실거래 조회",
-    "apt-weekly.html": "주간 아파트 매매 동향 거래량 매매 건수 거래 많은 지역 순위 이번 주 아파트 거래 시군구별 실거래 신고",
+    "apt-weekly.html": "주간 아파트 매매 동향 주간 아파트값 변동률 매매가 전세가 상승률 하락률 한국부동산원 거래량 매매 건수 거래 많은 지역 순위 이번 주 아파트 거래 시군구별 실거래 신고",
     "public-auction.html": "공매 온비드 입찰 일정 압류재산 신탁공매 캠코 자산관리공사 아파트 공매 빌라 공매 경매 유찰 최저입찰가 감정가",
     "public-sale.html": "공공분양 LH 분양 잔여세대 미분양 선착순 동호지정 분양가 계약금 신혼희망타운 지방공사 일반매각",
     "lh-rental.html": "LH 임대 모집공고 국민임대 행복주택 영구임대 통합공공임대 매입임대 전세임대 공공임대 예비입주자 신청 마감",
@@ -1165,6 +1165,9 @@ def _price(env, name):
     return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {"fetched": "", "regions": {}}
 VILLAPRICE, OFFIPRICE = _price("VILLAPRICE_FILE", "villaprice.json"), _price("OFFIPRICE_FILE", "offiprice.json")
 # 온비드 공매로 파는 집(2026-12-30). aptprice.yml이 하루 한 번 fetch_onbid.py로 받아 캐시에 둔다. 저장소에는 자료 파일이 없다
+# 주간 아파트 매매·전세가격지수(한국부동산원 R-ONE, tools/data/fetch_rone.py). 배포가 받아 캐시로 넘기고 저장소에는 두지 않는다
+RONE_FILE = os.environ.get("RONE_FILE") or os.path.join(ROOT, "tools", "data", "rone_week.json")
+RONE = json.load(open(RONE_FILE, encoding="utf-8")) if os.path.exists(RONE_FILE) else {}
 ONBID_FILE = os.environ.get("ONBID_FILE") or os.path.join(ROOT, "tools", "data", "onbid.json")
 ONBID = json.load(open(ONBID_FILE, encoding="utf-8")) if os.path.exists(ONBID_FILE) else {"fetched": "", "items": []}
 NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html", "policy.html", "checklist.html"}   # 카드 목록만 있는 허브와 404, 바깥 링크 모음(policy)과 숫자·기한이 없는 목록(checklist, 2026-12-27)
@@ -1176,7 +1179,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]) or (path == ONBID_PAGE and not ONBID["items"]) or (path == WEEK_PAGE and not any("c" in r for r in APTPRICE["regions"].values())) or (path == TOWN_PAGE and not any(d["regions"] for d in (APTPRICE, VILLAPRICE, OFFIPRICE))) or (path == RENT_PAGE and not any((r.get("w") or {}).get("b") for d in (APTPRICE, VILLAPRICE, OFFIPRICE) for r in d["regions"].values())): return True
+    if path in NOINDEX_PAGES or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]) or (path == ONBID_PAGE and not ONBID["items"]) or (path == WEEK_PAGE and not RONE and not any("c" in r for r in APTPRICE["regions"].values())) or (path == TOWN_PAGE and not any(d["regions"] for d in (APTPRICE, VILLAPRICE, OFFIPRICE))) or (path == RENT_PAGE and not any((r.get("w") or {}).get("b") for d in (APTPRICE, VILLAPRICE, OFFIPRICE) for r in d["regions"].values())): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):
