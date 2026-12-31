@@ -81,6 +81,15 @@ jobs:
           key: bankrates-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: bankrates-
 
+      # 한국부동산원 주간 아파트 매매·전세가격지수(apt-weekly.html의 변동률). 마지막으로 받은 주부터 이어 받는다
+      - name: Restore weekly price index
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/rone_week.json
+          key: ronewk-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ronewk-
+
       # 마이홈 공공임대·공공분양 공고(lh-rental.html, public-sale.html). 못 받은 날은 지난 자료로 그린다
       - name: Restore public housing notices
         continue-on-error: true
@@ -95,6 +104,7 @@ jobs:
         env:
           APPLYHOME_API_KEY: ${{ secrets.APPLYHOME_API_KEY }}
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+          RONE_API_KEY: ${{ secrets.RONE_API_KEY }}
         run: bash tools/data/refresh_schedule.sh
 
       - name: Save subscription data
@@ -112,6 +122,14 @@ jobs:
         with:
           path: tools/data/rates_cache.json
           key: bankrates-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save weekly price index
+        if: hashFiles('tools/data/rone_week.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: tools/data/rone_week.json
+          key: ronewk-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save public housing notices
         if: hashFiles('tools/data/myhome.json') != ''

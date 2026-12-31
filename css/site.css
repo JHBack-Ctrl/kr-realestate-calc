@@ -2053,7 +2053,7 @@ html.finding { overflow: hidden; }
 :root[data-theme="dark"] :is(#wk-list, #wk-home) { --bar: #8b949b; }
 #wk-home[hidden], #wk-sido[hidden], #wk-list[hidden], #wk-week-f[hidden], #wk-sido-f[hidden] { display: none; }
 #wk-sido-f, #wk-week-f { max-width: 360px; margin-bottom: 16px; }
-#wk-sum { margin-top: 0; }
+#wk-sum, #wr-sum { margin-top: 0; }
 #wk-soon, #wk-late { margin: 14px 0 0; }
 #wk-mode { margin-bottom: 16px; }
 .wk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; margin: 0 0 4px; }
@@ -2089,6 +2089,32 @@ html.finding { overflow: hidden; }
 #wh-plot .h1 { fill: var(--bar); }
 .wk-tbl { margin-top: 8px; }
 .wk-tbl summary { min-height: 44px; line-height: 44px; font-size: 14px; font-weight: 600; color: var(--accent); cursor: pointer; }
+
+/* 주간 가격 변동률(2026-12-31): 오름은 붉은색, 내림은 푸른색. 숫자는 먹색이고 부호를 같이 적는다 */
+#wr-list, #wr-home { --up: #c4473d; --dn: #2f6db5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(#wr-list, #wr-home) { --up: #d9655b; --dn: #4f8bd6; } }
+:root[data-theme="dark"] :is(#wr-list, #wr-home) { --up: #d9655b; --dn: #4f8bd6; }
+#wr-list[hidden], #wr-home[hidden], #wr-sido[hidden], #wr-sido-f[hidden], #wk-tab[hidden], #wk-home .ap-back[hidden] { display: none; }
+#wk-tab { margin-bottom: 16px; }
+#wr-kind { margin-bottom: 12px; }
+#wr-sido-f { max-width: 360px; margin-bottom: 16px; }
+.wr-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+.wr-tiles div { background: var(--fill); border-radius: var(--radius-sm); padding: 12px; }
+.wr-tiles p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.wr-tiles b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.wr-tiles small { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+@media (min-width: 560px) { .wr-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wr-sort { min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); cursor: pointer; }
+.wr-sort::after { content: " ⇅"; }
+.wr-bar { display: block; height: 6px; margin-top: 6px; }
+.wr-bar i { display: block; height: 6px; border-radius: 0 3px 3px 0; }
+.wr-bar .up { background: var(--up); }
+.wr-bar .dn { background: var(--dn); }
+#wrh-plot { min-height: 200px; }
+#wrh-plot .up { fill: var(--up); }
+#wrh-plot .dn { fill: var(--dn); }
+#wrh-plot .on { stroke: var(--ink); stroke-width: 2; }
+#wrh-plot .zero { stroke: var(--ink-3); stroke-width: 1; }
 
 /* 내 집 마련(my-home.html, 2026-12-31): 거래 목록, 순서대로 쓰는 도구, 홈의 묶음 */
 .layout > .layout-wide { grid-column: 1 / -1; min-width: 0; }
