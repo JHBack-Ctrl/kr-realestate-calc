@@ -562,7 +562,7 @@ function near(label, got, want, tol) {
   expect('양도세 2027 완화에 지방소득세 단서', (await page.textContent('#judge-list')).includes('지방세법 개정 전이라'), true);
   { const at = async f => { await page.goto(BASE + f); return (await page.textContent('main')).replace(/\s+/g, ' '); };   // 지방소득세를 원래 가산(6%)으로 셈한 값: 397,500,000 × 6% − 2,594,000
     const t = await at('guide-cgt-heavy.html'); expect('중과 글 지방소득세 두 금액', t.includes('1,529만원') && t.includes(Math.floor((397500000 * 0.06 - 2594000) / 1e4).toLocaleString('en-US') + '만원'), true);
-    for (const f of ['guide-cgt-heavy.html', 'guide-2027-real-estate-tax.html', 'guide-relocation-cgt.html']) expect(`${f} 지방세법 상태`, /2026년 12월 30일 현재 (국회 )?본회의 처리 전/.test(await at(f)), true); }
+    for (const f of ['guide-cgt-heavy.html', 'guide-2027-real-estate-tax.html', 'guide-relocation-cgt.html']) expect(`${f} 지방세법 상태`, /12월 31일 국회를 통과/.test(await at(f)), true); }
   await cgtY('양도세 2027 보유 1년 반은 완화 없음', '2', true, '2027-11-02', '262,350,000', '2026-05-01');
   await cgt('양도세 1주택 비과세', { homes: '1', adj: false }, '0');
   await cgt('양도세 차익1억 비조정', { homes: '2', adj: false, salePrice: '600000000' }, '14,124,000'); expect('차익1억 양도소득세', await get('out-tax'), '12,840,000');   // guide-cgt-filing.html 가산세·분납
