@@ -94,8 +94,9 @@
         var a = CPI[yearThen], b = CPI[yearNow];
         return a && b && yearNow > yearThen ? b / a : null;
       },
-      cpiNote: function (yearThen, yearNow, what) {
-        return this.cpi(yearThen, yearNow) ? '소비자물가지수(2020=100, 연간) ' + yearThen + '년 ' + CPI[yearThen] + ' → ' + yearNow + '년 ' + CPI[yearNow] + '. ' + what + ' 배수를 물가 배수로 나눈 값이 물가를 뺀 배수입니다.' :
+      cpiNote: function (yearThen, yearNow, what, indexBased) {
+        return this.cpi(yearThen, yearNow) ? '소비자물가지수(2025=100, 연간) ' + yearThen + '년 ' + CPI[yearThen] + ' → ' + yearNow + '년 ' + CPI[yearNow] + '. ' + what + ' 배수를 물가 배수로 나눈 값이 물가를 뺀 배수입니다.' +
+          (indexBased && IDX && yearNow === IDX.latestYear && IDX.latestMonth < 12 ? ' ' + yearNow + '년 지역 지수는 ' + IDX.latestMonth + '월 값입니다.' : '') :
           CPI_YEARS.length ? '물가 비교는 연간 소비자물가지수가 있는 ' + CPI_YEARS[0] + '~' + CPI_YEARS[CPI_YEARS.length - 1] + '년 사이에서만 합니다. 연간 지수는 해마다 12월 지수와 함께 연말·연초에 나옵니다.' : '물가 자료를 준비 중입니다.';
       }
     };

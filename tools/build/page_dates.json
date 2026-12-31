@@ -20,7 +20,7 @@
   "published": "2026-10-27"
  },
  "apartment-multiple.html": {
-  "hash": "b28b6e24888b",
+  "hash": "a49db3548cfc",
   "modified": "2027-01-01",
   "published": "2026-11-03"
  },
@@ -155,8 +155,8 @@
   "published": "2026-12-21"
  },
  "guide-apartment-multiple.html": {
-  "hash": "8b34e49280d5",
-  "modified": "2026-12-27",
+  "hash": "2b9beae63b59",
+  "modified": "2026-12-31",
   "published": "2026-11-03"
  },
  "guide-apartment-vs-land.html": {
@@ -475,8 +475,8 @@
   "published": "2026-12-29"
  },
  "guide-land-price-lookup.html": {
-  "hash": "d7773a53e48a",
-  "modified": "2026-12-27",
+  "hash": "85a7acd6fead",
+  "modified": "2026-12-31",
   "published": "2026-11-03"
  },
  "guide-lh-land-store.html": {
@@ -630,8 +630,8 @@
   "published": "2026-12-27"
  },
  "guide-real-price-multiple.html": {
-  "hash": "9547f8bf1e2e",
-  "modified": "2026-12-27",
+  "hash": "6a9c21ae33aa",
+  "modified": "2026-12-31",
   "published": "2026-11-05"
  },
  "guide-redevelopment-right-cgt.html": {
@@ -985,7 +985,7 @@
   "published": "2026-10-26"
  },
  "land-multiple.html": {
-  "hash": "8df7eb3d3e19",
+  "hash": "a0ff5d3b3831",
   "modified": "2027-01-01",
   "published": "2026-11-02"
  },
