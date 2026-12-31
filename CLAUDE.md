@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 274쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 275쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -33,6 +33,7 @@ python3 tools/build/build.py
 - `pages_aptprice.py` — 아파트 실거래가·전세가율(`apt-price.html`)과 단지별 값 `apt/<시군구 코드>.json`(아래 「아파트 실거래가」). 빌라 `villa-price.html`·오피스텔 `officetel-price.html`도 여기서
 - `pages_rent.py` — 월세 시세(`rent-price.html`, 아래 「월세 시세」)
 - `pages_town.py` — 우리 동네 한눈에(`my-town.html`, 아래 「우리 동네 한눈에」)
+- `pages_weekly.py` — 주간 아파트 매매(`apt-weekly.html`, 아래 「주간 아파트 매매」)
 - `pages_onbid.py` — 공매 주택 입찰 일정(`public-auction.html`, 아래 「공매 주택 입찰 일정」)
 - `pages_rates.py` — 은행 금리 추이(`bank-rates.html`, 아래 「은행 금리 추이」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
@@ -60,8 +61,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 274쪽 중 25쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 249쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔), 월세 시세, 우리 동네, 공매가 더해져 259쪽입니다(2026-12-30). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 275쪽 중 26쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 249쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔), 월세 시세, 우리 동네, 주간 아파트 매매, 공매가 더해져 260쪽입니다(2026-12-31). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 링크 모음 `policy`와 숫자 없는 확인 목록 `checklist`(2026-12-27부터), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, LH 임대, 공공분양, 아파트·빌라·오피스텔 실거래가, 공매 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -797,6 +798,19 @@ verify의 guide-salary-2027 블록을 out-net 기준으로 바꿀 것. 미리 �
 - 처음 표(오피스텔 40㎡ 이하, 1,000만원)만 HTML에 있고 나머지는 `apt/r-<a·v·o>.json`과 `apt/r-<글자>-<코드>.json`을 받아 그립니다
 - 월세 자료를 담기 전에 받은 지역은 오늘 것이라도 다시 받습니다(`fresh`). 머지하면 `aptprice.yml`을 한 번 돌려야 이 쪽이 채워집니다
 - 시안: `tools/data/sample/rent_raw_sample.json`을 종류마다 `fetch_aptprice.py --kind … --raw`로 돌려 세 자료 파일로 빌드하고, 그 뒤 반드시 그냥 다시 빌드할 것
+
+### 주간 아파트 매매 (2026-12-31)
+
+`apt-weekly.html`. 시·군·구를 매매 건수가 많은 순서로 놓고, 누르면 최근 12주의 막대그래프(`#11110`)를 보입니다(`pages_weekly.py`, `js/apt-weekly.js`). 새로 받는 자료는 없습니다.
+
+- **계약한 주**(`"c"`): 월요일부터 일요일까지. 해제와 직거래를 뺍니다. 신고 기한이 30일이라 끝난 지 30일이 안 된 주는 「아직 신고 중」이고 앞 주와 견주지 않습니다
+- **새로 신고된 매매**(`"q"`): 자료에 신고한 날이 없어 계약한 달마다의 신고 건수를 적어 두고 전날보다 늘어난 만큼을 그날의 건수로 셉니다(`fetch_aptprice.filed`). 7일이 쌓이면 이 순서가 먼저 나오고, 14일이 쌓이면 그 앞 7일과 견줍니다. Actions 캐시에만 있어 캐시가 지워지면 처음부터 다시 쌓입니다.
+  빌라·오피스텔도 같은 값을 쌓아 두지만 아직 화면에 쓰지 않습니다
+- 그날 못 받은 시·군·구는 지난번 값을 쓰고 며칠까지의 값인지 적습니다. 7일 넘게 못 받은 곳은 뺍니다(PR #156 Codex 리뷰)
+- 첫 화면의 줄은 빌더와 스크립트가 같은 식으로 그립니다. 한쪽을 고치면 다른 쪽도 고칠 것(verify가 두 결과를 견줌)
+- 집이 많은 곳이 늘 위에 있다고 화면에 적어 두었습니다. 거래가 늘고 준 까닭이나 전망은 쓰지 말 것
+- 매매가 변동률은 한국부동산원 주간 아파트가격 동향이 있어야 합니다. 운영자가 R-ONE 열쇠를 Secrets의 `RONE_API_KEY`에 넣으면 탭으로 붙일 예정입니다
+- 시안: `python3 tools/build/pages_weekly.py < tools/data/sample/weekly_sample.json`
 
 ### 우리 동네 한눈에 (2026-12-30)
 

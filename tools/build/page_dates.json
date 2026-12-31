@@ -25,9 +25,14 @@
   "published": "2026-11-03"
  },
  "apt-price.html": {
-  "hash": "560c9495ca63",
-  "modified": "2026-12-30",
+  "hash": "d11cf600e0bc",
+  "modified": "2026-12-31",
   "published": "2026-12-27"
+ },
+ "apt-weekly.html": {
+  "hash": "60a28adf48ea",
+  "modified": "2026-12-31",
+  "published": "2026-12-31"
  },
  "area.html": {
   "hash": "73d724908bea",
@@ -955,8 +960,8 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "ae5e05beca29",
-  "modified": "2026-12-30",
+  "hash": "3a00992f0331",
+  "modified": "2026-12-31",
   "published": "2026-09-17"
  },
  "inheritance-tax.html": {
@@ -1000,8 +1005,8 @@
   "published": "2026-09-17"
  },
  "my-town.html": {
-  "hash": "57bb90045caa",
-  "modified": "2026-12-30",
+  "hash": "4ec691d53cbf",
+  "modified": "2026-12-31",
   "published": "2026-12-30"
  },
  "officetel-price.html": {
@@ -1140,8 +1145,8 @@
   "published": "2026-09-17"
  },
  "tables.html": {
-  "hash": "0939944c0327",
-  "modified": "2026-12-30",
+  "hash": "8690167db27e",
+  "modified": "2026-12-31",
   "published": "2026-09-20"
  },
  "tax-calendar.html": {

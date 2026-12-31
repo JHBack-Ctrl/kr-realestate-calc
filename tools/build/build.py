@@ -21,6 +21,7 @@ from pages_results import RESULT_PAGES
 from pages_lh import LH_PAGES
 from pages_onbid import onbid_files, onbid_page
 from pages_rent import rent_files, rent_page
+from pages_weekly import weekly_page
 from pages_town import town_files, town_page
 from pages_rates import RATES_PAGES
 from pages_aptprice import APTPRICE_PAGES, write_apt_files
@@ -131,7 +132,7 @@ for f, fn in TABLE_PAGES.items(): write(f, fn())
 for f, fn in SCHEDULE_PAGES.items(): write(f, fn())
 for f, fn in RESULT_PAGES.items(): write(f, fn())
 for f, fn in LH_PAGES.items(): write(f, fn())
-write(ONBID_PAGE, onbid_page()); write(RENT_PAGE, rent_page()); write(TOWN_PAGE, town_page())
+write(ONBID_PAGE, onbid_page()); write(RENT_PAGE, rent_page()); write(TOWN_PAGE, town_page()); write(WEEK_PAGE, weekly_page())
 for f, fn in RATES_PAGES.items(): write(f, fn())
 for f, fn in APTPRICE_PAGES.items(): write(f, fn())
 write_apt_files({**onbid_files(), **rent_files(), **town_files()})   # 단지별 값 apt/<시군구 코드>.json, 공매 목록 apt/onbid.json, 월세 계약 apt/r-….json, 동네마다 모은 값 apt/t-….json. 배포할 때만 생기고 저장소에는 없다
@@ -170,7 +171,7 @@ assets = ["css/site.css", "js/common.js", "js/analytics.js", "js/forms.js", "js/
                                  "property-tax", "comprehensive-property-tax", "gift-tax",
                                  "inheritance-tax", "jeonse-loan", "savings", "unemployment-benefit", "hourly-wage", "car-tax",
                                  "year-end-tax", "registration-cost", "pension-tax-credit", "parental-leave", "annual-leave", "rental-income-tax",
-                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "subscription-results", "lh-rental", "bank-rates", "apt-price", "apt-load", "rent-price", "my-town", "price-trend", "find-data", "home-buying-cash", "holding-tax", "commercial-rent"]]
+                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "subscription-results", "lh-rental", "bank-rates", "apt-price", "apt-load", "rent-price", "my-town", "price-trend", "apt-weekly", "find-data", "home-buying-cash", "holding-tax", "commercial-rent"]]
 
 
 
@@ -182,7 +183,7 @@ def sw_version():
     for f in assets + ALL_HTML + TERM_HTML:
         fp = os.path.join(ROOT, f)
         # 청약 일정은 날마다 바뀌는 자료라 버전에 넣지 않는다. 넣으면 방문자가 날마다 css·js를 통째로 다시 받는다(HTML은 네트워크 우선이라 옛 내용이 남지 않음)
-        if f in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE, APT_PAGE, VILLA_PAGE, OFFI_PAGE, RATES_PAGE, ONBID_PAGE, RENT_PAGE, TOWN_PAGE) or not os.path.exists(fp): continue
+        if f in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE, APT_PAGE, VILLA_PAGE, OFFI_PAGE, RATES_PAGE, ONBID_PAGE, RENT_PAGE, TOWN_PAGE, WEEK_PAGE) or not os.path.exists(fp): continue
         b = open(fp, "rb").read()
         # 홈에서 자료에 따라 달라지는 두 묶음(청약 일정, 「새로 나온 기능」 줄)도 뺀다. 빼지 않으면 배포 때 sw.js가 바뀌어 refresh_schedule.sh가 자료를 통째로 버린다(2026-12-30 겪음)
         h.update(re.sub(SCHEDULE_HOME_RE + "|" + NEWS_RE, "", b.decode("utf-8"), flags=re.S).encode("utf-8") if f == "index.html" else b)
@@ -225,7 +226,7 @@ for t in TOOLS: sm += url(t[0], "monthly", "0.9")
 for r in REFS: sm += url(r[0], "monthly", "0.6")
 for h in HUBS: sm += url(h[0], "monthly", "0.6")
 for g in GUIDES: sm += url(g[0], "monthly", "0.7")
-for x in TABLES: sm += url(x[0], "daily" if x[0] in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE, APT_PAGE, VILLA_PAGE, OFFI_PAGE, ONBID_PAGE, RENT_PAGE, TOWN_PAGE) else "monthly", "0.8")
+for x in TABLES: sm += url(x[0], "daily" if x[0] in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE, APT_PAGE, VILLA_PAGE, OFFI_PAGE, ONBID_PAGE, RENT_PAGE, TOWN_PAGE, WEEK_PAGE) else "monthly", "0.8")
 for x in FORMS: sm += url(x[0], "monthly", "0.7")
 sm += url("glossary.html", "weekly", "0.8")
 for f in TERM_HTML: sm += url(f, "monthly", "0.6")
