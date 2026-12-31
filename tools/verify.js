@@ -3127,12 +3127,12 @@ def rows(svc, c, ym, key):
 f.rows = rows; g = {b: {"s": 40 if b == "m" else 0, "j": 0} for b in "sml"}
 have = {"A": {"g": g, "t": {"202609": {"m": [1, 1, 1, 1]}}}, "B": {"g": g}}
 h = f.history(["A", "B", "C"], have, D, "k", "apt", 6)
-print(json.dumps({c: sorted(v) for c, v in h.items()}), h["B"]["202609"]["m"], f.months(D, f.HIST)[0], len(f.history(["A"], have, D, "k", "apt", 99)["A"]))
-rec = lambda at, t: {"at": at, "g": g, "h": [], "w": {}, "t": t}
+print(json.dumps({c: sorted(v) for c, v in h.items()}, sort_keys=True), h["B"]["202609"]["m"], f.months(D, f.HIST)[0], len(f.history(["A"], have, D, "k", "apt", 99)["A"]))
+rec = lambda at, t: {"at": at, "g": g, "h": [], "w": {}, "t": t, "q": {"m": {"202701": 1}}}
 old = {"fetched": "2027-01-04T05:00+09:00", "regions": {"A": rec("2027-01-04", {"202609": 1, "202610": 1, "202612": 1}), "B": {"at": "2027-01-04", "g": g, "h": []}}}
 d, miss = f.merge(old, [{"fetched": "2027-01-05T05:00+09:00", "regions": {"A": rec("2027-01-05", {"202610": 2, "202611": 2, "202612": 2, "202701": 2})}}, {"fetched": "", "regions": {}, "hist": {"A": {"202608": 3, "202609": 3}, "B": {"202608": 3}, "C": {"202608": 3}}}], ["A", "B"], D)
 print(json.dumps(d["regions"]["A"]["t"], sort_keys=True), "t" in d["regions"]["B"], miss, d["fetched"][:10])
-f.KEEP = 3; print(sorted(f.merge(d, [], ["A"], D)[0]["regions"]["A"]["t"]))`; expect('지난 달 채우기와 합치기', execFileSync('python3', ['-B', '-c', code, path.join(__dirname, 'data')], { encoding: 'utf8' }).trim().split('\n').filter(l => !/^지난 달/.test(l)).join(' ; '), '{"B": ["202609"], "A": ["202606", "202608"]} [9000, 5, None, 0] 202502 18 ; {"202608": 3, "202609": 1, "202610": 2, "202611": 2, "202612": 2, "202701": 2} False [\'B\'] 2027-01-05 ; [\'202611\', \'202612\', \'202701\']'); }
+f.KEEP = 3; print(sorted(f.merge(d, [], ["A"], D)[0]["regions"]["A"]["t"]))`; expect('지난 달 채우기와 합치기', execFileSync('python3', ['-B', '-c', code, path.join(__dirname, 'data')], { encoding: 'utf8' }).trim().split('\n').filter(l => !/^지난 달/.test(l)).join(' ; '), '{"A": ["202606", "202608"], "B": ["202609"]} [9000, 5, None, 0] 202502 18 ; {"202608": 3, "202609": 1, "202610": 2, "202611": 2, "202612": 2, "202701": 2} False [\'B\'] 2027-01-05 ; [\'202611\', \'202612\', \'202701\']'); }
     await page.unroute(T + '**'); fs.rmSync(path.dirname(tmp), { recursive: true, force: true }); await page.goto(BASE + 'apt-price.html');
     expect('저장소의 실거래가 쪽은 빈 자료이고 검색 제외', [await page.$$eval('#ap-empty', e => e.length), await page.getAttribute('meta[name=robots]', 'content')].join(' '), '1 noindex, follow');
     { const cp = require('child_process'), code = `import sys, time, json, datetime; sys.path.insert(0, sys.argv[1])
