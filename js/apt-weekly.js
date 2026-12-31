@@ -56,10 +56,10 @@
     cur.bw = bw; plot.textContent = ''; plot.appendChild(g); pick(cur.at);
   }
   function region(r) {
-    var i = M.open - 1, name = r[2].slice(0, r[1].length) === r[1] ? r[2] : r[1] + ' ' + r[2], box = $('wh-rows'), a = plus(M.at, 0);
+    var i = M.open - 1, name = r[2].slice(0, r[1].length) === r[1] ? r[2] : r[1] + ' ' + r[2], box = $('wh-rows'), a = plus(r[6] || M.at, 0);
     S.setText('wk-h1', name + ' 주간 매매'); S.setText('wk-sub', a.getMonth() + 1 + '월 ' + a.getDate() + '일까지 신고된 아파트 매매 계약입니다'); document.title = name + ' 주간 아파트 매매 건수 — 전국부동산계산기';
     S.setText('wh-k0', week(i)); S.setText('wh-v0', n(r[3][i]) + '건'); S.setText('wh-s0', i ? '한 주 전 ' + n(r[3][i - 1]) + '건' : '');
-    S.setText('wh-v1', r[4] == null ? '모으는 중' : n(r[4]) + '건'); S.setText('wh-s1', r[4] == null ? '7일치가 쌓이면 나옵니다' : r[5] == null ? '최근 7일' : '최근 7일, 그 앞 7일 ' + n(r[5]) + '건');
+    S.setText('wh-v1', r[4] == null ? r[6] ? '—' : '모으는 중' : n(r[4]) + '건'); S.setText('wh-s1', r[4] == null ? r[6] ? '이번 자료를 받지 못한 지역입니다' : '7일치가 쌓이면 나옵니다' : r[5] == null ? '최근 7일' : '최근 7일, 그 앞 7일 ' + n(r[5]) + '건');
     box.textContent = ''; M.w.forEach(function (_, k) { var j = M.w.length - 1 - k, tr = el('tr'), th = el('th', 'tx', week(j)); th.scope = 'row'; tr.appendChild(th); tr.appendChild(el('td', '', n(r[3][j]) + '건' + (j >= M.open ? ' (신고 중)' : ''))); box.appendChild(tr); });
     $('wh-apt').href = 'apt-price.html#' + r[0]; $('wh-town').href = 'my-town.html#' + r[0];
     cur = { v: r[3], at: i }; draw();

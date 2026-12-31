@@ -14,7 +14,9 @@ D = datetime.date.fromisoformat
 day = lambda s, n: (D(s) + datetime.timedelta(days=n)).isoformat()
 full = lambda c: SGG[c][1] if SGG[c][1].startswith(SGG[c][0]) else " ".join(SGG[c])
 
-def known(): return {c: r for c, r in DATA["apt"]["regions"].items() if c in SGG and "c" in r}
+def known():   # 그날 못 받은 지역은 지난번 값을 쓰되(화면에 며칠까지의 값인지 적는다), 7일 넘게 못 받은 곳은 뺀다
+    regs = {c: r for c, r in DATA["apt"]["regions"].items() if c in SGG and "c" in r}; at = max((r["at"] for r in regs.values()), default="")
+    return {c: r for c, r in regs.items() if r["at"] >= day(at, -7)}
 
 def span(a, b):   # 「11월 16~22일」. js/apt-weekly.js의 span과 같다
     a, b = D(a), D(b)
@@ -22,7 +24,7 @@ def span(a, b):   # 「11월 16~22일」. js/apt-weekly.js의 span과 같다
 def week(w): return span(w, day(w, 6))
 
 def model():
-    """{at, w(주마다 월요일, 옛것부터), open(아직 신고 중인 첫 주), new(새 신고 순서를 보일 수 있는지), since, r(줄)}. 줄은 [코드, 시·도, 이름, [주마다 건수], 최근 7일, 그 앞 7일]"""
+    """{at, w(주마다 월요일, 옛것부터), open(아직 신고 중인 첫 주), new(새 신고 순서를 보일 수 있는지), since, r(줄)}. 줄은 [코드, 시·도, 이름, [주마다 건수], 최근 7일, 그 앞 7일, 그날 못 받은 곳이면 지난번 받은 날]"""
     regs = known(); at = max(r["at"] for r in regs.values()); start = min(r["from"] for r in regs.values() if r["at"] == at)
     last = D(at) - datetime.timedelta(days=D(at).weekday() + 7)   # 일요일까지 다 지난 마지막 주. 받은 날이 일요일이면 그 주는 아직이다
     ws = [w for w in (day(last.isoformat(), -7 * i) for i in range(WEEKS - 1, -1, -1)) if w >= start]
@@ -30,7 +32,7 @@ def model():
         q = r.get("q")
         if not q or q["since"] > day(at, -b - 1) or r["at"] < day(at, -1): return None   # 이틀 넘게 못 받은 지역은 건수가 적어 보이므로 뺀다
         return sum(n for d, n in q["d"].items() if day(at, -b) <= d <= day(at, -a))
-    rows = [[c, *SGG[c], [regs[c]["c"].get(w, 0) for w in ws], new(regs[c], 0, 6), new(regs[c], 7, 13)] for c in SGG if c in regs]
+    rows = [[c, *SGG[c], [regs[c]["c"].get(w, 0) for w in ws], new(regs[c], 0, 6), new(regs[c], 7, 13), regs[c]["at"] if regs[c]["at"] < at else 0] for c in SGG if c in regs]
     sinces = sorted(r["q"]["since"] for r in regs.values() if r.get("q"))
     return {"at": at, "w": ws, "open": next((i for i, w in enumerate(ws) if day(w, 6 + DUE) >= at), len(ws)), "new": sum(r[4] is not None for r in rows) >= len(rows) * .8,
             "since": sinces[len(sinces) // 2] if sinces else at, "r": rows}
@@ -46,6 +48,12 @@ def line(rank, r, n, was, word, top):
     name = f"<small>{esc(r[1])}</small> {esc(r[2])}" if not r[2].startswith(r[1]) else esc(r[2])
     return (f'<li><a class="wk-row" href="#{r[0]}"><span class="n">{rank}</span><span class="wk-m"><span class="t">{name}</span><span class="wk-bar"><i style="width:{n / top * 100 if top else 0:.1f}%"></i></span></span>'
             f'<span class="v">{n:,}건<small>{gap(n, was, word)}</small></span></a></li>')
+
+def late(M):   # 그날 자료를 못 받아 지난번 값을 쓰는 시·군·구
+    rs = [r for r in M["r"] if r[6]]
+    if not rs: return ""
+    a = D(min(r[6] for r in rs)); who = "·".join(esc(full(r[0])) for r in rs) if len(rs) <= 3 else f"시·군·구 {len(rs)}곳"
+    return f'\n      <p class="hint" id="wk-late">{who}: 이번 자료를 받지 못해 지난번 값({a.month}월 {a.day}일{" 이후에 받은 것" if len({r[6] for r in rs}) > 1 else "까지 신고된 계약"})을 씁니다. 최근 몇 주의 건수가 실제보다 적을 수 있습니다.</p>'
 
 def first(M):   # 처음 보이는 순서: 새 신고가 모였으면 그것, 아니면 신고 기한이 지난 마지막 주
     i = M["open"] - 1
@@ -93,7 +101,7 @@ def weekly_cards():
       <div class="wk-head"><h2 id="wk-t">{head}</h2><span id="wk-when">{when}</span></div>
       <p class="notice" id="wk-open" hidden>신고 기한이 아직 남은 주입니다. 앞으로 더 늘어나니 앞의 주와 견주지 마세요.</p>
       <ol class="wk-list" id="wk-rows">{"".join(line(k, r, val(r), was(r), word, top) for k, r in rs[:SHOW])}</ol>
-      <button type="button" class="btn btn-ghost sch-all" id="wk-more"{"" if len(rs) > SHOW else " hidden"}>{max(0, len(rs) - SHOW)}곳 더 보기</button>{soon}
+      <button type="button" class="btn btn-ghost sch-all" id="wk-more"{"" if len(rs) > SHOW else " hidden"}>{max(0, len(rs) - SHOW)}곳 더 보기</button>{late(M)}{soon}
       <p class="result-note">지난 계약을 센 값이고 앞으로의 가격이나 거래를 뜻하지 않습니다. 집이 많은 시·군·구일수록 건수도 많습니다.</p>
       <script type="application/json" id="wk-conf">{json.dumps(M, ensure_ascii=False, separators=(",", ":"))}</script>
     </section>

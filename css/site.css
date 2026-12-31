@@ -2052,7 +2052,7 @@ html.finding { overflow: hidden; }
 #wk-home[hidden], #wk-sido[hidden], #wk-list[hidden], #wk-week-f[hidden], #wk-sido-f[hidden] { display: none; }
 #wk-sido-f, #wk-week-f { max-width: 360px; margin-bottom: 16px; }
 #wk-sum { margin-top: 0; }
-#wk-soon { margin: 14px 0 0; }
+#wk-soon, #wk-late { margin: 14px 0 0; }
 #wk-mode { margin-bottom: 16px; }
 .wk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; margin: 0 0 4px; }
 .wk-head h2 { margin: 0; }
