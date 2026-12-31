@@ -1177,6 +1177,7 @@ RONE = json.load(open(RONE_FILE, encoding="utf-8")) if os.path.exists(RONE_FILE)
 # 달·분기 부동산 통계(tools/data/fetch_stats.py). aptprice.yml이 하루 한 번 받아 캐시로 넘기고 저장소에는 두지 않는다
 RSTATS_FILE = os.environ.get("RSTATS_FILE") or os.path.join(ROOT, "tools", "data", "rstats.json")
 RSTATS = json.load(open(RSTATS_FILE, encoding="utf-8")) if os.path.exists(RSTATS_FILE) else {}
+STATS_OK = False   # 화면에 그릴 통계가 하나라도 있는가. pages_stats.py가 정한다(받기에 실패해도 빈 칸은 자료 파일에 남아 파일만 보고는 모름)
 ONBID_FILE = os.environ.get("ONBID_FILE") or os.path.join(ROOT, "tools", "data", "onbid.json")
 ONBID = json.load(open(ONBID_FILE, encoding="utf-8")) if os.path.exists(ONBID_FILE) else {"fetched": "", "items": []}
 NOINDEX_PAGES = {"tables.html", "forms.html", "refs.html", "404.html", "policy.html", "checklist.html"}   # 카드 목록만 있는 허브와 404, 바깥 링크 모음(policy)과 숫자·기한이 없는 목록(checklist, 2026-12-27)
@@ -1188,7 +1189,7 @@ TERMS_INDEXED = {"daehangryeok", "hwakjeongilja", "jeonsegayul", "dsr", "ltv",
                  "jaesanse", "jangam-jungdogeum", "budambujeungyeo", "iwolgwase", "ipjugwon-bunyanggwon"}   # 1,000자 이상으로 늘려 검색에 되돌린 용어 (2026-10)
 
 def is_noindex(path):
-    if path in NOINDEX_PAGES or (path == STATS_PAGE and not RSTATS.get("s")) or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]) or (path == ONBID_PAGE and not ONBID["items"]) or (path == WEEK_PAGE and not RONE and not any("c" in r for r in APTPRICE["regions"].values())) or (path == TOWN_PAGE and not any(d["regions"] for d in (APTPRICE, VILLAPRICE, OFFIPRICE))) or (path == RENT_PAGE and not any((r.get("w") or {}).get("b") for d in (APTPRICE, VILLAPRICE, OFFIPRICE) for r in d["regions"].values())): return True
+    if path in NOINDEX_PAGES or (path == STATS_PAGE and not STATS_OK) or (path == SCHEDULE_PAGE and not APPLYHOME["items"]) or (path == RESULT_PAGE and not APPLYHOME.get("results")) or (path == LH_PAGE and not any(it["kind"] == "LH 임대" for it in APPLYHOME["items"]) and not any(it["op"] == "rent" for it in MYHOME["items"])) or (path == SALE_PAGE and not any(it["op"] == "sale" for it in MYHOME["items"])) or (path == APT_PAGE and not APTPRICE["regions"]) or (path == VILLA_PAGE and not VILLAPRICE["regions"]) or (path == OFFI_PAGE and not OFFIPRICE["regions"]) or (path == ONBID_PAGE and not ONBID["items"]) or (path == WEEK_PAGE and not RONE and not any("c" in r for r in APTPRICE["regions"].values())) or (path == TOWN_PAGE and not any(d["regions"] for d in (APTPRICE, VILLAPRICE, OFFIPRICE))) or (path == RENT_PAGE and not any((r.get("w") or {}).get("b") for d in (APTPRICE, VILLAPRICE, OFFIPRICE) for r in d["regions"].values())): return True
     return path.startswith("term-") and path[5:-5] not in TERMS_INDEXED
 
 def head(title, desc, path, extra="", noindex=False, og_type="website"):

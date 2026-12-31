@@ -72,7 +72,7 @@ def fmt(k, v):   # js의 fmt와 같다
 def won_short(v):
     m = round(v / 10000); return (f"{m // 10000}억" + (f" {m % 10000:,}만원" if m % 10000 else "원")) if m >= 10000 else f"{m:,}만원"
 
-DATA = series(RSTATS)
+DATA = series(RSTATS); site_core.STATS_OK = bool(DATA)
 def views(D): return [(n, g, [k for k in ks if k in D], src, how) for n, g, ks, src, how in VIEWS if any(k in D for k in ks)]
 
 def stats_files(D=None):
@@ -174,5 +174,5 @@ def stats_page(D=None):
     return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/housing-stats.js"] if D else [], disclaimer="본 통계는 한국부동산원이 발표한 값을 옮긴 참고용입니다. 발표 뒤에 고쳐질 수 있습니다.")
 
 if __name__ == "__main__":   # verify.js용: python3 pages_stats.py [files] < 자료.json
-    d = series(json.load(sys.stdin)); site_core.RSTATS = {"s": d}
+    d = series(json.load(sys.stdin)); site_core.STATS_OK = bool(d)
     sys.stdout.write(json.dumps(stats_files(d), ensure_ascii=False) if "files" in sys.argv else stats_page(d))
