@@ -513,7 +513,7 @@ def home():
     pen_next = f"{mw_y + 1}년 {fmt_rate(js_const('js/salary.js', 'NEXT_PENSION_RATE') * 2)}%" if js_const("js/salary.js", "NEXT_ON") else ""
     facts = [("base-rate-history.html", "기준금리", f"{BASE_RATE:.2f}%", BASE_RATE_LABEL),
              ("conversion.html", "전월세 전환율 상한", f"{fmt_rate(min(BASE_RATE + 2, 10))}%", "기준금리 + 2%p"),
-             ("hourly-wage.html", f"{mw_y}년 최저임금", f"{mw:,}원", f"{nmw_y}년 {nmw:,}원"),
+             ("hourly-wage.html", f"{mw_y}년 최저임금", f"{mw:,}원", f"{nmw_y}년 {nmw:,}원" if nmw else f"월 209시간 {mw * 209:,}원"),
              ("salary.html", "국민연금 보험료율", f"{fmt_rate(pen * 2)}%", f"근로자 부담 {fmt_rate(pen)}%", pen_next)]
     facts_html = "".join(f'<a class="fact" href="{x[0]}"><span class="k">{x[1]}</span><span class="v">{x[2]}</span><span class="s">{x[3]}</span>'
                          + (f'<span class="s">{x[4]}</span>' if len(x) > 4 and x[4] else "") + '</a>' for x in facts)

@@ -131,7 +131,7 @@
 | | 4 2026년 아파트값, 시·도별로 몇 % (1월에 12월 지수로 고침) | `guide-apartment-2026` |
 | | 5 아파트 실거래가 볼 때 여섯 가지 | `guide-apt-real-price` |
 | | 6 우리 아파트 시세 찾는 법, 전세가율까지 | `guide-apt-price-lookup` (`apt-price`) |
-| K. 금리 | 1 대출금리 1년 동향, 3.98%에서 4.98%로 (달마다 고침) | `guide-loan-rate-trend` |
+| K. 금리 | 1 대출금리 1년 동향, 4.17%에서 4.96%로 (달마다 고침) | `guide-loan-rate-trend` |
 | | 2 2027년 기준금리 전망, 한은과 기관들은 뭐라고 했나 (금통위 뒤 고침) | `guide-base-rate-outlook` |
 | | 3 변동금리 대출, 내 이자는 언제 얼마나 오르나 | `guide-variable-rate-reset` |
 | | 4 5년 고정이 끝나면 한 달에 얼마를 더 내나 | `guide-mixed-rate-reset` |

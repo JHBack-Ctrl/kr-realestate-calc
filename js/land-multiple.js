@@ -65,7 +65,7 @@
     S.setText('out-cpi', r.cpiMultiple ? times(r.cpiMultiple) + '배' : '—');
     S.setText('out-real', r.real ? times(r.real) + '배' : '—');
     S.setText('out-cpi-note', PI.cpiNote(i.yearThen, i.yearNow, '땅값', region));
-    S.setText('rules-date', basis(i) + ' · 물가는 국가데이터처 소비자물가지수 연간(2025=100)' + (i.mode === 'region' && IDX ? ' · 지난해까지는 12월 지수, 올해는 ' + IDX.latest + ' 지수' : ''));
+    S.setText('rules-date', basis(i) + ' · 물가는 국가데이터처 소비자물가지수 연간(2025=100)' + (i.mode === 'region' && IDX ? ' · 해마다 12월 지수, 마지막 해는 ' + IDX.latest + ' 지수' : ''));
     var note;
     if (region && r.p.missing === 'data') note = '지역별 지가지수 자료를 준비 중입니다. 지금은 「공시지가 직접 입력」으로 계산할 수 있습니다.';
     else if (region && r.p.missing === 'region') note = '지역을 고르면 바로 계산됩니다.';

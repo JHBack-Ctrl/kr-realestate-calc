@@ -307,7 +307,8 @@ def _rate(v):
     return f"{v:.3f}".rstrip("0").rstrip(".")
 
 def salary_next_card():
-    """2027년 1월 요율 미리 보기(2026-12). 요율은 js/salary.js의 NEXT_* 상수에서 읽는다. NEXT_ON = 0이면 뺀다."""
+    """다음 해 1월 요율 미리 보기(2026-12). 요율은 js/salary.js의 NEXT_* 상수에서 읽는다. NEXT_ON = 0이면 뺀다(2027-01부터 끔).
+    다시 켤 때는 아래 문장의 연도와 고용보험 이야기, js/salary.js render의 연도를 함께 고칠 것."""
     J = "js/salary.js"
     if not js_const(J, "NEXT_ON"): return "", ""
     cur = {k: js_const(J, k) for k in ("PENSION_RATE", "HEALTH_RATE", "LTC_RATE", "EMPLOY_RATE")}
@@ -332,11 +333,13 @@ def salary_next_card():
 
 def salary_page():
     next_card, next_faq = salary_next_card()
+    # 화면의 요율은 js/salary.js 상수에서 읽는다(2027-01, 표에 손으로 적어 두었던 것)
+    r = {k: _rate(js_const("js/salary.js", k)) for k in ("PENSION_RATE", "HEALTH_RATE", "LTC_RATE", "EMPLOY_RATE")}
     faq = [
-        ("실수령액이 회사 급여명세서와 다른데요?", ["회사는 매달 '간이세액표'로 소득세를 떼고 연말정산에서 정산합니다. 이 계산기는 1년 세금을 어림해 12로 나눈 값이라 매달 원천징수액과 조금 다를 수 있습니다.", "건강·고용보험료 공제와 표준세액공제 13만원을 함께 빼고 있어서, 둘 중 하나만 받는 연말정산의 결정세액은 이보다 연 13만원까지 많을 수 있습니다. 1년 세금은 <a href='year-end-tax.html'>연말정산 환급액 계산기</a>로 보세요.", "비과세 항목(식대, 자가운전보조금, 육아수당 등)과 부양가족 수에 따라서도 달라집니다."]),
-        ("4대보험은 얼마나 떼나요?", ["2026년 기준 국민연금 4.75%(기준소득월액 상한 월 659만원), 건강보험 3.595%, 장기요양보험은 건강보험료의 13.14%, 고용보험 0.9%입니다. 회사가 같은 금액을 더 부담합니다. 요율은 매년 바뀌므로 기준일을 확인하세요." + (" " + next_faq if next_faq else "") + ""]),
+        ("실수령액이 회사 급여명세서와 다른데요?", ["회사는 매달 '간이세액표'로 소득세를 떼고 연말정산에서 정산합니다. 이 계산기는 1년 세금을 어림해 12로 나눈 값이라 매달 원천징수액과 조금 다를 수 있습니다.", "건강·고용보험료 공제와 표준세액공제 13만원을 함께 빼고 있어서, 둘 중 하나만 받는 연말정산의 결정세액은 이보다 연 13만원까지 많을 수 있습니다. 1년 세금은 <a href='year-end-tax.html'>연말정산 환급액 계산기</a>로 볼 수 있습니다. 그 계산기는 2026년 소득 기준(국민연금 4.75%)이라 이 계산기와 차이가 조금 더 납니다.", "비과세 항목(식대, 자가운전보조금, 육아수당 등)과 부양가족 수에 따라서도 달라집니다."]),
+        ("4대보험은 얼마나 떼나요?", [f"2027년 기준 국민연금 {r['PENSION_RATE']}%(기준소득월액 상한 월 659만원), 건강보험 {r['HEALTH_RATE']}%, 장기요양보험은 건강보험료의 {r['LTC_RATE']}%, 고용보험 {r['EMPLOY_RATE']}%입니다. 회사가 같은 금액을 더 부담합니다. 요율은 매년 바뀌므로 기준일을 확인하세요. 2026년 요율보다 줄어든 월급은 <a href='guide-salary-2027.html'>연봉별 비교 표</a>에 있습니다." + (" " + next_faq if next_faq else "") + ""]),
         ("퇴직금 포함 연봉이면?", ["'퇴직금 포함'을 켜면 연봉의 13분의 1을 퇴직금으로 보고 나머지 13분의 12만 급여로 계산합니다. 퇴직금 포함 연봉이 5,200만원이면 퇴직금 400만원, 급여 4,800만원입니다. 퇴직금 자체는 <a href='severance.html'>퇴직금 계산기</a>에서 확인하세요."]),
-        ("부양가족 수는 어떻게 세나요?", ["본인을 포함해 기본공제 대상자 수입니다. 배우자와 부모는 연 소득 100만원 이하, 자녀는 만 20세 이하 등 요건이 있습니다. 8세 이상 20세 이하 자녀는 자녀세액공제도 별도로 받습니다.", "이 계산기는 회사가 매달 떼는 세금에 맞춰 8세 이상으로 어림합니다. 2026년 소득의 연말정산에서 자녀세액공제를 받는 나이는 9세 이상이고 2017년생은 빠집니다(<a href='guide-year-end-2026-changes.html'>출생연도별 표</a>)."]),
+        ("부양가족 수는 어떻게 세나요?", ["본인을 포함해 기본공제 대상자 수입니다. 배우자와 부모는 연 소득 300만원 이하(2027년 소득부터, 2026년 소득은 100만원 이하), 자녀는 만 20세 이하 등 요건이 있습니다. 8세 이상 20세 이하 자녀는 자녀세액공제도 별도로 받습니다.", "이 계산기는 회사가 매달 떼는 세금에 맞춰 8세 이상으로 어림합니다. 2027년 소득의 연말정산에서 자녀세액공제를 받는 나이는 10세 이상이고(2026년 소득은 9세 이상), 2017년생은 두 해 모두 빠집니다(<a href='guide-year-end-2026-changes.html'>출생연도별 표</a>)."]),
     ]
     left = form_open([("s3000", "3,000만"), ("s5000", "5,000만"), ("s8000", "8,000만"), ("s1", "1억"), ("clear", "지우기")]) + \
         money("salary", "연봉 (세전)", "50,000,000") + money("exempt", "비과세 수당 (월)", "200,000", help_="식대 월 20만원까지 비과세. 자가운전보조금 등 있으면 더하세요") + \
@@ -347,10 +350,10 @@ def salary_page():
           <h2>공제 내역</h2>
           <div class="table-wrap"><table class="tbl nowrap-head"><thead><tr><th scope="col">항목</th><th scope="col">월</th><th scope="col">연</th></tr></thead><tbody>
             <tr><th scope="row">월 세전 급여</th><td><span id="out-gross-month">0</span>원</td><td class="muted">—</td></tr>
-            <tr><th scope="row">국민연금 (4.75%)</th><td><span id="out-pension">0</span>원</td><td><span id="out-pension-y">0</span>원</td></tr>
-            <tr><th scope="row">건강보험 (3.595%)</th><td><span id="out-health">0</span>원</td><td><span id="out-health-y">0</span>원</td></tr>
-            <tr><th scope="row">장기요양 (건보료의 13.14%)</th><td><span id="out-ltc">0</span>원</td><td><span id="out-ltc-y">0</span>원</td></tr>
-            <tr><th scope="row">고용보험 (0.9%)</th><td><span id="out-employ">0</span>원</td><td><span id="out-employ-y">0</span>원</td></tr>
+            <tr><th scope="row">국민연금 (''' + r["PENSION_RATE"] + '''%)</th><td><span id="out-pension">0</span>원</td><td><span id="out-pension-y">0</span>원</td></tr>
+            <tr><th scope="row">건강보험 (''' + r["HEALTH_RATE"] + '''%)</th><td><span id="out-health">0</span>원</td><td><span id="out-health-y">0</span>원</td></tr>
+            <tr><th scope="row">장기요양 (건보료의 ''' + r["LTC_RATE"] + '''%)</th><td><span id="out-ltc">0</span>원</td><td><span id="out-ltc-y">0</span>원</td></tr>
+            <tr><th scope="row">고용보험 (''' + r["EMPLOY_RATE"] + '''%)</th><td><span id="out-employ">0</span>원</td><td><span id="out-employ-y">0</span>원</td></tr>
             <tr><th scope="row">소득세</th><td><span id="out-tax">0</span>원</td><td><span id="out-tax-y">0</span>원</td></tr>
             <tr><th scope="row">지방소득세 (소득세의 10%)</th><td><span id="out-local">0</span>원</td><td><span id="out-local-y">0</span>원</td></tr>
           </tbody></table></div>
@@ -369,7 +372,7 @@ def salary_page():
           <div class="table-wrap"><table class="tbl nowrap-head drop-last-sm"><thead><tr><th scope="col">연봉</th><th scope="col">월 실수령</th><th scope="col">월 공제</th><th scope="col">연 실수령</th></tr></thead><tbody id="table-body"></tbody></table></div>
         </section>'''
     guide = prose_section("실수령액 읽는 법", [
-        "<p>연봉 5,000만원이면 월 세전은 약 417만원이지만 손에 쥐는 돈은 350만원 안팎입니다. 차이는 4대보험 약 9%와 소득세·지방소득세입니다. 연봉이 오를수록 소득세 누진 구간이 올라가 실수령 비율은 조금씩 내려갑니다.</p>",
+        "<p>연봉 5,000만원이면 월 세전은 약 417만원이지만 손에 쥐는 돈은 350만원 안팎입니다. 차이는 4대보험 약 9.6%와 소득세·지방소득세입니다. 연봉이 오를수록 소득세 누진 구간이 올라가 실수령 비율은 조금씩 내려갑니다.</p>",
         "<h3>실수령액을 높이는 합법적 방법</h3><ul><li>식대 등 비과세 수당을 급여 구조에 포함</li><li>부양가족 등록 누락 확인</li><li>연금저축·IRP 세액공제, 월세 세액공제(<a href='rent-tax-credit.html'>계산기</a>) 등 연말정산 공제 챙기기</li></ul>",
         "<p>월 실수령액이 나왔으면 <a href='rent.html'>월세 실부담 계산기</a>와 <a href='dsr.html'>DSR 계산기</a>에서 주거비와 대출 한도를 이어서 확인할 수 있습니다.</p>",
     ])
