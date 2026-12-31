@@ -42,12 +42,14 @@ def order(rows, val):   # 많은 순서. 같으면 행정구역 순서이고 순
     for i, r in enumerate(rs): out.append((out[-1][0] if i and val(rs[i - 1]) == val(r) else i + 1, r))
     return out
 
+def settled(M, r, i): return not r[6] or day(M["w"][i], 6 + DUE) < r[6]   # 지난번 값을 쓰는 지역은 그 자료를 받은 날에 신고 기한이 지났어야 한다. js의 openOf와 같다
+
 def gap(n, was, word): return "" if was is None else f"{word}와 같음" if n == was else f"{word}보다 {'+' if n > was else '−'}{abs(n - was):,}"
 
-def line(rank, r, n, was, word, top):
+def line(rank, r, n, was, word, top, done=True):
     name = f"<small>{esc(r[1])}</small> {esc(r[2])}" if not r[2].startswith(r[1]) else esc(r[2])
     return (f'<li><a class="wk-row" href="#{r[0]}"><span class="n">{rank}</span><span class="wk-m"><span class="t">{name}</span><span class="wk-bar"><i style="width:{n / top * 100 if top else 0:.1f}%"></i></span></span>'
-            f'<span class="v">{n:,}건<small>{gap(n, was, word)}</small></span></a></li>')
+            f'<span class="v">{n:,}건<small>{gap(n, was, word) if done else "아직 신고 중"}</small></span></a></li>')
 
 def late(M):   # 그날 자료를 못 받아 지난번 값을 쓰는 시·군·구
     rs = [r for r in M["r"] if r[6]]
@@ -100,7 +102,7 @@ def weekly_cards():
       <p class="notice" id="wk-stale" hidden>자료가 며칠째 새로 받아지지 않았습니다. 그 사이 신고된 계약은 빠져 있습니다.</p>
       <div class="wk-head"><h2 id="wk-t">{head}</h2><span id="wk-when">{when}</span></div>
       <p class="notice" id="wk-open" hidden>신고 기한이 아직 남은 주입니다. 앞으로 더 늘어나니 앞의 주와 견주지 마세요.</p>
-      <ol class="wk-list" id="wk-rows">{"".join(line(k, r, val(r), was(r), word, top) for k, r in rs[:SHOW])}</ol>
+      <ol class="wk-list" id="wk-rows">{"".join(line(k, r, val(r), was(r), word, top, M["new"] or settled(M, r, M["open"] - 1)) for k, r in rs[:SHOW])}</ol>
       <button type="button" class="btn btn-ghost sch-all" id="wk-more"{"" if len(rs) > SHOW else " hidden"}>{max(0, len(rs) - SHOW)}곳 더 보기</button>{late(M)}{soon}
       <p class="result-note">지난 계약을 센 값이고 앞으로의 가격이나 거래를 뜻하지 않습니다. 집이 많은 시·군·구일수록 건수도 많습니다.</p>
       <script type="application/json" id="wk-conf">{json.dumps(M, ensure_ascii=False, separators=(",", ":"))}</script>

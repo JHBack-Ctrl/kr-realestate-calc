@@ -15,6 +15,8 @@
   function week(i) { return span(plus(M.w[i], 0), plus(M.w[i], 6)); }
   function gap(v, was, word) { return was == null ? '' : v === was ? word + '와 같음' : word + '보다 ' + (v > was ? '+' : '−') + n(Math.abs(v - was)); }
 
+  function openOf(r) { if (!r[6]) return M.open; var at = plus(r[6], 0), i = 0; while (i < M.w.length && plus(M.w[i], 36) < at) i++; return i; }   // 아직 신고 중인 첫 주. 지난번 값을 쓰는 지역은 그 자료를 받은 날로 가른다
+
   // ---------------- 순서 ----------------
   function shown(r) { return st.zone === 'all' || (st.zone === 'etc' ? MAIN.indexOf(r[1]) < 0 && (!st.sido || r[1] === st.sido) : r[1] === st.zone); }
   function list() {
@@ -27,7 +29,7 @@
       li = el('li'); a = el('a', 'wk-row'); a.href = '#' + r[0]; a.appendChild(el('span', 'n', rank)); m = el('span', 'wk-m'); t = el('span', 't');
       if (r[2].slice(0, r[1].length) !== r[1]) { t.appendChild(el('small', '', r[1])); t.appendChild(document.createTextNode(' ')); }
       t.appendChild(document.createTextNode(r[2])); bar = el('span', 'wk-bar'); fill = el('i'); fill.style.width = (top ? v / top * 100 : 0).toFixed(1) + '%'; bar.appendChild(fill); m.appendChild(t); m.appendChild(bar); a.appendChild(m);
-      num = el('span', 'v', n(v) + '건'); num.appendChild(el('small', '', open ? '아직 신고 중' : gap(v, isNew ? r[5] : i ? r[3][i - 1] : null, word))); a.appendChild(num); li.appendChild(a); hold.appendChild(li);
+      num = el('span', 'v', n(v) + '건'); num.appendChild(el('small', '', open || !isNew && i >= openOf(r) ? '아직 신고 중' : gap(v, isNew ? r[5] : i ? r[3][i - 1] : null, word))); a.appendChild(num); li.appendChild(a); hold.appendChild(li);
     });
     box.textContent = ''; box.appendChild(hold);
     S.setText('wk-t', isNew ? '많이 신고된 순서' : '많이 계약한 순서'); S.setText('wk-when', isNew ? span(plus(M.at, -6), plus(M.at, 0)) : week(i));
@@ -37,9 +39,9 @@
 
   // ---------------- 지역: 주별 막대그래프 ----------------
   function step(d) { var p = Math.pow(10, Math.floor(Math.log(d) / Math.LN10)), m = d / p; return Math.max(1, (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p); }
-  function say(i) { return week(i) + ' ' + n(cur.v[i]) + '건' + (i >= M.open ? ', 아직 신고 중' : ''); }
+  function say(i) { return week(i) + ' ' + n(cur.v[i]) + '건' + (i >= cur.open ? ', 아직 신고 중' : ''); }
   function pick(i) {
-    cur.at = Math.max(0, Math.min(cur.v.length - 1, i)); cur.bars.forEach(function (b, k) { b.setAttribute('class', 'bar' + (k >= M.open ? ' open' : '') + (k === cur.at ? ' on' : '')); });
+    cur.at = Math.max(0, Math.min(cur.v.length - 1, i)); cur.bars.forEach(function (b, k) { b.setAttribute('class', 'bar' + (k >= cur.open ? ' open' : '') + (k === cur.at ? ' on' : '')); });
     S.setText('wh-when', say(cur.at)); cur.svg.setAttribute('aria-valuenow', cur.at); cur.svg.setAttribute('aria-valuetext', say(cur.at));
   }
   function draw() {
@@ -56,13 +58,13 @@
     cur.bw = bw; plot.textContent = ''; plot.appendChild(g); pick(cur.at);
   }
   function region(r) {
-    var i = M.open - 1, name = r[2].slice(0, r[1].length) === r[1] ? r[2] : r[1] + ' ' + r[2], box = $('wh-rows'), a = plus(r[6] || M.at, 0);
+    var o = openOf(r), i = o - 1, name = r[2].slice(0, r[1].length) === r[1] ? r[2] : r[1] + ' ' + r[2], box = $('wh-rows'), a = plus(r[6] || M.at, 0);
     S.setText('wk-h1', name + ' 주간 매매'); S.setText('wk-sub', a.getMonth() + 1 + '월 ' + a.getDate() + '일까지 신고된 아파트 매매 계약입니다'); document.title = name + ' 주간 아파트 매매 건수 — 전국부동산계산기';
     S.setText('wh-k0', week(i)); S.setText('wh-v0', n(r[3][i]) + '건'); S.setText('wh-s0', i ? '한 주 전 ' + n(r[3][i - 1]) + '건' : '');
     S.setText('wh-v1', r[4] == null ? r[6] ? '—' : '모으는 중' : n(r[4]) + '건'); S.setText('wh-s1', r[4] == null ? r[6] ? '이번 자료를 받지 못한 지역입니다' : '7일치가 쌓이면 나옵니다' : r[5] == null ? '최근 7일' : '최근 7일, 그 앞 7일 ' + n(r[5]) + '건');
-    box.textContent = ''; M.w.forEach(function (_, k) { var j = M.w.length - 1 - k, tr = el('tr'), th = el('th', 'tx', week(j)); th.scope = 'row'; tr.appendChild(th); tr.appendChild(el('td', '', n(r[3][j]) + '건' + (j >= M.open ? ' (신고 중)' : ''))); box.appendChild(tr); });
+    box.textContent = ''; M.w.forEach(function (_, k) { var j = M.w.length - 1 - k, tr = el('tr'), th = el('th', 'tx', week(j)); th.scope = 'row'; tr.appendChild(th); tr.appendChild(el('td', '', n(r[3][j]) + '건' + (j >= o ? ' (신고 중)' : ''))); box.appendChild(tr); });
     $('wh-apt').href = 'apt-price.html#' + r[0]; $('wh-town').href = 'my-town.html#' + r[0];
-    cur = { v: r[3], at: i }; draw();
+    cur = { v: r[3], at: i, open: o }; draw();
   }
   function route() {
     var c = location.hash.slice(1), r = M.r.filter(function (x) { return x[0] === c; })[0]; if (c && !r && c !== 'list') return;   // #main 같은 자리
@@ -80,7 +82,7 @@
     $('wk-more').addEventListener('click', function () { var k = $$('#wk-rows li').length; st.all = true; list(); $$('#wk-rows a')[k].focus({ preventScroll: true }); });
     function at(e) { var r = cur.svg.getBoundingClientRect(); pick(Math.floor(((e.clientX - r.left) * +cur.svg.getAttribute('width') / r.width - L) / cur.bw)); }
     plot.addEventListener('pointerdown', at); plot.addEventListener('pointermove', at);
-    plot.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && cur) pick(M.open - 1); });
+    plot.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && cur) pick(cur.open - 1); });
     plot.addEventListener('keydown', function (e) { var to = { ArrowLeft: cur.at - 1, ArrowDown: cur.at - 1, ArrowRight: cur.at + 1, ArrowUp: cur.at + 1, Home: 0, End: cur.v.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); pick(to); });
     window.addEventListener('resize', function () { if (cur && plot.clientWidth !== w) { w = plot.clientWidth; draw(); } });
     window.addEventListener('hashchange', route); route();
