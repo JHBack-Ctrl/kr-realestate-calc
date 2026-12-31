@@ -545,7 +545,7 @@ def home():
       <label class="sr-only" for="q">계산기 검색</label>
       <input class="tool-search" id="q" type="search" placeholder="무엇을 계산하시나요?  예: 취득세, 연봉, 전세" autocomplete="off">
     </div>
-    <p class="tile-count" id="tile-count" aria-live="polite"></p>
+    <p class="tile-count" id="tile-count" aria-live="polite"></p>{home_go()}
     <section class="facts-sec" id="facts-sec" aria-labelledby="facts-title">
       <div class="sec-head"><h2 id="facts-title">지금 적용 중인 기준</h2><span class="n">바뀌면 계산기와 함께 고칩니다</span></div>
       <div class="facts">{facts_html}</div>

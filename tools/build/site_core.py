@@ -1096,24 +1096,30 @@ def link_host(u):
     return u.split("//", 1)[1].split("/", 1)[0].removeprefix("www.")
 
 # 폰 아래에 떠 있는 메뉴(2026-12-29 운영자 요청, 네이버 앱처럼 반투명). 넓은 화면(900px 이상)에는 없다. 주소가 #으로 시작하는 칸은 단추:
-# 「계산기」는 전체 메뉴를, 「공공 사이트」는 메뉴 위에 뜨는 판(PUBLIC_LINKS 13곳)을 연다(js/common.js initMenu). 안내 글은 위쪽 빠른 메뉴에 늘 보여 여기서는 뺐다
+# 「계산기」는 전체 메뉴를 연다(js/common.js initMenu). 2026-12-31 운영자 요청으로 「실거래가」·「공공 사이트」를 「매매 동향」·「내 집 마련」으로 바꿨다. 뺀 두 곳은 홈 검색창 아래 바로가기(HOME_GO)에 있다
 _BN = '<svg viewBox="0 0 24 24" aria-hidden="true">{}</svg><span>{}</span>'
 BOTTOM_NAV = [("./", "홈", '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'),
               ("#menu", "계산기", '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>'),
               (SCHEDULE_PAGE, "청약 달력", '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
-              (APT_PAGE, "실거래가", '<path d="M4 20V9l6-4v15M10 20h10V11l-10-2M7 11v.01M7 15v.01M14 14v.01M14 17v.01M17 14v.01M17 17v.01"/>'),
-              ("#pub", "공공 사이트", '<path d="M3.5 9.5L12 4l8.5 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20.5h17"/>')]
-_BN_BTN = {"#menu": ("bottom-menu", "menu-panel"), "#pub": ("bottom-pub", "pub-panel")}
+              (WEEK_PAGE, "매매 동향", '<path d="M4 20h16M6.5 16v-4M11 16V9M15.500 16v-5M20 16V5"/>'),
+              ("my-home.html", "내 집 마련", '<circle cx="8" cy="15.500" r="4.500"/><path d="M11.200 12.300L19.500 4M16 7.500l3 3M13.500 10l2 2"/>')]
+_BN_BTN = {"#menu": ("bottom-menu", "menu-panel")}
 def bottom_nav(path):
-    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE) else APT_PAGE if path in (APT_PAGE, VILLA_PAGE, OFFI_PAGE, RENT_PAGE, TOWN_PAGE, WEEK_PAGE) else "#menu" if path in {t[0] for t in TOOLS} else None
+    cur = "./" if path == "index.html" else SCHEDULE_PAGE if path in (SCHEDULE_PAGE, RESULT_PAGE, LH_PAGE, SALE_PAGE) else path if path in (WEEK_PAGE, "my-home.html") else "#menu" if path in {t[0] for t in TOOLS} else None
     def cell(h, n, i):
         if h in _BN_BTN:
             b, p = _BN_BTN[h]
             return f'<li><button type="button" id="{b}" aria-expanded="false" aria-controls="{p}"' + (' class="on"' if h == cur else "") + f'>{_BN.format(i, n)}</button></li>'
         return f'<li><a href="{h}"' + (f' aria-current="{"page" if h in ("./", path) else "true"}"' if h == cur else "") + f'>{_BN.format(i, n)}</a></li>'
-    pub = "".join(f'<li><a href="{u}" target="_blank" rel="noopener"><b>{n}</b><span>{link_host(u)}</span><span class="sr-only">(새 창)</span></a></li>' for u, _n, _d, n in PUBLIC_LINKS)
     return ('\n\n  <nav class="bottom-nav" aria-label="아래 메뉴"><div data-nosnippet><ul class="bn">' + "".join(cell(*x) for x in BOTTOM_NAV)
-            + f'</ul><div id="pub-panel" class="pub-panel" hidden><p class="menu-h">자주 쓰는 공공 사이트</p><ul>{pub}</ul></div></div></nav>')
+            + '</ul></div></nav>')
+
+# 홈 검색창 바로 아래 바로가기 네 칸(2026-12-31 운영자 요청: 눈에 잘 띄게). 아이콘은 아래 메뉴와 같은 것을 쓴다
+HOME_GO = [(APT_PAGE, "실거래가", '<path d="M4 20V9l6-4v15M10 20h10V11l-10-2M7 11v.01M7 15v.01M14 14v.01M14 17v.01M17 14v.01M17 17v.01"/>'),
+           (WEEK_PAGE, "매매 동향", BOTTOM_NAV[3][2]), ("my-home.html", "내 집 마련", BOTTOM_NAV[4][2]),
+           ("#c-links", "공공 사이트", '<path d="M3.5 9.5L12 4l8.5 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20.5h17"/>')]
+def home_go():
+    return ('\n    <nav class="go" id="home-go" aria-label="바로가기">' + "".join(f'<a href="{h}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{i}</svg></span><span>{n}</span></a>' for h, n, i in HOME_GO) + '</nav>')
 
 # 광고 슬롯. 승인 전에는 빈 자리 상자를 보여주지 않는다 (미완성으로 보인다).
 # 애드센스 코드를 받으면 여기와 INLINE_AD에 넣고, 슬롯에는 '광고' 라벨을 반드시 붙인다.

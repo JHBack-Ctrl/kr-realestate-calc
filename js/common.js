@@ -385,10 +385,9 @@
   function initMenu() {
     var btn = $('menu-toggle'), panel = $('menu-panel');
     if (!btn || !panel) return;
-    // 위 「전체 메뉴」와 폰 아래 메뉴의 「계산기」가 같은 판을, 「공공 사이트」는 메뉴 위의 판을 연다. 한 번에 하나만 열린다
-    var low = $('bottom-menu'), pub = $('bottom-pub'), pubPanel = $('pub-panel');
+    // 위 「전체 메뉴」와 폰 아래 메뉴의 「계산기」가 같은 판을 연다
+    var low = $('bottom-menu');
     var sets = [{ p: panel, b: [btn, low].filter(Boolean) }];
-    if (pub && pubPanel) sets.push({ p: pubPanel, b: [pub] });
     function set(s, open) { s.p.hidden = !open; s.b.forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
     sets.forEach(function (s) { s.b.forEach(function (b) { b.addEventListener('click', function () {
       set(s, s.p.hidden);
