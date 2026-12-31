@@ -135,7 +135,7 @@ def sido_counts():
 
 def town_page():
     f, name, title, desc, _ = next(x for x in TABLES if x[0] == TOWN_PAGE)
-    links = [(APT_PAGE, "단지마다 매매와 새 전세"), (RENT_PAGE, "보증금을 맞춘 월세"), (SCHEDULE_PAGE, "접수일과 발표일 달력"), (LH_PAGE, "LH·지방공사 임대 공고"), (ONBID_PAGE, "입찰 일정과 최저입찰가")]
+    links = [(APT_PAGE, "단지마다 매매와 새 전세"), (WEEK_PAGE, "한 주씩 센 매매 건수"), (RENT_PAGE, "보증금을 맞춘 월세"), (SCHEDULE_PAGE, "접수일과 발표일 달력"), (LH_PAGE, "LH·지방공사 임대 공고"), (ONBID_PAGE, "입찰 일정과 최저입찰가")]
     rel = "".join(f'<a class="tool-card" href="{p}"><p class="t">{next(x[1] for x in TABLES if x[0] == p)}</p><p class="d">{d}</p></a>' for p, d in links)
     main = f'''    <section class="hero">
       <p class="eyebrow">Town</p>
