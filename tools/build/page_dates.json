@@ -85,7 +85,7 @@
   "published": "2026-09-17"
  },
  "dsr.html": {
-  "hash": "35f5a03ad0dc",
+  "hash": "b38fcc3bcb4c",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },
@@ -945,7 +945,7 @@
   "published": "2026-12-22"
  },
  "home-buying-cash.html": {
-  "hash": "c33687e58fc0",
+  "hash": "79314f2e0d90",
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
@@ -960,7 +960,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "3a00992f0331",
+  "hash": "659b5d0d73f6",
   "modified": "2026-12-31",
   "published": "2026-09-17"
  },
@@ -1003,6 +1003,11 @@
   "hash": "6ba96544a623",
   "modified": "2026-12-27",
   "published": "2026-09-17"
+ },
+ "my-home.html": {
+  "hash": "2806da0d8173",
+  "modified": "2026-12-31",
+  "published": "2026-12-31"
  },
  "my-town.html": {
   "hash": "4ec691d53cbf",
