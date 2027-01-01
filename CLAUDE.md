@@ -12,7 +12,7 @@
 python3 tools/build/build.py
 ```
 
-등록부에서 277쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
+등록부에서 278쪽 전체를 다시 만듭니다. HTML을 직접 고치지 말고 빌더를 고치세요.
 같은 소스로 두 번 돌리면 결과가 같아야 합니다(멱등). 달라지면 버그입니다.
 
 - `site_core.py` — 등록부(TOOLS, TABLES, FORMS, REFS, GUIDES, HUBS, RATE_HISTORY)와 공통 틀.
@@ -25,7 +25,8 @@ python3 tools/build/build.py
 - `guide_keys.py` — 안내 글 맨 위 「핵심 숫자」 값(`GUIDE_KEYS`)
 - `og_cards.py` — 쪽마다 공유 카드(og:image) 내용. 계산기 43개 문구(`OG_TOOLS`), 안내 글은 제목·핵심 숫자로 자동
 - `pages_guides2.py` — 안내 글 132편, `pages_guides3.py` — 공공자료 글 8편(2026-12-26~27, 통계는 `tools/data/guide_stats.json`, 아래 「공공자료 안내 글」),
-  `pages_guides4.py` — 생활·금리 글 14편(2026-12-27, 아래 「생활·금리 안내 글」), `pages_guides5.py` — 생활 글 4편(2026-12-29, 아래 「생활 안내 글 네 편」)
+  `pages_guides4.py` — 생활·금리 글 14편(2026-12-27, 아래 「생활·금리 안내 글」), `pages_guides5.py` — 생활 글 4편(2026-12-29, 아래 「생활 안내 글 네 편」),
+  `pages_guides6.py` — 이번 달 청약(아래 「이번 달 청약 글」)
 - `sources.py` — 글·계산기·용어·세율표마다 붙는 「직접 확인할 곳」 링크. 새 쪽을 만들면 `GUIDE_SOURCES`·`TOOL_SOURCES`·`TERM_SOURCES`에 한 줄 넣어야 빌드가 됩니다
 - `pages_schedule.py` — 청약 달력(`subscription-schedule.html`)과 홈의 「다가오는 분양·청약 일정」(아래 「청약 달력」)
 - `pages_results.py` — 청약 경쟁률·당첨 가점(`subscription-results.html`, 아래 「청약 경쟁률·당첨 가점」)
@@ -39,7 +40,7 @@ python3 tools/build/build.py
 - `pages_rates.py` — 은행 금리 추이(`bank-rates.html`, 아래 「은행 금리 추이」)
 - `pages_tables.py` / `pages_forms.py` / `pages_glossary.py` — 표·서식·용어
 - `build.py` — 위를 모아 쓰고 `manifest.json`, `sw.js`, `sitemap.xml`, `rss.xml`, `js/analytics.js`를 생성
-  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2026-12-31 기준 250쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
+  (`rss.xml`은 네이버 서치어드바이저 RSS 제출용. 사이트맵과 같은 쪽(2027-01-01 기준 251쪽)을 수정일 최신순으로 싣고, 날짜도 사이트맵 lastmod와 같음. 2026-11-30)
 
 **윈도우에서 빌드할 때**: git 기본값(`core.autocrlf=true`)으로 받은 사본은 파일이 CRLF라 css·js 주소의 `?v=` 해시가 모든 쪽에서 바뀝니다(2026-11-30 겪음).
 `git clone -c core.autocrlf=false`로 받고, 파이썬이 텍스트를 LF로 쓰게(`open(..., newline="\n")`) 해서 돌려야 리눅스 빌드와 같은 결과가 나옵니다.
@@ -62,8 +63,8 @@ python3 tools/build/build.py
 
 ### 검색 제외 (noindex)
 
-저장소에 있는 277쪽 중 27쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
-검색 대상은 250쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔), 월세 시세, 우리 동네, 주간 아파트 매매, 부동산 통계, 공매가 더해져 262쪽입니다(2026-12-31). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
+저장소에 있는 278쪽 중 27쪽은 `<meta name="robots" content="noindex, follow">`가 붙고 사이트맵에서 빠집니다.
+검색 대상은 251쪽이고, 자료를 받은 배포본에서는 청약 달력, 경쟁률, LH 임대, 공공분양, 실거래가 세 쪽(아파트·빌라·오피스텔), 월세 시세, 우리 동네, 주간 아파트 매매, 부동산 통계, 공매가 더해져 263쪽입니다(2027-01-01). 정하는 곳은 `site_core.is_noindex()` 한 곳입니다.
 
 - 용어 9쪽(`term-*.html`, 본문 400~700자)과 카드 목록 허브 3쪽(`tables`, `forms`, `refs`), 링크 모음 `policy`와 숫자 없는 확인 목록 `checklist`(2026-12-27부터), 404, 자료가 비어 있을 때의 청약 달력, 경쟁률·당첨 가점, LH 임대, 공공분양, 아파트·빌라·오피스텔 실거래가, 공매 쪽
 - 용어 39쪽 중 30쪽은 1,000자 이상으로 늘려 검색에 되돌렸습니다: 대항력·확정일자·전세가율·DSR·LTV,
@@ -691,6 +692,8 @@ https://전국부동산계산기.com/guide-prepayment.html
 - 지역은 서울·경기·인천·그 외 지역으로 나눕니다. **「지방」이라고 쓰지 않습니다**(운영자 요청)
 - 특정 단지를 추천하거나 당첨 가능성·예상 경쟁률을 말하지 않습니다. 이미 발표된 경쟁률과 당첨 가점은 따로 둔 쪽에서 지난 결과로만 보여 줍니다. 공고 링크는 청약홈과 LH 주소만 겁니다(`HOSTS`)
 - 시안은 `APPLYHOME_FILE=tools/data/sample/applyhome_sample.json python3 tools/build/build.py`로 보고 그 뒤 반드시 그냥 다시 빌드할 것. verify는 이 가짜 자료로 그린 쪽을 끼워 넣어 시험합니다
+- **이번 달 청약 글**(`guide-subscription-this-month.html`, 2027-01-01): 달마다 새 쪽을 만들지 않고 **이 주소 하나를 매달 1일에 고쳐 씁니다**(지난달 글이 쌓이지 않게). 달력에 없는 것, 곧 발표일이 겹쳐 한 곳만 넣는 단지, 발표부터 계약까지 날수, 입주가 가까운 단지를 다룹니다.
+  고치는 순서: 최신 배포 실행 기록을 받아 `tools/data/pick_month.py`로 `month_subs.json`을 새로 뽑고 → `pages_guides6.py`의 `SHORT`(짧은 이름)와 문장 → `site_core.GUIDES`의 제목·설명, `guide_keys` → 빌드, make_cards, verify. 지역 규제와 1순위 조건 문장은 그달 단지에 맞는지 하나씩 볼 것
 - **달마다 일정 글**: 받은 단지 목록은 배포 실행 기록에 `APPLYHOME {…}` 줄로 남습니다(`gh api repos/…/actions/jobs/<id>/logs`). 글에는 그 기록을 받은 날짜를 적고, 일정은 바뀔 수 있으니 달력으로 잇습니다
 - 안내 글 `guide-subscription-schedule.html`(순서·날짜 예시)·`guide-subscription-same-day.html`(발표일이 같은 단지, 부부 특례, 재당첨 제한)·`guide-subscription-unranked.html`(무순위 무주택 요건, 8억원 단지에 필요한 돈)은
   검색 자료와 모집공고문으로 확인했고 주택공급 규칙 원문은 보지 못했습니다. 규칙이 바뀌면 세 편과 달력 쪽 「접수 전에 볼 것」을 같이 고칠 것. 취득세율이나 LTV가 바뀌면 무순위 글의 표도

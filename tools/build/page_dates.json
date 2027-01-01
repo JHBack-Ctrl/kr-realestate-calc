@@ -834,6 +834,11 @@
   "modified": "2026-12-27",
   "published": "2026-12-22"
  },
+ "guide-subscription-this-month.html": {
+  "hash": "0faf921b6999",
+  "modified": "2027-01-01",
+  "published": "2027-01-01"
+ },
  "guide-subscription-unranked.html": {
   "hash": "257ac652a57b",
   "modified": "2026-12-29",
@@ -935,7 +940,7 @@
   "published": "2026-12-29"
  },
  "guides.html": {
-  "hash": "54e7281e1878",
+  "hash": "0af1636bf812",
   "modified": "2027-01-01",
   "published": "2026-09-17"
  },
@@ -965,7 +970,7 @@
   "published": "2026-10-31"
  },
  "index.html": {
-  "hash": "cc25b15fdebc",
+  "hash": "b813542e520c",
   "modified": "2027-01-01",
   "published": "2026-09-17"
  },
@@ -1070,7 +1075,7 @@
   "published": "2026-09-17"
  },
  "refs.html": {
-  "hash": "45ab1d2102ff",
+  "hash": "bea48e117d6d",
   "modified": "2027-01-01",
   "published": "2026-09-20"
  },
@@ -1130,7 +1135,7 @@
   "published": "2026-12-22"
  },
  "subscription.html": {
-  "hash": "ac61fb241096",
+  "hash": "b6858f716240",
   "modified": "2026-12-27",
   "published": "2026-09-17"
  },

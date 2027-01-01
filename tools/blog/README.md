@@ -149,6 +149,7 @@
 | | 7 집이나 월세가 있으면 건강보험 피부양자에서 빠질까 | `guide-health-insurance-dependent` |
 | | 8 특별공급, 신혼부부·생애최초·신생아 중 어디에 | `guide-special-supply` |
 | | 9 토지거래허가구역에서 아파트 사는 순서 | `guide-land-permit-zone` |
+| | 10 이번 달 청약, 발표일이 겹치는 단지와 계약금 내는 날 (매달 1일 고침) | `guide-subscription-this-month` |
 
 **올리는 순서**(시즌 우선): A1·A2(종부세 12월 15일 마감) → D1·E1(금리 인상) → B4~B7(연말정산, 1월 15일 간소화 전) → A3·A4 →
 B1~B3 → F → G → C → D2~D4 → E2~E5 → H → I → J. 주 3편이면 석 달 남짓.

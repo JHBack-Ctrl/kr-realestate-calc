@@ -15,6 +15,7 @@ from pages_guides2 import GUIDES2
 from pages_guides3 import GUIDES3
 from pages_guides4 import GUIDES4
 from pages_guides5 import GUIDES5
+from pages_guides6 import GUIDES6
 from pages_tables import TABLE_PAGES
 from pages_schedule import SCHEDULE_PAGES
 from pages_results import RESULT_PAGES
@@ -123,7 +124,7 @@ write("guide-repayment.html", guide_repayment())
 write("guide-brokerage.html", guide_brokerage())
 write("guide-conversion.html", guide_conversion())
 write("guide-jeonse-vs-monthly.html", guide_jeonse_vs_monthly())
-for f, fn in GUIDES2 + GUIDES3 + GUIDES4 + GUIDES5: write(f, fn())
+for f, fn in GUIDES2 + GUIDES3 + GUIDES4 + GUIDES5 + GUIDES6: write(f, fn())
 write("guides.html", guides_index())
 write("tables.html", tables_index()); write("forms.html", forms_index()); write("refs.html", refs_index())
 write("index.html", home())

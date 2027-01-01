@@ -47,7 +47,7 @@ GUIDE_SOURCES = {
     "rental-income-two-homes": "소/25/간주임대료;소/64의2/분리과세;홈택스", "one-home-rental-tax": "소/12/비과세소득;공시가격", "jeonse-deemed-rent": "소/25/간주임대료;소령/53", "gift-tax-free": "상증/53/증여재산공제;상증/53의2/혼인·출산 공제;홈택스", "family-loan": "상증/41의4/금전 무상대출;국세청",
     "gift-vs-inheritance": "상증/13/상속세 과세가액;상증/28/증여세액공제;상증/53/증여재산공제", "divorce-home-tax": "민/839의2/재산분할;국세청;위택스", "inheritance-threshold": "상증/18/기초공제;상증/21/일괄공제;홈택스", "inheritance-spouse": "상증/19/배우자 상속공제;국세청",
     # 청약
-    "subscription-calendar": "청약홈;LH", "subscription-cutoff": "청약홈;공급", "subscription-schedule": "청약홈;공급", "subscription-same-day": "공급/55의2;공급/54/재당첨 제한;청약홈", "subscription-unranked": "공급;청약홈", "subscription-first-rank": "공급/28/민영주택 일반공급;청약홈", "subscription-points": "공급;청약홈",
+    "subscription-calendar": "청약홈;LH", "subscription-cutoff": "청약홈;공급", "subscription-schedule": "청약홈;공급", "subscription-this-month": "청약홈;LH", "subscription-same-day": "공급/55의2;공급/54/재당첨 제한;청약홈", "subscription-unranked": "공급;청약홈", "subscription-first-rank": "공급/28/민영주택 일반공급;청약홈", "subscription-points": "공급;청약홈",
     "subscription-points-examples": "공급;청약홈", "subscription-notice-date": "공급;청약홈", "subscription-deduction": "조특/87/주택청약종합저축 소득공제;홈택스",
     # 월급·연말정산
     "salary-net": "국민연금;건보;홈택스", "salary-raise": "국민연금;건보;홈택스", "salary-table": "국민연금;건보;홈택스", "salary-2027": "연금/88/연금보험료;건보;노동부", "sme-tax-reduction": "조특/30/중소기업 취업자 감면;홈택스", "year-end-2026-changes": "국세청;홈택스", "year-end-missing-items": "홈택스;소/59의4/특별세액공제",

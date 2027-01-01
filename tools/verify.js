@@ -2404,6 +2404,18 @@ function near(label, got, want, tol) {
       for (const [i, y] of [1, 3, 5, 7, 10, 12].entries()) { const [a, b] = tax(1998, y); expect(`자동차세 글 차 나이 ${y}`, G.tb[1][i].slice(1).join('/'), [a, b, a - b].map(wonR).join('/')); }
       { const m = 998 * 80, h = m - f10(m / 2 * 0.05), j = h + f10(h * 0.3); has(G.t, '자동차세 글 경차 6월에 1년치', `6월에 약 ${wonR(j)}을`); has(G.t, '자동차세 글 경차 1월 차이', `약 ${wonR(j - tax(998)[1])}입니다`); }
       expect('자동차세 글 달마다 비율', G.tb[2].map(r => r[2]).join('/'), [334 / 365, 275 / 365, 1 / 2, 92 / 184 / 2].map(x => (x * 5).toFixed(2) + '%').join('/')); }
+    // 이번 달 청약(2027-01-01, pages_guides6.py) — 날짜·세대수·날수를 자료(tools/data/month_subs.json)에서 따로 셈해 맞춘다
+    { const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'month_subs.json'), 'utf8')), A = M.rows.filter(r => r.src === 'apt'), P = A.filter(r => r.kind === '민영'), T = await tables('guide-subscription-this-month.html'), t = (await page.textContent('main')).replace(/\s+/g, ' ');
+      const md = s => `${+s.slice(5, 7)}월 ${+s.slice(8)}일`, sp = ([a, b]) => a === b ? md(a) : a.slice(0, 7) === b.slice(0, 7) ? `${md(a)}~${+b.slice(8)}일` : `${md(a)}~${md(b)}`, gap = r => Math.round((Date.parse(r.contract[0]) - Date.parse(r.winner)) / 864e5);
+      has(t, '이번 달 청약 글 건수와 세대수', `${A.length}건, ${A.reduce((n, r) => n + r.units, 0).toLocaleString('en-US')}세대`);
+      expect('이번 달 청약 글 민영 표', T[0].map(r => r.slice(1).join('/')).join(' | '), P.map(r => [r.special ? sp(r.special) : '없음', r.r1.local[0] === r.r1.etc[0] ? sp(r.r1.local) : `해당지역 ${md(r.r1.local[0])}, 기타지역 ${md(r.r1.etc[0])}`, sp(r.r2.local)].join('/')).join(' | '));
+      const by = {}; for (const r of P) (by[r.winner] = by[r.winner] || []).push(r.name.slice(0, 2)); const D = Object.keys(by).filter(k => by[k].length > 1).sort();
+      expect('이번 달 청약 글 발표일이 겹치는 날', T[1].map(r => r[0] + ':' + r[1].split(', ').map(x => x.slice(0, 2)).sort().join(',')).join('/'), D.map(k => md(k) + ':' + by[k].sort().join(',')).join('/'));
+      const W = A.concat(M.rows.filter(r => r.src === 'remndr'));
+      expect('이번 달 청약 글 발표부터 계약까지', T[3].map(r => r.slice(1).join('/')).sort().join(' | '), W.map(r => [md(r.winner), md(r.contract[0]), gap(r) + '일'].join('/')).sort().join(' | '));
+      const first = P.map(r => Math.round((Date.parse(r.rcpt[0]) - Date.parse(r.notice)) / 864e5)); has(t, '이번 달 청약 글 공고부터 접수까지', `짧으면 ${Math.min(...first)}일, 길면 ${Math.max(...first)}일`);
+      expect('이번 달 청약 글 투기과열지구 다섯 곳', P.filter(r => (r.flags || []).includes('투기과열지구')).length, 5);
+      expect('이번 달 청약 글 LH 임대', T[5].map(r => r[2]).join('/'), M.rows.filter(r => r.src === 'lh06').map(r => sp(r.rcpt)).join('/')); }
     // 생활 글 네 편(2026-12-29, pages_guides5.py)
     { const num = s => { const m = /(?:([\d,]+)억)?\s*(?:([\d,]+)만)?\s*([\d,]+)?원/.exec(s) || [], n = x => Number((x || '0').replace(/,/g, '')); return n(m[1]) * 1e8 + n(m[2]) * 1e4 + n(m[3]); }, G = NW['youth-future-savings'], k = 36 * 37 / 2 / 1200, tot = (m, r, g) => m * 36 * (1 + g / 100) + m * r * k + m * g / 100 * 5 * k, man = x => Math.round(x / 1e4).toLocaleString('en-US') + '만원';
       for (const [i, m] of [1e5, 2e5, 3e5, 4e5, 5e5].entries()) expect(`청년미래적금 글 월 ${m / 1e4}만원`, G.tb[1][i].slice(1).join('/'), [tot(m, 7, 6), tot(m, 7, 15), tot(m, 7, 25)].map(man).join('/'));

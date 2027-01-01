@@ -581,6 +581,9 @@ GUIDES = [
      "민영주택 특별공급 여섯 유형의 자격과 소득 기준을 한 표에 놓았습니다. 맞벌이 신혼부부의 첫 단계는 3인 이하 월 904만 516원 이하입니다. 2026년 6월에 생긴 신생아 유형, 소득을 넘었을 때의 추첨, 평생 한 번의 예외를 봅니다."),
     ("guide-land-permit-zone.html", "토지거래허가구역에서 아파트 사는 순서", "토지거래허가구역 아파트 매수 — 허가 신청부터 잔금 4개월, 실거주 2년, 이행강제금",
      "서울 전체와 경기 일부에서 아파트를 사려면 허가를 먼저 받고 4개월 안에 등기한 뒤 2년을 살아야 합니다. 날짜 예시, 허가 전에 보낸 돈, 세입자가 있는 집, 12억원 집의 필요한 내 돈과 이행강제금을 봅니다."),
+    # 2027-01-01: 이번 달 청약 (pages_guides6.py). 달마다 고쳐 쓰는 글이라 제목·설명의 달과 숫자도 함께 바꿀 것
+    ("guide-subscription-this-month.html", "이번 달 청약, 발표일이 겹치는 단지와 계약금 내는 날", "2027년 1월 아파트 청약 — 발표일이 겹치는 단지, 발표부터 계약까지 며칠, 접수일 표",
+     "2027년 1월에 접수하는 아파트는 11건, 4,689세대입니다. 1월 12일과 13일에 발표하는 단지가 둘씩이라 한 사람이 한 곳만 넣을 수 있습니다. 단지별 접수일과 발표 뒤 계약까지 남는 날, 무순위와 LH 임대 신청일을 표로 정리했습니다."),
 ]
 # 안내 글 주제 묶음(안내 글 목록 guides.html). 글은 꼭 한 묶음에만 넣는다 — 빠지거나 겹치면 빌드가 멈춘다.
 # 2026-11: 묶음 없이 오래된 글부터 84장이 한 줄로 이어져 폰에서 화면 23개 분량이었다. 새 글을 쓰면 여기에도 넣을 것
@@ -592,7 +595,7 @@ GUIDE_TOPICS = [
     ("buy", "집 살 때·팔 때", "acquisition-tax acquisition-6-9 first-home-acquisition second-home-acquisition mixed-use-acquisition buying-costs cash-to-buy-home land-permit-zone self-registration registration-cost-table down-payment buy-vs-rent buy-vs-rent-by-price "
                            "selling-costs cgt-exemption cgt-heavy 2027-real-estate-tax cgt-high-price relocation-cgt joint-ownership-cgt long-term-deduction cgt-filing presale-right-cgt redevelopment-right-cgt inherited-home-cgt gifted-home-cgt temporary-two-homes officetel officetel-acquisition lh-land-store area-84 yield-vacancy yield-leverage"),
     ("hold", "보유세·상속·증여", "property-tax property-tax-table car-tax-prepay jongbuse-threshold jongbuse-payment rental-income-two-homes one-home-rental-tax health-insurance-dependent jeonse-deemed-rent gift-tax-free family-loan gift-vs-inheritance divorce-home-tax inheritance-threshold inheritance-spouse"),
-    ("sub", "청약", "subscription-calendar subscription-cutoff subscription-schedule subscription-same-day subscription-unranked special-supply subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
+    ("sub", "청약", "subscription-this-month subscription-calendar subscription-cutoff subscription-schedule subscription-same-day subscription-unranked special-supply subscription-first-rank subscription-points subscription-points-examples subscription-notice-date subscription-deduction"),
     ("pay", "월급·연말정산", "salary-net salary-raise salary-table salary-2027 sme-tax-reduction year-end-2026-changes year-end-missing-items year-end-schedule year-end-correction year-end-december card-deduction mortgage-interest-deduction year-end-dependents dependent-income-limit year-end-dual-income year-end-result year-end-medical year-end-education year-end-job-change "
                           "rent-tax-credit-who rent-tax-credit-2027 rent-credit-refund pension-tax-credit freelancer-withholding freelancer-refund income-tax-brackets"),
     ("work", "퇴직·휴가·저축", "severance severance-table severance-tax annual-leave-pay annual-leave-days minimum-wage-2027 weekly-holiday-pay hourly-wage-table monthly-to-hourly parental-leave-pay parental-leave-vs-salary unemployment-floor unemployment-days "
@@ -713,7 +716,7 @@ TOOL_GUIDES = {
     "acquisition-tax.html": ["guide-acquisition-tax.html", "guide-first-home-acquisition.html", "guide-second-home-acquisition.html"],
     "capital-gains-tax.html": ["guide-cgt-exemption.html", "guide-long-term-deduction.html", "guide-cgt-heavy.html"],
     "yield.html": ["guide-yield-vacancy.html", "guide-yield-leverage.html", "guide-mixed-use-acquisition.html"],
-    "subscription.html": ["guide-subscription-points.html", "guide-special-supply.html", "guide-subscription-cutoff.html"],
+    "subscription.html": ["guide-subscription-points.html", "guide-subscription-this-month.html", "guide-subscription-cutoff.html"],
     "area.html": ["guide-area-84.html", "guide-officetel.html", "guide-apt-real-price.html"],
     "renewal.html": ["guide-renewal-refusal.html", "guide-renewal-family.html", "guide-renewal-rent-increase.html"],
     "jeonse-insurance.html": ["guide-jeonse-insurance-fail.html", "guide-jeonse-ratio.html", "guide-deposit-return.html"],
@@ -1456,7 +1459,7 @@ TERM_PHRASES = {
 }
 TERM_LINKS = {   # 쪽 → 그 쪽에서 링크할 용어
     "guide-relocation-cgt.html": ["yangdose", "jangteukgongje"], "guide-jeonse-loan-one-home.html": ["dsr", "muksijeokgaesin"], "guide-rent-tax-credit-2027.html": ["jeonyongmyeonjeok", "gwallibi"],
-    "guide-subscription-schedule.html": ["cheongyak-gajeom", "jangam-jungdogeum"], "guide-subscription-same-day.html": ["jojeongdaesangjiyeok", "cheongyak-gajeom"], "guide-subscription-unranked.html": ["ltv", "dsr", "ipjugwon-bunyanggwon"],
+    "guide-subscription-schedule.html": ["cheongyak-gajeom", "jangam-jungdogeum"], "guide-subscription-same-day.html": ["jojeongdaesangjiyeok", "cheongyak-gajeom"], "guide-subscription-this-month.html": ["jangam-jungdogeum"], "guide-subscription-unranked.html": ["ltv", "dsr", "ipjugwon-bunyanggwon"],
     "guide-implied-renewal.html": ["muksijeokgaesin", "gaesinyogugwon", "junggaebosu"], "guide-conversion-table.html": ["jeonwolse-jeonhwanyul"],
     "guide-officetel-acquisition.html": ["chwideukse", "jojeongdaesangjiyeok"], "guide-mortgage-interest-deduction.html": ["geochigigan", "wonrigeum-gyundeung"],
     "subscription.html": ["cheongyak-gajeom"], "guide-subscription-points.html": ["cheongyak-gajeom"], "guide-subscription-first-rank.html": ["cheongyak-gajeom"],

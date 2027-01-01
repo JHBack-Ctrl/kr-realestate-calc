@@ -3296,6 +3296,28 @@
   "page": "guide-subscription-schedule.html",
   "title": "청약 일정, 모집공고부터 계약까지 언제 무엇을 하나"
  },
+ "og/guide-subscription-this-month.jpg": {
+  "chip": "안내 글 · 청약",
+  "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
+  "hash": "d1bb6a144850",
+  "keys": [
+   [
+    "11건",
+    "2027년 1월에 접수하는 아파트 공고"
+   ],
+   [
+    "1월 12일·13일",
+    "발표일이 둘씩 겹치는 날"
+   ],
+   [
+    "이틀",
+    "더샵 천안라크원, 발표부터 계약까지"
+   ]
+  ],
+  "kind": "guide",
+  "page": "guide-subscription-this-month.html",
+  "title": "이번 달 청약, 발표일이 겹치는 단지와 계약금 내는 날"
+ },
  "og/guide-subscription-unranked.jpg": {
   "chip": "안내 글 · 청약",
   "foot": "참고용 · 계산 기준과 출처는 본문에 있습니다",
