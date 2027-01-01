@@ -269,5 +269,11 @@ for f in rss_files:
             f'    <description>{desc}</description>\n    <pubDate>{pub}</pubDate>\n  </item>\n')
 rss += "</channel>\n</rss>\n"
 write("rss.xml", rss)
+
+# ---------- 클라우드플레어용 주소 규칙(2027-01-02). 깃허브는 /rent처럼 .html을 뗀 주소도 열어 주므로, 거기서는 .html 주소로 넘긴다 ----------
+# 「/」는 html_handling이 none이면 404가 되어 첫 줄이 꼭 있어야 한다. 쪽 목록에만 달려 있어 자료를 받은 빌드에서도 바뀌지 않는다
+PAGE_FILES = sorted(f for f in os.listdir(ROOT) if f.endswith(".html"))
+write("tools/cloudflare/_redirects", "# 빌드가 만든다(tools/build/build.py). 손으로 고치지 말 것\n/ /index.html 200\n/index / 301\n"
+      + "".join(f"/{f[:-5]} /{f} 301\n" for f in PAGE_FILES if f != "index.html"))
 save_page_dates()
 print("완료")
