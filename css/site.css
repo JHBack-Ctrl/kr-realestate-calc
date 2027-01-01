@@ -1382,6 +1382,7 @@ a.chip { display: inline-flex; align-items: center; }
 /* 금액 칸 아래 더하기 단추(2027-01-01, site_core.add_buttons) */
 .add-row { display: flex; gap: 6px; margin-top: 8px; }
 .add-row button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; cursor: pointer; }
+@media (max-width: 359px) { .add-row { gap: 4px; } .add-row button { font-size: 12px; letter-spacing: -.05em; } .add-row button:nth-child(2):nth-last-child(3) { flex-grow: 1.25; } }
 @media (hover: hover) { .add-row button:hover { border-color: var(--accent); color: var(--ink); } }
 .add-row button:active { background: var(--fill); }
 .go { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 24px; }
