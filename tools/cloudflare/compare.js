@@ -5,6 +5,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const [A, B] = process.argv.slice(2, 4).map(u => u.replace(/\/$/, '')), [part, of] = (process.argv[4] || '0/1').split('/').map(Number), OUT = process.argv[5] || 'shots';
 const pages = ['index.html', ...fs.readFileSync(path.join(__dirname, '_redirects'), 'utf8').split('\n').map(l => l.split(' ')[1]).filter(p => /\.html$/.test(p || '') && p !== '/index.html').map(p => p.slice(1))].filter((p, i) => i % of === part);
 const MORE = ['apt-price.html#11110', 'villa-price.html#11110', 'officetel-price.html#11110', 'rent-price.html#o-11110', 'my-town.html#11110', 'apt-weekly.html#11110', 'housing-stats.html#sale/서울', 'public-auction.html', 'my-home.html'];   // 자료 파일을 받아 그리는 화면
+const hash = b => require('crypto').createHash('sha256').update(b).digest('hex');
 const NOW = new Date(), diff = [], seen = { 화면: 0, 계산: 0, 자료: 0 };
 fs.mkdirSync(OUT, { recursive: true });
 (async () => {
@@ -25,10 +26,11 @@ fs.mkdirSync(OUT, { recursive: true });
     p.off('pageerror', on); return { shot, text, out, err: err.join(' | ') };
   }
   async function both(pa, pb, f, w, calc) {
-    let a, b;
-    for (let k = 0; k < 3; k++) { try { [a, b] = await Promise.all([look(pa, A, f, w, calc), look(pb, B, f, w, calc)]); } catch (e) { if (k === 2) { diff.push(`${f} ${w}px 열지 못함: ${String(e.message).split('\n')[0]}`); return; } continue; } if (a.shot.equals(b.shot) && a.text === b.text && a.out.join() === b.out.join() && a.err === b.err) break; }
+    // 같은 주소를 거듭 찍어도 로고 가장자리의 점 몇 개가 가끔 다르게 그려진다. 여섯 번까지 찍어 두 주소가 낸 그림 가운데 완전히 같은 것이 있으면 같은 것으로 본다
+    let a, b, same = false; const sa = new Set(), sb = new Set();
+    for (let k = 0; k < 6; k++) { try { [a, b] = await Promise.all([look(pa, A, f, w, calc), look(pb, B, f, w, calc)]); } catch (e) { if (k === 5) { diff.push(`${f} ${w}px 열지 못함: ${String(e.message).split('\n')[0]}`); return; } continue; } sa.add(hash(a.shot)); sb.add(hash(b.shot)); same = [...sa].some(x => sb.has(x)); if (same && a.text === b.text && a.out.join() === b.out.join() && a.err === b.err) break; }
     const name = `${f.replace(/[^\w-]+/g, '_')}-${w}`; fs.writeFileSync(path.join(OUT, name + '.jpg'), a.shot);
-    if (!a.shot.equals(b.shot)) { fs.writeFileSync(path.join(OUT, name + '-다름.jpg'), b.shot); diff.push(`${f} ${w}px 화면`); }
+    if (!same) { fs.writeFileSync(path.join(OUT, name + '-다름.jpg'), b.shot); diff.push(`${f} ${w}px 화면`); }
     if (a.text !== b.text) diff.push(`${f} ${w}px 글자`); if (a.out.join() !== b.out.join()) diff.push(`${f} ${w}px 계산 결과`); if (a.err !== b.err) diff.push(`${f} ${w}px 오류: ${a.err} / ${b.err}`);
     seen.화면++; seen.계산 += a.out.length; if (f.includes('#') || f === 'public-auction.html') seen.자료++;
     return a;
