@@ -11,7 +11,7 @@ from urllib.parse import urlsplit, quote
 
 SITE, TEST = sys.argv[1], sys.argv[2].rstrip('/')
 LIVE = sys.argv[sys.argv.index('--live') + 1].rstrip('/') if '--live' in sys.argv else ''
-OWN = ('_headers', '_redirects')   # 클라우드플레어가 읽기만 하고 내보내지 않는 파일
+OWN = ('_headers', '_redirects', 'CNAME')   # 앞의 둘은 클라우드플레어가 읽기만 하고 내보내지 않는다. CNAME은 깃허브 Pages 설정이라 아무도 열지 않는다
 bad = []
 
 def get(base, path):
@@ -48,14 +48,17 @@ def one(f):
         if 'x-robots-tag' in h2: out.append(f'{f}: 진짜 주소에 검색 제외 표시')
     return out
 
-# 새로 올린 것이 퍼질 때까지 잠깐 기다린다(최대 1분)
 home = open(os.path.join(SITE, 'index.html'), 'rb').read()
-for _ in range(12):
-    if get(TEST, '/')[2] == home: break
-    time.sleep(5)
-
-with ThreadPoolExecutor(24) as ex:
-    for r in ex.map(one, files): bad += r
+# 새로 올린 것은 클라우드플레어 서버마다 퍼지는 때가 달라 잠깐 옛것이나 404가 섞여 나온다(2027-01-02 첫 배포 뒤 40초 동안 겪음).
+# 맞지 않은 파일만 다시 물어 몇 초 만에 가라앉는지 적고, 5분이 지나도 남은 것만 다른 것으로 친다
+start, left = time.time(), files
+while True:
+    with ThreadPoolExecutor(24) as ex: res = list(ex.map(one, left))
+    left, bad = [f for f, r in zip(left, res) if r], [x for r in res for x in r]
+    if not left: break
+    print(f'{time.time() - start:.0f}초: 아직 맞지 않는 파일 {len(left)}개 (예: {bad[0]})', flush=True)
+    if time.time() - start > 300: break
+    time.sleep(10)
 
 def rule(path, status, where=None, body=None):
     s, h, b = get(TEST, path)
