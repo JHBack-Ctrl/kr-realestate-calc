@@ -4,7 +4,7 @@
   var q = document.getElementById('q');
   var count = document.getElementById('tile-count');   // 검색 결과 수(aria-live). 결과가 없을 때 안내도 여기에
   // 검색 중에는 타일이 아닌 묶음(지금 적용 중인 기준, 지금 읽을 글, 이 사이트의 원칙)을 숨겨 결과만 보이게 한다(2026-12-20)
-  var extras = [document.getElementById('facts-sec'), document.getElementById('principles'), document.getElementById('reads'), document.getElementById('my-home-sec'), document.getElementById('home-go')].filter(Boolean);
+  var extras = [document.getElementById('facts-sec'), document.getElementById('principles'), document.getElementById('reads'), document.getElementById('my-home-sec'), document.getElementById('home-go'), document.getElementById('calc-go')].filter(Boolean);
   // 다가오는 분양·청약 일정: 종류마다 빌드가 넣은 공고 가운데 오늘 이후 것만 정해진 줄 수(data-show)만큼 보인다. 자료를 며칠 못 받아도 지난 날짜가 남지 않게 여기서 고른다
   var up = document.getElementById('sch-home');
   if (up) {
@@ -66,7 +66,7 @@
   // 광고 배너(쿠팡 파트너스): 기간·그림 실패는 js/common.js가 정한다(data-off). 검색 중에는 기준 띠처럼 숨기고, 검색을 지워도 data-off인 배너는 다시 보이지 않는다.
   [].push.apply(extras, document.querySelectorAll('.promo'));
 
-  // 즐겨찾기: 계산기 화면에서 ☆를 누른 것. 아래 묶음의 타일을 복사해 맨 위에 둔다
+  // 즐겨찾기: 계산기 화면에서 ☆를 누른 것. 아래 묶음의 타일을 복사해 검색창 바로 아래에 둔다(2027-01-01)
   var favSec = document.getElementById('fav-sec'), favTiles = document.getElementById('fav-tiles');
   if (favSec && favTiles && window.Site) {
     var added = 0;
@@ -97,7 +97,7 @@
       for (var j = 0; j < g.tiles.length; j++) {
         var hit = !v || g.tiles[j].key.indexOf(v) !== -1;
         g.tiles[j].el.hidden = !hit;
-        if (hit) { shown++; found[g.tiles[j].el.getAttribute('href')] = 1; }   // 많이 찾는 계산기와 분류에 같은 쪽이 있어 주소로 센다
+        if (hit) { shown++; found[g.tiles[j].el.getAttribute('href')] = 1; }   // 같은 쪽이 두 묶음에 있어도 한 번만 세게 주소로 센다
       }
       var k = secs.indexOf(g.sec); if (k < 0) { k = secs.push(g.sec) - 1; counts[k] = 0; }   // 한 묶음에 타일 상자가 둘일 수 있다(안내 글: 새 글 + 접힌 글)
       counts[k] += shown;

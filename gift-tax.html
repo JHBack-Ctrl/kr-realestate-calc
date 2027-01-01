@@ -10,7 +10,7 @@
   <meta name="google-adsense-account" content="ca-pub-8294238973326626">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/site.css?v=df12a0c0">
+  <link rel="stylesheet" href="css/site.css?v=96c7f5af">
   <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/gift-tax.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -156,14 +156,10 @@
   <aside class="rail" aria-hidden="true"></aside>
   <main id="main" class="container">
     <section class="hero">
-      <aside class="promo promo-top promo-side" id="promo" data-until="2027-01-03" aria-label="광고"><div data-nosnippet>
-        <p class="promo-label">광고<span> · 1월 3일까지, 할인율은 품목마다 다름</span></p>
-        <a class="promo-link" href="https://link.coupang.com/a/jSHKSLvhfg" target="_blank" rel="sponsored noopener"><img src="img/coupang-newyear.jpg" width="640" height="280" alt="쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인" decoding="async"></a>
-        <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-      </div></aside>
       <div class="hero-top has-fav"><nav class="crumbs" aria-label="현재 위치"><a href="./">홈</a><span class="sep" aria-hidden="true">›</span><a href="./#c-buy">매매·투자</a></nav></div>
       <h1>증여세 계산기</h1>
       <p class="hero-sub">관계별 공제와 10년 합산으로 보는 증여세</p>
+      <p class="promo-top-note"><span data-nosnippet>이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span></p>
     </section>
     <div class="layout">
       <div>
@@ -176,18 +172,18 @@
           <form id="calc-form" novalidate>
               <div class="field">
                 <label for="amount">이번에 증여받는 금액</label>
-                <div class="input-wrap"><input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 100,000,000" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 100,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
                 <p class="field-help">부동산은 시가(매매사례가액·감정가) 기준</p>
               </div>              <div class="field">
                 <label for="rel">증여하는 사람</label>
                 <select id="rel"><option value="adult">부모·조부모 → 성년 자녀</option><option value="minor">부모·조부모 → 미성년 자녀</option><option value="spouse">배우자</option><option value="parent">자녀 → 부모</option><option value="kin">기타 친족 (4촌 혈족·3촌 인척)</option><option value="other">그 밖의 사람</option></select>
               </div>              <div class="field">
                 <label for="prior">10년 안에 같은 사람에게 받은 금액</label>
-                <div class="input-wrap"><input id="prior" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="prior" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
                 <p class="field-help">부모는 아버지·어머니를 한 사람으로 봅니다</p>
               </div>              <div class="field">
                 <label for="priorTax">그때 증여세 산출세액</label>
-                <div class="input-wrap"><input id="priorTax" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="priorTax" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
                 <p class="field-help">신고서의 산출세액(신고세액공제 전). 모르면 비워 두세요</p>
               </div>              <div id="parent-fields">
               <div class="field">
@@ -239,6 +235,16 @@
       <h2 id="rel-guides-title">이 계산기와 함께 읽는 안내 글</h2>
       <div class="tool-grid"><a class="tool-card" href="guide-gift-tax-free.html"><p class="t">자녀 증여, 세금 없이 줄 수 있는 돈</p><p class="d">성년 자녀는 10년마다 5,000만원, 미성년은 2,000만원, 결혼·출산 때는 1억원을 더해 세금 없이 받을 수 있습니다. 1억원을 받으면 485만원, 3억원이면 3,880만원입니다. 미성년 자녀·손주·배우자에게 줄 때의 금액과 10년 합산 예시까지 담았습니다.</p></a><a class="tool-card" href="guide-family-loan.html"><p class="t">부모님께 빌린 돈, 증여세 없이 빌리는 기준</p><p class="d">부모에게 빌린 돈은 연 4.6%보다 덜 낸 이자가 1년 1,000만원 이상이면 그 차액을 증여로 봅니다. 무이자면 약 2억 1,739만원이 경계입니다. 차용증과 이자·원금 상환 기록이 없으면 받은 돈 전체가 증여가 될 수 있습니다.</p></a><a class="tool-card" href="guide-gift-vs-inheritance.html"><p class="t">부모님 재산, 증여와 상속 세금은 얼마나 다른가</p><p class="d">같은 10억원도 성년 자녀에게 증여하면 2억 1,825만원, 자녀가 상속받으면 8,633만원, 배우자와 함께면 0원입니다. 두 자녀에게 나누거나 10년을 띄워 증여할 때, 10년 안에 상속이 일어날 때의 합계까지 비교했습니다.</p></a></div>
     </section>
+    <aside class="promo promo-top promo-side" id="promo" data-until="2027-01-03" aria-label="광고"><div data-nosnippet>
+      <p class="promo-label">광고<span> · 1월 3일까지, 할인율은 품목마다 다름</span></p>
+      <a class="promo-link" href="https://link.coupang.com/a/jSHKSLvhfg" target="_blank" rel="sponsored noopener"><img src="img/coupang-newyear.jpg" width="640" height="280" alt="쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인" decoding="async"></a>
+      <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div></aside>
+    <aside class="promo promo-top promo-side promo-strip" id="promo-next" data-until="" data-from="2027-01-04" hidden aria-label="광고"><div data-nosnippet>
+      <p class="promo-label">광고</p>
+      <a class="promo-link" href="https://link.coupang.com/a/jPfXXaxfiu" target="_blank" rel="sponsored noopener"><img src="img/coupang-today.jpg" width="705" height="83" alt="오늘의 쿠팡 특가 바로가기" decoding="async"></a>
+      <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div></aside>
     <section class="card" aria-labelledby="guide-title">
       <h2 id="guide-title">증여세 계산 순서</h2>
       <div class="prose">
@@ -305,7 +311,7 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="js/common.js?v=7aec5345"></script>
+  <script src="js/common.js?v=35bda63f"></script>
   <script src="js/analytics.js?v=46b9a04d"></script>
   <script src="js/gift-tax.js?v=0a729742"></script>
 </body>

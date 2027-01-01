@@ -37,7 +37,7 @@
     var r = calc(i);
     $('sale-fields').hidden = i.deal === 'monthly'; $('monthly-fields').hidden = i.deal !== 'monthly';
     var shown = i.vat ? r.total : r.fee;
-    S.setText('out-fee', S.fmtWon(shown)); S.setText('sticky-monthly', S.fmtWon(shown));
+    S.setText('out-fee', S.fmtWon(shown)); S.setText('sticky-monthly', S.fmtWon(shown) + '원');
     S.setText('out-kicker', '예상 최대 중개보수' + (i.vat ? ' (부가세 포함)' : ' (부가세 별도)'));
     S.setText('out-base', S.fmtWon(r.base)); S.setText('out-rate', S.fmtRate(r.rate)); S.setText('out-vat', S.fmtWon(r.vat)); S.setText('out-each', S.fmtWon(shown));
     var lines = [r.basis + ' ' + S.fmtRate(r.rate) + '%'];

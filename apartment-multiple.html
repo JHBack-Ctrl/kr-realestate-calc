@@ -10,7 +10,7 @@
   <meta name="google-adsense-account" content="ca-pub-8294238973326626">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/site.css?v=df12a0c0">
+  <link rel="stylesheet" href="css/site.css?v=96c7f5af">
   <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/apartment-multiple.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -164,14 +164,10 @@
   <aside class="rail" aria-hidden="true"></aside>
   <main id="main" class="container">
     <section class="hero">
-      <aside class="promo promo-top promo-side" id="promo" data-until="2027-01-03" aria-label="광고"><div data-nosnippet>
-        <p class="promo-label">광고<span> · 1월 3일까지, 할인율은 품목마다 다름</span></p>
-        <a class="promo-link" href="https://link.coupang.com/a/jSHKSLvhfg" target="_blank" rel="sponsored noopener"><img src="img/coupang-newyear.jpg" width="640" height="280" alt="쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인" decoding="async"></a>
-        <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-      </div></aside>
       <div class="hero-top has-fav"><nav class="crumbs" aria-label="현재 위치"><a href="./">홈</a><span class="sep" aria-hidden="true">›</span><a href="./#c-buy">매매·투자</a></nav></div>
       <h1>아파트값 몇 배 계산기</h1>
       <p class="hero-sub">우리 동네 아파트값은 그때보다 몇 배가 됐나</p>
+      <p class="promo-top-note"><span data-nosnippet>이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span></p>
     </section>
     <div class="layout">
       <div>
@@ -194,18 +190,18 @@
             <div id="region-fields">
               <div class="field">
                 <label for="regionPrice">지금 시세</label>
-                <div class="input-wrap"><input id="regionPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 800,000,000" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="regionPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 800,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
                 <p class="field-help"><span id="region-price-help">지역을 고르면 그 지역 아파트 평균 매매가가 들어갑니다. 우리 집 시세로 바꿔 넣으면 지역 지수 비율로 그때 시세를 추정합니다</span></p>
               </div>
             </div>
             <div id="direct-fields" hidden>
               <div class="field">
                 <label for="priceThen">그때 산 가격</label>
-                <div class="input-wrap"><input id="priceThen" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 300,000,000" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="priceThen" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 300,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
                 <p class="field-help">매매 계약서의 매매가격</p>
               </div>              <div class="field">
                 <label for="priceNow">지금 시세</label>
-                <div class="input-wrap"><input id="priceNow" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 900,000,000" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="priceNow" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 900,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
                 <p class="field-help">최근 같은 단지·같은 면적의 실거래가나 시세</p>
               </div>
             </div>
@@ -278,6 +274,16 @@
       <h2 id="rel-guides-title">이 계산기와 함께 읽는 안내 글</h2>
       <div class="tool-grid"><a class="tool-card" href="guide-apartment-multiple.html"><p class="t">아파트값 몇 배 올랐나, 시·도별 매매가격지수 표</p><p class="d">한국부동산원 아파트 매매가격지수로 전국과 17개 시·도의 아파트값이 2006년, 2012년, 2020년부터 몇 배가 됐는지 놓은 표입니다. 지금 지수가 가장 높았던 해의 몇 배인지, 평균 매매가로 볼 때와 배수가 다른 이유도 있습니다.</p></a><a class="tool-card" href="guide-seoul-apartment-gu.html"><p class="t">서울 25개 구 아파트값, 몇 배 올랐나</p><p class="d">한국부동산원 아파트 매매가격지수로 서울 25개 구의 아파트값이 2006년·2012년·2020년부터 몇 배가 됐는지 놓은 표입니다. 2021년 말 지수를 되찾은 해, 강남과 노원의 꼭대기가 달랐던 이유, 구별 평균 매매가도 있습니다.</p></a><a class="tool-card" href="guide-apt-price-lookup.html"><p class="t">우리 아파트 시세 찾는 법, 전세가율과 보증보험 한도까지</p><p class="d">시·군·구를 고르고 단지를 찾아 최근 매매와 새 전세 가운데값, 전세가율을 보는 순서입니다. 그 값을 전세보증보험·대출 한도·필요한 현금 계산기로 넘기는 법과 단지가 안 나올 때 볼 것을 정리했습니다.</p></a></div>
     </section>
+    <aside class="promo promo-top promo-side" id="promo" data-until="2027-01-03" aria-label="광고"><div data-nosnippet>
+      <p class="promo-label">광고<span> · 1월 3일까지, 할인율은 품목마다 다름</span></p>
+      <a class="promo-link" href="https://link.coupang.com/a/jSHKSLvhfg" target="_blank" rel="sponsored noopener"><img src="img/coupang-newyear.jpg" width="640" height="280" alt="쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인" decoding="async"></a>
+      <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div></aside>
+    <aside class="promo promo-top promo-side promo-strip" id="promo-next" data-until="" data-from="2027-01-04" hidden aria-label="광고"><div data-nosnippet>
+      <p class="promo-label">광고</p>
+      <a class="promo-link" href="https://link.coupang.com/a/jPfXXaxfiu" target="_blank" rel="sponsored noopener"><img src="img/coupang-today.jpg" width="705" height="83" alt="오늘의 쿠팡 특가 바로가기" decoding="async"></a>
+      <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div></aside>
     <section class="card" aria-labelledby="guide-title">
       <h2 id="guide-title">계산 방법과 알아둘 것</h2>
       <div class="prose">
@@ -360,7 +366,7 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="js/common.js?v=7aec5345"></script>
+  <script src="js/common.js?v=35bda63f"></script>
   <script src="js/analytics.js?v=46b9a04d"></script>
   <script src="js/apt-index-data.js?v=85cd0f04"></script>
   <script src="js/price-index.js?v=6da71354"></script>

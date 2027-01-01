@@ -10,7 +10,7 @@
   <meta name="google-adsense-account" content="ca-pub-8294238973326626">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/site.css?v=df12a0c0">
+  <link rel="stylesheet" href="css/site.css?v=96c7f5af">
   <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/rent.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -156,14 +156,10 @@
   <aside class="rail" aria-hidden="true"></aside>
   <main id="main" class="container">
     <section class="hero">
-      <aside class="promo promo-top promo-side" id="promo" data-until="2027-01-03" aria-label="광고"><div data-nosnippet>
-        <p class="promo-label">광고<span> · 1월 3일까지, 할인율은 품목마다 다름</span></p>
-        <a class="promo-link" href="https://link.coupang.com/a/jSHKSLvhfg" target="_blank" rel="sponsored noopener"><img src="img/coupang-newyear.jpg" width="640" height="280" alt="쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인" decoding="async"></a>
-        <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-      </div></aside>
       <div class="hero-top has-fav"><nav class="crumbs" aria-label="현재 위치"><a href="./">홈</a><span class="sep" aria-hidden="true">›</span><a href="./#c-rent">임대</a></nav></div>
       <h1>월세 실부담 계산기</h1>
       <p class="hero-sub">관리비·보증금 기회비용 포함, 진짜 매달 나가는 돈</p>
+      <p class="promo-top-note"><span data-nosnippet>이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span></p>
     </section>
 
     <div class="layout has-aside">
@@ -186,12 +182,12 @@
               <legend>월 고정 지출</legend>
               <div class="field">
                 <label for="rent">월세</label>
-                <div class="input-wrap"><input id="rent" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 700,000" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="rent" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 700,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000">+10만</button><button type="button" data-n="10000">+1만</button><button type="button" data-n="0">지우기</button></div>
               </div>
               <div class="grid-2">
                 <div class="field">
                   <label for="maint">관리비</label>
-                  <div class="input-wrap"><input id="maint" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 100,000" data-money><span class="suffix">원</span></div>
+                  <div class="input-wrap"><input id="maint" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 100,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000">+10만</button><button type="button" data-n="10000">+1만</button><button type="button" data-n="0">지우기</button></div>
                 </div>
                 <div class="field">
                   <label for="extra">기타 고정비 <span class="unit">주차·인터넷</span></label>
@@ -204,7 +200,7 @@
               <legend>보증금과 기회비용</legend>
               <div class="field">
                 <label for="deposit">보증금</label>
-                <div class="input-wrap"><input id="deposit" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 10,000,000" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="deposit" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 10,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
               </div>
               <div class="field">
                 <span class="label-text" id="mode-label">기회비용 기준</span>
@@ -232,7 +228,7 @@
               <div class="grid-2">
                 <div class="field">
                   <label for="jeonse">전세보증금</label>
-                  <div class="input-wrap"><input id="jeonse" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 200,000,000" data-money><span class="suffix">원</span></div>
+                  <div class="input-wrap"><input id="jeonse" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 200,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
                 </div>
                 <div class="field">
                   <label for="jeonseRate">전세 기회비용 연금리</label>
@@ -370,6 +366,16 @@
       <h2 id="rel-guides-title">이 계산기와 함께 읽는 안내 글</h2>
       <div class="tool-grid"><a class="tool-card" href="guide-jeonse-vs-monthly.html"><p class="t">전세와 월세, 숫자로 비교하는 법</p><p class="d">전세와 월세를 같은 기준으로 비교하려면 보증금 기회비용을 넣어야 합니다. 전세 2억원과 보증금 2,000만원·월세 60만원은 금리 연 4%에서 월 부담이 같습니다. 계산 순서와 월세 세액공제를 넣었을 때, 두 금리를 섞는 법까지.</p></a><a class="tool-card" href="guide-deposit-vs-rent.html"><p class="t">보증금 올리고 월세 내리기, 언제 이득인가</p><p class="d">보증금을 더 내고 월세를 줄이는 조건은 집주인에게 일정한 금리로 돈을 맡기는 것과 같습니다. 보증금 4,000만원에 월세 15만원을 깎는 예시로 그 금리(연 4.5%)를 구하고, 예금·대출이자와 월세 세액공제에 따라 어느 쪽 월 실부담이 작은지 계산기로 확인합니다.</p></a><a class="tool-card" href="guide-public-rental-types.html"><p class="t">국민임대·행복주택·영구임대, 무엇이 다른가</p><p class="d">공공임대는 소득 기준, 내는 돈, 사는 기간에서 갈립니다. 1인 가구의 한 달 소득은 국민임대 343만 2,027원, 통합공공임대 435만 9,205원, 행복주택 457만 6,036원까지입니다(2026년). 유형별 임대료와 기간을 견주고, 소득이 오르면 임대료가 얼마나 느는지 봅니다.</p></a></div>
     </section>
+    <aside class="promo promo-top promo-side" id="promo" data-until="2027-01-03" aria-label="광고"><div data-nosnippet>
+      <p class="promo-label">광고<span> · 1월 3일까지, 할인율은 품목마다 다름</span></p>
+      <a class="promo-link" href="https://link.coupang.com/a/jSHKSLvhfg" target="_blank" rel="sponsored noopener"><img src="img/coupang-newyear.jpg" width="640" height="280" alt="쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인" decoding="async"></a>
+      <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div></aside>
+    <aside class="promo promo-top promo-side promo-strip" id="promo-next" data-until="" data-from="2027-01-04" hidden aria-label="광고"><div data-nosnippet>
+      <p class="promo-label">광고</p>
+      <a class="promo-link" href="https://link.coupang.com/a/jPfXXaxfiu" target="_blank" rel="sponsored noopener"><img src="img/coupang-today.jpg" width="705" height="83" alt="오늘의 쿠팡 특가 바로가기" decoding="async"></a>
+      <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div></aside>
 
 
     <section class="card" aria-labelledby="guide-title">
@@ -450,8 +456,8 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="js/common.js?v=7aec5345"></script>
+  <script src="js/common.js?v=35bda63f"></script>
   <script src="js/analytics.js?v=46b9a04d"></script>
-  <script src="js/rent.js?v=e68b8ed6"></script>
+  <script src="js/rent.js?v=64ccacb0"></script>
 </body>
 </html>
