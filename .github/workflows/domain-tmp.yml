@@ -5,84 +5,17 @@ on:
     branches: [claude/monthly-rent-calculator-mvp-qiqlyb]
 permissions:
   contents: read
-  actions: read
 jobs:
   look:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            tools/cloudflare
-            404.html
-          sparse-checkout-cone-mode: false
       - name: Look
         run: |
-          python3 -I tools/cloudflare/extra-tmp.py xn--989anm2s84p8on6teba611m.com 404.html
-          python3 -I tools/cloudflare/domain.py https://xn--989anm2s84p8on6teba611m.com
-  check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: tools/cloudflare
-      - name: Where the domain goes
-        continue-on-error: true
-        run: python3 -I tools/cloudflare/domain.py https://xn--989anm2s84p8on6teba611m.com
-      - name: Find the deployed site
-        id: src
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: echo "run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id')" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
-        with:
-          name: github-pages
-          run-id: ${{ steps.src.outputs.run }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/pages
-      - name: Every file on the domain
-        run: |
-          mkdir -p cf/site && tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C cf/site
-          python3 -I tools/cloudflare/compare.py cf/site https://xn--989anm2s84p8on6teba611m.com
-
-  live:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: tools/cloudflare
-      - name: Install browser
-        run: |
-          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y > /dev/null
-          npm install --no-audit --no-fund playwright@1.66.1
-          npx playwright install --with-deps chromium > /dev/null
-          sudo apt-get install -y fonts-noto-cjk > /dev/null
-      - name: Live
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node tools/cloudflare/live-tmp.js
-
-  screens:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: tools/cloudflare
-      - name: Install browser
-        run: |
-          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y > /dev/null
-          npm install --no-audit --no-fund playwright@1.66.1
-          npx playwright install --with-deps chromium > /dev/null
-          sudo apt-get install -y fonts-noto-cjk > /dev/null
-      - name: Compare
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node tools/cloudflare/compare.js https://xn--989anm2s84p8on6teba611m.com https://kr-realestate-calc.100lab-studio.workers.dev ${{ matrix.part }}/8 "$RUNNER_TEMP/shots"
+          H=https://xn--989anm2s84p8on6teba611m.com
+          K=$(curl -s "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/tools/build/site_core.py" | sed -n 's/^INDEXNOW_KEY = "\([0-9a-f]*\)".*/\1/p')
+          for ua in "Python-urllib/3.12" "indexnow-client" "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)" "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" "Mediapartners-Google" "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)" "Mozilla/5.0 (compatible; Daumoa/4.0)" "facebookexternalhit/1.1; kakaotalk-scrap/1.0; +https://devtalk.kakao.com/" "Twitterbot/1.0" "" ; do
+            for p in /$K.txt /rent.html /ads.txt; do echo "UA [$ua] $(echo $p | sed "s/$K/열쇠/") $(curl -s -o /tmp/b -D /tmp/h -w '%{http_code} %{size_download}' -A "$ua" "$H$p") $(grep -i '^set-cookie\|^cf-mitigated' /tmp/h | tr -d '\r' | cut -c1-60)"; done
+          done
+          curl -s -o /dev/null -D - -A 'Mozilla/5.0 Chrome/143.0' --compressed $H/rent.html | tr -d '\r' | sed 's/^/HEAD /'
+          for i in 1 2 3 4 5; do curl -s -o /dev/null -w 'TIME 첫 글자 %{time_starttransfer}초, 전체 %{time_total}초, %{size_download}바이트\n' --compressed -A 'Mozilla/5.0 Chrome/143.0' $H/rent.html; done
