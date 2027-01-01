@@ -46,10 +46,16 @@ while True:
     if time.time() - start > 300: break
     time.sleep(10)
 
-def rule(path, status, where=None, body=None):
-    s, h, b = get(BASE, path)
-    loc = h.get('location', ''); loc = loc[len(BASE):] if loc.startswith(BASE) else loc
-    if s != status or (where is not None and loc != where) or (body is not None and b != body): bad.append(f'{path}: {s} {loc} (기대값 {status} {where or ""})')
+# 파일이 한 번씩 다 맞아도 아직 옛것을 가진 서버가 섞여 있을 수 있어, 넘김과 사이트맵도 2분까지 다시 묻는다
+end = time.time() + 120
+def rule(path, status, where=None, body=None, name=''):
+    while True:
+        s, h, b = get(BASE, path)
+        loc = h.get('location', ''); loc = loc[len(BASE):] if loc.startswith(BASE) else loc
+        if s == status and where in (None, loc) and body in (None, b): return
+        if time.time() > end: break
+        time.sleep(5)
+    bad.append(f'{name}{path}: {s} {loc} (기대값 {status} {where or ""})')
 
 nf = open(os.path.join(SITE, '404.html'), 'rb').read()
 rule('/', 200, body=home); rule('/index', 301, '/'); rule('/rent?utm_source=x', 301, '/rent.html?utm_source=x')
@@ -58,9 +64,7 @@ pages = [f for f in files if f.endswith('.html') and '/' not in f and f != 'inde
 with ThreadPoolExecutor(24) as ex: list(ex.map(lambda f: rule('/' + f[:-5], 301, '/' + f), pages))
 
 urls = re.findall(r'<loc>https?://[^/]+(/[^<]*)</loc>', open(os.path.join(SITE, 'sitemap.xml'), encoding='utf-8').read())
-with ThreadPoolExecutor(24) as ex:
-    for u, (s, h, b) in zip(urls, ex.map(lambda u: get(BASE, u), urls)):
-        if s != 200: bad.append(f'사이트맵 {u}: {s}')
+with ThreadPoolExecutor(24) as ex: list(ex.map(lambda u: rule(u, 200, name='사이트맵 '), urls))
 
 print(f'파일 {len(files)}개(apt 자료 {sum(f.startswith("apt/") for f in files)}개), 쪽 {len(pages) + 1}개, 사이트맵 주소 {len(urls)}개를 견줌')
 for x in bad[:60]: print('다름:', x)

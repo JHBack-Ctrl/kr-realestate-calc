@@ -4,15 +4,15 @@
 
 https의 www 없는 주소가 클라우드플레어에서 200으로 열리고, http와 www는 같은 쪽의 그 주소로 한 번에 301로 넘어가는지 확인한다. 다르면 종료 코드 1.
 """
-import http.client, socket, ssl, sys
+import http.client, socket, ssl, sys, time
 from urllib.parse import urlsplit
 
 BASE = sys.argv[1].rstrip('/'); HOST = urlsplit(BASE).netloc
 bad = []
 
-def get(scheme, host, path):
+def once(scheme, host, path):
     try:
-        c = http.client.HTTPSConnection(host, timeout=20, context=ssl.create_default_context()) if scheme == 'https' else http.client.HTTPConnection(host, timeout=20)
+        c = http.client.HTTPSConnection(host, timeout=10, context=ssl.create_default_context()) if scheme == 'https' else http.client.HTTPConnection(host, timeout=10)
         c.connect()
         who = dict(x[0] for x in c.sock.getpeercert()['issuer']).get('organizationName', '') if scheme == 'https' else ''
         c.request('GET', path, headers={'User-Agent': 'Mozilla/5.0 (site check)'})
@@ -21,9 +21,17 @@ def get(scheme, host, path):
     except (OSError, http.client.HTTPException) as e:
         return 0, {'error': f'{type(e).__name__}: {e}'}, ''
 
-for h in (HOST, 'www.' + HOST):
+def get(*a):
+    """한 번 끊기거나 서버가 잠깐 5xx를 내면 세 번까지 다시 묻는다. 여기서 실패하면 배포가 실패로 남는다"""
+    for k in range(3):
+        r = once(*a)
+        if 0 < r[0] < 500 and r[0] != 429: break
+        time.sleep(2 * (k + 1))
+    return r
+
+for h in (HOST, 'www.' + HOST):   # 보여 주기만 한다. 정말 찾지 못하면 아래 요청이 실패한다
     try: print(f'{h}: {", ".join(sorted({x[4][0] for x in socket.getaddrinfo(h, 443, socket.AF_INET)}))}')
-    except OSError as e: bad.append(f'{h}: 주소를 찾지 못함({e})')
+    except OSError as e: print(f'{h}: 주소를 찾지 못함({e})')
 
 s, h, who = get('https', HOST, '/')
 where = '클라우드플레어' if 'cf-ray' in h else '깃허브' if 'x-github-request-id' in h else '모름'

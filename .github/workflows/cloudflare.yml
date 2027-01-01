@@ -2,7 +2,8 @@ name: Upload to Cloudflare
 
 # 깃허브에 올린 묶음을 그대로 클라우드플레어 Workers 정적 자산으로 올린다. 2027-01-02부터 방문자가 보는 사이트가 이것이다.
 # pages.yml이 사이트를 만든 뒤 부른다. 저장소를 따로 빌드하지 않으므로 받은 자료(실거래가, 청약, 공매)가 똑같이 들어간다.
-# 올리지 못하거나 진짜 주소가 묶음과 다르면 실패로 끝나 깃허브가 메일로 알린다. 올리지 못해도 사이트는 지난번에 올린 그대로 열린다
+# 올리지 못하거나 진짜 주소가 묶음과 다르면 실패로 끝난다. 올리지 못해도 사이트는 지난번에 올린 그대로 열린다.
+# 머지와 예약 실행이면 깃허브가 메일로 알린다. 봇이 부른 배포(실거래가를 받은 뒤, LH 때문에 다시 도는 것)는 메일이 없고 Actions 화면에만 남는다
 on:
   workflow_call:
     secrets:
@@ -10,7 +11,7 @@ on:
         required: false
       CLOUDFLARE_ACCOUNT_ID:
         required: false
-  # 따로 돌리면 마지막으로 배포한 묶음을 다시 올리고 견준다
+  # 따로 돌리면 main에서 마지막으로 만든 묶음(하루 보관)을 다시 올리고 견준다
   workflow_dispatch:
 
 permissions:
@@ -33,7 +34,8 @@ jobs:
         with:
           sparse-checkout: tools/cloudflare
 
-      # pages.yml이 불렀으면 같은 실행의 묶음, 손으로 돌렸으면 마지막으로 성공한 배포의 묶음
+      # pages.yml이 불렀으면 같은 실행의 묶음, 손으로 돌렸으면 main에서 마지막으로 만든 묶음.
+      # 성공한 실행에서 고르면 안 된다. 올리기에 실패한 실행이 빠져 그 앞의 옛 묶음이 올라간다
       - name: Find the deployed site
         id: src
         env:
@@ -42,8 +44,9 @@ jobs:
         run: |
           case "$CALLED" in
             */pages.yml@*) run=$GITHUB_RUN_ID;;
-            *) run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id');;
+            *) run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=100" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")] | max_by(.created_at) | .workflow_run.id // empty');;
           esac
+          if [ -z "$run" ]; then echo "::error::남아 있는 묶음이 없습니다(하루만 보관). 「Deploy to GitHub Pages」를 새로 돌리세요"; exit 1; fi
           echo "run=$run" >> "$GITHUB_OUTPUT"; echo "묶음: 실행 $run"
 
       - name: Get the deployed site
