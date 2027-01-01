@@ -1,9 +1,11 @@
 {
-  // 클라우드플레어 Workers 정적 자산(2027-01-02). 스크립트 없이 파일만 올린다. 지금은 시험 주소(workers.dev)에만 나간다.
-  // 배포할 때 .github/workflows/cloudflare.yml이 깃허브 Pages에 올린 묶음을 그대로 풀어 site/에 두고, 이 폴더의 _headers와 _redirects를 함께 올린다
+  // 클라우드플레어 Workers 정적 자산(2027-01-02). 스크립트 없이 파일만 올린다.
+  // 배포할 때 .github/workflows/cloudflare.yml이 깃허브 Pages에 올린 묶음을 그대로 풀어 site/에 두고, 이 폴더의 _headers와 _redirects를 함께 올린다.
+  // 도메인은 클라우드플레어 화면의 「Workers 경로」에서 이었다(xn--989anm2s84p8on6teba611m.com/*). 여기에 routes를 적지 않아도 지워지지 않는다
   "name": "kr-realestate-calc",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
+  // 시험 주소(workers.dev)는 도메인을 옮긴 뒤 껐다. 같은 내용이 두 주소로 열리지 않게 그대로 둘 것
+  "workers_dev": false,
   "preview_urls": false,
   "assets": {
     "directory": "./site",

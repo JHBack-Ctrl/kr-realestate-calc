@@ -4177,7 +4177,10 @@ print(" ".join(out))`;
   // 클라우드플레어 설정(2027-01-02): 쪽마다 넘김 규칙이 있고, .html 주소를 바꾸지 않으며, 검색 제외는 시험 주소에만. 배포본처럼 tools가 없는 사본은 건너뛴다
   { const dir = path.join(ROOT, 'tools/cloudflare'); if (fs.existsSync(dir)) { const rd = f => fs.readFileSync(path.join(dir, f), 'utf8'), lines = rd('_redirects').split('\n').filter(l => l && l[0] !== '#'), h = rd('_headers'), blocks = h.replace(/^#.*$/gm, '').split(/\n(?=\S)/).filter(b => /X-Robots-Tag/i.test(b));
     expect('클라우드플레어 넘김 규칙', lines.join('\n'), ['/ /index.html 200', '/index / 301', ...fs.readdirSync(ROOT).filter(f => /\.html$/.test(f) && f !== 'index.html').sort().map(f => `/${f.slice(0, -5)} /${f} 301`)].join('\n'));
-    expect('클라우드플레어 설정: .html 유지·404 쪽', [/"html_handling": "none"/, /"not_found_handling": "404-page"/].every(r => r.test(rd('wrangler.jsonc'))), true);
+    expect('클라우드플레어 설정: .html 유지·404 쪽·시험 주소 끔', [/"html_handling": "none"/, /"not_found_handling": "404-page"/, /"workers_dev": false/].every(r => r.test(rd('wrangler.jsonc'))), true);
+    { const y = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8'), job = n => (y.split(new RegExp(`^  ${n}:$`, 'm'))[1] || '').split(/^  [a-z]+:$/m)[0];   // 네이버에는 방문자가 보는 곳에 올라간 뒤에 알리고, 우리 주소를 열 때는 이름을 적는다(Python-urllib은 403)
+      expect('네이버 알림은 클라우드플레어에 올린 뒤', /needs: \[deploy, cloudflare\]/.test(job('indexnow')) && /indexnow\.py/.test(job('indexnow')) && !/python3 -I "\$D\/indexnow/.test(job('deploy')), true);
+      expect('네이버 알림이 접속 이름을 적음', /urlopen\(url[,)]/.test(fs.readFileSync(path.join(ROOT, 'tools/data/indexnow.py'), 'utf8')), false); }
     expect('검색 제외는 시험 주소에만', blocks.length + ' ' + blocks.every(b => /^https:\/\/:worker\.:account\.workers\.dev\//.test(b.trim())), '1 true'); } }
   expect('홈 공공 사이트 주소 표시', await page.$$eval('#c-links .tile .dom', d => d.length === 13 && d.every(x => /^[a-z0-9.-]+\.kr$/.test(x.textContent))), true);
   expect('홈 분류 목록은 설명 없는 촘촘한 타일', await page.$$eval('.sec[id^="c-"] .tile', t => t.length > 30 && t.every(x => !x.querySelector('.d'))), true);

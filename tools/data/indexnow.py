@@ -8,6 +8,7 @@
 import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 ENDPOINT = "https://searchadvisor.naver.com/indexnow"
+UA = "indexnow-client"   # 적지 않으면 파이썬 기본 이름(Python-urllib)으로 나가고, 클라우드플레어가 그 이름을 403으로 막는다(2027-01-02 확인)
 DAILY = {"subscription-schedule.html", "subscription-results.html", "lh-rental.html", "apt-price.html", "villa-price.html", "officetel-price.html", "public-auction.html", "rent-price.html", "my-town.html", "apt-weekly.html"}
 
 def marks(sitemap, dates):
@@ -28,7 +29,7 @@ def live(url, key):
     """방금 올린 열쇠 파일이 사이트에서 읽힐 때까지 잠깐 기다린다"""
     for _ in range(9):
         try:
-            if urllib.request.urlopen(url, timeout=10).read().decode("utf-8", "replace").strip() == key: return True
+            if urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=10).read().decode("utf-8", "replace").strip() == key: return True
         except (urllib.error.URLError, OSError): pass
         time.sleep(10)
     return False
@@ -41,7 +42,7 @@ def main(sitemap_file, dates_file, state_file, key):
     if not urls: print("IndexNow: 바뀐 쪽이 없습니다"); return
     b = body(urls, key)
     if not live(b["keyLocation"], key): print("::warning::IndexNow 열쇠 파일이 아직 열리지 않아 다음 배포 때 알립니다"); return
-    req = urllib.request.Request(ENDPOINT, json.dumps(b).encode(), {"Content-Type": "application/json; charset=utf-8", "User-Agent": "indexnow-client"})
+    req = urllib.request.Request(ENDPOINT, json.dumps(b).encode(), {"Content-Type": "application/json; charset=utf-8", "User-Agent": UA})
     try: code = urllib.request.urlopen(req, timeout=30).status
     except urllib.error.HTTPError as e: code = e.code
     except (urllib.error.URLError, OSError) as e: code = type(e).__name__

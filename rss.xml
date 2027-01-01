@@ -5,8 +5,15 @@
   <link>https://xn--989anm2s84p8on6teba611m.com/</link>
   <description>월세 실부담부터 양도세, 연봉 실수령액까지 계산기와 안내 글</description>
   <language>ko</language>
-  <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 00:00:00 +0900</lastBuildDate>
   <atom:link href="https://xn--989anm2s84p8on6teba611m.com/rss.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>개인정보처리방침 — 전국부동산계산기</title>
+    <link>https://xn--989anm2s84p8on6teba611m.com/privacy.html</link>
+    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/privacy.html</guid>
+    <description>전국부동산계산기의 개인정보처리방침. 계산 입력값은 저장하지 않으며, 광고와 분석에 쓰이는 쿠키 사용 여부와 거부 방법을 안내합니다.</description>
+    <pubDate>Sat, 02 Jan 2027 00:00:00 +0900</pubDate>
+  </item>
   <item>
     <title>2027년 1월 아파트 청약 — 발표일이 겹치는 단지, 발표부터 계약까지 며칠, 접수일 표</title>
     <link>https://xn--989anm2s84p8on6teba611m.com/guide-subscription-this-month.html</link>
@@ -383,13 +390,6 @@
     <link>https://xn--989anm2s84p8on6teba611m.com/conversion.html</link>
     <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/conversion.html</guid>
     <description>전월세 전환율 계산기. 한국은행 기준금리에 2%p를 더한 법정 전환율로 전세를 월세로, 월세를 전세로 환산합니다. 시장 전환율과 나란히 비교하고 계약 갱신 시 상한을 확인하세요.</description>
-    <pubDate>Wed, 30 Dec 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>개인정보처리방침 — 전국부동산계산기</title>
-    <link>https://xn--989anm2s84p8on6teba611m.com/privacy.html</link>
-    <guid isPermaLink="true">https://xn--989anm2s84p8on6teba611m.com/privacy.html</guid>
-    <description>전국부동산계산기의 개인정보처리방침. 계산 입력값은 저장하지 않으며, 광고와 분석에 쓰이는 쿠키 사용 여부와 거부 방법을 안내합니다.</description>
     <pubDate>Wed, 30 Dec 2026 00:00:00 +0900</pubDate>
   </item>
   <item>

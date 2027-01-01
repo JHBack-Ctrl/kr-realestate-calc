@@ -1,7 +1,9 @@
 name: Upload to Cloudflare
 
-# 깃허브 Pages에 올린 묶음을 그대로 클라우드플레어 Workers 정적 자산으로 올린다(2027-01-02). 지금은 시험 주소(workers.dev)에만 나간다.
-# pages.yml이 배포를 마친 뒤 부른다. 여기서 실패해도 깃허브 배포는 이미 끝난 것이라 멈추지 않는다. 저장소를 따로 빌드하지 않으므로 받은 자료가 똑같이 들어간다
+# 깃허브에 올린 묶음을 그대로 클라우드플레어 Workers 정적 자산으로 올린다. 2027-01-02부터 방문자가 보는 사이트가 이것이다.
+# pages.yml이 사이트를 만든 뒤 부른다. 저장소를 따로 빌드하지 않으므로 받은 자료(실거래가, 청약, 공매)가 똑같이 들어간다.
+# 올리지 못하거나 진짜 주소가 묶음과 다르면 실패로 끝난다. 올리지 못해도 사이트는 지난번에 올린 그대로 열린다.
+# 머지와 예약 실행이면 깃허브가 메일로 알린다. 봇이 부른 배포(실거래가를 받은 뒤, LH 때문에 다시 도는 것)는 메일이 없고 Actions 화면에만 남는다
 on:
   workflow_call:
     secrets:
@@ -9,31 +11,31 @@ on:
         required: false
       CLOUDFLARE_ACCOUNT_ID:
         required: false
-  # 따로 돌리면 마지막으로 배포한 묶음을 올리고, 진짜 주소와 모든 쪽의 화면·계산 결과까지 견준다
+  # 따로 돌리면 main에서 마지막으로 만든 묶음(하루 보관)을 다시 올리고 견준다
   workflow_dispatch:
 
 permissions:
   contents: read
   actions: read
 
+env:
+  SITE: https://xn--989anm2s84p8on6teba611m.com
+
 jobs:
   upload:
     runs-on: ubuntu-latest
-    continue-on-error: true
     timeout-minutes: 20
     concurrency:
       group: cloudflare
       cancel-in-progress: false
-    outputs:
-      url: ${{ steps.up.outputs.url }}
-      run: ${{ steps.src.outputs.run }}
     steps:
       - name: Checkout settings
         uses: actions/checkout@v4
         with:
           sparse-checkout: tools/cloudflare
 
-      # pages.yml이 불렀으면 같은 실행의 묶음, 손으로 돌렸으면 마지막으로 성공한 배포의 묶음
+      # pages.yml이 불렀으면 같은 실행의 묶음, 손으로 돌렸으면 main에서 마지막으로 만든 묶음.
+      # 성공한 실행에서 고르면 안 된다. 올리기에 실패한 실행이 빠져 그 앞의 옛 묶음이 올라간다
       - name: Find the deployed site
         id: src
         env:
@@ -42,8 +44,9 @@ jobs:
         run: |
           case "$CALLED" in
             */pages.yml@*) run=$GITHUB_RUN_ID;;
-            *) run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id');;
+            *) run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=100" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")] | max_by(.created_at) | .workflow_run.id // empty');;
           esac
+          if [ -z "$run" ]; then echo "::error::남아 있는 묶음이 없습니다(하루만 보관). 「Deploy to GitHub Pages」를 새로 돌리세요"; exit 1; fi
           echo "run=$run" >> "$GITHUB_OUTPUT"; echo "묶음: 실행 $run"
 
       - name: Get the deployed site
@@ -69,53 +72,21 @@ jobs:
         run: mkdir -p "$RUNNER_TEMP/wr" && npm install --prefix "$RUNNER_TEMP/wr" --no-audit --no-fund wrangler@4.177.0
 
       - name: Upload
-        id: up
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: "false"
         working-directory: cf
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::warning::클라우드플레어 열쇠가 없어 올리지 않았습니다"; exit 1; fi
-          set -o pipefail
-          if ! "$RUNNER_TEMP/wr/node_modules/.bin/wrangler" deploy 2>&1 | tee "$RUNNER_TEMP/up.log"; then echo "::warning::클라우드플레어에 올리지 못했습니다(깃허브 배포는 정상)"; exit 1; fi
-          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/up.log" | head -1)
-          echo "url=$url" >> "$GITHUB_OUTPUT"; echo "시험 주소: $url"
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::클라우드플레어 열쇠가 없어 올리지 못했습니다. 사이트는 지난번에 올린 그대로입니다"; exit 1; fi
+          for k in 1 2 3; do
+            if "$RUNNER_TEMP/wr/node_modules/.bin/wrangler" deploy; then echo "올렸습니다($k번째)"; exit 0; fi
+            echo "올리지 못해 잠시 뒤 다시 합니다($k번째)"; sleep $((k * 20))
+          done
+          echo "::error::클라우드플레어에 세 번 올리지 못했습니다. 사이트는 지난번에 올린 그대로입니다"; exit 1
 
       - name: Check every file
-        if: steps.up.outputs.url != ''
-        run: python3 -I tools/cloudflare/compare.py cf/site "${{ steps.up.outputs.url }}" ${{ contains(github.workflow_ref, '/cloudflare.yml@') && '--live https://xn--989anm2s84p8on6teba611m.com' || '' }}
+        run: python3 -I tools/cloudflare/compare.py cf/site "$SITE"
 
-  # 모든 쪽의 화면과 계산 결과를 진짜 주소와 견준다. 네 대가 나눠 본다. 견준 그림은 90일 남는다
-  screens:
-    needs: upload
-    if: needs.upload.outputs.url != '' && contains(github.workflow_ref, '/cloudflare.yml@')
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [0, 1, 2, 3]
-    steps:
-      - name: Checkout scripts
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: tools/cloudflare
-      - name: Install browser
-        run: |
-          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y > /dev/null
-          npm install --no-audit --no-fund playwright@1.66.1
-          npx playwright install --with-deps chromium > /dev/null
-          sudo apt-get install -y fonts-noto-cjk > /dev/null
-      - name: Compare screens and results
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node tools/cloudflare/compare.js https://xn--989anm2s84p8on6teba611m.com "${{ needs.upload.outputs.url }}" ${{ matrix.part }}/4 "$RUNNER_TEMP/shots"
-      - name: Keep the screens
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screens-${{ matrix.part }}
-          path: ${{ runner.temp }}/shots
-          retention-days: 90
+      - name: Check http and www
+        run: python3 -I tools/cloudflare/domain.py "$SITE"
