@@ -4174,6 +4174,11 @@ print(" ".join(out))`;
     }
     expect('광고 배너 자리와 내용', bad.slice(0, 5).join(', '), ''); expect('배너가 있는 쪽 수(안내 글 / 계산기·표·서식·용어·참고 자료)', one + ' / ' + (two > 90), PAGES.filter(f => f.startsWith('guide-')).length + ' / true');
     expect('쿠팡 스크립트를 싣지 않음', PAGES.filter(f => /<script[^>]*coupang|PartnersCoupang/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))).join(), ''); }
+  // 클라우드플레어 설정(2027-01-02): 쪽마다 넘김 규칙이 있고, .html 주소를 바꾸지 않으며, 검색 제외는 시험 주소에만. 배포본처럼 tools가 없는 사본은 건너뛴다
+  { const dir = path.join(ROOT, 'tools/cloudflare'); if (fs.existsSync(dir)) { const rd = f => fs.readFileSync(path.join(dir, f), 'utf8'), lines = rd('_redirects').split('\n').filter(l => l && l[0] !== '#'), h = rd('_headers'), blocks = h.replace(/^#.*$/gm, '').split(/\n(?=\S)/).filter(b => /X-Robots-Tag/i.test(b));
+    expect('클라우드플레어 넘김 규칙', lines.join('\n'), ['/ /index.html 200', '/index / 301', ...fs.readdirSync(ROOT).filter(f => /\.html$/.test(f) && f !== 'index.html').sort().map(f => `/${f.slice(0, -5)} /${f} 301`)].join('\n'));
+    expect('클라우드플레어 설정: .html 유지·404 쪽', [/"html_handling": "none"/, /"not_found_handling": "404-page"/].every(r => r.test(rd('wrangler.jsonc'))), true);
+    expect('검색 제외는 시험 주소에만', blocks.length + ' ' + blocks.every(b => /^https:\/\/:worker\.:account\.workers\.dev\//.test(b.trim())), '1 true'); } }
   expect('홈 공공 사이트 주소 표시', await page.$$eval('#c-links .tile .dom', d => d.length === 13 && d.every(x => /^[a-z0-9.-]+\.kr$/.test(x.textContent))), true);
   expect('홈 분류 목록은 설명 없는 촘촘한 타일', await page.$$eval('.sec[id^="c-"] .tile', t => t.length > 30 && t.every(x => !x.querySelector('.d'))), true);
   await page.goto(BASE + 'base-rate-history.html'); expect('홈 기준금리 = 기준금리 이력', (await page.innerText('main')).includes(facts[0][1]), true);

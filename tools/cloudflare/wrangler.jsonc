@@ -1,0 +1,14 @@
+{
+  // 클라우드플레어 Workers 정적 자산(2027-01-02). 스크립트 없이 파일만 올린다. 지금은 시험 주소(workers.dev)에만 나간다.
+  // 배포할 때 .github/workflows/cloudflare.yml이 깃허브 Pages에 올린 묶음을 그대로 풀어 site/에 두고, 이 폴더의 _headers와 _redirects를 함께 올린다
+  "name": "kr-realestate-calc",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./site",
+    // 기본값이면 /rent.html을 /rent로 넘겨 검색에 올라간 주소가 모두 바뀐다. 반드시 none
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  }
+}
