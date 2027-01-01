@@ -21,7 +21,9 @@
   // ---- 숫자 ----
   // 「7억」, 「5억 2000만」, 「3천5백만」, 「1.5억」처럼 단위를 붙여 쓴 금액도 읽는다(2027-01-01). 「5억 2천」처럼 억 뒤에 만을 빼고 부르는 말은 5억 2,000만원으로 본다
   var HAN = /[ㄱ-ㅎㅏ-ㅣ가-힣]/, HAN_NUM = { '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8, '구': 9 };
+  // 「1억 2,000원」처럼 끝에 「원」까지 적었으면 줄인 말이 아니므로 적힌 그대로 읽는다
   function parseUnits(s) {
+    var exact = /원\s*$/.test(s);
     s = s.replace(/[일이삼사오육칠팔구]/g, function (c) { return HAN_NUM[c]; }).replace(/[^\d.조억만천백십]/g, '');
     function part(t) {   // 만보다 작은 마디: 「3천5백」, 「2000」, 「1.5」
       var sum = 0, rest = t.replace(/(\d*\.?\d*)([천백십])/g, function (m, n, u) { sum += (n === '' ? 1 : parseFloat(n) || 0) * { '천': 1000, '백': 100, '십': 10 }[u]; return ''; });
@@ -34,7 +36,7 @@
       if (u[0] === '만') man = true; else big = true;
     });
     var tail = part(s);
-    return Math.round(total + (big && !man && tail < 10000 ? tail * 10000 : tail));
+    return Math.round(total + (big && !man && !exact && tail < 10000 ? tail * 10000 : tail));
   }
   function parseMoney(str) {
     var raw = String(str == null ? '' : str), digits;

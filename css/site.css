@@ -61,7 +61,7 @@ button { font: inherit; }
     padding: 0 20px;
     align-items: start;
   }
-  .page-shell > .container { max-width: none; padding: 0; }
+  .page-shell > .container { max-width: none; padding: 0; --side: 0px; }
   .rail { display: block; position: sticky; top: 118px; }   /* 헤더 두 줄(1280~1359px) */
   .rail .slot { padding: 30px 12px 14px; margin: 0; }
   .rail .ad-placeholder { min-height: 560px; font-size: 12.5px; text-align: center; padding: 0 6px; }
@@ -815,12 +815,13 @@ main:not(:has(.promo:not([hidden]))) .promo-top-note { display: none; }
   main:has(.promo-side:not([hidden])) { position: relative; }
   main:has(.promo-side:not([hidden])) .hero { min-height: 232px; padding-right: 344px; position: relative; }
   main:has(.promo-side.promo-strip:not([hidden])) .hero { min-height: 136px; }
-  main .promo-top.promo-side { position: absolute; top: calc(var(--main-top, 0px) + 20px); right: 0; width: 320px; margin: 0; }
+  /* --side: main의 오른쪽 여백. 화면이 넓어 여백이 없어지면 .page-shell > .container가 0px로 바꾼다 */
+  main .promo-top.promo-side { position: absolute; top: calc(var(--main-top, 0px) + 20px); right: var(--side, 24px); width: 320px; margin: 0; }
   .promo-top.promo-side .promo-label { margin-bottom: 4px; }
   .promo-top.promo-side .promo-note { margin-top: 4px; }
   .promo-top.promo-side.promo-strip .promo-label { margin-bottom: 0; }
   main:has(.promo-side:not([hidden])) .hero:has(.has-fav) { padding-right: 460px; }
-  main:has(.has-fav) .promo-top.promo-side { right: 120px; }
+  main:has(.has-fav) .promo-top.promo-side { right: calc(var(--side, 24px) + 120px); }
   main:has(.promo-side:not([hidden])) .hero .fav-btn { position: absolute; top: 40px; right: 0; }
   /* 안내 글은 본문이 720px라, 머리만 바깥 상자 폭까지 넓혀 배너 오른쪽 끝을 계산기 쪽과 같은 선에 둔다 */
   .article:has(> .promo-side:not([hidden])) { max-width: none; }
