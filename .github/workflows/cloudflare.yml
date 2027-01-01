@@ -11,9 +11,6 @@ on:
         required: false
   # 따로 돌리면 마지막으로 배포한 묶음을 올리고, 진짜 주소와 모든 쪽의 화면·계산 결과까지 견준다
   workflow_dispatch:
-  push:
-    branches: [claude/monthly-rent-calculator-mvp-qiqlyb]
-    paths: [.github/workflows/cloudflare.yml, tools/cloudflare/**]
 
 permissions:
   contents: read
