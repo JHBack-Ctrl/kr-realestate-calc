@@ -19,8 +19,27 @@
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { /* 무시 */ } }
 
   // ---- 숫자 ----
+  // 「7억」, 「5억 2000만」, 「3천5백만」, 「1.5억」처럼 단위를 붙여 쓴 금액도 읽는다(2027-01-01). 「5억 2천」처럼 억 뒤에 만을 빼고 부르는 말은 5억 2,000만원으로 본다
+  var HAN = /[ㄱ-ㅎㅏ-ㅣ가-힣]/, HAN_NUM = { '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8, '구': 9 };
+  function parseUnits(s) {
+    s = s.replace(/[일이삼사오육칠팔구]/g, function (c) { return HAN_NUM[c]; }).replace(/[^\d.조억만천백십]/g, '');
+    function part(t) {   // 만보다 작은 마디: 「3천5백」, 「2000」, 「1.5」
+      var sum = 0, rest = t.replace(/(\d*\.?\d*)([천백십])/g, function (m, n, u) { sum += (n === '' ? 1 : parseFloat(n) || 0) * { '천': 1000, '백': 100, '십': 10 }[u]; return ''; });
+      return sum + (parseFloat(rest) || 0);
+    }
+    var total = 0, big = false, man = false;
+    [['조', 1e12], ['억', 1e8], ['만', 1e4]].forEach(function (u) {
+      var i = s.indexOf(u[0]); if (i < 0) return;
+      total += part(s.slice(0, i)) * u[1]; s = s.slice(i + 1);
+      if (u[0] === '만') man = true; else big = true;
+    });
+    var tail = part(s);
+    return Math.round(total + (big && !man && tail < 10000 ? tail * 10000 : tail));
+  }
   function parseMoney(str) {
-    var digits = String(str == null ? '' : str).replace(/[^\d]/g, '');
+    var raw = String(str == null ? '' : str), digits;
+    if (/[조억만천백십]/.test(raw)) { var u = parseUnits(raw); return isFinite(u) && u <= 9e15 ? u : 0; }
+    digits = raw.replace(/^([^.]*)\.\d{0,2}$/, '$1').replace(/[^\d]/g, '');   // 단위 없이 「1.5」면 1원(점을 지워 15가 되지 않게)
     if (!digits) return 0;
     var n = parseInt(digits, 10);
     return isFinite(n) ? n : 0;
@@ -54,9 +73,10 @@
   function setText(id, text) { var el = $(id); if (el) el.textContent = text; }
 
   // ---- 금액 입력 콤마 ----
-  function formatMoneyField(el) {
+  // 한글이 섞여 있으면 넣는 동안은 그대로 두고(글자를 짜 맞추는 중에 고치면 깨진다) 칸을 떠날 때(done) 숫자로 바꾼다
+  function formatMoneyField(el, done) {
     var raw = el.value;
-    if (raw === '') return;
+    if (raw === '' || (!done && (HAN.test(raw) || /^[\d,]*\.\d*$/.test(raw)))) return;   // 「1.5억」을 치는 중의 점도 남겨 둔다
     var n = parseMoney(raw);
     var formatted = n.toLocaleString('ko-KR');
     if (el.value !== formatted) {
@@ -66,8 +86,19 @@
   }
   function bindMoneyInputs(root, onChange) {
     $$('input[data-money]', root).forEach(function (el) {
-      el.addEventListener('input', function () { formatMoneyField(el); if (onChange) onChange(); });
-      el.addEventListener('blur', function () { if (el.value !== '') formatMoneyField(el); });
+      el.addEventListener('input', function (e) { formatMoneyField(el, e.inputType === 'insertFromPaste'); if (onChange) onChange(); });
+      el.addEventListener('change', function () { formatMoneyField(el, true); });
+      el.addEventListener('blur', function () { formatMoneyField(el, true); });
+    });
+    $$('.add-row', root).forEach(function (row) {   // 금액 더하기 단추(site_core.add_buttons)
+      var el = row.parentNode.querySelector('input[data-add]');
+      row.addEventListener('mousedown', function (e) { e.preventDefault(); });   // 입력칸에 있던 초점을 뺏지 않는다. 자판이 내려가며 단추가 밀리면 다른 것을 누르게 된다
+      row.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b || !el) return;
+        var n = +b.getAttribute('data-n');
+        el.value = n ? Math.min(parseMoney(el.value) + n, 9e15).toLocaleString('ko-KR') : '';
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
     });
   }
   function setMoney(id, n) { var el = $(id); if (el) el.value = n ? Number(n).toLocaleString('ko-KR') : (n === 0 ? '0' : ''); }
@@ -94,7 +125,7 @@
     });
   }
 
-  // ---- 즐겨찾기: 계산기 제목 아래 ☆ 버튼. 이 기기 브라우저에만 저장하고 홈 맨 위에 모아 보여 준다(home.js) ----
+  // ---- 즐겨찾기: 계산기 제목 아래 ☆ 버튼. 이 기기 브라우저에만 저장하고 홈 검색창 바로 아래에 모아 보여 준다(home.js) ----
   var FAV_KEY = STORAGE_PREFIX + 'favs', FAV_MAX = 24;
   function getFavs() { try { var v = JSON.parse(lsGet(FAV_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function pageFile() { return location.pathname.split('/').pop() || 'index.html'; }
@@ -108,7 +139,7 @@
       var a = getFavs(), i = a.indexOf(f);
       if (i === -1) a.unshift(f); else a.splice(i, 1);
       lsSet(FAV_KEY, JSON.stringify(a.slice(0, FAV_MAX))); paint();
-      toast(i === -1 ? '홈 맨 위 「즐겨찾기」에 넣었습니다' : '즐겨찾기에서 뺐습니다');
+      toast(i === -1 ? '홈 검색창 아래 「즐겨찾기」에 넣었습니다' : '즐겨찾기에서 뺐습니다');
     });
     paint();
     var top = document.querySelector('main .hero-top');   // 경로 줄 오른쪽(2026-11). 없으면 예전처럼 제목 아래
@@ -531,6 +562,27 @@
     }, { threshold: 0.2 });
     io.observe(target);
   }
+  // 넓은 화면(2027-01-01): 입력하는 동안 결과 숫자가 화면 밖(머리에 가린 것 포함)으로 나가면 오른쪽 칸 아래에 작은 막대로 보인다.
+  // 입력 카드가 화면에 없을 때(아래 설명을 읽을 때)는 띄우지 않는다
+  function bindWideSummary() {
+    var bar = $('sticky-summary'), res = $('result'), form = $('calc-form'), col = document.querySelector('main .layout > .col-sticky');
+    if (!bar || !res || !form || !col || !window.matchMedia) return;
+    var wide = window.matchMedia('(min-width: 900px)'), big = res.querySelector('.result-big') || res, queued = false;
+    function paint() {
+      queued = false;
+      var on = false;
+      if (wide.matches && calcTouched) {
+        var head = document.querySelector('.site-header'), top = head ? head.getBoundingClientRect().bottom : 0, r = big.getBoundingClientRect(), f = form.getBoundingClientRect(), c = col.getBoundingClientRect();
+        on = (r.top < top || r.bottom > window.innerHeight) && f.bottom > top + 60 && f.top < window.innerHeight - 60;
+        bar.style.left = c.left + 'px'; bar.style.width = c.width + 'px';
+      } else if (!wide.matches) { bar.style.left = bar.style.width = ''; }
+      bar.classList.toggle('show-wide', on);
+    }
+    function later() { if (!queued) { queued = true; window.requestAnimationFrame(paint); } }
+    window.addEventListener('scroll', later, { passive: true }); window.addEventListener('resize', later);
+    form.addEventListener('input', later); form.addEventListener('change', later); document.addEventListener('click', later);
+    later();
+  }
 
   // 아무것도 넣지 않은 첫 화면: 결과의 0을 흐리게 하고 안내를 보인다. 값을 넣거나 저장·공유된 값을 불러오면 사라진다
   function paintEmpty() {
@@ -759,7 +811,7 @@
     $$('input[type="number"], input[type="date"], input[type="text"]:not([data-money]), select', form).forEach(function (el) { el.addEventListener('input', edited); el.addEventListener('change', edited); });
     $$('input[type="radio"], input[type="checkbox"]', form).forEach(function (el) { if (el.id !== 'remember-toggle') el.addEventListener('change', edited); });
     form.addEventListener('submit', function (e) {
-      e.preventDefault(); recalc();
+      e.preventDefault(); $$('input[data-money]', form).forEach(function (el) { formatMoneyField(el, true); }); recalc();
       var r = $('result'); if (r && r.scrollIntoView) r.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     $$('.chip[data-preset]').forEach(function (c) {
@@ -779,7 +831,7 @@
     if (linkedNow || (!mem.load() && linked)) { applyState(form, readQuery(linked)); if (o.onApply) o.onApply(); touchCalc(); }
     initStickLeft();
     recalc();
-    bindStickySummary('result');
+    bindStickySummary('result'); bindWideSummary();
     return recalc;
   }
 
@@ -839,11 +891,11 @@
     var d = new Date(), ymd = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     [].forEach.call(document.querySelectorAll('.promo[data-until]'), function (p) {
       var off = function () { p.setAttribute('data-off', ''); p.hidden = true; };
-      var until = p.getAttribute('data-until');   // 비어 있으면 기한 없는 배너
+      var from = p.getAttribute('data-from'), until = p.getAttribute('data-until');   // 비어 있으면 기한 없는 배너
+      if (from) { if (ymd < from) return off(); p.hidden = false; }   // 앞선 행사 배너가 끝난 다음 날부터 보이는 상시 배너
       if (until && ymd > until) return off();
       var img = p.querySelector('img');
       if (img) { img.addEventListener('error', off); if (img.complete && !img.naturalWidth) return off(); }   // 이 스크립트보다 먼저 실패했으면 error가 이미 지나갔다
-      if (p.querySelector('iframe') && navigator.onLine === false) return off();   // 쿠팡 다이나믹 배너(iframe)는 실패를 알 수 없어 오프라인만 미리 가린다
     });
   }
   initPromo();

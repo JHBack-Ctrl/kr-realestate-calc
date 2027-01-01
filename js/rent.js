@@ -43,7 +43,7 @@
     var cum = a.monthly * i.months;
     $('ab-body').hidden = !i.ab;
 
-    S.setText('out-monthly', S.fmtWon(a.monthly)); S.setText('sticky-monthly', S.fmtWon(a.monthly));
+    S.setText('out-monthly', S.fmtWon(a.monthly)); S.setText('sticky-monthly', S.fmtWon(a.monthly) + '원');
     S.setText('out-yearly', S.fmtWon(a.yearly)); S.setText('out-term-k', i.months + '개월'); S.setText('out-cum', S.fmtWon(cum));
     S.setText('out-korean', a.monthly > 0 ? '월 ' + S.fmtKorean(a.monthly) + ' · 연 ' + S.fmtKorean(a.yearly) : '값을 입력하면 바로 계산됩니다.');
     S.setText('bd-rent', S.fmtWon(i.rent)); S.setText('bd-maint', S.fmtWon(i.maint)); S.setText('bd-extra', S.fmtWon(i.extra));

@@ -3817,10 +3817,10 @@ print(" ".join(out))`;
   { const firstLow = [], barEarly = [];
     for (const t of TOOL_PAGES) {
       await fresh(t);
-      const r = await page.evaluate(() => { const el = document.querySelector('#calc-form input:not([type=checkbox]):not([type=radio]):not([type=hidden]), #calc-form select, #calc-form .segmented'); const ad = document.querySelector('.hero > .promo'), adH = ad && ad.offsetParent ? ad.getBoundingClientRect().height + 16 : 0; return { b: Math.round(el.getBoundingClientRect().bottom - adH), ad: Math.round(adH), bar: document.getElementById('sticky-summary').classList.contains('show'), body: !!document.querySelector('.hero .hero-body') }; });
-      if (r.b > 640 || r.ad > 215) firstLow.push(t + ':' + r.b + '+' + r.ad); if (r.bar) barEarly.push(t); if (r.body) firstLow.push(t + ':hero-body');
+      const r = await page.evaluate(() => { const el = document.querySelector('#calc-form input:not([type=checkbox]):not([type=radio]):not([type=hidden]), #calc-form select, #calc-form .segmented'); return { b: Math.round(el.getBoundingClientRect().bottom), ad: document.querySelector('.hero > .promo') ? 1 : 0, bar: document.getElementById('sticky-summary').classList.contains('show'), body: !!document.querySelector('.hero .hero-body') }; });
+      if (r.b > 640 || r.ad) firstLow.push(t + ':' + r.b + '+' + r.ad); if (r.bar) barEarly.push(t); if (r.body) firstLow.push(t + ':hero-body');
     }
-    expect('폰 첫 화면에 첫 입력칸(배너 215px 이내를 빼고 아래 끝 640px 이내)', firstLow.join(',') || '모두', '모두');
+    expect('폰 첫 화면에 첫 입력칸(제목 위 배너 없이 아래 끝 640px 이내)', firstLow.join(',') || '모두', '모두');
     expect('값을 넣기 전 하단 결과 막대', barEarly.join(',') || '안 뜸', '안 뜸'); }
   await fresh('salary.html');
   expect('빈 결과: 흐리게 + 안내', await page.evaluate(() => document.getElementById('result').classList.contains('is-empty') && !document.querySelector('#result .empty-hint').hidden), true);
@@ -3889,11 +3889,18 @@ print(" ".join(out))`;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('.fact-w .fact-go'); expect('홈 「추이 보기」를 누르면 금리 그래프로', [page.url().split('/').pop(), await page.waitForFunction(() => { const t = document.getElementById('rt-t').getBoundingClientRect().top; return t > 50 && t < 200; }, null, { timeout: 5000 }).then(() => true, () => false), await page.isVisible('#rt-plot')].join(' '), 'bank-rates.html#rt-t true true');
   await page.goto(BASE + 'index.html');
-  // 홈 첫 화면(2026-12-29 운영자 요청): 검색창 → 지금 적용 중인 기준(낮게) → 다가오는 분양·청약 일정(자료가 있을 때) → 지금 읽을 글 → (즐겨찾기) → 많이 찾는 계산기 → 제철 묶음.
+  // 홈 첫 화면(2027-01-01 운영자 결정): 검색창 → (즐겨찾기) → 계산기 여섯 → 바로가기 넷 → 지금 적용 중인 기준 → 새로 나온 기능 → 분양·청약 일정(자료가 있을 때) → 지금 읽을 글 → 내 집 마련 → 제철 묶음.
   // 검색하면 결과 수를 알리고 기준·원칙 묶음을 숨긴다
-  expect('홈 기준 띠가 검색창과 바로가기 바로 아래', await page.evaluate(() => { let e = document.querySelector('.tool-search-wrap').nextElementSibling;
-    while (e && /^(tile-count|home-go)$/.test(e.id)) e = e.nextElementSibling; return !!e && e.id === 'facts-sec'; }), true);
-  expect('홈 묶음 순서', await page.$$eval('#facts-sec, #news, #sch-home, #reads, #fav-sec, .sec:has(> .tiles.hot), .season-sec:first-of-type', e => e.map(x => x.id || 'hot').join(' ').replace('sch-home ', '')), 'facts-sec news reads fav-sec hot');
+  expect('홈 기준 띠가 검색창·계산기·바로가기 바로 아래', await page.evaluate(() => { let e = document.querySelector('.tool-search-wrap').nextElementSibling;
+    while (e && /^(tile-count|fav-sec|calc-go|home-go)$/.test(e.id)) e = e.nextElementSibling; return !!e && e.id === 'facts-sec'; }), true);
+  expect('홈 묶음 순서', await page.$$eval('.tool-search-wrap, #fav-sec, #calc-go, #home-go, #facts-sec, #news, #sch-home, #reads, #my-home-sec', e => e.map(x => x.id || '검색').join(' ').replace('sch-home ', '')), '검색 fav-sec calc-go home-go facts-sec news reads my-home-sec');
+  // 검색창 아래 계산기 여섯: 폰은 두 줄, 넓은 화면은 한 줄, 누르는 높이 44px, 첫 화면 안. 즐겨찾기가 있으면 그보다 위에 온다
+  for (const [w, h, rows] of [[320, 568, 2], [360, 800, 2], [390, 844, 2], [500, 900, 2], [1280, 650, 1], [1440, 900, 1]]) { await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => scrollTo(0, 0));
+    expect(`홈 계산기 여섯 ${w}px`, await page.$$eval('#calc-go a', a => { const r = a.map(x => x.getBoundingClientRect()); return [a.map(x => x.textContent).join(), new Set(r.map(q => q.top)).size, r.every(q => q.height >= 44 && q.bottom <= innerHeight), a.every(x => x.scrollWidth <= x.clientWidth), document.documentElement.scrollWidth <= innerWidth].join(' '); }), `월세,중개보수(복비),취득세,대출이자,연봉,양도세 ${rows} true true true`); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.setItem('jipcalc:favs', '["rent.html"]')); await page.goto(BASE + 'index.html');
+  expect('홈 즐겨찾기가 검색창 바로 아래, 계산기 여섯 위', await page.evaluate(() => { const g = s => document.querySelector(s).getBoundingClientRect(); return g('#fav-sec').top >= g('.tool-search-wrap').bottom && g('#fav-sec').bottom <= g('#calc-go').top && g('#fav-sec').top < 460; }), true);
+  await page.evaluate(() => localStorage.removeItem('jipcalc:favs')); await page.goto(BASE + 'index.html');
   // 새로 나온 기능(2026-12-30): 올린 지 14일이 지난 쪽은 빠지고, 다 지나면 줄째 숨는다. 검색 중에도 숨는다. 자료가 빈 쪽(검색 제외)은 넣지 않는다
   { const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), nav = src.match(/<nav class="news"[\s\S]*?<\/nav>/)[0], fs_ = [...nav.matchAll(/href="([^"]+)" data-pub="([^"]+)"/g)];
     expect('새로 나온 기능: 있는 쪽이고 자료가 빈 쪽은 없음', [fs_.length > 0, fs_.every(m => PAGES.includes(m[1]) && !/name="robots" content="noindex/.test(fs.readFileSync(path.join(ROOT, m[1]), 'utf8'))), fs_.every(m => /^\d{4}-\d\d-\d\d$/.test(m[2]))].join(' '), 'true true true');
@@ -3915,14 +3922,41 @@ print(" ".join(out))`;
   expect('홈 제철 묶음은 4개만 보이고 나머지는 접힘', await page.$$eval('.season-sec', s => s.every(x => x.querySelector(':scope > .tiles').children.length <= 4)), true);
   await page.fill('#q', '양도');
   expect('홈 검색 결과 수', /^검색 결과 \d+개$/.test(await page.textContent('#tile-count')), true);
-  expect('홈 검색 중 기준 띠·원칙 숨김', await page.evaluate(() => [document.getElementById('facts-sec'), document.getElementById('home-go'), document.getElementById('principles')].every(e => e.hidden && !e.offsetParent)), true);
+  expect('홈 검색 중 기준 띠·원칙 숨김', await page.evaluate(() => [document.getElementById('facts-sec'), document.getElementById('home-go'), document.getElementById('calc-go'), document.getElementById('principles')].every(e => e.hidden && !e.offsetParent)), true);
   await page.fill('#q', 'ㅋㅋㅋ'); expect('홈 검색 결과 없음 안내', (await page.textContent('#tile-count')).startsWith('찾는 계산기가 없습니다'), true);
   await page.fill('#q', ''); expect('홈 검색 지우면 결과 수·기준 띠 되돌림', await page.evaluate(() => document.getElementById('tile-count').textContent === '' && !document.getElementById('facts-sec').hidden), true);
+  // 금액 칸(2027-01-01): 단위를 붙여 쓴 금액을 읽고, 칸을 떠나면 숫자로 바꾼다. 한 글자씩 쳐도 같아야 한다
+  { await fresh('acquisition-tax.html'); const got = [];
+    for (const v of ['7억', '5억 2000만', '3500만', '5억2천', '3천5백만', '1.5억', '천만원', '칠억', '7억5000만원', '1조 2억', '700000000', '1.5', '가나다']) { await page.fill('#price', ''); await page.focus('#price'); for (const c of v) await page.keyboard.insertText(c); const live = await page.evaluate(() => Site.parseMoney(document.getElementById('price').value)); await page.keyboard.press('Tab'); got.push(v + '=' + await page.inputValue('#price') + (live === await page.evaluate(() => Site.parseMoney(document.getElementById('price').value)) ? '' : '(치는 중 ' + live + ')')); }
+    expect('금액: 단위를 붙여 쓴 말', got.join(' | '), '7억=700,000,000 | 5억 2000만=520,000,000 | 3500만=35,000,000 | 5억2천=520,000,000 | 3천5백만=35,000,000 | 1.5억=150,000,000 | 천만원=10,000,000 | 칠억=700,000,000 | 7억5000만원=750,000,000 | 1조 2억=1,000,200,000,000 | 700000000=700,000,000 | 1.5=1 | 가나다=0');
+    await page.fill('#price', ''); await page.focus('#price'); await page.keyboard.insertText('7억'); expect('금액 「7억」: 떠나기 전에도 계산과 읽기', [await get('out-total'), await page.$eval('.money-hint', e => e.textContent)].join(' '), '12,859,000 7억원');
+    await page.keyboard.press('Enter'); expect('금액 「7억」: 엔터로도 숫자로', await page.inputValue('#price'), '700,000,000');
+    for (const n of ['지우기', '+1억', '+1억', '+1,000만', '+100만']) await page.locator('.add-row button', { hasText: n }).first().click();
+    expect('금액 더하기', [await page.inputValue('#price'), await get('out-total')].join(' '), '211,000,000 2,321,000'); await page.locator('.add-row button', { hasText: '지우기' }).click(); expect('금액 칸 지우기', await page.inputValue('#price'), '');
+    // 더하기 단추: 금액 칸이 있는 계산기마다, 다섯 칸이 넘으면 주요 칸에만. 좁은 칸에서도 글자가 잘리지 않고 누르는 높이 44px
+    const miss = [], cut = [];
+    for (const t of TOOL_PAGES) { const h = fs.readFileSync(path.join(ROOT, t), 'utf8'), f = h.slice(h.indexOf('id="calc-form"')).split('</form>')[0], m = (f.match(/ data-money/g) || []).length, a = (f.match(/class="add-row"/g) || []).length; if (m < 5 ? a !== m : !(a > 0 && a <= 5)) miss.push(`${t} ${a}/${m}`); }
+    expect('더하기 단추가 있는 칸', miss.join(), '');
+    for (const w of [320, 360, 390, 500, 700, 1280, 1440]) { await page.setViewportSize({ width: w, height: 844 }); for (const t of ['rent.html', 'capital-gains-tax.html', 'my-home.html', 'apartment-multiple.html', 'yield.html', 'severance.html', 'hourly-wage.html', 'rent-tax-credit.html']) { await page.goto(BASE + t); const r = await page.$$eval('.add-row button', b => b.filter(x => x.offsetParent && (x.scrollWidth > x.clientWidth || x.getBoundingClientRect().height < 44)).length + (document.documentElement.scrollWidth > innerWidth ? 100 : 0)); if (r) cut.push(`${t} ${w} ${r}`); } }
+    expect('더하기 단추 글자·높이', cut.join(), '');
+    // 넓은 화면 결과 막대: 결과 숫자가 안 보일 때만, 입력 카드가 화면에 있을 때만. 값을 넣기 전에는 뜨지 않는다
+    for (const [w, h] of [[1280, 650], [1440, 900]]) { await page.setViewportSize({ width: w, height: h }); await fresh('rent.html'); await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
+      const bar = async y => { await page.evaluate(v => scrollTo(0, typeof v === 'number' ? v : document.querySelector(v).getBoundingClientRect().top + scrollY - innerHeight / 2), y); await page.waitForTimeout(450); return page.$eval('#sticky-summary', e => getComputedStyle(e).visibility === 'visible'); };
+      const a = [await bar('#jeonseRate')]; await page.click('.chip[data-preset]'); a.push(await bar(0), await bar('#jeonseRate'));
+      expect(`월세 ${w}px 결과 막대: 값 넣기 전 / 맨 위 / 전세 칸`, a.join(' '), 'false false true');
+      expect(`월세 ${w}px 결과 막대 자리와 값`, await page.evaluate(() => { const b = document.getElementById('sticky-summary').getBoundingClientRect(), c = document.querySelector('.layout > .col-sticky').getBoundingClientRect(); return [Math.round(b.left) === Math.round(c.left), Math.round(b.width) === Math.round(c.width), b.bottom <= innerHeight, document.getElementById('sticky-monthly').textContent === document.getElementById('out-monthly').textContent + '원'].join(' '); }), 'true true true true');
+      expect(`월세 ${w}px 설명을 읽을 때는 막대 없음`, await bar('#faq-title'), false); }
+    // 모든 계산기: 입력칸을 하나씩 화면 가운데에 두었을 때 결과 숫자나 막대 가운데 하나는 보인다
+    await page.setViewportSize({ width: 1280, height: 650 }); const lost = [];
+    for (const t of TOOL_PAGES) { await page.goto(BASE + t); await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' }); const c = await page.$('.chip[data-preset]:not([data-preset="clear"])'); if (!c) continue; await c.click();
+      const r = await page.evaluate(async () => { const out = [], big = document.querySelector('#result .result-big') || document.getElementById('result'), bar = document.getElementById('sticky-summary'), top = () => document.querySelector('.site-header').getBoundingClientRect().bottom;
+        for (const e of [...document.querySelectorAll('#calc-form input:not([type=radio]):not([type=checkbox]), #calc-form select')].filter(x => x.offsetParent)) { e.scrollIntoView({ block: 'center' }); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); const q = big.getBoundingClientRect(); if (!(q.top >= top() - 1 && q.bottom <= innerHeight + 1) && !bar.classList.contains('show-wide')) out.push(e.id); } return out.join('+'); }); if (r) lost.push(t + ' ' + r); }
+    expect('넓은 화면: 입력하는 동안 결과 숫자나 막대가 보임', lost.join(', '), ''); await page.setViewportSize({ width: 390, height: 844 }); await page.goto(BASE + 'index.html'); }
   // 홈 광고 배너(쿠팡 파트너스): 쪽에 하나(#promo). 폰은 메뉴 바로 아래·제목 위(2026-12-29 운영자 요청), 넓은 화면은 제목 오른쪽. 「광고」 표시·대가성 문구·링크 속성·그림,
   // 검색 중 숨김, 기간(data-until)이 지나면 숨김
   if (await page.$('#promo')) {
     expect('홈 배너는 맨 위와 가운데 둘', await page.$$eval('.promo', ps => ps.map(p => p.id).join(' ')), 'promo promo-mid');
-    for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); expect(`홈 가운데 배너 ${w}px: 읽을 글 아래·많이 찾는 계산기 바로 위, 칸 폭 같음`, await page.evaluate(() => { const g = e => e.getBoundingClientRect(), m = document.getElementById('promo-mid'), n = m.nextElementSibling, b = g(m), r = g(document.getElementById('reads')), i = g(m.querySelector('img')); return [n.querySelector('h2').textContent, r.bottom <= b.top, b.bottom <= g(n).top, Math.round(b.width) === Math.round(r.width), i.width > 270 && i.width <= 320, document.documentElement.scrollWidth <= innerWidth].join(' '); }), '많이 찾는 계산기 true true true true true'); }
+    for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 844 }); expect(`홈 가운데 배너 ${w}px: 읽을 글 아래·내 집 마련 바로 위, 칸 폭 같음`, await page.evaluate(() => { const g = e => e.getBoundingClientRect(), m = document.getElementById('promo-mid'), n = m.nextElementSibling, b = g(m), r = g(document.getElementById('reads')), i = g(m.querySelector('img')); return [n.querySelector('h2').textContent, r.bottom <= b.top, b.bottom <= g(n).top, Math.round(b.width) === Math.round(r.width), i.width > 270 && i.width <= 320, document.documentElement.scrollWidth <= innerWidth].join(' '); }), '내 집 마련 true true true true true'); }
     await page.setViewportSize({ width: 390, height: 844 });
     expect('홈 가운데 배너 링크·기한·「광고」', await page.$eval('#promo-mid', p => [p.querySelector('a').href, p.querySelector('a').rel, p.dataset.until, p.querySelector('.promo-label').textContent.trim(), !!p.querySelector('.promo-note')].join(' | ')), 'https://link.coupang.com/a/jSHKSLvhfg | sponsored noopener | 2027-01-03 | 광고 · 1월 3일까지, 할인율은 품목마다 다름 | true');
     expect('폰: 배너가 메뉴 아래·제목 위, 첫 화면 안', await page.evaluate(() => { scrollTo(0, 0); const b = document.getElementById('promo').getBoundingClientRect(), k = document.querySelector('.tile-hero .kicker').getBoundingClientRect(), n = document.querySelector('.site-header').getBoundingClientRect(); return b.width > 300 && b.top >= n.bottom && b.bottom <= k.top && b.height <= 120; }), true);
@@ -3956,27 +3990,31 @@ print(" ".join(out))`;
     await page.fill('#q', '양도'); await page.fill('#q', ''); expect('홈 배너 기간 지나면 검색을 지워도 숨김', await page.$$eval('.promo', ps => ps.every(p => p.hidden)), true);
     await page.setViewportSize({ width: 1280, height: 900 }); expect('넓은 화면: 기간 지나면 머리가 원래 한 단', await page.evaluate(() => getComputedStyle(document.querySelector('.tile-hero')).display), 'block');
     await page.setViewportSize({ width: 390, height: 844 }); await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0));
-    // 옆 배너(2026-12-30부터 행사 그림 배너 site_core.PROMO_SIDE): 홈을 뺀 계산기·안내 글·표·서식·용어·참고 자료. 폰은 메뉴 바로 아래·제목 위, 넓은 화면은 제목 오른쪽.
-    // 누르기 전에는 쿠팡에 아무것도 묻지 않고, 좁은 폰에서도 칸을 넘지 않으며, 넓은 화면에서 제목·즐겨찾기 단추와 겹치지 않는다. 다이나믹 배너로 되돌리면 이 묶음의 기대값을 2026-12-29 것(커밋 ab60c01)으로 되돌릴 것
+    // 옆 배너(2026-12-30부터 행사 그림 배너 site_core.PROMO_SIDE): 홈을 뺀 계산기·안내 글·표·서식·용어·참고 자료. 폰은 결과·본문 아래이고 제목 아래에 수수료 문구 한 줄(2027-01-01), 넓은 화면은 제목 오른쪽.
+    // 누르기 전에는 쿠팡에 아무것도 묻지 않고, 좁은 폰에서도 칸을 넘지 않으며, 넓은 화면에서 제목·즐겨찾기 단추와 겹치지 않는다. 행사가 끝난 다음 날부터는 상시 배너(#promo-next)로 바뀐다
     { const G = 'guide-mortgage-interest-deduction.html'; let asked = []; const CP = /coupang\.com/;
       await page.route(CP, r => { asked.push(r.request().url()); return r.fulfill({ contentType: 'text/html', body: '<body style="margin:0;background:#cde">AD</body>' }); });
       const settle = async () => { await page.waitForFunction(() => document.querySelector('#promo img').complete); await page.waitForTimeout(150); };
       for (const [f, w] of [[G, 320], [G, 900], [G, 1280], ['year-end-tax.html', 320], ['year-end-tax.html', 390], ['year-end-tax.html', 1280], ['table-acquisition-tax.html', 390], ['table-acquisition-tax.html', 900],
         ['form-rent-receipt.html', 1280], ['term-dsr.html', 360], ['term-dsr.html', 1280], ['policy.html', 1280]]) {
-        await page.goto('about:blank'); await page.setViewportSize({ width: w, height: 800 }); asked = []; await page.goto(BASE + f); await settle();
-        expect(`${f} ${w}px 배너: 쿠팡에 묻는 횟수·자리`, [asked.length, await page.evaluate(() => { const b = document.getElementById('promo').getBoundingClientRect(), h = document.querySelector('main h1').getBoundingClientRect(); return b.bottom <= h.top ? '위' : b.left >= h.right ? '오른쪽' : '겹침'; })].join(' '), '0 ' + (w < 900 ? '위' : '오른쪽'));
+        await page.goto('about:blank'); await page.setViewportSize({ width: w, height: 800 }); asked = []; await page.goto(BASE + f); await page.evaluate(() => scrollTo(0, 0)); await settle();
+        expect(`${f} ${w}px 배너: 쿠팡에 묻는 횟수·자리`, [asked.length, await page.evaluate(() => { const b = document.getElementById('promo').getBoundingClientRect(), h = document.querySelector('main h1').getBoundingClientRect(); const c = document.querySelector('.related-guides, .article .card, .hero ~ .card').getBoundingClientRect(), n = !!document.querySelector('.promo-top-note').offsetParent; return (b.left >= h.right && b.top < h.bottom ? '오른쪽' : b.top >= c.bottom ? '아래' : '겹침') + (n ? ' 문구' : ''); })].join(' '), '0 ' + (w < 900 ? '아래 문구' : '오른쪽'));
         expect(`${f} ${w}px 배너가 칸 안에 다 보임`, await page.evaluate(() => { const p = document.getElementById('promo'), i = p.querySelector('img'), f = i.getBoundingClientRect(), b = p.getBoundingClientRect(), l = p.querySelector('.promo-label').getBoundingClientRect();
           return i.naturalWidth === 640 && f.width > 280 && f.right <= b.right + .5 && Math.abs(f.width / f.height - 640 / 280) < .03 && l.height < 24 && document.documentElement.scrollWidth <= innerWidth; }), true);
       }
       expect('행사 배너 링크·속성·기한', await page.$eval('#promo a', a => [a.href, a.target, a.rel, a.closest('.promo').dataset.until, !!a.querySelector('img').alt].join(' ')), 'https://link.coupang.com/a/jSHKSLvhfg _blank sponsored noopener 2027-01-03 true');
       expect('행사 배너 「광고」·행사 조건·대가성 문구', [(await page.textContent('#promo .promo-label')).trim(), (await page.textContent('#promo .promo-note')).trim()].join(' | '), '광고 · 1월 3일까지, 할인율은 품목마다 다름 | 이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.');
-      for (const [day, want] of [[3, true], [4, false]]) { await ctx.clock.setFixedTime(new Date(2027, 0, day, day === 3 ? 23 : 0, 5, 0)); await page.goto(BASE + 'loan.html'); expect(`행사 배너 1월 ${day}일 ${want ? '보임' : '숨김'}`, await page.isVisible('#promo'), want); }
+      for (const [day, want] of [[3, true], [4, false]]) { await ctx.clock.setFixedTime(new Date(2027, 0, day, day === 3 ? 23 : 0, 5, 0)); await page.goto(BASE + 'loan.html'); expect(`행사 배너 1월 ${day}일 ${want ? '보임' : '숨김'}`, await page.isVisible('#promo'), want); expect(`상시 배너 1월 ${day}일`, await page.isVisible('#promo-next'), !want); }
+      for (const [f, w] of [['loan.html', 320], ['loan.html', 390], ['loan.html', 1280], [G, 390], [G, 1280], ['term-dsr.html', 900]]) { await page.setViewportSize({ width: w, height: 800 }); await page.goto(BASE + f); await page.evaluate(() => scrollTo(0, 0)); await page.waitForFunction(() => document.querySelector('#promo-next img').complete);
+        expect(`${f} ${w}px 1월 4일부터 상시 배너 하나, 행사 문구 없음`, await page.evaluate(() => { const v = [...document.querySelectorAll('.promo')].filter(p => p.offsetParent), p = v[0], b = p.getBoundingClientRect(), h = document.querySelector('main h1').getBoundingClientRect(), he = document.querySelector('.hero').getBoundingClientRect(), a = p.querySelector('a');
+          return [v.length, a.href, a.getBoundingClientRect().height >= 44 || innerWidth >= 900, p.querySelector('img').naturalWidth, /1월 3일|빅세일/.test(document.querySelector('main').innerText), innerWidth < 900 ? b.top > he.bottom : b.left >= h.right && b.bottom <= he.bottom, !!document.querySelector('.promo-top-note').offsetParent === innerWidth < 900, document.documentElement.scrollWidth <= innerWidth].join(' '); }), '1 https://link.coupang.com/a/jPfXXaxfiu true 705 false true true true'); }
+      await page.setViewportSize({ width: 390, height: 844 }); await page.route('**/img/coupang-today.jpg', r => r.abort()); await page.goto(BASE + 'loan.html'); expect('배너가 안 보이면 제목 아래 수수료 문구도 숨김', await page.waitForFunction(() => document.getElementById('promo-next').hidden && !document.querySelector('.promo-top-note').offsetParent, null, { timeout: 5000 }).then(() => true, () => false), true); await page.unroute('**/img/coupang-today.jpg');
       await ctx.clock.setFixedTime(new Date(2026, 8, 21, 9, 0, 0));
       const hit = []; for (const w of [900, 1440]) for (const f of ['renewal.html', 'tax-calendar.html', 'commercial-rent.html', 'rent.html', 'glossary.html', 'term-choeuseonbyeonje.html', 'subscription-schedule.html', 'guide-minimum-wage-2027.html', 'guide-apartment-multiple.html', G]) {
         await page.setViewportSize({ width: w, height: 800 }); await page.goto(BASE + f);
-        const bad = await page.evaluate(() => { const t = document.getElementById('promo'), a = t.getBoundingClientRect(), h = t.parentNode.getBoundingClientRect();
-          const over = [...t.parentNode.querySelectorAll('h1, .hero-sub, .hero-body, .lead, .meta, .crumbs, .fav-btn')].filter(e => { const q = e.getBoundingClientRect(); return q.right > a.left + 1 && q.left < a.right - 1 && q.bottom > a.top && q.top < a.bottom; }).map(e => e.className || e.tagName);
-          return over.concat(a.width !== 320 || a.bottom > h.bottom || Math.abs(a.right - h.right) > (t.parentNode.querySelector('.fav-btn') ? 121 : 1) ? ['머리 밖'] : [], [...document.querySelectorAll('.article > :not(.hero)')].some(e => e.getBoundingClientRect().width > 720) ? ['본문 폭'] : []).join(','); }); if (bad) hit.push(`${f} ${w} ${bad}`); }
+        const bad = await page.evaluate(() => { const t = document.getElementById('promo'), a = t.getBoundingClientRect(), he = document.querySelector('main .hero'), h = he.getBoundingClientRect();
+          const over = [...he.querySelectorAll('h1, .hero-sub, .hero-body, .lead, .meta, .crumbs, .fav-btn')].filter(e => { const q = e.getBoundingClientRect(); return q.right > a.left + 1 && q.left < a.right - 1 && q.bottom > a.top && q.top < a.bottom; }).map(e => e.className || e.tagName);
+          return over.concat(a.width !== 320 || a.bottom > h.bottom || Math.abs(a.right - h.right) > (he.querySelector('.fav-btn') ? 121 : 1) ? ['머리 밖'] : [], [...document.querySelectorAll('.article > :not(.hero, .promo)')].some(e => e.getBoundingClientRect().width > 720) ? ['본문 폭'] : []).join(','); }); if (bad) hit.push(`${f} ${w} ${bad}`); }
       expect('머리 오른쪽 배너가 제목·즐겨찾기와 겹치지 않음', hit.join(' / '), '');
       // 즐겨찾기 단추는 스크립트가 늦게 붙인다. 단추를 떼어도 제목 폭·머리 높이·배너 자리가 같아야 화면이 밀리지 않는다(2026-12-29)
       const calcs = PAGES.filter(f => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('id="calc-form"')), moved = [];
@@ -4122,17 +4160,17 @@ print(" ".join(out))`;
     expect('빠른 메뉴 둘째·셋째가 안내 글과 청약 달력', await page.$$eval('.tool-nav a', a => [a[1], a[2]].map(x => x.textContent + ' ' + x.getAttribute('href')).join(' / ')), '안내 글 guides.html / 청약 달력 subscription-schedule.html');
     await page.goto(BASE + 'index.html');
   }
-  // 광고 배너 자리(2026-12-29): 홈은 상시 그림 배너, 나머지는 행사 그림 배너(다이나믹 배너로 돌아가면 iframe 하나). 쪽마다 하나이고 머리(hero) 맨 앞에 있다.
+  // 광고 배너 자리(2027-01-01): 홈은 머리 맨 앞 상시 배너, 나머지는 행사 배너 + 행사 뒤에 나올 상시 배너(보이는 것은 하나). HTML에서는 결과·본문 아래에 있고 제목 아래에 수수료 문구가 한 줄 있다.
   // 문서 쪽과 안내 글 목록에는 없다. 쿠팡 스크립트(g.js)는 어디에도 싣지 않는다
   { const norm = s => s.replace(/ class="promo [^"]*" id="[^"]*"/, '').replace(/\s+/g, ' ').trim(), bad = []; let ref = '', one = 0, two = 0;
     for (const f of PAGES.filter(f => f !== 'index.html')) {
       const h = fs.readFileSync(path.join(ROOT, f), 'utf8'), ps = [...h.matchAll(/<aside class="promo [\s\S]*?<\/aside>/g)].map(m => m[0]), guide = f.startsWith('guide-');
       const want = guide || TOOL_PAGES.includes(f) || /^(table-|form-|term-)/.test(f) || ['tables.html', 'forms.html', 'refs.html', 'glossary.html', 'checklist.html', 'policy.html', 'base-rate-history.html', 'bank-rates.html', 'apt-price.html', 'villa-price.html', 'officetel-price.html', 'rent-price.html', 'my-town.html', 'apt-weekly.html', 'housing-stats.html', 'subscription-schedule.html', 'subscription-results.html', 'lh-rental.html', 'public-sale.html', 'public-auction.html'].includes(f) ? 1 : 0;
-      if (ps.length !== want || /<iframe/.test(h)) { bad.push(f + ' 배너 ' + ps.length + '개'); continue; }
+      if (ps.filter(p => !/ data-from=/.test(p)).length !== want || ps.length > 2 || /<iframe/.test(h)) { bad.push(f + ' 배너 ' + ps.length + '개'); continue; }
       if (!want) continue;
       guide ? one++ : two++; if (!ref) ref = norm(ps[0]);
-      if (ps.some(p => norm(p) !== ref)) bad.push(f + ' 내용 다름');
-      if (!/<section class="hero[^>]*>\n *<aside class="promo /.test(h)) bad.push(f + ' 위치');
+      if (norm(ps[0]) !== ref) bad.push(f + ' 내용 다름');
+      if ((h.match(/class="promo-top-note"/g) || []).length !== 1 || h.indexOf('<aside class="promo ') < h.indexOf('</section>') || (TOOL_PAGES.includes(f) && h.indexOf('<aside class="promo ') < h.indexOf('class="next-calcs"'))) bad.push(f + ' 위치');
     }
     expect('광고 배너 자리와 내용', bad.slice(0, 5).join(', '), ''); expect('배너가 있는 쪽 수(안내 글 / 계산기·표·서식·용어·참고 자료)', one + ' / ' + (two > 90), PAGES.filter(f => f.startsWith('guide-')).length + ' / true');
     expect('쿠팡 스크립트를 싣지 않음', PAGES.filter(f => /<script[^>]*coupang|PartnersCoupang/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))).join(), ''); }

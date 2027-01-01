@@ -395,7 +395,13 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 .sticky-summary .k { margin: 0; }
 .sticky-summary .v { margin: 0; }
 .sticky-summary a { color: inherit; text-decoration: none; border: 1px solid rgba(255,255,255,.25); white-space: nowrap; }
-@media (min-width: 900px) { .sticky-summary { display: none; } }
+/* 넓은 화면: 오른쪽 칸 아래에 붙는다. 폭과 왼쪽 자리는 js/common.js bindWideSummary가 정한다 */
+@media (min-width: 900px) {
+  .sticky-summary { bottom: 16px; right: auto; visibility: hidden; box-sizing: border-box; }
+  .sticky-summary.show { transform: translateY(120%); }
+  .sticky-summary.show-wide { transform: none; visibility: visible; }
+  .sticky-summary.show-wide ~ .toast { bottom: 92px; }   /* 「링크를 복사했습니다」 알림이 막대를 덮지 않게 */
+}
 
 /* ---------- 푸터 ---------- */
 .site-footer { border-top: 1px solid var(--line); color: var(--ink-3); }
@@ -673,8 +679,6 @@ details[open] .details-summary::after { content: "접기"; }
 .tile .d { color: var(--ink-3);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
-.tiles.hot .tile .ico { background: var(--accent); }
-.tiles.hot .tile .ico svg { stroke: var(--accent-ink); }
 
 .tiles.mini .tile { flex-direction: row; align-items: center; }
 .tiles.mini .tile .ico { width: 32px; height: 32px; }
@@ -770,12 +774,13 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 /* 홈 광고 배너(쿠팡 파트너스, 2026-12-22): 위에 「광고」, 아래에 대가성 문구 */
 .promo { max-width: 720px; }
 .promo[hidden] { display: none; }
-/* 계산기·안내 글·표·서식·용어의 쿠팡 다이나믹 배너(320x140 고정 iframe). 칸이 320px보다 좁은 폰(화면 폭 351px 이하)은 0.9배로 줄여 오른쪽 단추가 잘리지 않게 한다 */
 .promo-side { max-width: 320px; }
-.promo-frame { overflow: hidden; height: 140px; }
-.promo-frame iframe { display: block; width: 320px; height: 140px; border: 0; }
-@media (max-width: 351px) { .promo-frame { height: 126px; } .promo-frame iframe { transform: scale(.9); transform-origin: 0 0; } }
-@media print { .promo { display: none !important; } }
+.promo-side.promo-strip { max-width: 480px; }
+@media print { .promo, .promo-top-note, .add-row { display: none !important; } }
+/* 폰: 제목 아래 수수료 문구. 배너가 안 보이면(기간이 지남, 그림 실패) 문구도 뺀다 */
+.promo-top-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+main:not(:has(.promo:not([hidden]))) .promo-top-note { display: none; }
+@media (min-width: 900px) { .promo-top-note { display: none; } }
 .promo-label { margin: 0 0 6px; font-weight: 600; color: var(--ink-3); }
 .promo-link { display: block; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); }
 .promo-link img { display: block; width: 100%; height: auto; }
@@ -789,10 +794,11 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
 .promo-strip .promo-link img { border: 1px solid var(--line); border-radius: var(--radius-sm); box-sizing: border-box; }
 .promo-strip .promo-label { margin-bottom: 0; }
 .promo-strip .promo-note { margin-top: 0; }
-/* 폰·태블릿: 메뉴 바로 아래, 제목 위(2026-12-29 운영자 요청). 첫 화면을 덜 차지하게 위아래 여백을 줄인다 */
+/* 폰·태블릿: 홈은 메뉴 바로 아래·제목 위, 그 밖의 쪽은 결과와 본문 아래(2027-01-01 운영자 결정) */
 @media (max-width: 899px) {
   .hero:has(> .promo:not([hidden])) { padding-top: 10px; }
   .hero > .promo { margin: 0 0 16px; }
+  .promo-side { margin: 20px 0; }
   .promo .promo-label { margin-bottom: 2px; }
   .promo .promo-note { margin-top: 2px; line-height: 1.4; }
 }
@@ -804,18 +810,21 @@ a.n { text-decoration: none; font-weight: 600; color: var(--accent); }
   .promo-top .promo-note { font-size: 12px; }
   .tile-hero > .promo-top.promo-strip { flex-basis: 400px; }
   .promo-top.promo-strip .promo-label, .promo-top.promo-side .promo-label { position: static; padding: 0; background: none; color: var(--ink-3); }
-  /* 계산기·표·서식·용어: 머리 오른쪽 배너(운영자가 고른 자리). 제목은 남은 폭에서 줄을 바꾸고, 계산기는 즐겨찾기 단추 왼쪽에 둔다 */
-  .hero:has(> .promo-side:not([hidden])) { position: relative; min-height: 232px; padding-right: 344px; }
-  .hero > .promo-top.promo-side { position: absolute; top: 20px; right: 0; width: 320px; margin: 0; }
+  /* 홈을 뺀 쪽: HTML에서는 본문 아래에 있고, 넓은 화면에서는 제목 오른쪽으로 올린다. 제목은 남은 폭에서 줄을 바꾸고, 계산기는 즐겨찾기 단추 왼쪽에 둔다.
+     자리는 본문 상자(main) 위 끝에서 잰다. 즐겨찾기 단추는 스크립트가 늦게 붙이므로 단추가 아니라 .has-fav(빌드가 계산기에 붙임)로 잡는다 */
+  main:has(.promo-side:not([hidden])) { position: relative; }
+  main:has(.promo-side:not([hidden])) .hero { min-height: 232px; padding-right: 344px; position: relative; }
+  main:has(.promo-side.promo-strip:not([hidden])) .hero { min-height: 136px; }
+  main .promo-top.promo-side { position: absolute; top: calc(var(--main-top, 0px) + 20px); right: 0; width: 320px; margin: 0; }
   .promo-top.promo-side .promo-label { margin-bottom: 4px; }
   .promo-top.promo-side .promo-note { margin-top: 4px; }
-  /* 즐겨찾기 단추는 스크립트가 늦게 붙인다. 단추가 아니라 .has-fav(빌드가 계산기에 붙임)로 자리를 잡아야 제목과 배너가 뒤늦게 밀리지 않는다 */
-  .hero:has(> .promo-side:not([hidden])):has(.has-fav) { padding-right: 460px; }
-  .hero:has(.has-fav) > .promo-top.promo-side { right: 120px; }
-  .hero:has(> .promo-side:not([hidden])) .fav-btn { position: absolute; top: 40px; right: 0; }
+  .promo-top.promo-side.promo-strip .promo-label { margin-bottom: 0; }
+  main:has(.promo-side:not([hidden])) .hero:has(.has-fav) { padding-right: 460px; }
+  main:has(.has-fav) .promo-top.promo-side { right: 120px; }
+  main:has(.promo-side:not([hidden])) .hero .fav-btn { position: absolute; top: 40px; right: 0; }
   /* 안내 글은 본문이 720px라, 머리만 바깥 상자 폭까지 넓혀 배너 오른쪽 끝을 계산기 쪽과 같은 선에 둔다 */
-  .article:has(> .hero > .promo-side:not([hidden])) { max-width: none; }
-  .article:has(> .hero > .promo-side:not([hidden])) > :not(.hero) { max-width: 720px; }
+  .article:has(> .promo-side:not([hidden])) { max-width: none; }
+  .article:has(> .promo-side:not([hidden])) > :not(.hero, .promo) { max-width: 720px; }
 }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 900px) { .facts { grid-template-columns: repeat(4, auto); } }
@@ -1362,6 +1371,19 @@ a.chip { display: inline-flex; align-items: center; }
 /* 홈 「지금 읽을 글」(2026-12-27): 제목 · 핵심 숫자 · 한 문장 요약 */
 /* 새로 나온 기능(2026-12-30): 기준 칸 아래 한 줄. 폰에서는 옆으로 밀고, 넓은 화면에서는 줄을 바꾼다 */
 /* 홈 검색창 아래 바로가기 네 칸 */
+/* 홈 검색창 아래 계산기 여섯(2027-01-01) */
+.calc-go { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+.calc-go[hidden] { display: none; }
+.calc-go a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: -.02em; text-align: center; text-decoration: none; }
+.calc-go a:hover { border-color: var(--accent); }
+@media (max-width: 359px) { .calc-go a { font-size: 13px; } }
+@media (min-width: 900px) { .calc-go { grid-template-columns: repeat(6, minmax(0, 1fr)); } .calc-go a { font-size: 15px; } }
+.tool-search-wrap ~ .fav-sec { margin: 0 0 16px; }
+/* 금액 칸 아래 더하기 단추(2027-01-01, site_core.add_buttons) */
+.add-row { display: flex; gap: 6px; margin-top: 8px; }
+.add-row button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; cursor: pointer; }
+@media (hover: hover) { .add-row button:hover { border-color: var(--accent); color: var(--ink); } }
+.add-row button:active { background: var(--fill); }
 .go { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 24px; }
 .go[hidden] { display: none; }
 .go a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 72px; padding: 8px 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
@@ -1406,10 +1428,6 @@ a.chip { display: inline-flex; align-items: center; }
 .tile .ico { border-radius: var(--radius-sm); }
 .tile .t { font-size: 15px; letter-spacing: -.02em; line-height: 1.35; }
 .tile .d { font-size: 12px; line-height: 1.5; margin-top: -4px; }
-.tiles.hot .tile { background: var(--surface); border-color: var(--line); min-height: 128px; }
-.tiles.hot .tile:hover { border-color: var(--accent); }
-@media (min-width: 980px) { .tiles.hot { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tiles.hot .tile { min-height: 0; } }
-.tiles.hot .tile .ico { width: 36px; height: 36px; }
 .tiles.mini .tile { padding: 12px 12px; gap: 10px; min-height: 56px; }
 .tiles.mini .tile .ico { border-radius: 8px; }
 .tiles.mini .tile .t { font-size: 14px; font-weight: 600; letter-spacing: -.02em; }
@@ -1486,8 +1504,6 @@ a.chip { display: inline-flex; align-items: center; }
 
 /* ---------- 다크: 꽉 찬 민트색 면을 줄인다 ---------- */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tiles.hot .tile .ico { background: var(--accent-soft); }
-  :root:not([data-theme="light"]) .tiles.hot .tile .ico svg { stroke: var(--accent-2); }
   :root:not([data-theme="light"]) .segmented { background: var(--bg); }
   :root:not([data-theme="light"]) .seg-option input:checked + span { background: #343834; box-shadow: 0 0 0 1px #474c47; }
   :root:not([data-theme="light"]) .toggle .knob::after { background: #eceeea; }
@@ -1496,8 +1512,6 @@ a.chip { display: inline-flex; align-items: center; }
   :root:not([data-theme="light"]) .btn-primary:hover, :root:not([data-theme="light"]) .kn-cta:hover { background: #24886b; }
   :root:not([data-theme="light"]) .field select, :root:not([data-theme="light"]) .sch-filter select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23959b95' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5l4 4 4-4'/%3E%3C/svg%3E"); }
 }
-:root[data-theme="dark"] .tiles.hot .tile .ico { background: var(--accent-soft); }
-:root[data-theme="dark"] .tiles.hot .tile .ico svg { stroke: var(--accent-2); }
 :root[data-theme="dark"] .segmented { background: var(--bg); }
 :root[data-theme="dark"] .seg-option input:checked + span { background: #343834; box-shadow: 0 0 0 1px #474c47; }
 :root[data-theme="dark"] .toggle .knob::after { background: #eceeea; }

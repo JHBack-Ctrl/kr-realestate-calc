@@ -1127,6 +1127,12 @@ def bottom_nav(path):
 HOME_GO = [(APT_PAGE, "실거래가", '<path d="M4 20V9l6-4v15M10 20h10V11l-10-2M7 11v.01M7 15v.01M14 14v.01M14 17v.01M17 14v.01M17 17v.01"/>'),
            (WEEK_PAGE, "매매 동향", BOTTOM_NAV[3][2]), ("my-home.html", "내 집 마련", BOTTOM_NAV[4][2]),
            ("#c-links", "공공 사이트", '<path d="M3.5 9.5L12 4l8.5 5.5zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20.5h17"/>')]
+# 홈 검색창 바로 아래 계산기 여섯(2027-01-01 운영자 요청). 예전 「많이 찾는 계산기」 묶음을 대신한다
+HOME_CALC = [("rent.html", "월세"), ("fee.html", "중개보수(복비)"), ("acquisition-tax.html", "취득세"), ("loan.html", "대출이자"), ("salary.html", "연봉"), ("capital-gains-tax.html", "양도세")]
+def home_calc():
+    assert all(f in {t[0] for t in TOOLS} for f, _n in HOME_CALC), "HOME_CALC에 없는 계산기"
+    return '\n    <nav class="calc-go" id="calc-go" aria-label="많이 찾는 계산기">' + "".join(f'<a href="{f}">{n}</a>' for f, n in HOME_CALC) + '</nav>'
+
 def home_go():
     return ('\n    <nav class="go" id="home-go" aria-label="바로가기">' + "".join(f'<a href="{h}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{i}</svg></span><span>{n}</span></a>' for h, n, i in HOME_GO) + '</nav>')
 
@@ -1555,9 +1561,43 @@ def fill_rules_date(main, scripts):
         if m: return main.replace(empty, '<span id="rules-date">' + html_mod.escape(m.group(1), quote=False) + '</span>', 1)
     return main
 
+# 금액 칸 아래 더하기 단추(2027-01-01 운영자 요청): 0을 세어 넣지 않게. 단추는 js/common.js가 잇는다.
+# 단추의 크기는 그 칸의 예시 금액으로 정하고, 예시가 없거나 0인 칸은 ADD_SIZE에 적는다. 금액 칸이 다섯 개가 넘는 계산기는 ADD_MAIN에 적은 주요 칸에만 둔다
+ADD_STEPS = {"big": [(100000000, "+1억"), (10000000, "+1,000만"), (1000000, "+100만")], "mid": [(1000000, "+100만"), (100000, "+10만"), (10000, "+1만")],
+             "small": [(100000, "+10만"), (10000, "+1만")], "wage": [(1000, "+1,000"), (100, "+100")]}
+ADD_MAIN = {"capital-gains-tax.html": "giftValue acqPrice donorPrice salePrice mpValue", "commercial-rent.html": "deposit rent newDeposit newRent", "dsr.html": "income value",
+            "holding-tax.html": "p1 p2 p3 p4 p5", "home-buying-cash.html": "price loan have", "income-tax.html": "revenue expense", "inheritance-tax.html": "estate debt",
+            "pension-tax-credit.html": "income saving irp", "rent.html": "rent maint deposit jeonse", "year-end-tax.html": "salary credit debit", "yield.html": "price deposit rent loan"}
+ADD_SIZE = {"fee.html deposit": "big", "gift-tax.html prior": "big", "gift-tax.html priorTax": "big", "inheritance-tax.html debt": "big", "income-tax.html expense": "big", "jeonse-fraud-check.html senior": "big",
+            "jeonse-insurance.html senior": "big", "jeonse-insurance.html multi": "big", "jeonse-loan.html cap": "big", "my-home.html existing": "mid", "pension-tax-credit.html irp": "mid",
+            "registration-cost.html acq": "mid", "registration-cost.html agent": "small", "rental-income-tax.html deposit": "big", "severance.html bonus": "mid", "severance.html leavePay": "mid",
+            "severance.html ordinary": "mid", "year-end-tax.html credit": "big", "year-end-tax.html debit": "big", "yield.html loan": "big"}
+ADD_RE = r'<div class="add-row".*?</div>'
+_MONEY_FIELD = re.compile(r'(<div class="input-wrap">)<input([^>]*?) data-money(?: data-add)?>(.*?</div>)', re.S)
+def add_buttons(path, main):
+    main = re.sub(ADD_RE, "", main, flags=re.S).replace(" data-money data-add", " data-money")      # 본문을 HTML에서 다시 읽는 쪽
+    a = main.find('id="calc-form"')
+    if a < 0: return main
+    b = main.index("</form>", a); form = main[a:b]; n = form.count(" data-money"); want = ADD_MAIN.get(path, "").split()
+    assert n < 5 or want, f"{path}: 금액 칸이 {n}개인데 ADD_MAIN에 주요 칸이 없습니다"
+    done = []
+    def fix(m):
+        i = re.search(r' id="([^"]+)"', m.group(2)).group(1)
+        if want and i not in want: return m.group(0)
+        ph = int(re.sub(r"\D", "", (re.search(r'placeholder="([^"]*)"', m.group(2)) or [0, ""])[1]) or 0)
+        size = ADD_SIZE.get(f"{path} {i}") or (None if not ph else "big" if ph >= 10000000 else "mid" if ph >= 1000000 else "small" if ph >= 100000 else "wage")
+        assert size, f"{path} {i}: 예시 금액이 없어 더하기 단추 크기를 정할 수 없습니다(ADD_SIZE)"
+        done.append(i)
+        btn = "".join(f'<button type="button" data-n="{v}">{t}</button>' for v, t in ADD_STEPS[size])
+        return f'{m.group(1)}<input{m.group(2)} data-money data-add>{m.group(3)}<div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet>{btn}<button type="button" data-n="0">지우기</button></div>'
+    form = _MONEY_FIELD.sub(fix, form)
+    miss = [w for w in want if w not in done] or (n < 5 and len(done) != n and [f"{n}칸 중 {len(done)}칸"])
+    assert not miss, f"{path}: 더하기 단추를 달지 못한 칸 {miss}"
+    return main[:a] + form + main[b:]
+
 def page(title, desc, path, main_html, extra_head="", scripts=(), noindex=False, sticky=None, with_rails=True, disclaimer=None, og_type="website"):
     main_html = link_terms(path, calc_button(calc_head(with_add(path, with_crumbs(path, fill_rules_date(main_html, scripts))), path)))
-    main_html = place_promo(path, fit_tables(fit_suffixes(example_placeholders(main_html))))
+    main_html = place_promo(path, add_buttons(path, fit_tables(fit_suffixes(example_placeholders(main_html)))))
     # "lib:js/fee.js"처럼 적은 것은 식만 빌려 쓰는 다른 계산기 스크립트다(js/common.js asLib). 기준일(RULES_DATE)도 그 파일에서는 읽지 않는다
     sc = "".join(f'\n  <script src="{asset(s[4:])}" data-lib></script>' if s.startswith("lib:") else f'\n  <script src="{asset(s)}"></script>' for s in scripts)
     sticky_html = f'''
@@ -1630,8 +1670,8 @@ def prose_section(title, blocks, sid="guide-title"):
 
 INLINE_AD = ''  # 본문 광고 자리. rail() 주석 참고
 
-# 광고 배너(쿠팡 파트너스, 2026-12-22~). 쪽마다 하나이고 머리(hero) 맨 앞에 둔다. 폰은 메뉴 바로 아래·제목 위, 넓은 화면은 CSS가 제목 오른쪽에 놓는다.
-# - 홈: 아래 PROMO(그림 배너). 그 밖의 쪽: PROMO_SIDE(그림 배너)가 있으면 그것, 없으면 PROMO_DYN(다이나믹 배너). 자리는 place_promo
+# 광고 배너(쿠팡 파트너스, 2026-12-22~). 보이는 것은 쪽마다 하나(홈은 행사 동안 둘). 홈은 머리 맨 앞, 그 밖의 쪽은 결과와 본문 아래에 두고 넓은 화면에서만 CSS가 제목 오른쪽으로 올린다.
+# - 홈: 아래 PROMO(상시 배너). 그 밖의 쪽: PROMO_SIDE(행사 배너)가 있으면 그 기간에는 그것, 아니면 PROMO. 자리는 place_promo
 # 배너 바로 위에 「광고」, 아래에 대가성 문구를 글자로 둔다. 그림은 이 사이트에 올려 둔 파일이라 화면을 여는 것만으로는 쿠팡에 아무것도 가지 않는다.
 # 배너는 처음부터 보이고, until(마지막 날)이 지나면 js/common.js가 숨긴다(2026-12-30. 전에는 숨겨 두었다가 보였는데 뒤늦게 나타나 제목이 밀렸음). 그림을 못 불러오면 배너째 숨긴다. 쪽 수정일(page_dates)에는 치지 않는다.
 # 기획전이 끝나면 None으로 바꾸고 img 파일을 지우고, 개인정보처리방침 6항을 확인할 것
@@ -1640,22 +1680,19 @@ INLINE_AD = ''  # 본문 광고 자리. rail() 주석 참고
 # {"href": "https://link.coupang.com/re/기획전?lptag=운영자ID", "img": "img/파일.jpg", "w": 720, "h": 380, "alt": "기획전 이름", "until": "마지막 날"}
 # 2026-12-27부터: 쿠팡 파트너스 배너 만들기 화면의 728x90 상시 배너(운영자가 준 HTML 태그의 링크. 그림은 그 화면에서 잘라 올림)
 PROMO = {"href": "https://link.coupang.com/a/jPfXXaxfiu", "img": "img/coupang-today.jpg", "w": 705, "h": 83, "alt": "오늘의 쿠팡 특가 바로가기", "until": None}
-# 쿠팡 다이나믹 배너(2026-12-29, 운영자가 준 iframe 코드). 홈만 위 PROMO 그대로이고 계산기·안내 글·표·서식·용어·참고 자료에는 이것을 건다. None이면 홈 말고는 배너가 없다
-# - 자리: 쪽마다 하나. 폰은 메뉴 바로 아래·제목 위(2026-12-29 운영자 요청으로 본문 아래에서 옮김), 넓은 화면(900px 이상)은 제목 오른쪽(계산기는 즐겨찾기 단추 왼쪽)
-# - 상품을 쿠팡 서버에서 불러오므로 화면에 가까워지면(loading="lazy") 방문자 접속이 쿠팡에 전해진다. 개인정보처리방침 6항에 적어 둠
-# - 스크립트 코드(g.js)는 쓰지 않는다. 우리 쪽 안에서 돌아 입력값까지 읽을 수 있는데, iframe은 다른 주소라 읽지 못한다
-# - 받은 코드의 referrerpolicy="unsafe-url"은 보던 쪽 주소를 통째로 넘겨서 strict-origin(사이트 주소만)으로 바꿨다
-PROMO_DYN = {"src": "https://ads-partners.coupang.com/widgets.html?id=1073689&template=carousel&trackingCode=AF6591570&subId=&width=320&height=140&tsource=", "w": 320, "h": 140, "until": None}
-# 행사 배너(2026-12-30, 운영자가 준 링크. 채널 아이디 Calcsite로 발행). 다이나믹 배너가 있던 자리에 건다. 행사가 끝나면 None으로 하면 다이나믹 배너로 돌아가고(방침 6항도), 다음 행사로 바꾸면 그림도 새 이름으로 올릴 것
+# 행사 배너(2026-12-30, 운영자가 준 링크. 채널 아이디 Calcsite로 발행). 홈을 뺀 쪽에 건다. until이 지나면 브라우저가 이것을 감추고 위 상시 배너(PROMO)를 대신 보인다(2027-01-01 운영자 결정). 그 뒤에 None으로 바꾸면 상시 배너만 남는다. 다음 행사로 바꾸면 그림도 새 이름으로 올릴 것
 # 그림은 640x280(화면 320x140). 정사각형 원본에서 제목 부분만 남기고 양옆 바탕을 넓혔다. info는 「광고」 옆에 적는 행사 조건(그림에서 잘린 안내)
 PROMO_SIDE = {"href": "https://link.coupang.com/a/jSHKSLvhfg", "img": "img/coupang-newyear.jpg", "w": 640, "h": 280, "alt": "쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인", "until": "2027-01-03", "info": "1월 3일까지, 할인율은 품목마다 다름"}
 PROMO_NOTE = "이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+# 폰에서는 배너가 결과 아래에 있어, 수수료를 받는다는 문구를 제목 아래에도 한 줄 둔다(2027-01-01). 쿠팡이 안내한 문장
+PROMO_TOP_NOTE = '\n      <p class="promo-top-note"><span data-nosnippet>이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span></p>'
+PROMO_NOTE_RE = r'\n *<p class="promo-top-note">.*?</p>'
 PROMO_RE = r'\n *<aside class="promo [^"]*".*?</aside>'   # 다시 읽는 계산기에서 빼고 넣을 때, 수정일 해시에서 뺄 때
 
-def promo_aside(ind, cls, until, inner, info="", eid="promo", place="promo-top"):
+def promo_aside(ind, cls, until, inner, info="", eid="promo", place="promo-top", start=""):
     # 처음부터 보인다. 스크립트가 나중에 나타나게 하면 폰에서 읽던 제목이 아래로 밀린다. 배너가 h1보다 앞이라 검색 요약에 광고 문구가 섞이지 않게 data-nosnippet
     return f'''
-{ind}<aside class="promo {place}{cls}" id="{eid}" data-until="{until or ""}" aria-label="광고"><div data-nosnippet>
+{ind}<aside class="promo {place}{cls}" id="{eid}" data-until="{until or ""}"{f' data-from="{start}" hidden' if start else ""} aria-label="광고"><div data-nosnippet>
 {ind}  <p class="promo-label">광고{f"<span> · {info}</span>" if info else ""}</p>
 {ind}  {inner}
 {ind}  <p class="promo-note">{PROMO_NOTE}</p>
@@ -1669,26 +1706,34 @@ def promo_block(ind):
     return promo_aside(ind, " promo-strip" if PROMO["w"] > PROMO["h"] * 4 else "", PROMO["until"], promo_img(PROMO))
 
 def mid_promo(ind):
-    """홈 가운데, 「지금 읽을 글」 아래·「많이 찾는 계산기」 바로 위(2026-12-30 운영자 요청). 행사 배너가 있을 때만"""
+    """홈 가운데, 「지금 읽을 글」 아래·「내 집 마련」 바로 위(2026-12-30 운영자 요청). 행사 배너가 있을 때만"""
     return promo_aside(ind, "", PROMO_SIDE["until"], promo_img(PROMO_SIDE), PROMO_SIDE["info"], "promo-mid", "promo-mid") if PROMO_SIDE else ""
 
 def side_promo(ind):
-    if PROMO_SIDE: return promo_aside(ind, " promo-side", PROMO_SIDE["until"], promo_img(PROMO_SIDE), PROMO_SIDE["info"])
-    g = PROMO_DYN
-    return promo_aside(ind, " promo-side", g["until"],
-        f'<div class="promo-frame"><iframe src="{html_mod.escape(g["src"])}" width="{g["w"]}" height="{g["h"]}" title="쿠팡 파트너스 광고" loading="lazy" scrolling="no" referrerpolicy="strict-origin"></iframe></div>')
+    """홈을 뺀 쪽의 배너. 행사 배너가 있으면 그것을 보이고, 행사가 끝난 다음 날부터는 상시 배너로 바뀐다(js/common.js initPromo)"""
+    strip = lambda eid, start="": promo_aside(ind, " promo-side promo-strip", PROMO["until"], promo_img(PROMO), "", eid, start=start) if PROMO else ""
+    if not PROMO_SIDE: return strip("promo")
+    after = (datetime.date.fromisoformat(PROMO_SIDE["until"]) + datetime.timedelta(days=1)).isoformat()
+    return promo_aside(ind, " promo-side", PROMO_SIDE["until"], promo_img(PROMO_SIDE), PROMO_SIDE["info"]) + strip("promo-next", after)
 
 def has_top_promo(path):
     """머리에 배너를 두는 쪽: 계산기, 안내 글, 표·서식·참고 자료와 그 목록, 용어. 홈은 pages_guides.home이 PROMO를 따로 넣고, 문서(소개·약관 등)·안내 글 목록에는 없다"""
     return path in {t[0] for t in TOOLS + TABLES + FORMS} | {"tables.html", "forms.html", "refs.html", "glossary.html", "checklist.html", "policy.html"} or path.startswith(("term-", "guide-"))
 
 def place_promo(path, main):
-    """배너를 머리(hero) 맨 앞에 넣는다. 폰은 메뉴 바로 아래·제목 위, 넓은 화면은 CSS가 제목 오른쪽에 놓는다"""
+    """배너 자리(2027-01-01 운영자 결정). 폰은 읽을 것 아래: 계산기는 결과와 「다음 계산」 상자 다음, 그 밖의 쪽은 본문 다음(관련 글 상자나 자주 묻는 질문 앞).
+    넓은 화면은 CSS가 예전처럼 제목 오른쪽으로 올린다. 폰에서는 제목 아래에 수수료 문구를 한 줄 둔다"""
     if not has_top_promo(path): return main
-    main = re.sub(PROMO_RE, "", main, flags=re.S)      # 본문을 HTML에서 다시 읽는 쪽
-    if not (PROMO_SIDE or PROMO_DYN): return main
-    m = re.search(r'( *)<section class="hero[^>]*>', main)
-    return main[:m.end()] + side_promo(m.group(1) + "  ") + main[m.end():]
+    main = re.sub(PROMO_NOTE_RE, "", re.sub(PROMO_RE, "", main, flags=re.S), flags=re.S)      # 본문을 HTML에서 다시 읽는 쪽
+    if not (PROMO_SIDE or PROMO): return main
+    h = re.search(r'<section class="hero[^>]*>.*?(?=\n *</section>)', main, re.S)
+    main = main[:h.end()] + PROMO_TOP_NOTE + main[h.end():]
+    m = re.search(r'\n *<section class="card related related-guides".*?</section>', main, re.S)
+    if m: at = m.end()
+    else:
+        ends = [main.find(t) for t in (TOPIC_OPEN, '<section class="card related', 'aria-labelledby="faq-title"') if t in main]
+        at = main.rfind("\n", 0, min(ends)) if ends else main.rfind("\n", 0, main.rfind("</article>")) if "</article>" in main else len(main.rstrip())
+    return main[:at] + side_promo("    ") + main[at:]
 
 # 홈 「지금 적용 중인 기준」 아래 「새로 나온 기능」 한 줄(2026-12-30 운영자 요청). 처음 올린 지 NEWS_DAYS일이 지난 쪽은 js/home.js가 빼고, 다 지나면 줄째 숨긴다.
 # 자료가 비어 검색에서 뺀 쪽은 넣지 않는다(빈 화면으로 보내지 않게). 그래서 저장소의 홈에는 두 개만 보인다
@@ -1785,7 +1830,7 @@ def with_related_guides(cur, main):
     기존 계산기 4개는 쪽 본문이 곧 원본이라 이미 들어 있는 카드를 먼저 빼고 다시 넣는다(여러 번 빌드해도 하나만).
     광고 배너(PROMO)도 그 카드 바로 다음에 같은 방식으로 넣는다."""
     main = re.sub(r'\n    <section class="card related related-guides".*?</section>', '', main, flags=re.S)
-    main = re.sub(PROMO_RE, '', main, flags=re.S)
+    main = re.sub(PROMO_NOTE_RE, '', re.sub(PROMO_RE, '', main, flags=re.S), flags=re.S)
     i = _layout_at(main)
     j = main.find('\n    </div>', i)
     assert i >= 0 and j >= 0, cur + ": 계산기 layout을 찾지 못했습니다"
@@ -1802,6 +1847,7 @@ def page_dates(path, s):
     body = re.sub(re.escape(sources.OPEN) + ".*?" + re.escape(sources.CLOSE), "", body, flags=re.S)   # 「직접 확인할 곳」도 틀이라 수정으로 치지 않는다(2026-12-27)
     body = re.sub(SCHEDULE_HOME_RE, "", body, flags=re.S)   # 홈 「다가오는 청약 일정」은 날마다 바뀌는 자료라 홈의 수정으로 치지 않는다(2026-12-22)
     body = re.sub(NOW_RE, "", body); body = re.sub(NEWS_RE, "", body, flags=re.S)   # 안내 글의 자료 쪽 한 줄과 홈의 「새로 나온 기능」도 틀이라 수정으로 치지 않는다(2026-12-30)
+    body = re.sub(ADD_RE, "", re.sub(PROMO_NOTE_RE, "", body, flags=re.S), flags=re.S).replace(" data-add", "")   # 금액 더하기 단추와 제목 아래 수수료 문구도 틀이다(2027-01-01)
     body = re.sub(PROMO_RE, "", body, flags=re.S)   # 광고 배너를 넣고 빼는 것도 수정으로 치지 않는다(2026-12-22)
     h = hashlib.sha1(body.encode("utf-8")).hexdigest()[:12]
     d = PAGE_DATES.get(path)

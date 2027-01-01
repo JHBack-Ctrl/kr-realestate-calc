@@ -10,7 +10,7 @@
   <meta name="google-adsense-account" content="ca-pub-8294238973326626">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/site.css?v=df12a0c0">
+  <link rel="stylesheet" href="css/site.css?v=56ef8d31">
   <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/dsr.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -148,14 +148,10 @@
   <aside class="rail" aria-hidden="true"></aside>
   <main id="main" class="container">
     <section class="hero">
-      <aside class="promo promo-top promo-side" id="promo" data-until="2027-01-03" aria-label="광고"><div data-nosnippet>
-        <p class="promo-label">광고<span> · 1월 3일까지, 할인율은 품목마다 다름</span></p>
-        <a class="promo-link" href="https://link.coupang.com/a/jSHKSLvhfg" target="_blank" rel="sponsored noopener"><img src="img/coupang-newyear.jpg" width="640" height="280" alt="쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인" decoding="async"></a>
-        <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-      </div></aside>
       <div class="hero-top has-fav"><nav class="crumbs" aria-label="현재 위치"><a href="./">홈</a><span class="sep" aria-hidden="true">›</span><a href="./#c-loan">대출</a></nav></div>
       <h1>DSR·LTV 대출 한도 계산기</h1>
       <p class="hero-sub">연소득과 담보로 보는 주택담보대출 가능 금액</p>
+      <p class="promo-top-note"><span data-nosnippet>이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span></p>
     </section>
     <div class="layout">
       <div>
@@ -170,10 +166,10 @@
               <legend>소득과 담보</legend>
               <div class="field">
                 <label for="income">연소득 (세전)</label>
-                <div class="input-wrap"><input id="income" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 60,000,000" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="income" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 60,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
               </div>              <div class="field">
                 <label for="value">담보 시세 (KB시세·감정가)</label>
-                <div class="input-wrap"><input id="value" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 600,000,000" data-money><span class="suffix">원</span></div>
+                <div class="input-wrap"><input id="value" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 600,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
               </div>
               <details class="ld" id="apt-load" data-price="value" data-name="담보 시세" data-tail="규제지역이면 적용 LTV를 40%(생애최초 70%)로, 수도권이나 규제지역이면 금액 상한도 넣으세요."><summary>실거래가 불러오기</summary><div class="ld-b field"></div></details>              <div class="grid-2">
               <div class="field">
@@ -260,6 +256,16 @@
       <h2 id="rel-guides-title">이 계산기와 함께 읽는 안내 글</h2>
       <div class="tool-grid"><a class="tool-card" href="guide-dsr-ltv.html"><p class="t">DSR이 막으면 LTV는 소용없다</p><p class="d">LTV는 집값, DSR은 소득으로 정하는 대출 한도이고 낮은 쪽이 실제 한도입니다. 규제지역 8억원 집이면 연소득 6,700만~6,800만원을 경계로 먼저 걸리는 쪽이 바뀝니다. 지역별 스트레스 금리까지 넣은 예시입니다.</p></a><a class="tool-card" href="guide-mortgage-limit.html"><p class="t">연봉별 주택담보대출 한도 표, 3천만원부터 1억 5천만원까지</p><p class="d">연봉 3,000만원부터 1억 5,000만원까지 주택담보대출 DSR 한도를 지역별로 봅니다. 연봉 5,000만원은 수도권 2억 3,836만원, 그 밖 지역 3억 182만원입니다. 월 상환액과 자기 돈 3억원으로 살 수 있는 집값도 있습니다.</p></a><a class="tool-card" href="guide-credit-loan-mortgage-limit.html"><p class="t">신용대출이 있으면 주택담보대출 한도는 얼마나 줄어드나</p><p class="d">연봉 5,000만원의 수도권 주택담보대출 DSR 한도는 2억 3,836만원인데, 1년에 750만원씩 갚는 신용대출이 있으면 1억 4,897만원입니다. 기존 대출의 연간 원리금별 한도와 마이너스통장·할부를 세는 방법을 봅니다.</p></a></div>
     </section>
+    <aside class="promo promo-top promo-side" id="promo" data-until="2027-01-03" aria-label="광고"><div data-nosnippet>
+      <p class="promo-label">광고<span> · 1월 3일까지, 할인율은 품목마다 다름</span></p>
+      <a class="promo-link" href="https://link.coupang.com/a/jSHKSLvhfg" target="_blank" rel="sponsored noopener"><img src="img/coupang-newyear.jpg" width="640" height="280" alt="쿠팡 생필품 빅세일, 새해 맞이 생필품 최대 50% 할인" decoding="async"></a>
+      <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div></aside>
+    <aside class="promo promo-top promo-side promo-strip" id="promo-next" data-until="" data-from="2027-01-04" hidden aria-label="광고"><div data-nosnippet>
+      <p class="promo-label">광고</p>
+      <a class="promo-link" href="https://link.coupang.com/a/jPfXXaxfiu" target="_blank" rel="sponsored noopener"><img src="img/coupang-today.jpg" width="705" height="83" alt="오늘의 쿠팡 특가 바로가기" decoding="async"></a>
+      <p class="promo-note">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div></aside>
     <section class="card" aria-labelledby="guide-title">
       <h2 id="guide-title">대출 한도가 정해지는 원리</h2>
       <div class="prose">
@@ -330,7 +336,7 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="js/common.js?v=7aec5345"></script>
+  <script src="js/common.js?v=28eea5df"></script>
   <script src="js/analytics.js?v=46b9a04d"></script>
   <script src="js/dsr.js?v=4d631065"></script>
   <script src="js/apt-load.js?v=64279d27"></script>
