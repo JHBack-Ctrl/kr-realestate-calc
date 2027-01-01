@@ -1,4 +1,4 @@
-"""진짜 주소가 어디서 나오는지와 http·www 넘김을 본다(2027-01-02, 도메인을 클라우드플레어로 옮길 때 만듦).
+"""사이트가 클라우드플레어에서 나오는지와 http·www 넘김을 본다(2027-01-02, 도메인을 옮길 때 만듦).
 
     python3 -I domain.py <진짜 주소>
 
@@ -38,6 +38,6 @@ for path in ('/', '/rent.html', '/apt-price.html', '/rent.html?utm_source=x&a=1'
         print(f'{"맞음" if ok else "다름"} {scheme}://{host}{path} → {s} {to or h.get("error", "")}')
         if not ok: bad.append(f'{scheme}://{host}{path}: {s} {to}')
 
-for x in bad: print('::warning::' + x)
+for x in bad: print('::error::' + x)
 print('넘김과 주소가 모두 맞음' if not bad else f'다른 것 {len(bad)}개')
 sys.exit(1 if bad else 0)

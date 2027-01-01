@@ -1,16 +1,15 @@
-"""클라우드플레어에 올린 사이트가 깃허브에 올린 묶음과 같은지 본다(2027-01-02).
+"""클라우드플레어에서 나오는 사이트가 깃허브에 올린 묶음과 같은지 본다(2027-01-02).
 
-    python3 -I compare.py <푼 묶음 폴더> <시험 주소> [--live <진짜 주소>]
+    python3 -I compare.py <푼 묶음 폴더> <주소>
 
-묶음의 모든 파일을 넘김 없이 200으로 받아 내용이 한 글자까지 같은지, 사이트맵의 모든 주소와 넘김 규칙, 404, 검색 제외 표시가 맞는지 확인한다.
---live를 주면 진짜 주소도 같은 묶음인지와 파일 종류(content-type)가 같은지도 견준다. 다르면 종료 코드 1.
+묶음의 모든 파일을 넘김 없이 200으로 받아 내용이 한 글자까지 같은지, 사이트맵의 모든 주소와 넘김 규칙, 404, 검색 제외 표시가 맞는지 확인한다. 다르면 종료 코드 1.
+클라우드플레어 화면에서 무엇을 켜서 쪽에 코드가 덧붙어도 여기서 잡힌다(2027-01-02 Web Analytics가 저절로 켜져 278쪽에 367바이트가 붙었음).
 """
-import hashlib, os, re, sys, time, http.client, ssl
+import os, re, sys, time, http.client, ssl
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit, quote
 
-SITE, TEST = sys.argv[1], sys.argv[2].rstrip('/')
-LIVE = sys.argv[sys.argv.index('--live') + 1].rstrip('/') if '--live' in sys.argv else ''
+SITE, BASE = sys.argv[1], sys.argv[2].rstrip('/')
 OWN = ('_headers', '_redirects', 'CNAME')   # 앞의 둘은 클라우드플레어가 읽기만 하고 내보내지 않는다. CNAME은 깃허브 Pages 설정이라 아무도 열지 않는다
 bad = []
 
@@ -27,26 +26,13 @@ def get(base, path):
         time.sleep(2 * (k + 1))
     return 0, {}, b''
 
-def kind(h):
-    t = h.get('content-type', '').split(';')[0].strip().lower()
-    return {'application/javascript': 'text/javascript', 'image/x-icon': 'image/vnd.microsoft.icon', 'text/xml': 'application/xml'}.get(t, t)
-
 files = sorted(os.path.relpath(os.path.join(d, f), SITE).replace(os.sep, '/') for d, _, fs in os.walk(SITE) for f in fs)
 files = [f for f in files if f not in OWN]
 
 def one(f):
-    want = open(os.path.join(SITE, f), 'rb').read(); out = []; p = '/' + quote(f)
-    s, h, b = get(TEST, p)
-    if s != 200: out.append(f'{f}: 시험 주소 {s}')
-    elif b != want: out.append(f'{f}: 시험 주소 내용이 묶음과 다름({len(b)} / {len(want)}바이트)')
-    if s == 200 and 'noindex' not in h.get('x-robots-tag', '') and '.workers.dev' in TEST: out.append(f'{f}: 시험 주소에 검색 제외 표시가 없음')
-    if LIVE:
-        s2, h2, b2 = get(LIVE, p)
-        if s2 != 200: out.append(f'{f}: 진짜 주소 {s2}')
-        elif b2 != want: out.append(f'{f}: 진짜 주소 내용이 묶음과 다름')
-        if s == s2 == 200 and kind(h) != kind(h2): out.append(f'{f}: 파일 종류 {h2.get("content-type")} → {h.get("content-type")}')
-        if 'x-robots-tag' in h2: out.append(f'{f}: 진짜 주소에 검색 제외 표시')
-    return out
+    want = open(os.path.join(SITE, f), 'rb').read(); s, h, b = get(BASE, '/' + quote(f)); hide = 'noindex' in h.get('x-robots-tag', '')
+    if s != 200: return [f'{f}: {s}']
+    return ([f'{f}: 내용이 묶음과 다름({len(b)} / {len(want)}바이트)'] if b != want else []) + ([f'{f}: 검색 제외 표시가 {"있음" if hide else "없음"}'] if hide != ('.workers.dev' in BASE) else [])
 
 home = open(os.path.join(SITE, 'index.html'), 'rb').read()
 # 새로 올린 것은 클라우드플레어 서버마다 퍼지는 때가 달라 잠깐 옛것이나 404가 섞여 나온다(2027-01-02 첫 배포 뒤 40초 동안 겪음).
@@ -61,8 +47,8 @@ while True:
     time.sleep(10)
 
 def rule(path, status, where=None, body=None):
-    s, h, b = get(TEST, path)
-    loc = h.get('location', ''); loc = loc[len(TEST):] if loc.startswith(TEST) else loc
+    s, h, b = get(BASE, path)
+    loc = h.get('location', ''); loc = loc[len(BASE):] if loc.startswith(BASE) else loc
     if s != status or (where is not None and loc != where) or (body is not None and b != body): bad.append(f'{path}: {s} {loc} (기대값 {status} {where or ""})')
 
 nf = open(os.path.join(SITE, '404.html'), 'rb').read()
@@ -73,10 +59,10 @@ with ThreadPoolExecutor(24) as ex: list(ex.map(lambda f: rule('/' + f[:-5], 301,
 
 urls = re.findall(r'<loc>https?://[^/]+(/[^<]*)</loc>', open(os.path.join(SITE, 'sitemap.xml'), encoding='utf-8').read())
 with ThreadPoolExecutor(24) as ex:
-    for u, (s, h, b) in zip(urls, ex.map(lambda u: get(TEST, u), urls)):
+    for u, (s, h, b) in zip(urls, ex.map(lambda u: get(BASE, u), urls)):
         if s != 200: bad.append(f'사이트맵 {u}: {s}')
 
-print(f'파일 {len(files)}개(apt 자료 {sum(f.startswith("apt/") for f in files)}개), 쪽 {len(pages) + 1}개, 사이트맵 주소 {len(urls)}개를 견줌{" (진짜 주소와도)" if LIVE else ""}')
+print(f'파일 {len(files)}개(apt 자료 {sum(f.startswith("apt/") for f in files)}개), 쪽 {len(pages) + 1}개, 사이트맵 주소 {len(urls)}개를 견줌')
 for x in bad[:60]: print('다름:', x)
-if bad: print(f'::warning::클라우드플레어와 다른 것이 {len(bad)}개 있습니다'); sys.exit(1)
+if bad: print(f'::error::사이트가 올린 묶음과 다른 것이 {len(bad)}개 있습니다'); sys.exit(1)
 print('모두 같음')

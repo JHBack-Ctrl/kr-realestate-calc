@@ -16,7 +16,8 @@
 | `tools/build/site_core.py`의 `BASE` | 퓨니코드 (canonical·og:url·sitemap·JSON-LD가 여기서 나옴) |
 | `js/common.js`의 `SITE_HOST` | 한글 (이미지 저장 문구처럼 사람이 보는 곳) |
 
-DNS는 가비아에서 관리하며 A 레코드 4개(185.199.108~111.153)가 apex를, CNAME이 `www`를 `jhback-ctrl.github.io`로 보냅니다.
+도메인은 가비아에서 사고 연장합니다. 네임서버는 2027-01-02부터 클라우드플레어(`brit.ns.cloudflare.com`, `ganz.ns.cloudflare.com`)이고, 사이트도 클라우드플레어 Workers에서 나옵니다.
+클라우드플레어 DNS에는 예전 깃허브 기록(A 4개 185.199.108~111.153, `www` CNAME `jhback-ctrl.github.io`)이 「프록싱됨」으로 남아 있습니다. 방문자는 그 앞의 Workers 경로가 받고, 구름을 회색(DNS 전용)으로 끄면 깃허브 Pages로 돌아갑니다. 자세한 것은 `CLAUDE.md`의 「클라우드플레어」.
 
 ## 실행
 
@@ -129,7 +130,7 @@ ID를 넣으면 `privacy.html` 6-1 항목을 실제 도입 내용으로 갱신�
 - `js/<계산기>.js` — 페이지별 계산 로직 21개. 공통 배선은 `Site.wireCalc`가 담당
 - `js/analytics.js` — 방문 통계 로더 (ID 비어 있으면 동작 안 함)
 - `sw.js`, `manifest.json` — 앱 설치와 오프라인 캐시
-- `CNAME` — GitHub Pages 커스텀 도메인 (퓨니코드)
+- `CNAME` — GitHub Pages 커스텀 도메인 (퓨니코드). 깃허브로 되돌릴 때 필요
 - `tools/build/` — 사이트 빌더
 - `tools/og/make_cards.py` — 쪽마다 공유 카드(`og/<쪽>.jpg`, 공통 `og.jpg`) 생성 (`python3 tools/og/make_cards.py`, 바뀐 카드만). 카드 문구는 `tools/build/og_cards.py`
 
