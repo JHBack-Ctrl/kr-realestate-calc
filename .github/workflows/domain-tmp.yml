@@ -13,16 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: tools/cloudflare
+          sparse-checkout: |
+            tools/cloudflare
+            404.html
+          sparse-checkout-cone-mode: false
       - name: Look
-        run: |
-          H=xn--989anm2s84p8on6teba611m.com
-          python3 -I tools/cloudflare/domain.py https://$H || true
-          for p in / /rent.html /robots.txt /ads.txt /css/site.css /js/common.js /apt/11110.json /og/rent.jpg /sw.js /no-such.html; do
-            echo "LOOK $p $(curl -s -o /tmp/b -D /tmp/h -w '%{http_code} %{size_download} %{content_type} %{remote_ip}' -A 'Mozilla/5.0 (site check)' "https://$H$p") $(grep -i '^server:\|^cf-mitigated\|^cf-cache-status' /tmp/h | tr -d '\r' | tr '\n' ' ')"
-          done
-          curl -s -A 'Mozilla/5.0 (site check)' https://$H/robots.txt | sed 's/^/ROBOTS /'
-          curl -s -A 'Mozilla/5.0 (site check)' https://$H/about.html | grep -o 'cdn-cgi[^"]*\|cloudflareinsights[^"]*' | sed 's/^/INJECT /' | head
+        run: python3 -I tools/cloudflare/extra-tmp.py xn--989anm2s84p8on6teba611m.com 404.html
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 12
