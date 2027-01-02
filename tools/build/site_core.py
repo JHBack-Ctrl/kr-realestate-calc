@@ -1134,7 +1134,7 @@ def home_calc():
     return '\n    <nav class="calc-go" id="calc-go" aria-label="많이 찾는 계산기">' + "".join(f'<a href="{f}">{n}</a>' for f, n in HOME_CALC) + '</nav>'
 
 def home_go():
-    return ('\n    <nav class="go" id="home-go" aria-label="바로가기">' + "".join(f'<a href="{h}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{i}</svg></span><span>{n}</span></a>' for h, n, i in HOME_GO) + '</nav>')
+    return ('\n    <nav class="home-go" id="home-go" aria-label="바로가기">' + "".join(f'<a href="{h}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{i}</svg></span><span>{n}</span></a>' for h, n, i in HOME_GO) + '</nav>')
 
 # 광고 슬롯. 승인 전에는 빈 자리 상자를 보여주지 않는다 (미완성으로 보인다).
 # 애드센스 코드를 받으면 여기와 INLINE_AD에 넣고, 슬롯에는 '광고' 라벨을 반드시 붙인다.
