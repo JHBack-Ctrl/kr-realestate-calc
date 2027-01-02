@@ -17,7 +17,7 @@ from pages_guides4 import GUIDES4
 from pages_guides5 import GUIDES5
 from pages_guides6 import GUIDES6
 from pages_tables import TABLE_PAGES
-from pages_schedule import SCHEDULE_PAGES
+from pages_schedule import SCHEDULE_PAGES, write_cal_files
 from pages_results import RESULT_PAGES
 from pages_lh import LH_PAGES
 from pages_onbid import onbid_files, onbid_page
@@ -47,6 +47,8 @@ analytics = """/* 방문 통계 — ID를 비우면 그 도구는 아무것도 �
   if (!window.Site || window.Site.noStats) return;
   // 우리 주소(구글 번역 화면 포함)에서만 집계. 사이트를 통째로 복제한 곳의 방문이 우리 통계에 섞이지 않게 (2026-12)
   if (location.hostname.indexOf('xn--989anm2s84p8on6teba611m') === -1) return;
+  // 없어진 일정 파일(cal/<공고 번호>-<줄의 표>.ics)을 열면 안내 쪽(404)이 그 주소에서 나온다. 고른 공고가 통계에 남지 않게 세지 않는다 (2027-01)
+  if (location.pathname.indexOf('/cal/') === 0) return;
   if (GA_ID) {
     var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(s);
     window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } window.gtag = gtag;
@@ -138,6 +140,7 @@ write(ONBID_PAGE, onbid_page()); write(RENT_PAGE, rent_page()); write(TOWN_PAGE,
 for f, fn in RATES_PAGES.items(): write(f, fn())
 for f, fn in APTPRICE_PAGES.items(): write(f, fn())
 write_apt_files({**onbid_files(), **rent_files(), **town_files(), **stats_files()})   # 단지별 값 apt/<시군구 코드>.json, 공매 목록 apt/onbid.json, 월세 계약 apt/r-….json, 동네마다 모은 값 apt/t-….json, 통계 apt/s-….json. 배포할 때만 생기고 저장소에는 없다
+write_cal_files()   # 청약 달력 「캘린더에 넣기」의 일정 파일 cal/<공고 번호>-<줄의 표>.ics. 자료가 있을 때만 생기고 저장소에는 없다
 for f, fn in FORM_PAGES.items(): write(f, fn())
 for t in TERMS: write(term_path(t[0]), term_page(t))
 write("glossary.html", glossary_index())
@@ -173,7 +176,7 @@ assets = ["css/site.css", "js/common.js", "js/analytics.js", "js/forms.js", "js/
                                  "property-tax", "comprehensive-property-tax", "gift-tax",
                                  "inheritance-tax", "jeonse-loan", "savings", "unemployment-benefit", "hourly-wage", "car-tax",
                                  "year-end-tax", "registration-cost", "pension-tax-credit", "parental-leave", "annual-leave", "rental-income-tax",
-                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "subscription-results", "lh-rental", "bank-rates", "apt-price", "apt-load", "rent-price", "my-town", "price-trend", "apt-weekly", "housing-stats", "find-data", "home-buying-cash", "holding-tax", "commercial-rent", "my-home"]]
+                                 "income-tax", "land-multiple", "land-index-data", "price-index", "apartment-multiple", "apt-index-data", "subscription-schedule", "cal-add", "subscription-results", "lh-rental", "bank-rates", "apt-price", "apt-load", "rent-price", "my-town", "price-trend", "apt-weekly", "housing-stats", "find-data", "home-buying-cash", "holding-tax", "commercial-rent", "my-home"]]
 
 
 
@@ -203,7 +206,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  if (/\\/apt\\/[^/]+\\.json$/.test(new URL(req.url).pathname)) return;   // 실거래가 자료는 날마다 바뀌어 담아 두지 않는다. 담으면 버전이 바뀔 때까지 옛 값이 나온다
+  if (/\\/apt\\/[^/]+\\.json$|\\/cal\\/[^/]+\\.ics$/.test(new URL(req.url).pathname)) return;   // 실거래가 자료는 날마다 바뀌어 담아 두지 않는다. 담으면 버전이 바뀔 때까지 옛 값이 나온다. 캘린더 일정 파일도 같다
   var isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') !== -1;
   if (isHTML) {
     var key = new URL(req.url).pathname;   // ? 뒤는 빼고 담는다(새 Response로 감싸면 그 안의 주소도 빠진다). 예전 공유 링크(?칸=값)의 숫자가 이 기기의 캐시에 남지 않게

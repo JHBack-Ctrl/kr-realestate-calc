@@ -10,6 +10,8 @@
   if (!window.Site || window.Site.noStats) return;
   // 우리 주소(구글 번역 화면 포함)에서만 집계. 사이트를 통째로 복제한 곳의 방문이 우리 통계에 섞이지 않게 (2026-12)
   if (location.hostname.indexOf('xn--989anm2s84p8on6teba611m') === -1) return;
+  // 없어진 일정 파일(cal/<공고 번호>-<줄의 표>.ics)을 열면 안내 쪽(404)이 그 주소에서 나온다. 고른 공고가 통계에 남지 않게 세지 않는다 (2027-01)
+  if (location.pathname.indexOf('/cal/') === 0) return;
   if (GA_ID) {
     var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(s);
     window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } window.gtag = gtag;

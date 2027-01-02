@@ -203,14 +203,15 @@
   var setUrl = history.replaceState.bind(history);   // 통계 스크립트가 바꿔 끼우기 전의 원래 함수
   var linked = '', linkedNow = false;                // 계산기에 채울 「칸=값&…」, 방금 주소에서 읽은 것인지(아니면 새로 고침)
   function takeLink(opened) {   // opened: 이미 열린 쪽에서 주소 끝만 바뀐 경우. 값을 방문 기록에 옮기고 새로 연다
-    var h = location.hash || '', my = /^#my=(\d{1,2})$/.exec(h), isLink = h.indexOf('#v=') === 0, form = $('calc-form'), tags = [], vals = [], st = history.state;
+    var h = location.hash || '', my = /^#my=(\d{1,2})$/.exec(h), note = /^#([a-z]+)\/n-([A-Za-z0-9-]{1,40})$/.exec(h), isLink = h.indexOf('#v=') === 0, form = $('calc-form'), tags = [], vals = [], st = history.state;
     if (my) global.Site.myScore = my[1];   // 청약 가점 계산기에서 넘어온 점수(#my=54). js/subscription-results.js가 읽는다
+    if (note) global.Site.note = { tab: note[1], id: note[2] };   // 청약 달력의 공고 하나(#apt/n-2026000608). 주소에는 탭만 남기고 js/subscription-schedule.js가 읽는다
     if (form) location.search.slice(1).split('&').forEach(function (kv) { if (kv) (TAGS.test(decode(kv.split('=')[0])) ? tags : vals).push(kv); });
-    if (my || isLink || vals.length) {
+    if (my || note || isLink || vals.length) {
       if (isLink) vals = vals.concat(h.slice(3).split('&'));
       var has = !!form && vals.some(function (kv) { return isField(form, decode(kv.split('=')[0])); });   // 칸이 하나도 없으면 입력값이 아니라 남이 붙인 꼬리표라 지우기만 한다
       if (has) st = { link: vals.join('&'), fresh: !!opened };
-      try { setUrl(st, '', location.pathname + (!form ? location.search : tags.length ? '?' + tags.join('&') : '') + (my || isLink ? '' : h)); }
+      try { setUrl(st, '', location.pathname + (!form ? location.search : tags.length ? '?' + tags.join('&') : '') + (my || isLink ? '' : note ? '#' + note[1] : h)); }
       catch (e) { global.Site.noStats = true; opened = false; }
       if (has && opened) { location.reload(); return; }
       linkedNow = has;
@@ -641,13 +642,20 @@
   var installEvent = null;                                // 안드로이드 크롬이 주는 설치 창. 아래 안내와 자료 쪽의 「홈 화면에 추가」 단추가 같이 쓴다
   window.addEventListener('beforeinstallprompt', function (e) { if ($('add-btn')) e.preventDefault(); installEvent = e; if (onInstallReady) onInstallReady(); });
 
+  // 네이버·카카오톡 같은 앱 안의 브라우저에서는 설치 창이나 캘린더가 열리지 않을 수 있어 바깥 브라우저로 옮기게 돕는다.
+  // 「홈 화면에 추가」 단추와 청약 달력의 「캘린더에 넣기」(js/cal-add.js)가 같이 쓴다
+  var UA = navigator.userAgent, inApp = /NAVER\(|KAKAOTALK|Instagram|FBA[NV]|; wv\)/i.test(UA);
+  var isIos = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  // 안드로이드 앱 안에서 같은 쪽을 크롬으로 여는 주소. 그 밖에는 빈 글자. hash: 주소 끝에 붙일 「#…」
+  function chromeUrl(hash) { return /Android/.test(UA) && inApp ? 'intent://' + location.host + location.pathname + (hash || '') + '#Intent;scheme=https;package=com.android.chrome;end' : ''; }
+  function copyPageUrl(url) { copyText(url).then(function () { toast('주소를 복사했습니다'); }).catch(function () { toast('복사하지 못했습니다. 주소창의 주소를 길게 눌러 복사하세요'); }); }
+
   // 자료 쪽(청약 달력·경쟁률·LH 임대·실거래가) 제목 옆 단추(site_core.with_add). 창을 띄울 수 있으면 띄우고, 아니면 기기에 맞는 방법을 글로 보인다
   function initAddButton() {
     var btn = $('add-btn'), tip = $('add-tip');
     if (!btn || !tip) return;
-    var UA = navigator.userAgent, inApp = /NAVER\(|KAKAOTALK|Instagram|FBA[NV]|; wv\)/i.test(UA);
-    // 네이버·카카오톡 같은 앱 안의 브라우저는 쪽에서 설치 창을 띄울 수 없다. 안드로이드면 같은 쪽을 크롬으로 연다
-    var chrome = /Android/.test(UA) && inApp ? 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end' : '';
+    // 앱 안의 브라우저는 쪽에서 설치 창을 띄울 수 없다. 안드로이드면 같은 쪽을 크롬으로 연다
+    var chrome = chromeUrl();
     function ask() { var e = installEvent; installEvent = null; tip.hidden = true; btn.setAttribute('aria-expanded', 'false'); e.prompt(); }
     // 크롬은 쪽을 연 뒤 얼마 지나서야 창을 준다. 그 사이에 눌러 안내가 펼쳐져 있으면 바로 추가하는 단추로 바꾼다
     onInstallReady = function () {
@@ -656,11 +664,10 @@
       tip.querySelector('button').addEventListener('click', function () { if (installEvent) ask(); });
     };
     function how() {
-      var ua = UA, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
       if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) return '<strong>' + (/Mac/.test(navigator.platform) ? '⌘ + D' : 'Ctrl + D') + '</strong>를 누르면 이 페이지가 브라우저 즐겨찾기에 들어갑니다.';
       if (inApp && chrome) return '지금 열어 본 앱에서는 바로 추가할 수 없습니다. <strong>「크롬으로 열기」</strong>를 누르고, 크롬에서 이 단추를 한 번 더 누르세요.';
-      if (inApp) return '지금 열어 본 앱에서는 바로 추가되지 않을 수 있습니다. 주소를 복사해 <strong>' + (ios ? '사파리' : '크롬') + '</strong>에 붙여 연 뒤 이 단추를 다시 누르세요.';
-      if (ios) return '브라우저의 <strong>공유 단추</strong>(네모에서 화살표가 나오는 모양)를 누르고 <strong>「홈 화면에 추가」</strong>를 고르세요. 공유 단추가 안 보이면 <strong>⋯</strong>를 먼저 누르세요.';
+      if (inApp) return '지금 열어 본 앱에서는 바로 추가되지 않을 수 있습니다. 주소를 복사해 <strong>' + (isIos ? '사파리' : '크롬') + '</strong>에 붙여 연 뒤 이 단추를 다시 누르세요.';
+      if (isIos) return '브라우저의 <strong>공유 단추</strong>(네모에서 화살표가 나오는 모양)를 누르고 <strong>「홈 화면에 추가」</strong>를 고르세요. 공유 단추가 안 보이면 <strong>⋯</strong>를 먼저 누르세요.';
       return '브라우저 메뉴(<strong>⋮</strong> 또는 <strong>≡</strong>)를 열고 <strong>「홈 화면에 추가」</strong>를 고르세요.';
     }
     btn.addEventListener('click', function () {
@@ -668,7 +675,7 @@
       var open = tip.hidden;
       if (open) {
         tip.innerHTML = '<p>' + how() + '</p>' + (chrome ? '<a class="btn btn-primary btn-sm" href="' + chrome + '">크롬으로 열기</a> ' : '') + '<button type="button" class="btn btn-ghost btn-sm">주소 복사</button>';
-        tip.querySelector('button').addEventListener('click', function () { copyText(location.href).then(function () { toast('주소를 복사했습니다'); }).catch(function () { toast('복사하지 못했습니다. 주소창의 주소를 길게 눌러 복사하세요'); }); });
+        tip.querySelector('button').addEventListener('click', function () { copyPageUrl(location.href); });
       }
       tip.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
@@ -867,7 +874,7 @@
     $: $, $$: $$, parseMoney: parseMoney, parseNonNegative: parseNonNegative, parseNumber: parseNumber,
     fmtWon: fmtWon, fmtRate: fmtRate, fmtPct: fmtPct, fmtNum: fmtNum, fmtKorean: fmtKorean, setText: setText,
     fitTables: fitTables, bindMoneyInputs: bindMoneyInputs, setMoney: setMoney, formatMoneyField: formatMoneyField,
-    toast: toast, copyText: copyText, buildShareUrl: buildShareUrl, readQuery: readQuery,
+    toast: toast, copyText: copyText, inApp: inApp, isIos: isIos, chromeUrl: chromeUrl, copyPageUrl: copyPageUrl, buildShareUrl: buildShareUrl, readQuery: readQuery,
     bindShareButton: bindShareButton, bindNativeShare: bindNativeShare, bindImageSave: bindImageSave,
     remember: remember, bindStickySummary: bindStickySummary, ready: ready,
     formState: formState, applyState: applyState, wireCalc: wireCalc,
@@ -876,8 +883,8 @@
   };
 
   // 주소에 담긴 입력값을 방문 통계 스크립트보다 먼저 뗀다. 열린 쪽에서 주소 끝만 바뀐 경우도 통계보다 먼저 듣는다
-  // 앞쪽 주소(referrer)도 통계가 읽는다. 값을 떼기 전에 다른 쪽으로 넘어왔으면 거기 남은 ? 뒤를 뺀다
-  try { var ref = document.referrer; if (ref.indexOf(location.origin + '/') === 0 && ref.indexOf('?') !== -1) Object.defineProperty(document, 'referrer', { configurable: true, value: ref.split('?')[0] }); }
+  // 앞쪽 주소(referrer)도 통계가 읽는다. 값을 떼기 전에 다른 쪽으로 넘어왔으면 거기 남은 ? 뒤를 뺀다. 없어진 일정 파일(cal/…)의 안내 쪽에서 왔으면 공고 번호가 든 주소라 홈으로 적는다
+  try { var ref = document.referrer, top = location.origin + '/', cut = ref.indexOf(top) !== 0 ? ref : ref.indexOf(top + 'cal/') === 0 ? top : ref.split('?')[0]; if (cut !== ref) Object.defineProperty(document, 'referrer', { configurable: true, value: cut }); }
   catch (e) { global.Site.noStats = true; }
   takeLink(); ['popstate', 'hashchange'].forEach(function (t) { window.addEventListener(t, function () { takeLink(true); }); });
 

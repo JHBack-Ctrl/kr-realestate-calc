@@ -66,7 +66,12 @@ with ThreadPoolExecutor(24) as ex: list(ex.map(lambda f: rule('/' + f[:-5], 301,
 urls = re.findall(r'<loc>https?://[^/]+(/[^<]*)</loc>', open(os.path.join(SITE, 'sitemap.xml'), encoding='utf-8').read())
 with ThreadPoolExecutor(24) as ex: list(ex.map(lambda u: rule(u, 200, name='사이트맵 '), urls))
 
-print(f'파일 {len(files)}개(apt 자료 {sum(f.startswith("apt/") for f in files)}개), 쪽 {len(pages) + 1}개, 사이트맵 주소 {len(urls)}개를 견줌')
+# 청약 달력의 일정 파일은 형식이 text/calendar여야 아이폰이 「캘린더에 추가」 화면을 연다. wrangler가 확장자를 보고 적어 올리므로 규칙을 따로 두지 않았다. 틀려도 쪽은 멀쩡하니 알리기만 한다
+cal = [f for f in files if f.startswith('cal/')]
+if cal:
+    kind = get(BASE, '/' + cal[0])[1].get('content-type', '없음'); print(f'일정 파일 {len(cal)}개, 형식 {kind}')
+    if not kind.startswith('text/calendar'): print(f'::warning::일정 파일의 형식이 text/calendar가 아닙니다: {kind}')
+print(f'파일 {len(files)}개(apt 자료 {sum(f.startswith("apt/") for f in files)}개, 일정 {len(cal)}개, {time.time() - start:.0f}초), 쪽 {len(pages) + 1}개, 사이트맵 주소 {len(urls)}개를 견줌')
 for x in bad[:60]: print('다름:', x)
 if bad: print(f'::error::사이트가 올린 묶음과 다른 것이 {len(bad)}개 있습니다'); sys.exit(1)
 print('모두 같음')

@@ -52,6 +52,7 @@
     var b = e.querySelector('.sch-state');
     b.textContent = c.st.text; b.hidden = false; b.classList.toggle('on', c.st.on);
     c.rows.forEach(function (r) { r.el.classList.toggle('past', r.e < today); r.el.classList.toggle('now', r.b <= today && today <= r.e); });
+    if (S.calAdd) S.calAdd.card(c);   // 「캘린더에 넣기」(js/cal-add.js). 빌드에서 끄면 그 파일이 실리지 않는다
     return c;
   });
   var dayTitle = {};   // 빌드가 적은 날짜 제목(「2026년 12월 22일 (화)」)을 그대로 쓴다
@@ -145,6 +146,7 @@
       x.names.forEach(function (n) { tags.appendChild(el('span', state.what === 'w' ? 's-et' : stage(n), n)); });
       a.href = x.c.url; a.target = '_blank'; a.rel = 'noopener';
       li.appendChild(tags); li.appendChild(a); li.appendChild(el('span', 'm', [x.c.region, x.c.kind, x.c.meta].filter(Boolean).join(' · ')));
+      if (S.calAdd) S.calAdd.day(li, tags, x.c, state.day, state.what);
       ul.appendChild(li);
     });
     box.appendChild(ul);
@@ -193,16 +195,18 @@
     $('n-open').textContent = open.length + '곳'; $('n-wait').textContent = wait.length + '곳'; $('n-done').textContent = done.length + '곳';
     $('none-open').hidden = open.length > 0;
     $('sec-wait').hidden = !wait.length; $('sec-done').hidden = !done.length;
+    if (S.calAdd) S.calAdd.settle();
   }
 
   [['f-sido', 'sido'], ['f-kind', 'kind'], ['f-what', 'what']].forEach(function (x) {
     $(x[0]).addEventListener('change', function () { state[x[1]] = this.value; state.day = ''; paint(); });
   });
+  function press(box, b) { [].forEach.call(box.children, function (o) { o.classList.toggle('active', o === b); o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); }); }
   [['f-region', 'region'], ['f-view', 'view']].forEach(function (x) {
     $(x[0]).addEventListener('click', function (e) {
       var b = e.target.closest('.chip'); if (!b) return;
       state[x[1]] = b.getAttribute('data-v'); if (x[1] === 'region') state.day = '';
-      [].forEach.call(this.children, function (o) { o.classList.toggle('active', o === b); o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      press(this, b);
       paint();
     });
   });
@@ -222,10 +226,24 @@
     if (tabOf(p[0])) pickCat(p[0]);
     if (/^\d{4}-\d{2}-\d{2}$/.test(h) && h.slice(0, 7) >= firstYm && h.slice(0, 7) <= lastYm) { state.day = h; state.ym = h.slice(0, 7); }
   }
-  window.addEventListener('hashchange', function () { fromHash(); paint(); });
+  // 공고 하나를 가리키는 주소(#apt/n-2026000608). 네이버·카카오톡 앱에서 크롬이나 사파리로 옮겨 올 때 쓴다.
+  // 표시는 js/common.js가 통계보다 먼저 떼어 Site.note에 두고 주소에는 탭만 남긴다. 없는 공고면 그 탭만 연다
+  function fromNote() {
+    var n = S.note; S.note = null;
+    var c = n && cards.filter(function (x) { return x.cat === n.tab && x.el.getAttribute('data-n') === n.id; })[0];
+    if (!c) return;
+    state.region = state.sido = state.kind = ''; $('f-sido').value = $('f-kind').value = ''; press($('f-region'), $('f-region').children[0]);
+    paint();
+    if (c.el.hidden) { state.all = state.allWait = true; paint(); }   // 「더 보기」로 접힌 단지
+    if (c.st.box === 'done') c.el.closest('details').open = true;
+    if (S.calAdd) S.calAdd.open(c);
+    c.el.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  window.addEventListener('hashchange', function () { fromHash(); paint(); fromNote(); });
 
   tabs.forEach(function (b) { b.lastChild.textContent = cards.filter(function (c) { return c.cat === b.getAttribute('data-v') && c.st.box === 'open'; }).length; });
   pickCat(tabs[0].getAttribute('data-v'));
   fromHash();
   paint();
+  fromNote();
 })();
