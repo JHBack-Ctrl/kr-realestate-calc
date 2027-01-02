@@ -1386,14 +1386,14 @@ a.chip { display: inline-flex; align-items: center; }
 @media (max-width: 359px) { .add-row { gap: 4px; } .add-row button { font-size: 12px; letter-spacing: -.05em; } .add-row button:nth-child(2):nth-last-child(3) { flex-grow: 1.25; } }
 @media (hover: hover) { .add-row button:hover { border-color: var(--accent); color: var(--ink); } }
 .add-row button:active { background: var(--fill); }
-.go { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 24px; }
-.go[hidden] { display: none; }
-.go a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 72px; padding: 8px 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
-.go a:hover { border-color: var(--accent); }
-.go .ico { display: grid; color: var(--accent); }
-.go svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 359px) { .go { gap: 6px; } .go a { padding: 8px 0; font-size: 12px; } }
-@media (min-width: 900px) { .go a { flex-direction: row; gap: 8px; min-height: 56px; font-size: 15px; } }
+.home-go { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 24px; }
+.home-go[hidden] { display: none; }
+.home-go a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 72px; padding: 8px 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+.home-go a:hover { border-color: var(--accent); }
+.home-go .ico { display: grid; color: var(--accent); }
+.home-go svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 359px) { .home-go { gap: 6px; } .home-go a { padding: 8px 0; font-size: 12px; } }
+@media (min-width: 900px) { .home-go a { flex-direction: row; gap: 8px; min-height: 56px; font-size: 15px; } }
 .news { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; min-width: 0; }
 .news[hidden], .news a[hidden] { display: none; }
 .news-k { flex: none; font-size: 13px; font-weight: 600; color: var(--ink-2); }
