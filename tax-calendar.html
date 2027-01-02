@@ -62,7 +62,7 @@
       "name": "취득세는 언제까지 내야 하나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "매매는 잔금일(취득일)부터 60일 이내에 신고하고 납부합니다. 상속은 상속개시일이 속한 달의 말일부터 6개월, 증여는 취득일이 속한 달의 말일부터 3개월입니다. 기한을 넘기면 무신고 가산세 20%와 납부지연 가산세가 붙습니다. 보통 잔금일에 법무사가 등기와 함께 처리합니다."
+        "text": "매매는 잔금일(취득일)부터 60일 이내에 신고하고 납부합니다. 상속은 상속개시일이 속한 달의 말일부터 6개월, 증여는 취득일이 속한 달의 말일부터 3개월입니다. 돌아가신 분이나 상속인이 외국에 주소를 두었다면 상속 취득세 기한은 9개월입니다. 2026년까지는 상속인의 주소만 봤고, 2027년 1월 1일부터는 돌아가신 분의 주소도 봅니다. 그날 6개월 기한이 아직 지나지 않은 상속에도 적용됩니다. 기한을 넘기면 무신고 가산세 20%와 납부지연 가산세가 붙습니다. 보통 잔금일에 법무사가 등기와 함께 처리합니다."
       }
     },
     {
@@ -206,7 +206,7 @@
         <section class="card">
           <h2>기한 목록</h2>
           <div class="table-wrap"><table class="tbl dense nowrap-head"><thead><tr><th scope="col">기한</th><th scope="col" class="tx">항목</th><th scope="col" class="tx">어디서</th><th scope="col">남은 날</th></tr></thead><tbody id="event-body"></tbody></table></div>
-          <p class="result-note"><span id="rules-date">2026년 기준 지방세법·소득세법·종합부동산세법</span>. 기한이 공휴일이면 다음 영업일까지. 참고용이며 고지서와 홈택스·위택스 안내가 우선합니다.</p>
+          <p class="result-note"><span id="rules-date">2026년 기준 지방세법·소득세법·종합부동산세법(상속 취득세 기한은 2027년 1월 1일 시행된 지방세법)</span>. 기한이 공휴일이면 다음 영업일까지. 참고용이며 고지서와 홈택스·위택스 안내가 우선합니다.</p>
         </section>
       </div>
     </div>
@@ -214,7 +214,7 @@
       <h2 id="about-title">이 계산기는</h2>
       <p>잔금일을 넣으면 취득세와 <a href="term-yangdose.html">양도세</a> 신고 기한이, 보유 항목을 켜면 매년 돌아오는 <a href="term-jaesanse.html">재산세</a>·종부세·임대소득세 일정이 오늘 기준 D-day와 함께 나옵니다.</p><!--auto:src-->
       <p class="calc-src">직접 확인할 곳: <a href="https://www.hometax.go.kr/" target="_blank" rel="noopener">국세청 홈택스</a> · <a href="https://www.wetax.go.kr/" target="_blank" rel="noopener">위택스</a></p><!--/auto:src-->
-      <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.09.17 · 수정 2026.12.27</p>
+      <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.09.17 · 수정 2027.01.02</p>
     </section>
     <section class="card related related-guides" aria-labelledby="rel-guides-title">
       <nav class="next-calcs" aria-label="다음에 볼 계산기"><span class="k">다음 계산</span><a class="chip" href="acquisition-tax.html">취득세</a><a class="chip" href="capital-gains-tax.html">양도소득세</a><a class="chip" href="property-tax.html">재산세</a></nav>
@@ -248,6 +248,7 @@
           <summary>취득세는 언제까지 내야 하나요?</summary>
           <div class="a">
           <p>매매는 잔금일(취득일)부터 60일 이내에 신고하고 납부합니다. 상속은 상속개시일이 속한 달의 말일부터 6개월, 증여는 취득일이 속한 달의 말일부터 3개월입니다.</p>
+          <p>돌아가신 분이나 상속인이 외국에 주소를 두었다면 상속 취득세 기한은 9개월입니다. 2026년까지는 상속인의 주소만 봤고, 2027년 1월 1일부터는 돌아가신 분의 주소도 봅니다. 그날 6개월 기한이 아직 지나지 않은 상속에도 적용됩니다.</p>
           <p>기한을 넘기면 무신고 가산세 20%와 납부지연 가산세가 붙습니다. 보통 잔금일에 법무사가 등기와 함께 처리합니다.</p>
           </div>
         </details>
@@ -296,6 +297,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="js/common.js?v=b3cc0c01"></script>
   <script src="js/analytics.js?v=2280d6f3"></script>
-  <script src="js/tax-calendar.js?v=bb106624"></script>
+  <script src="js/tax-calendar.js?v=7794d14f"></script>
 </body>
 </html>
