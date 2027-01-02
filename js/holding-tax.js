@@ -65,6 +65,7 @@
     for (var k = 1; k <= MAX_HOUSES; k++) { $('h' + k).hidden = k > i.n; $('yf' + k).hidden = k > i.n; }
     var one = i.n === 1, joint = one && i.houses[0].own === 'both';
     [['p1', '공시가격'], ['own1', '소유자'], ['y1', '작년 공시가격']].forEach(function (x) { document.querySelector('label[for="' + x[0] + '"]').textContent = (one ? '' : '집 1 ') + x[1]; });
+    { var g = document.querySelector('#h1 [data-gong]'); if (g) g.setAttribute('data-name', one ? '공시가격' : '집 1 공시가격'); }   // 「공시가격 불러오기」의 안내에 나오는 칸 이름
     $('one-fields').hidden = !one; $('joint-field').hidden = !joint;   // 공동명의는 신청하지 않았어도 두 방식을 견주려면 나이·보유 기간이 필요하다
     document.querySelector('label[for="age"]').textContent = joint ? '신청할 한 사람의 나이 (6월 1일)' : '소유자 나이 (6월 1일)';
     var filled = i.houses.filter(function (h) { return h.price > 0; }), has = filled.length > 0;

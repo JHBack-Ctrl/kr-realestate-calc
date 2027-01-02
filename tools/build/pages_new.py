@@ -17,6 +17,14 @@ def apt_load(price, name, large=None, region=None, jeonse=None, tail=None, kinds
     return f'''
               <details class="ld" id="apt-load"{d}><summary>실거래가 불러오기</summary><div class="ld-b field"></div></details>'''
 
+def gong_load(price, name, rate=None, region=None, hint="아파트, 빌라", see=False, add=False):
+    """금액 칸 바로 아래의 「공시가격 불러오기」(2027-01-02). 펼치면 js/gong-load.js가 지역·건물 고르기를 그리고, 고른 건물과 면적의 공시가격을 price 칸에 넣는다.
+    연도와 기준일, 지역 목록은 스크립트가 자료(apt/p-index.json)에서 읽는다. 여기에 적으면 자료를 받은 배포와 저장소의 HTML이 달라진다.
+    rate: 곱할 비율(전세 계산기의 140), region: apt_load와 같음, hint: 줄 오른쪽 작은 글자, see: 값을 넣지 않고 보이기만(전세 사기 체크), add: 합계 칸이라 더할 수 있게(종부세)"""
+    d = f' data-price="{price}" data-name="{name}"' + (f' data-rate="{rate}"' if rate else "") + (f' data-region="{region[0]}" data-zone="{region[1]}"' if region else "") + (" data-see" if see else "") + (" data-add" if add else "")
+    return f'''
+              <details class="ld" data-gong{d}><summary>공시가격 {"보기" if see else "불러오기"}<small>{hint}</small></summary><div class="ld-b field"></div></details>'''
+
 def num(id_, label, val="", unit="", step="0.1", min_="0", help_=None, max_=None):
     h = f'\n                <p class="field-help">{help_}</p>' if help_ else ""
     mx = f' max="{max_}"' if max_ else ""

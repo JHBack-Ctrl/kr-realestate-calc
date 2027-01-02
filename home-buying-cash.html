@@ -10,7 +10,7 @@
   <meta name="google-adsense-account" content="ca-pub-8294238973326626">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/site.css?v=e9e3df07">
+  <link rel="stylesheet" href="css/site.css?v=b6e3066d">
   <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/home-buying-cash.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -78,7 +78,7 @@
       "name": "공시가격을 비우면 어떻게 되나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "국민주택채권은 공시가격으로 정하는데, 비워 두면 집값의 70%로 추정합니다. 2026년 아파트 공시가격은 평균 시세의 69%입니다. 단독·다가구주택은 비율이 더 낮으니 부동산공시가격알리미에서 찾아 넣으세요."
+        "text": "국민주택채권은 공시가격으로 정하는데, 비워 두면 집값의 70%로 추정합니다. 2026년 아파트 공시가격은 평균 시세의 69%입니다. 아파트와 빌라는 칸 아래 「공시가격 불러오기」에서 찾아 넣을 수 있습니다. 단독·다가구주택은 비율이 더 낮으니 부동산공시가격 알리미에서 찾아 넣으세요."
       }
     },
     {
@@ -210,7 +210,8 @@
                 <label for="std">공시가격</label>
                 <div class="input-wrap"><input id="std" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 420,000,000" data-money><span class="suffix">원</span></div>
                 <p class="field-help">비우면 집값의 70%로 추정합니다</p>
-              </div>              <div class="field">
+              </div>
+              <details class="ld" data-gong data-price="std" data-name="공시가격" data-region="region" data-zone="metro"><summary>공시가격 불러오기<small>아파트, 빌라</small></summary><div class="ld-b field"></div></details>              <div class="field">
                 <label for="region">주택 소재지</label>
                 <select id="region"><option value="metro">특별시·광역시</option><option value="other">그 밖의 지역</option></select>
               </div>              <div class="field">
@@ -288,7 +289,7 @@
       <h2 id="about-title">이 계산기는</h2>
       <p>집값과 대출금만 넣으면 취득세, 중개보수, 등기비용까지 더해 실제로 준비해야 할 내 돈을 계산합니다. 계약하는 날과 잔금 치르는 날로 나눠 보고, 대출을 다르게 받을 때 필요한 돈도 비교할 수 있습니다.</p>
       <p class="calc-terms">이 계산기에 나오는 용어: <a href='term-chwideukse.html'>취득세</a> · <a href='term-junggaebosu.html'>중개보수</a> · <a href='term-jangam-jungdogeum.html'>계약금·중도금·잔금</a></p><!--auto:src-->
-      <p class="calc-src">직접 확인할 곳: <a href="https://www.wetax.go.kr/" target="_blank" rel="noopener">위택스</a> · <a href="https://www.fsc.go.kr/" target="_blank" rel="noopener">금융위원회</a> · <a href="https://www.iros.go.kr/" target="_blank" rel="noopener">인터넷등기소</a></p><!--/auto:src-->
+      <p class="calc-src">직접 확인할 곳: <a href="https://www.wetax.go.kr/" target="_blank" rel="noopener">위택스</a> · <a href="https://www.fsc.go.kr/" target="_blank" rel="noopener">금융위원회</a> · <a href="https://www.iros.go.kr/" target="_blank" rel="noopener">인터넷등기소</a> · <a href="https://www.realtyprice.kr/" target="_blank" rel="noopener">부동산 공시가격 알리미</a></p><!--/auto:src-->
       <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.12.22 · 수정 2027.01.02</p>
     </section>
     <section class="card related related-guides" aria-labelledby="rel-guides-title">
@@ -341,7 +342,7 @@
         <details>
           <summary>공시가격을 비우면 어떻게 되나요?</summary>
           <div class="a">
-          <p>국민주택채권은 공시가격으로 정하는데, 비워 두면 집값의 70%로 추정합니다. 2026년 아파트 공시가격은 평균 시세의 69%입니다. 단독·다가구주택은 비율이 더 낮으니 부동산공시가격알리미에서 찾아 넣으세요.</p>
+          <p>국민주택채권은 공시가격으로 정하는데, 비워 두면 집값의 70%로 추정합니다. 2026년 아파트 공시가격은 평균 시세의 69%입니다. 아파트와 빌라는 칸 아래 「공시가격 불러오기」에서 찾아 넣을 수 있습니다. 단독·다가구주택은 비율이 더 낮으니 부동산공시가격 알리미에서 찾아 넣으세요.</p>
           </div>
         </details>
         <details>
@@ -391,6 +392,7 @@
   <script src="js/fee.js?v=535abc40" data-lib></script>
   <script src="js/registration-cost.js?v=51ab5bb1" data-lib></script>
   <script src="js/home-buying-cash.js?v=1eb9ec07"></script>
-  <script src="js/apt-load.js?v=64279d27"></script>
+  <script src="js/apt-load.js?v=57490a7b"></script>
+  <script src="js/gong-load.js?v=d876dcc7"></script>
 </body>
 </html>

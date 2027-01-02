@@ -5,6 +5,7 @@ name: Fetch apartment prices
 # 빌라·오피스텔(villa-price.html, officetel-price.html)도 여기서 이어서 받고, 자료는 따로(homeprice- 캐시) 둔다(2026-12-29). 활용신청이 안 된 종류는 건너뛴다.
 # 온비드 공매로 파는 집(public-auction.html)은 서버 하나가 따로 받는다(auction 작업, onbid- 캐시, 2026-12-30). 오늘 이미 받았으면 다시 받지 않는다.
 # 그래서 서버 넷이 나눠 받고, 못 받은 지역이 남으면 다른 서버를 받을 때까지 다섯 번까지 스스로 다시 돌린다. 못 받은 지역은 지난 값을 그대로 쓴다.
+# 공동주택 공시가격(계산기의 「공시가격 불러오기」)은 한 해에 한 번 바뀐다. 날마다 포털의 파일 번호만 보고 바뀌었을 때만 받는다(public 작업, pubprice- 캐시, 2027-01-02).
 on:
   workflow_dispatch:
     inputs:
@@ -167,8 +168,65 @@ jobs:
           path: tools/data/rstats.json
           key: rstats-${{ github.run_id }}-${{ github.run_attempt }}
 
+  # 국토교통부 주택 공시가격 파일(압축 155MB, 인증키 없음)을 건물과 면적마다 셈한 묶음. 파일 번호가 캐시 열쇠라 새해 파일이 올라오면 저절로 새로 받는다.
+  # 줄 수나 해시가 포털 설명과 다르거나 지난해 자료면 저장하지 않고, 그동안 배포는 지난 묶음을 쓴다. 셈이나 파일 모양을 바꾸면 여기 세 줄과 pages.yml 두 줄의 v1을 함께 올릴 것
+  # 사람이 봐야 할 일(파일이 이상함, 묶음이 없거나 지난해 것)은 월요일과 손으로 돌릴 때만 실패로 끝내 메일이 가게 하고, 다른 날은 경고만 남긴다. 날마다 빨간불이면 실거래가의 진짜 실패가 묻힌다
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: inputs.try == '' || inputs.try == '1'
+    env:
+      BY_HAND: ${{ github.event_name == 'workflow_dispatch' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Look up the current file
+        id: file
+        run: |
+          c=0; id=$(python3 -B tools/data/fetch_pubprice.py --id) || c=$?
+          case "$c" in
+            0) echo "지금 파일 $id"; echo "id=$id" >> "$GITHUB_OUTPUT" ;;
+            3) echo "::warning::공공데이터포털이 열리지 않아 공시가격은 오늘 건너뜁니다" ;;
+            *) echo "::warning::공공데이터포털은 열리는데 파일 번호를 찾지 못했습니다. 며칠 이어지면 쪽의 모양이 바뀐 것이니 tools/data/fetch_pubprice.py를 고치세요" ;;
+          esac
+
+      # 이 파일로 만든 묶음이 있으면 그것을, 없으면 가장 나중에 만든 것을 꺼낸다. 아래에서 연도를 견준다
+      - name: Restore the last result
+        id: have
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/pubprice.zip
+          key: pubprice-v1-${{ steps.file.outputs.id || 'none' }}
+          restore-keys: pubprice-v1-
+
+      - name: Fetch public prices
+        id: price
+        if: steps.file.outputs.id != '' && steps.have.outputs.cache-hit != 'true'
+        run: |
+          c=0; python3 -B tools/data/fetch_pubprice.py || c=$?
+          case "$c" in
+            0) ;;
+            3|4) echo "::warning::공시가격 파일을 끝까지 받지 못했습니다. 내일 다시 받습니다" ;;
+            *) echo "::warning::공시가격 파일이 이상해 저장하지 않았습니다. 지난 묶음을 그대로 씁니다. 까닭은 위 기록에 있습니다"
+               if [ "$BY_HAND" = true ] || [ "$(TZ=Asia/Seoul date +%u)" = 1 ]; then exit 1; fi ;;
+          esac
+
+      - name: Save public prices
+        if: steps.price.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: tools/data/pubprice.zip
+          key: pubprice-v1-${{ steps.price.outputs.id }}
+
+      - name: Check that the result is there and not last year's
+        run: |
+          if why=$(python3 -B tools/data/fetch_pubprice.py --late); then echo "$why"; exit 0; fi
+          echo "::warning::${why:-묶음을 보지 못했습니다}"
+          if [ "$BY_HAND" = true ] || [ "$(TZ=Asia/Seoul date +%u)" = 1 ]; then exit 1; fi
+
   merge:
-    needs: [fetch, auction, stats]
+    needs: [fetch, auction, stats, public]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
