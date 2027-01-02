@@ -833,6 +833,9 @@
     if (linkedNow || (!mem.load() && linked)) { applyState(form, readQuery(linked)); if (o.onApply) o.onApply(); touchCalc(); }
     initStickLeft();
     recalc();
+    // 뒤로 가기로 돌아오면 브라우저가 스위치와 고르는 칸을 이 스크립트보다 늦게 되살린다. 그대로 두면 「생애최초」가 켜져 있는데 감면 없는 세금이 보인다(2027-01-02)
+    var seen = JSON.stringify(formState(form));
+    window.addEventListener('pageshow', function () { if (JSON.stringify(formState(form)) === seen) return; if (o.onApply) o.onApply(); recalc(); });
     bindStickySummary('result'); bindWideSummary();
     return recalc;
   }

@@ -2178,6 +2178,8 @@ html.finding { overflow: hidden; }
 
 /* 내 집 마련(my-home.html, 2026-12-31): 거래 목록, 순서대로 쓰는 도구, 홈의 묶음 */
 .layout > .layout-wide { grid-column: 1 / -1; min-width: 0; }
+/* 아래에 두 칸을 다 쓰는 칸이 있으면 결과 칸이 따라 내려오지 않는다. 따라오면 그 칸의 오른쪽 링크를 덮어 눌리지 않는다(2027-01-02) */
+@media (min-width: 900px) { .layout:has(> .layout-wide) > .col-sticky { position: static; } }
 .layout-wide > .card + .card { margin-top: 20px; }
 #deals-t { margin: 0 0 4px; }
 #steps-t { margin: 0 0 14px; }
