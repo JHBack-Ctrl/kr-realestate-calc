@@ -10,7 +10,7 @@
   <meta name="google-adsense-account" content="ca-pub-8294238973326626">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/site.css?v=96c7f5af">
+  <link rel="stylesheet" href="css/site.css?v=3f82b58f">
   <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/home-buying-cash.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -195,7 +195,13 @@
                 <label for="situation">이 집을 산 뒤 주택 수</label>
                 <select id="situation"><option value="one">1주택 (또는 일시적 2주택)</option><option value="nonadj2">비조정지역 2주택</option><option value="adj2">조정대상지역 2주택</option><option value="nonadj3">비조정지역 3주택</option><option value="adj3">조정대상지역 3주택 이상</option><option value="nonadj4">비조정지역 4주택 이상</option></select>
               </div>              <div class="field">
-                <label class="toggle"><input type="checkbox" id="firstHome"><span class="knob" aria-hidden="true"></span>생애 처음 사는 집 (취득세 최대 200만원 감면)</label>
+                <label class="toggle"><input type="checkbox" id="firstHome"><span class="knob" aria-hidden="true"></span>생애 처음 사는 집 (취득세 감면)</label>
+                <p class="field-help">12억원 이하 집이면 취득세를 200만원까지 덜 냅니다. 켜면 한도가 300만원인 집인지도 고를 수 있습니다.</p>
+              </div><div id="first300-field" hidden>
+              <div class="field">
+                <label class="toggle"><input type="checkbox" id="first300"><span class="knob" aria-hidden="true"></span>한도 300만원에 해당</label>
+                <p class="field-help">다음 가운데 하나면 켜세요. 취득하는 사람이 40세 미만(2027년 1월 1일 이후 취득분), 전용 60㎡ 이하이고 3억원(수도권 6억원) 이하인 빌라·도시형 생활주택, 인구감소지역의 집.</p>
+              </div>
               </div>              <div class="field">
                 <label class="toggle"><input type="checkbox" id="large"><span class="knob" aria-hidden="true"></span>전용면적 85㎡ 초과</label>
               </div>
@@ -269,7 +275,7 @@
           <div class="table-wrap"><table class="tbl"><tbody>
             <tr><th scope="row">취득세 (지방교육세·농특세 포함)</th><td><span id="out-acq">0원</span></td></tr><tr><th scope="row">중개보수</th><td><span id="out-fee">0원</span></td></tr><tr><th scope="row">국민주택채권 할인 부담</th><td><span id="out-bond">0원</span></td></tr><tr><th scope="row">인지세 절반·등기 수수료</th><td><span id="out-stamp">0원</span></td></tr><tr><th scope="row">대출 비용 (근저당 채권·인지세 절반)</th><td><span id="out-bank">0원</span></td></tr><tr><th scope="row">법무사 보수</th><td><span id="out-agent">0원</span></td></tr><tr><th scope="row">이사·수리와 그 밖의 돈</th><td><span id="out-move">0원</span></td></tr><tr class="total"><th scope="row">합계</th><td><span id="out-cost2">0원</span></td></tr>
           </tbody></table></div>
-          <p class="result-note"><span id="rules-date">2026년 기준 (기존 주택 매매·개인, 2026-12 확인)</span>. 취득세·중개보수·등기비용은 각 계산기와 같은 식으로 계산합니다.</p>
+          <p class="result-note"><span id="rules-date">2026년 기준 (기존 주택 매매·개인, 2026-12 확인), 생애최초 감면은 2027년 1월 시행 기준</span>. 취득세·중개보수·등기비용은 각 계산기와 같은 식으로 계산합니다.</p>
         </section>
         <section class="card">
           <h2>대출을 다르게 받으면</h2>
@@ -283,7 +289,7 @@
       <p>집값과 대출금만 넣으면 취득세, 중개보수, 등기비용까지 더해 실제로 준비해야 할 내 돈을 계산합니다. 계약하는 날과 잔금 치르는 날로 나눠 보고, 대출을 다르게 받을 때 필요한 돈도 비교할 수 있습니다.</p>
       <p class="calc-terms">이 계산기에 나오는 용어: <a href='term-chwideukse.html'>취득세</a> · <a href='term-junggaebosu.html'>중개보수</a> · <a href='term-jangam-jungdogeum.html'>계약금·중도금·잔금</a></p><!--auto:src-->
       <p class="calc-src">직접 확인할 곳: <a href="https://www.wetax.go.kr/" target="_blank" rel="noopener">위택스</a> · <a href="https://www.fsc.go.kr/" target="_blank" rel="noopener">금융위원회</a> · <a href="https://www.iros.go.kr/" target="_blank" rel="noopener">인터넷등기소</a></p><!--/auto:src-->
-      <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.12.22 · 수정 2026.12.27</p>
+      <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.12.22 · 수정 2027.01.02</p>
     </section>
     <section class="card related related-guides" aria-labelledby="rel-guides-title">
       <nav class="next-calcs" aria-label="다음에 볼 계산기"><span class="k">다음 계산</span><a class="chip" href="dsr.html">DSR·LTV 한도</a><a class="chip" href="my-home.html">내 집 마련</a><a class="chip" href="acquisition-tax.html">취득세</a></nav>
@@ -313,7 +319,7 @@
 <h3>자금조달계획서를 내야 하는 집</h3>
 <p>규제지역에서는 금액과 관계없이, 그 밖의 지역에서는 6억원 이상 집을 살 때 자금조달계획서를 냅니다. 예금, 대출, 증여처럼 돈의 출처를 나눠 적으므로 이 화면의 금액을 미리 정리해 두면 도움이 됩니다. 투기과열지구와 토지거래허가를 받아 사는 집은 예금잔액증명서 같은 서류도 함께 냅니다.</p>
 <h3>반영하지 않는 것</h3>
-<ul><li>출산·양육 가구 취득세 감면(12억원 이하, 최대 500만원)과 인구감소지역 생애최초 300만원. 해당하면 그만큼 줄어듭니다</li><li>관리비예치금, 재산세 정산, 중도금 대출 이자</li><li>대출 한도. 넣은 금액이 실제로 나온다고 보고 계산합니다. 은행이 한도를 더 낮게 두거나, 세입자 몫을 미리 빼거나(방공제), 시세를 계약 가격보다 낮게 보면 덜 나옵니다. 집값·지역별로 필요한 돈은 <a href='guide-cash-to-buy-home.html'>5억·7억·10억 집, 내 돈이 얼마 있어야 하나</a>에 있습니다</li></ul>
+<ul><li>출산·양육 가구 취득세 감면(12억원 이하, 최대 500만원). 해당하면 그만큼 줄어듭니다</li><li>전용 85㎡를 넘는 집을 생애최초로 살 때 감면받은 취득세에 더 붙을 수 있는 농어촌특별세(감면액의 20%)</li><li>관리비예치금, 재산세 정산, 중도금 대출 이자</li><li>대출 한도. 넣은 금액이 실제로 나온다고 보고 계산합니다. 은행이 한도를 더 낮게 두거나, 세입자 몫을 미리 빼거나(방공제), 시세를 계약 가격보다 낮게 보면 덜 나옵니다. 집값·지역별로 필요한 돈은 <a href='guide-cash-to-buy-home.html'>5억·7억·10억 집, 내 돈이 얼마 있어야 하나</a>에 있습니다</li></ul>
 <p>본 계산기는 참고용이며 금융·세무·법률 자문이 아닙니다. 실제 세금은 위택스와 세무사, 대출 조건은 은행에서 확인하세요.</p>
       </div>
     </section>
@@ -379,12 +385,12 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="js/common.js?v=35bda63f"></script>
+  <script src="js/common.js?v=4900e450"></script>
   <script src="js/analytics.js?v=46b9a04d"></script>
-  <script src="js/acquisition-tax.js?v=d4c945cd" data-lib></script>
+  <script src="js/acquisition-tax.js?v=d756490d" data-lib></script>
   <script src="js/fee.js?v=535abc40" data-lib></script>
   <script src="js/registration-cost.js?v=51ab5bb1" data-lib></script>
-  <script src="js/home-buying-cash.js?v=abe704dd"></script>
+  <script src="js/home-buying-cash.js?v=1eb9ec07"></script>
   <script src="js/apt-load.js?v=64279d27"></script>
 </body>
 </html>

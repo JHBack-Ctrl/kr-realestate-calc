@@ -244,7 +244,7 @@ def sale_page(homes=None):
     <section class="card">
       <h2>분양가 말고 더 드는 돈</h2>
       <div class="prose">
-        <p>집값 2억원, 전용면적 85㎡ 이하인 집을 무주택자가 사면 취득세와 지방교육세가 <strong>220만원</strong>입니다. 여기에 등기 비용과 발코니 확장비, 이사비가 붙습니다. 분양받는 집은 중개보수가 없습니다. 처음 집을 사는 사람은 취득세를 200만원까지 덜 낼 수 있어 확인해 볼 만합니다(<a href="guide-first-home-acquisition.html">생애최초 취득세 감면</a>).</p>
+        <p>집값 2억원, 전용면적 85㎡ 이하인 집을 무주택자가 사면 취득세와 지방교육세가 <strong>220만원</strong>입니다. 여기에 등기 비용과 발코니 확장비, 이사비가 붙습니다. 분양받는 집은 중개보수가 없습니다. 처음 집을 사는 사람은 취득세를 200만원(40세 미만 등은 300만원)까지 덜 낼 수 있어 확인해 볼 만합니다(<a href="guide-first-home-acquisition.html">생애최초 취득세 감면</a>).</p>
         <p>대출까지 넣어 내 돈이 얼마나 필요한지는 <a href="home-buying-cash.html">집 살 때 필요한 현금 계산기</a>에 분양가를 넣어 보세요. 같은 동네에서 팔린 값은 <a href="apt-price.html">아파트 실거래가</a>에 있습니다.</p>
       </div>
     </section>

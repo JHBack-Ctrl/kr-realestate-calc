@@ -308,10 +308,11 @@ function near(label, got, want, tol) {
 
   // table-acquisition-tax.html 계산 예시
   await fresh('acquisition-tax.html');
-  const acq = async (label, price, sit, large, first, want) => {
+  const acq = async (label, price, sit, large, first, want, hi = false) => {   // hi: 생애최초 한도 300만원
     await page.selectOption('#situation', sit);
     if ((await page.isChecked('#large')) !== large) await toggle('large');
     if ((await page.isChecked('#firstHome')) !== first) await toggle('firstHome');
+    if (first && (await page.isChecked('#first300')) !== hi) await toggle('first300');
     await type('price', price); expect(label, await get('out-total'), want);
   };
   await acq('취득세 6억', '600000000', 'one', false, false, '6,600,000');
@@ -321,6 +322,8 @@ function near(label, got, want, tol) {
   await acq('취득세 8억 조정2', '800000000', 'adj2', false, false, '67,200,000');
   await acq('취득세 8억 조정3', '800000000', 'adj3', false, false, '99,200,000');
   await acq('취득세 3억 생애최초', '300000000', 'one', false, true, '1,300,000');
+  await acq('취득세 3억 생애최초 한도 300만원', '300000000', 'one', false, true, '300,000', true); expect('취득세 3억 생애최초 한도 300만원 실효세율', await get('out-effective'), '0.10');
+  { const ex = fs.readFileSync(path.join(ROOT, 'table-acquisition-tax.html'), 'utf8').replace(/<[^>]+>/g, ''); for (const x of ['3억 · 생애최초 (한도 200만원)0.43%130만원', '3억 · 생애최초 (한도 300만원)0.10%30만원']) expect(`취득세율표 예시 「${x}」`, ex.includes(x), true); }
   // term-jojeongdaesangjiyeok.html — 6억 두 번째 집
   await acq('취득세 6억 비조정 2주택', '600000000', 'nonadj2', false, false, '6,600,000');
   await acq('취득세 6억 조정 2주택', '600000000', 'adj2', false, false, '50,400,000');
@@ -1865,8 +1868,39 @@ function near(label, got, want, tol) {
       ['800000000', '20,504,000', '18,504,000'], ['900000000', '29,700,000', '27,700,000'], ['1000000000', '33,000,000', '31,000,000'], ['1200000000', '39,600,000', '37,600,000'], ['1210000000', '39,930,000', '39,930,000']]) {
     await acq(`생애최초 글 ${p} 감면 전`, p, 'one', false, false, before); await acq(`생애최초 글 ${p} 감면 후`, p, 'one', false, true, after);
   }
+  // 한도가 300만원인 집(지방세특례제한법 36조의3 1항 1호). 세 계산기가 같은 금액인지는 아래 「필요한 현금」·「내 집 마련」 묶음에서
+  for (const [p, after] of [['100000000', '100,000'], ['200000000', '200,000'], ['300000000', '300,000'], ['400000000', '1,400,000'], ['500000000', '2,500,000'], ['600000000', '3,600,000'], ['700000000', '9,859,000'],
+      ['800000000', '17,504,000'], ['900000000', '26,700,000'], ['1000000000', '30,000,000'], ['1200000000', '36,600,000'], ['1210000000', '39,930,000']]) await acq(`생애최초 한도 300만원 ${p}`, p, 'one', false, true, after, true);
+  {
+    const seen = async () => page.isVisible('#first300-field'), note = async () => page.textContent('#out-note');
+    await fresh('acquisition-tax.html'); expect('취득세: 처음에는 300만원 칸이 숨고 꺼져 있음', [await seen(), await page.isChecked('#first300')].join(' '), 'false false');
+    await type('price', '300000000'); await toggle('firstHome'); expect('취득세: 생애최초를 켜면 300만원 칸이 보임', await seen(), true); await toggle('first300'); expect('취득세: 300만원 칸을 켜면 감면액', await get('out-reduction'), '3,000,000');
+    await toggle('firstHome'); expect('취득세: 생애최초를 끄면 300만원 칸은 숨고 감면도 없음', [await seen(), await page.isChecked('#first300'), await get('out-total')].join(' '), 'false true 3,300,000');
+    await toggle('firstHome'); await page.click('.chip[data-preset="house7"]'); expect('취득세: 예시 버튼은 두 칸을 모두 끔', [await page.isChecked('#firstHome'), await page.isChecked('#first300'), await seen(), await get('out-total')].join(' '), 'false false false 12,859,000');
+    await toggle('firstHome'); await toggle('first300'); await page.click('.chip[data-preset="clear"]'); expect('취득세: 지우기는 300만원 칸을 끔', await page.isChecked('#first300'), false);
+    // 공유 링크로 열어도 켜진 채로
+    await type('price', '400000000'); await toggle('first300'); const q = await page.evaluate(() => Site.buildShareUrl(Site.formState(document.getElementById('calc-form')))); await page.goto('about:blank'); await page.goto(q);
+    expect('취득세: 공유 링크로 다시 열어도 한도 300만원', [/first300=1/.test(q), await page.isChecked('#first300'), await seen(), await get('out-total')].join(' '), 'true true true 1,400,000');
+    await page.goto('about:blank'); await page.goto(BASE + 'acquisition-tax.html#v=price=400000000&firstHome=1'); expect('취득세: 300만원 칸이 없던 예전 링크는 200만원 한도', await get('out-total'), '2,400,000');
+    // 전용 85㎡ 초과: 감면액의 20%는 안내만 하고 합계에는 넣지 않는다
+    await acq('취득세 5억 85초과 한도 300만원', '500000000', 'one', true, true, '3,500,000', true); expect('취득세: 85㎡ 초과 감면의 농특세 안내(300만원)', /감면받은 취득세의 20%인 60만원이 농어촌특별세로 더 붙을 수 있습니다\. 위 금액에는 넣지 않았으니/.test(await note()), true);
+    await acq('취득세 5억 85초과 한도 200만원', '500000000', 'one', true, true, '4,500,000'); expect('취득세: 85㎡ 초과 감면의 농특세 안내(200만원)', /20%인 40만원이/.test(await note()), true);
+    await acq('취득세 5억 85이하 한도 200만원', '500000000', 'one', false, true, '3,500,000'); expect('취득세: 85㎡ 이하는 감면의 농특세 안내가 없음', /20%인/.test(await note()), false);
+    await acq('취득세 13억 85초과 생애최초', '1300000000', 'one', true, true, '45,500,000'); expect('취득세: 감면이 없으면 농특세 안내도 없음', /20%인/.test(await note()), false);
+    const OFFI = /2026년까지 산 오피스텔만 있으면 집을 가진 적이 없는 것으로 보고 중과세율도 쓰지 않습니다/;
+    for (const [sit, p, want] of [['adj2', '800000000', true], ['nonadj3', '800000000', true], ['one', '800000000', false], ['corp', '800000000', false], ['adj2', '1300000000', false]]) { await page.selectOption('#situation', sit); await type('price', p); expect(`취득세: 오피스텔만 있을 때의 안내 ${sit} ${p}`, OFFI.test(await note()), want); }
+    // 뒤로 가기: 브라우저가 늦게 되살린 스위치대로 다시 셈한다(링크로 연 금액은 남음)
+    await page.goto('about:blank'); await page.goto(BASE + 'acquisition-tax.html#v=price=600000000'); await toggle('firstHome'); await page.goto(BASE + 'guide-first-home-acquisition.html'); await page.goBack(); await page.waitForTimeout(150);
+    expect('취득세: 뒤로 돌아와도 켜진 생애최초대로 셈함', [await page.isChecked('#firstHome'), await seen(), await get('out-total')].join(' '), 'true true 4,600,000');
+    // 300만원 한도는 시작한 때가 셋으로 나뉜다. 나이·미성년 조건은 「취득하는 사람」으로(「사는 집」은 거주하는 집으로도 읽힘)
+    const tx = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<script[\s\S]*?<\/script>|<[^>]+>/g, ''), FG = tx('guide-first-home-acquisition.html');
+    for (const x of ['40세 미만과 오피스텔은 2026년 12월 31일 공포된 개정으로 들어가, 2027년 1월 1일 이후에 취득한 것부터 적용합니다', '아파트가 아닌 작은 집은 2025년, 인구감소지역의 집은 2026년에 취득한 것부터', '취득하는 본인이 대한민국 국민이고', '취득하는 사람이 미성년자이면', '다가구주택은 3억원(수도권 6억원) 이하이고']) expect(`생애최초 글 「${x}」`, FG.includes(x), true);
+    for (const f of ['acquisition-tax.html', 'home-buying-cash.html', 'my-home.html']) expect(`${f}: 2027년 조건은 40세 미만에만`, tx(f).includes('취득하는 사람이 40세 미만(2027년 1월 1일 이후 취득분), 전용 60㎡ 이하이고'), true);
+    for (const f of PAGES) { const m = /(40세 미만(인 사람)?이|미성년자가) 사는/.exec(tx(f)); if (m) expect(`${f}: 나이 조건은 「취득하는」으로`, m[0], ''); }
+  }
   await acq('생애최초 글 3억 실효', '300000000', 'one', false, true, '1,300,000'); expect('생애최초 글 3억 실효세율', await get('out-effective'), '0.43');
   await acq('생애최초 글 9억 실효', '900000000', 'one', false, true, '27,700,000'); expect('생애최초 글 9억 실효세율', await get('out-effective'), '3.08');
+  await fresh('acquisition-tax.html');
   await acq('생애최초 글 5억 85초과', '500000000', 'one', true, true, '4,500,000'); await acq('생애최초 글 9억 85초과', '900000000', 'one', true, true, '29,500,000');
 
   // ------------------------------------------------------------ 안내 글 5편 (2026-11, 2차) 본문 숫자
@@ -2275,16 +2309,19 @@ function near(label, got, want, tol) {
     await radio('kind', 'nonhouse'); expect('오피스텔 취득세 글 6억 토지·상가', await get('out-total'), '27,600,000'); has(t, '오피스텔 취득세 글', krw('27,600,000'));
     // 집 살 때 글 (2026-12-27 고침) — 본문 표가 계산기 값과 같은지
     { const E = n => String(Math.round(n * 1e8)), num = async id => Number((await get(id)).replace(/[^0-9]/g, '')), KO = n => krw(n);
-      const tax = async (p, sit = 'one', large = false, first = false) => { await radio('kind', 'house'); await page.selectOption('#situation', sit); if ((await page.isChecked('#large')) !== large) await toggle('large'); if ((await page.isChecked('#firstHome')) !== first) await toggle('firstHome'); await type('price', E(p)); return num('out-total'); };
+      const tax = async (p, sit = 'one', large = false, first = false, hi = false) => { await radio('kind', 'house'); await page.selectOption('#situation', sit); if ((await page.isChecked('#large')) !== large) await toggle('large'); if ((await page.isChecked('#firstHome')) !== first) await toggle('firstHome'); if (first && (await page.isChecked('#first300')) !== hi) await toggle('first300'); await type('price', E(p)); return num('out-total'); };
       await fresh('acquisition-tax.html');
       const T = {}; for (const p of [3, 4, 5, 6, 7, 7.5, 8, 9, 10, 12, 15]) T[p] = await tax(p);
       // guide-second-home-acquisition.html — 조정대상지역 두 번째 집과 1주택의 차이, 분양권 예시(조정 3주택 6억)
       t = await gtext('guide-second-home-acquisition.html'); await fresh('acquisition-tax.html');
       for (const p of [3, 5, 6, 8, 10, 12]) { const a = await tax(p, 'adj2'); has(t, '두 번째 집 글 표', `${p}억원${KO(a)}${KO(a - T[p])}`); }
       has(t, '두 번째 집 글 분양권', KO(await tax(6, 'adj3')));
-      // guide-first-home-acquisition.html — 감면 뒤 금액과 집값 대비
+      // guide-first-home-acquisition.html — 감면 뒤 금액(한도 200만원·300만원), 12억 경계, 85㎡ 초과
       t = await gtext('guide-first-home-acquisition.html'); await fresh('acquisition-tax.html');
-      for (const p of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]) { const a = await tax(p, 'one', false, true); has(t, '생애최초 글 표', `${p}억원${KO(a)}${(a / p / 1e6).toFixed(2)}%`); }
+      for (const p of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]) { const a = await tax(p, 'one', false, true), b = await tax(p, 'one', false, true, true); has(t, '생애최초 글 표', `${p}억원${KO(a)}${KO(b)}`); }
+      { const over = await tax(12.1, 'one', false, true); has(t, '생애최초 글 12억 경계', `세금 ${KO(over - await tax(12, 'one', false, true))}이 갈립니다. 한도가 300만원이면 ${KO(over - await tax(12, 'one', false, true, true))}이 갈립니다`);
+        has(t, '생애최초 글 85㎡ 초과', `한도 200만원으로 5억원 집은 ${KO(await tax(5, 'one', true, true))}, 9억원 집은 ${KO(await tax(9, 'one', true, true))}입니다`);
+        has(t, '생애최초 글 3억원', `${KO(await tax(3))}이 ${KO(await tax(3, 'one', false, true))}이나 ${KO(await tax(3, 'one', false, true, true))}이 됩니다`); }
       // guide-acquisition-tax.html — 8억 상황별, 85㎡ 이하·초과
       t = await gtext('guide-acquisition-tax.html'); await fresh('acquisition-tax.html');
       for (const [sits, a, b] of [[['one', 'nonadj2'], 20504000, 22104000], [['adj2', 'nonadj3'], 67200000, 72000000], [['adj3', 'nonadj4', 'corp'], 99200000, 107200000]]) { for (const x of sits) { expect(`취득세 글 8억 ${x}`, await tax(8, x), a); expect(`취득세 글 8억 ${x} 85초과`, await tax(8, x, true), b); } has(t, '취득세 글 8억 표', KO(a) + KO(b)); }
@@ -2309,7 +2346,9 @@ function near(label, got, want, tol) {
         S[p] = T[p] + fee + legal; cols.tax.push(KO(T[p])); cols.fee.push(KO(fee)); cols.bond.push(KO(b)); cols.stamp.push(KO(legal - b)); cols.sum.push(KO(S[p])); cols.pct.push((S[p] / p / 1e6).toFixed(2) + '%'); }
       for (const [k, v] of Object.entries(cols)) has(t, '집 살 때 드는 돈 글 ' + k, v.join(''));
       await fresh('acquisition-tax.html');
-      has(t, '집 살 때 드는 돈 글 생애최초', KO(S[6] - T[6] + await tax(6, 'one', false, true))); has(t, '집 살 때 드는 돈 글 85㎡ 초과', KO(S[9] - T[9] + await tax(9, 'one', true))); has(t, '집 살 때 드는 돈 글 조정 두 번째', KO(S[6] - T[6] + await tax(6, 'adj2')));
+      has(t, '집 살 때 드는 돈 글 생애최초', `(한도 200만원)취득세 200만원 감소${KO(S[6] - T[6] + await tax(6, 'one', false, true))}`); has(t, '집 살 때 드는 돈 글 생애최초 300만원', `(한도 300만원)취득세 300만원 감소${KO(S[6] - T[6] + await tax(6, 'one', false, true, true))}`);
+      has(await gtext('guide-first-home-acquisition.html'), '생애최초 글 6억 합계', `${KO(S[6] - 2e6)}(한도가 300만원이면 ${KO(S[6] - 3e6)})이 듭니다`); await fresh('acquisition-tax.html');
+      has(t, '집 살 때 드는 돈 글 85㎡ 초과', KO(S[9] - T[9] + await tax(9, 'one', true))); has(t, '집 살 때 드는 돈 글 조정 두 번째', KO(S[6] - T[6] + await tax(6, 'adj2')));
       has(t, '집 살 때 드는 돈 글 3억 대출 10%', KO((await cash(6, 3, 10))[1])); has(t, '집 살 때 드는 돈 글 3억 대출 14%', KO((await cash(6, 3, 14))[1])); expect('집 살 때 드는 돈 글 대출 합계', (await cash(6, 3, 10))[1], S[6] + 405000);
       has(t, '집 살 때 드는 돈 글 첫해 합계', `약 ${Math.round((S[6] + 17186952) / 1e4).toLocaleString('en-US')}만원`);
       has(await gtext('guide-down-payment.html'), '계약금 글 대출 2억원', KO((await cash(5, 2, 14))[1]));
@@ -2826,10 +2865,10 @@ function near(label, got, want, tol) {
     // (1) 집 살 때 필요한 현금
     const cash = await table('home-buying-cash.html', '3억원'); expect('현금 표 줄 수', cash.length, 6);
     for (const [p, c, own] of cash) { const P = eok(p), r = await run('home-buying-cash.html', { price: P, loan: P * 0.4 }, ['out-cost', 'out-total']); expect(`현금 표 ${p} 세금과 비용`, c, krw(r[0])); expect(`현금 표 ${p} 필요한 내 돈`, own, krw(r[1])); }
-    for (const [P, sit, large, first] of [[6e8, 'one', false, false], [7.5e8, 'one', true, false], [6e8, 'adj2', false, false], [5e8, 'one', false, true]]) {
-      const o = { price: P, situation: sit, large, firstHome: first, discount: 12 }, r = await run('home-buying-cash.html', o, ['out-acq', 'out-fee', 'out-bond', 'out-cost', 'out-total', 'out-down', 'out-rest']);
-      const tag = `현금 ${P / 1e8}억 ${sit}${large ? ' 85㎡ 초과' : ''}${first ? ' 생애최초' : ''}`;
-      const acq = await same('acquisition-tax.html', { price: P, situation: sit, large, firstHome: first }, 'out-total');
+    for (const [P, sit, large, first, hi = false] of [[6e8, 'one', false, false], [7.5e8, 'one', true, false], [6e8, 'adj2', false, false], [5e8, 'one', false, true], [3e8, 'one', false, true, true], [8e8, 'one', false, true, true], [12e8, 'one', true, true, true]]) {
+      const o = { price: P, situation: sit, large, firstHome: first, first300: hi, discount: 12 }, r = await run('home-buying-cash.html', o, ['out-acq', 'out-fee', 'out-bond', 'out-cost', 'out-total', 'out-down', 'out-rest']);
+      const tag = `현금 ${P / 1e8}억 ${sit}${large ? ' 85㎡ 초과' : ''}${first ? ' 생애최초' : ''}${hi ? ' 300만원' : ''}`;
+      const acq = await same('acquisition-tax.html', { price: P, situation: sit, large, firstHome: first, first300: hi }, 'out-total');
       expect(tag + ' 취득세 = 취득세 계산기', num(r[0]), acq);
       expect(tag + ' 중개보수 = 중개보수 계산기 + 부가세', num(r[1]), Math.round(await same('fee.html', { price: P }, 'out-fee') * 1.1));
       const reg = await run('registration-cost.html', { price: P, std: Math.round(P * 0.7), discount: 12, acq }, ['out-bond-cost', 'out-total', 'out-acq']);
@@ -2837,6 +2876,11 @@ function near(label, got, want, tol) {
       expect(tag + ' 비용 합계 = 등기비용 계산기 + 중개보수', num(r[3]), num(reg[1]) + (num(reg[2]) ? 0 : acq) + num(r[1]));
       expect(tag + ' 계약일 + 잔금일 = 필요한 내 돈', num(r[5]) + num(r[6]), num(r[4]));
     }
+    { const ids = ['out-acq', 'out-note'], seen = () => page.isVisible('#first300-field'), F = 'home-buying-cash.html'; let a = await run(F, { price: 6e8 }, ids); expect('현금: 생애최초를 끄면 300만원 칸이 숨음', [await seen(), a[0]].join(' '), 'false 6,600,000원');
+      a = await run(F, { price: 6e8, first300: true }, ids); expect('현금: 생애최초가 꺼져 있으면 300만원 칸은 쓰지 않음', a[0], '6,600,000원'); a = await run(F, { price: 6e8, firstHome: true }, ids); expect('현금: 생애최초 200만원', [await seen(), a[0]].join(' '), 'true 4,600,000원');
+      a = await run(F, { price: 6e8, firstHome: true, first300: true }, ids); expect('현금: 생애최초 300만원', [a[0], /20%인/.test(a[1])].join(' '), '3,600,000원 false'); a = await run(F, { price: 6e8, firstHome: true, first300: true, large: true }, ids); expect('현금: 85㎡ 초과 감면의 농특세 안내', /20%인 60만원이 농어촌특별세로 더 붙을 수 있습니다/.test(a[1]), true);
+      for (const [sit, P, want] of [['adj2', 6e8, true], ['one', 6e8, false], ['adj2', 13e8, false]]) { a = await run(F, { price: P, situation: sit, firstHome: true }, ids); expect(`현금: 오피스텔만 있을 때의 안내 ${sit} ${P / 1e8}억`, /2026년까지 산 오피스텔만 있으면 집을 가진 적이 없는 것으로 보고 중과세율도 쓰지 않습니다/.test(a[1]), want); }
+      for (const c of ['p6', 'clear']) { await set({ firstHome: true, first300: true }); await page.click(`.chip[data-preset="${c}"]`); expect(`현금: ${c} 버튼은 300만원 칸을 끔`, await page.isChecked('#first300'), false); } }
     let r = await run('home-buying-cash.html', { price: 6e8, loan: 2.4e8, have: 3.5e8, tenant: 0, move: 5e6 }, ['have-label', 'out-have', 'out-total', 'out-bank']);
     expect('현금 가진 돈이 모자라면', r.join(' '), '모자란 돈 26,303,400원 376,303,400 444,600원');
     expect('현금 대출 비교 표 40% 줄', await page.$$eval('#rows-loan tr', t => t.map(x => [...x.children].map(c => c.textContent.trim()).join(' ')).find(x => x.includes('40%'))), '집값의 40% 240,000,000원 376,303,400원');
@@ -2850,7 +2894,7 @@ function near(label, got, want, tol) {
     r = [await run('home-buying-cash.html', { price: 6e8, loan: 2.4e8, discount: '', ratio: '' }, ['out-total', 'out-down']), await run('home-buying-cash.html', { price: 6e8, loan: 2.4e8 }, ['out-total', 'out-down'])]; expect('현금 할인율·계약금 비율을 비우면 처음 값', r[0].join(' '), r[1].join(' '));
     // 공유 링크·기억하기로 다시 열어도 같은 값. 빈 금액 칸(중개보수 등)이 0원으로 바뀌면 안 된다(2026-12-22)
     const reopen = async (f, o, ids) => { const a = await run(f, o, ids); const q = await page.evaluate(() => { const s = Site.formState(document.getElementById('calc-form')); return Site.buildShareUrl(s); }); await page.goto('about:blank'); await page.goto(q); const b = []; for (const id of ids) b.push(await get(id)); return [a.join(' '), b.join(' ')]; };
-    for (const [n, f, o, ids] of [['현금 중개보수 빈칸', 'home-buying-cash.html', { price: 6e8, loan: 2.4e8 }, ['out-total', 'out-fee']], ['현금 중개보수 0', 'home-buying-cash.html', { price: 6e8, loan: 2.4e8, fee: '0' }, ['out-total', 'out-fee']],
+    for (const [n, f, o, ids] of [['현금 생애최초 300만원', 'home-buying-cash.html', { price: 6e8, loan: 2.4e8, firstHome: true, first300: true }, ['out-total', 'out-acq']], ['현금 중개보수 빈칸', 'home-buying-cash.html', { price: 6e8, loan: 2.4e8 }, ['out-total', 'out-fee']], ['현금 중개보수 0', 'home-buying-cash.html', { price: 6e8, loan: 2.4e8, fee: '0' }, ['out-total', 'out-fee']],
       ['상가', 'commercial-rent.html', { region: 'seoul', deposit: 5e7, rent: 3e6 }, ['out-total', 'out-rent-cap']], ['보유세 세 채', 'holding-tax.html', { count: 3, p1: 10e8, own1: 'both', p3: 5e8, own3: 'sp', y1: 9e8 }, ['out-total', 'out-jong']], ['연봉 비과세를 지움', 'salary.html', { salary: 5e7, exempt: '' }, ['out-net']]]) {
       const [a, b] = await reopen(f, o, ids); expect(`공유 링크로 다시 열어도 같음: ${n}`, b, a); if (n === '상가') expect('공유 링크로 열어도 제시받은 금액 줄은 숨음', await page.$eval('#row-new-rent', e => e.hidden), true); }
     await run('home-buying-cash.html', { price: 6e8, loan: 2.4e8 }, []); await page.evaluate(() => { const t = document.getElementById('remember-toggle'); t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -3409,6 +3453,13 @@ except f.Failed as e: print(e)`;
     for (let k = 0; k < CASES.length; k++) { const [, , buyer, sido] = CASES[k], one = []; for (const j of [0, 1]) one.push((await put({ price: got[k][0] + j * 1e5, loan: j ? loans[k][2] : got[k][1], firstHome: buyer === 'first', region: ['서울', '인천', '대전'].includes(sido) ? 'metro' : 'other' }, ['out-total', 'out-cost'])).map(N)); own.push(one); }
     expect('필요한 현금 계산기에 넣으면 가진 돈 안이고, 10만원 오르면 넘음', own.map((o, k) => o[0][0] <= CASES[k][0] && o[1][0] > CASES[k][0] && o[0][1] === got[k][3]).join(' '), CASES.map(() => 'true').join(' '));
 
+    // 생애최초 한도 300만원: 생애최초일 때만 칸이 보이고, 찾은 값과 비용이 필요한 현금 계산기와 같다. 예시 버튼과 다른 사람으로 바꾸면 쓰지 않는다
+    { const seen = () => page.isVisible('#first300-field'), IDS = ['out-total', 'out-loan', 'out-cost']; await go('my-home.html'); expect('내 집 마련: 처음(생애최초)에는 300만원 칸이 보이고 꺼져 있음', [await seen(), await page.isChecked('#first300')].join(' '), 'true false');
+      await page.click('.chip[data-preset="a"]'); const lo = (await put({}, IDS)).map(N), hi = (await put({ first300: true }, IDS)).map(N); expect('내 집 마련: 300만원이면 살 수 있는 값이 오르고 비용이 줆', [hi[0] > lo[0], hi[2] < lo[2]].join(' '), 'true true');
+      await put({ buyer: 'none' }, []); expect('내 집 마련: 생애최초가 아니면 칸이 숨음', await seen(), false); const no = (await put({}, IDS)).join(' '); await put({ first300: false }, []); expect('내 집 마련: 생애최초가 아니면 300만원 칸은 쓰지 않음', (await put({}, IDS)).join(' '), no);
+      await put({ first300: true, buyer: 'first' }, []); await page.click('.chip[data-preset="a"]'); expect('내 집 마련: 예시 버튼은 300만원 칸을 끔', [await page.isChecked('#first300'), (await put({}, IDS)).map(N).join()].join(' '), 'false ' + lo.join());
+      await put({ first300: true }, []); await page.click('.chip[data-preset="clear"]'); expect('내 집 마련: 지우기는 300만원 칸을 끔', await page.isChecked('#first300'), false);
+      await go('home-buying-cash.html'); const c = (await put({ price: hi[0], loan: hi[1], firstHome: true, first300: true, region: 'other' }, ['out-total', 'out-cost'])).map(N), c2 = (await put({ price: hi[0] + 1e5, loan: hi[1] }, ['out-total'])).map(N); expect('내 집 마련: 300만원일 때 비용 = 필요한 현금 계산기', [c[1] === hi[2], c[0] <= 2e8, c2[0] > 2e8].join(' '), 'true true true'); }
     // 화면 글의 예시와 표
     await go('my-home.html'); const say = (await page.textContent('.prose')).replace(/\s+/g, ' '), krw = n => { const e = Math.floor(n / 1e8), m = Math.floor(n % 1e8 / 1e4); return [e ? e + '억' : '', m ? m.toLocaleString('ko-KR') + '만' : ''].filter(Boolean).join(' ') + '원'; };
     await page.click('.chip[data-preset="a"]'); const ex = ['out-total', 'out-loan', 'out-monthly', 'out-cost', 'bd-ltv']; for (const id of ex) expect(`내 집 마련 예시 문장 ${id}`, say.includes(krw(N(await txt(id)))), true);
@@ -3424,15 +3475,22 @@ except f.Failed as e: print(e)`;
     expect('받은 것은 고른 지역의 파일뿐이고 금액은 싣지 않음', asked.join(' '), 'apt/11110.json'); expect('거래 안내: 매물이 아니라고 적음', (await page.textContent('#hd-box .result-note')).startsWith('지금 팔려고 내놓은 집이 아니라 이미 계약하고 신고한 거래입니다.'), true);
     const hrefs = await page.$$eval('#hd-list li:first-child .go a', a => a.map(x => x.getAttribute('href'))), firstV = shown[0] * 1e4, lim = await txt('bd-loan');
     await go(hrefs[0]); expect('단지에서 필요한 현금으로', [N(await page.inputValue('#price')), N(await page.inputValue('#have')), await page.isChecked('#firstHome'), await page.inputValue('#region'), N(await txt('out-total')) <= 7e8].join(' '), `${firstV} 700000000 true metro true`); const passed = N(await page.inputValue('#loan'));
+    expect('단지에서 필요한 현금으로: 300만원을 켜지 않았으면 0', [/first300=0/.test(hrefs[0]), await page.isChecked('#first300')].join(' '), 'true false');
     await go(hrefs[1]); expect('단지에서 대출 한도로', [N(await page.inputValue('#value')), await page.inputValue('#ltv'), await page.inputValue('#cap'), Math.abs(N(await txt('out-limit')) - passed) <= 1].join(' '), `${firstV} 70 600,000,000 true`); expect('단지의 대출은 그 집값으로 셈함', passed <= N(lim), true);
     await go('my-home.html#v=have=700000000&income=200000000&buyer=first&sido=%EC%84%9C%EC%9A%B8&sgg=11110'); expect('공유 링크로 지역까지 채움', [await page.inputValue('#sgg'), N(await txt('out-total')) === top, new URL(page.url()).hash === ''].join(' '), '11110 true true'); await go('my-home.html#v=sgg=41135'); expect('시·군·구만 담긴 링크', [await page.inputValue('#sido'), await page.inputValue('#sgg'), (await txt('bd-zone'))].join(' '), '경기 41135 경기 성남시 분당구 · 규제지역'); expect('규제지역이면 토지거래허가 안내', await page.isVisible('#zone-note'), true);
     await go('my-home.html'); await put({ have: 7e8, income: 2e8, buyer: 'first', sido: '서울' }, []); await put({ sgg: '11110' }, []); await page.waitForSelector('#hd-list li');
+    { const link = () => page.$$eval('#hd-list li:first-child .go a', a => a[0].getAttribute('href')); await put({ first300: true }, []); const h = await link(); await put({ buyer: 'one' }, []); const h1 = await link(); await put({ first300: false, buyer: 'first' }, []);
+      expect('단지의 필요한 현금 링크에 300만원을 실음', [/firstHome=1&first300=1/.test(h), /firstHome=0&first300=0/.test(h1)].join(' '), 'true true'); }
     await page.click('#hd-kind .chip[data-v="v-"]'); await page.waitForFunction(() => /건물/.test(document.getElementById('hd-note').textContent)); expect('빌라로 바꾸면 빌라 거래와 구간', [(await vals()).length > 0, await page.textContent('#hd-band .chip:nth-child(2)'), await page.getAttribute('#hd-all', 'href')].join(' '), 'true 40㎡ 이하 villa-price.html#11110');
     await page.click('#hd-band .chip[data-v="s"]'); expect('면적으로 거르기', (await page.$$eval('#hd-list li small:not(.r)', s => s.every(x => Number(/전용 (\d+)/.exec(x.textContent)[1]) <= 40))), true); await page.fill('#hd-q', '없는이름'); expect('맞는 거래가 없을 때', [(await vals()).length, /조건에 맞는 것이 없습니다/.test(await txt('hd-note'))].join(' '), '0 true');
     await put({ have: 1e7 }, []); expect('가진 돈이 적으면 거래 없음', (await vals()).length, 0); gone = true; await go('my-home.html'); await put({ have: 7e8, income: 2e8, sido: '서울' }, []); await put({ sgg: '11110' }, []); await page.waitForFunction(() => /아직 받지 못했습니다/.test(document.getElementById('hd-note').textContent)); expect('자료가 없어도 집값은 나옴', N(await txt('out-total')) > 0, true); gone = false;
     for (const w of [320, 360, 390, 800, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await go('my-home.html#v=have=1900000000&income=900000000&buyer=first&sido=%EC%84%9C%EC%9A%B8&sgg=11110'); await page.waitForSelector('#hd-list li'); expect(`내 집 마련 넘침 없음(${w}px)`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.hm-l li, .hm-t a, .hm-s h3')].every(e => e.scrollWidth <= e.clientWidth + 1)), true); }
     await page.setViewportSize({ width: 390, height: 844 });
 
+    // 넓은 화면에서 따라오는 결과 칸이 아래 거래·도구의 링크를 덮어 13개가 눌리지 않았다(2027-01-02)
+    for (const w of [900, 1280, 1440]) { await page.setViewportSize({ width: w, height: 800 }); await go('my-home.html'); await page.click('.chip[data-preset="a"]'); await page.waitForTimeout(120);
+      expect(`내 집 마련: 따라오는 결과 칸이 아래 링크를 덮지 않음(${w}px)`, await page.evaluate(async () => { const bad = []; for (const a of document.querySelectorAll('.layout-wide a')) { if (!a.offsetParent) continue; a.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise(r => requestAnimationFrame(r)); const c = a.getBoundingClientRect(); if (!a.contains(document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2))) bad.push(a.textContent.trim()); } return bad.join(' / '); }), ''); }
+    await page.setViewportSize({ width: 390, height: 844 });
     // 도구 모음은 한 번 더 보여 주는 것이다. 모든 도구가 홈의 원래 묶음과 전체 메뉴, 돋보기 검색에 그대로 있어야 한다(운영자 요청)
     const steps = await page.$$eval('.hm-t a', a => a.map(x => x.getAttribute('href'))); expect('단계별 도구 수와 겹침', [steps.length, new Set(steps).size, await page.$$eval('.hm-s', s => s.length)].join(' '), '25 25 6');
     await fresh('index.html'); const where = await page.evaluate(() => ({ tiles: [...document.querySelectorAll('.sec[data-sec] .tiles.mini .tile')].map(t => t.getAttribute('href')), menu: [...document.querySelectorAll('#menu-panel .menu-groups a')].map(t => t.getAttribute('href')) })), find = fs.readFileSync(path.join(ROOT, 'js/find-data.js'), 'utf8');

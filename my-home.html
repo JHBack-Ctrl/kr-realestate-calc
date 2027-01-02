@@ -10,7 +10,7 @@
   <meta name="google-adsense-account" content="ca-pub-8294238973326626">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/site.css?v=96c7f5af">
+  <link rel="stylesheet" href="css/site.css?v=3f82b58f">
   <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/my-home.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -196,6 +196,11 @@
               <div class="field">
                 <label for="buyer">사는 사람</label>
                 <select id="buyer"><option value="first">생애최초 (처음 사는 집)</option><option value="none">무주택 (전에 집을 가진 적 있음)</option><option value="one">1주택 (살던 집을 팔기로 약정)</option></select>
+              </div><div id="first300-field">
+              <div class="field">
+                <label class="toggle"><input type="checkbox" id="first300"><span class="knob" aria-hidden="true"></span>한도 300만원에 해당</label>
+                <p class="field-help">다음 가운데 하나면 켜세요. 취득하는 사람이 40세 미만(2027년 1월 1일 이후 취득분), 전용 60㎡ 이하이고 3억원(수도권 6억원) 이하인 빌라·도시형 생활주택, 인구감소지역의 집.</p>
+              </div>
               </div>
               <details class="field-group"><summary class="details-summary">기존 대출·금리·기간</summary>
               <div class="field">
@@ -237,7 +242,7 @@
           <div class="table-wrap"><table class="tbl"><tbody>
             <tr><th scope="row">희망 지역</th><td><span id="bd-zone" class="long">—</span></td></tr><tr><th scope="row"><span id="bd-ltv-k">집값 기준 (LTV)</span></th><td><span id="bd-ltv">—</span></td></tr><tr><th scope="row"><span id="bd-dsr-k">소득 기준 (DSR)</span></th><td><span id="bd-dsr">—</span></td></tr><tr><th scope="row">금액 상한</th><td><span id="bd-cap">—</span></td></tr><tr class="total"><th scope="row">가장 낮은 값이 한도</th><td><span id="bd-loan">—</span></td></tr>
           </tbody></table></div>
-          <p class="result-note"><span id="rules-date">2026년 12월 대출 규제와 취득세 기준</span>. 비율은 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>, 세금과 비용은 <a href='home-buying-cash.html'>집 살 때 필요한 현금 계산기</a>와 같은 식입니다.<span id='zone-note' hidden> 규제지역은 토지거래허가구역이기도 해서 아파트를 사려면 허가를 받고 직접 들어가 살아야 합니다. <a href='guide-land-permit-zone.html'>허가 기준 보기</a></span><span id='one-note' hidden> 살던 집을 팔아 받을 돈은 「가진 돈」에 더해서 넣으세요.</span></p>
+          <p class="result-note"><span id="rules-date">2026년 12월 대출 규제와 취득세 기준, 생애최초 감면은 2027년 1월 시행 기준</span>. 비율은 <a href='dsr.html'>DSR·LTV 대출 한도 계산기</a>, 세금과 비용은 <a href='home-buying-cash.html'>집 살 때 필요한 현금 계산기</a>와 같은 식입니다.<span id='zone-note' hidden> 규제지역은 토지거래허가구역이기도 해서 아파트를 사려면 허가를 받고 직접 들어가 살아야 합니다. <a href='guide-land-permit-zone.html'>허가 기준 보기</a></span><span id='one-note' hidden> 살던 집을 팔아 받을 돈은 「가진 돈」에 더해서 넣으세요.</span></p>
         </section>
       </div>
       <div class="layout-wide">
@@ -276,7 +281,7 @@
       <p>가진 돈과 1년 소득, 희망 지역을 넣으면 대출 한도와 세금, 비용까지 넣어 살 수 있는 집값을 계산합니다. 그 값 안에서 신고된 아파트와 빌라를 보여 주고, 예산을 잡을 때부터 잔금을 치른 뒤까지 쓰는 도구를 순서대로 모았습니다.</p>
       <p class="calc-terms">이 계산기에 나오는 용어: <a href='term-dsr.html'>DSR</a> · <a href='term-ltv.html'>LTV</a> · <a href='term-stress-dsr.html'>스트레스 DSR</a></p><!--auto:src-->
       <p class="calc-src">직접 확인할 곳: <a href="https://www.fsc.go.kr/" target="_blank" rel="noopener">금융위원회</a> · <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener">국토교통부 실거래가 공개시스템</a> · <a href="https://www.wetax.go.kr/" target="_blank" rel="noopener">위택스</a> · <a href="https://portal.kfb.or.kr/" target="_blank" rel="noopener">은행연합회 소비자포털</a></p><!--/auto:src-->
-      <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.12.31</p>
+      <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.12.31 · 수정 2027.01.02</p>
     </section>
     <section class="card related related-guides" aria-labelledby="rel-guides-title">
       <nav class="next-calcs" aria-label="다음에 볼 계산기"><span class="k">다음 계산</span><a class="chip" href="home-buying-cash.html">집 살 때 필요한 현금</a><a class="chip" href="dsr.html">DSR·LTV 한도</a><a class="chip" href="loan.html">대출이자</a></nav>
@@ -307,7 +312,7 @@
 <div class="table-wrap"><table id='reach-table' class="tbl nowrap-head"><thead><tr><th scope="col">1년 소득</th><th scope="col">서울 노원구</th><th scope="col">경기 남양주시</th><th scope="col">대전 서구</th></tr></thead><tbody><tr><th scope="row">3,000만원</th><td>3억 2,320만원</td><td>3억 3,680만원</td><td>3억 7,390만원</td></tr><tr><th scope="row">5,000만원</th><td>3억 2,320만원</td><td>4억 3,030만원</td><td>4억 9,230만원</td></tr><tr><th scope="row">7,000만원</th><td>3억 2,320만원</td><td>5억 2,380만원</td><td>6억 1,030만원</td></tr><tr><th scope="row">1억원</th><td>3억 2,320만원</td><td>6억 2,390만원</td><td>6억 2,310만원</td></tr></tbody></table></div>
 <p>전에 집을 가진 적이 있는 무주택자이고 다른 대출이 없는 경우입니다. 규제지역인 서울은 집값의 40%까지만 빌릴 수 있어 소득이 늘어도 값이 그대로입니다. 다른 두 곳도 집값의 70%에 닿으면 멈춥니다.</p>
 <h3>반영하지 않는 것</h3>
-<ul><li>이사비와 수리비, 법무사 보수</li><li>신생아 특례나 디딤돌 같은 정책대출, 은행마다 다른 자체 한도와 소액임차보증금 공제</li><li>규제지역에서 부부합산 연소득 9,000만원 이하 무주택 세대주가 8억원 이하 집을 살 때 안내되는 LTV 60%</li><li>세입자가 있는 집을 전세보증금을 이어받아 사는 경우</li></ul>
+<ul><li>이사비와 수리비, 법무사 보수</li><li>전용 85㎡를 넘는 집을 생애최초로 살 때 감면받은 취득세에 더 붙을 수 있는 농어촌특별세(감면액의 20%)</li><li>신생아 특례나 디딤돌 같은 정책대출, 은행마다 다른 자체 한도와 소액임차보증금 공제</li><li>규제지역에서 부부합산 연소득 9,000만원 이하 무주택 세대주가 8억원 이하 집을 살 때 안내되는 LTV 60%</li><li>세입자가 있는 집을 전세보증금을 이어받아 사는 경우</li></ul>
 <p>본 계산기는 참고용이며 금융·세무 자문이 아닙니다. 계약하기 전에 은행에서 대출 한도를, 위택스에서 취득세를 확인하세요.</p>
       </div>
     </section>
@@ -373,14 +378,14 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="js/common.js?v=35bda63f"></script>
+  <script src="js/common.js?v=4900e450"></script>
   <script src="js/analytics.js?v=46b9a04d"></script>
-  <script src="js/acquisition-tax.js?v=d4c945cd" data-lib></script>
+  <script src="js/acquisition-tax.js?v=d756490d" data-lib></script>
   <script src="js/fee.js?v=535abc40" data-lib></script>
   <script src="js/registration-cost.js?v=51ab5bb1" data-lib></script>
-  <script src="js/home-buying-cash.js?v=abe704dd" data-lib></script>
+  <script src="js/home-buying-cash.js?v=1eb9ec07" data-lib></script>
   <script src="js/dsr.js?v=4d631065" data-lib></script>
   <script src="js/apt-load.js?v=64279d27"></script>
-  <script src="js/my-home.js?v=39543849"></script>
+  <script src="js/my-home.js?v=69a1375e"></script>
 </body>
 </html>

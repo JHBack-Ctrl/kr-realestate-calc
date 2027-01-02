@@ -5,7 +5,7 @@
   'use strict';
   var S = window.Site, $ = S.$, $$ = S.$$, A = window.AptPrice, D = S.calcs.dsr, C = S.calcs['home-buying-cash'];
 
-  var RULES_DATE = '2026년 12월 대출 규제와 취득세 기준';
+  var RULES_DATE = '2026년 12월 대출 규제와 취득세 기준, 생애최초 감면은 2027년 1월 시행 기준';
   var STEP = 100000;        // 살 수 있는 집값은 10만원 단위로 내린다
   var MAX_YEARS = 30;       // 수도권·규제지역 주택담보대출 만기(2025-06-28부터)
   var DEFAULT_RATE = 4.5, SHOW = 10;
@@ -21,7 +21,7 @@
   function at(i, price, large) {
     var r = D.rule(i.area.zone, i.buyer, price), b = D.calc({ income: i.income, value: price, ltv: r.ltv, senior: 0, existing: i.existing, rate: i.rate, years: i.years, stress: r.stress, dsr: D.DSR, cap: r.cap });
     var loan = Math.floor(b.limit);
-    var c = C.calc({ price: price, loan: loan, have: i.have, tenant: 0, situation: 'one', large: large, firstHome: i.buyer === 'first', std: 0, metro: i.area.metro, discount: C.DISCOUNT, fee: null, agent: 0, move: 0, ratio: 10 });
+    var c = C.calc({ price: price, loan: loan, have: i.have, tenant: 0, situation: 'one', large: large, firstHome: i.buyer === 'first', first300: i.first300, std: 0, metro: i.area.metro, discount: C.DISCOUNT, fee: null, agent: 0, move: 0, ratio: 10 });
     return { price: price, rule: r, bank: b, loan: loan, cost: c.cost, need: c.need };
   }
   // 집값이 오르면 필요한 내 돈도 늘어난다. 가진 돈으로 되는 가장 높은 값을 반으로 좁혀 가며 찾는다
@@ -33,7 +33,7 @@
 
   function readInput() {
     var a = area($('sgg').value), years = Math.floor(S.parseNonNegative($('years').value)) || MAX_YEARS;
-    return { have: S.parseMoney($('have').value), income: S.parseMoney($('income').value), noIncome: $('income').value.trim() === '', existing: S.parseMoney($('existing').value), buyer: $('buyer').value, area: a,
+    return { have: S.parseMoney($('have').value), income: S.parseMoney($('income').value), noIncome: $('income').value.trim() === '', existing: S.parseMoney($('existing').value), buyer: $('buyer').value, first300: $('buyer').value === 'first' && $('first300').checked, area: a,
       rate: $('rate').value.trim() === '' ? DEFAULT_RATE : S.parseNonNegative($('rate').value), years: a && a.zone !== 'etc' ? Math.min(years, MAX_YEARS) : years, asked: years };
   }
 
@@ -59,7 +59,7 @@
     var li = el('li'), p = h[5] * 10000, x = at(cur, p, isLarge(h)), name = A.label(h), go = el('span', 'go');
     li.appendChild(el('b', 't', name)); li.appendChild(el('b', 'v', A.won(h[5])));
     li.appendChild(el('small', '', [h[1], h[2] ? h[2] + '년' : '', '전용 ' + h[3] + '㎡'].filter(Boolean).join(' · '))); li.appendChild(el('small', 'r', h[6] === 1 ? '1건' : h[6].toLocaleString('ko-KR') + '건의 가운데값'));
-    go.appendChild(link('필요한 현금', 'home-buying-cash.html#v=' + qs({ price: p, loan: x.loan, have: cur.have, firstHome: cur.buyer === 'first' ? 1 : 0, large: isLarge(h) ? 1 : 0, region: cur.area.metro ? 'metro' : 'other' }), name));
+    go.appendChild(link('필요한 현금', 'home-buying-cash.html#v=' + qs({ price: p, loan: x.loan, have: cur.have, firstHome: cur.buyer === 'first' ? 1 : 0, first300: cur.first300 ? 1 : 0, large: isLarge(h) ? 1 : 0, region: cur.area.metro ? 'metro' : 'other' }), name));
     go.appendChild(link('대출 한도', 'dsr.html#v=' + qs({ income: cur.income, value: p, ltv: x.rule.ltv, existing: cur.existing, rate: cur.rate, years: cur.years, stress: x.rule.stress, cap: x.rule.cap || '' }), name));
     li.appendChild(go); return li;
   }
@@ -103,7 +103,7 @@
       !t.price ? '가진 돈이 적어 살 수 있는 집값이 나오지 않습니다.' :
       '가진 돈 ' + S.fmtKorean(i.have) + '과 대출 ' + S.fmtKorean(t.loan) + '으로 집값과 세금, 비용까지 내는 가장 높은 값입니다. 대출은 ' + { LTV: '집값 기준(LTV)', DSR: '소득 기준(DSR)', '금액 상한': '금액 상한' }[t.bank.binding] + '에 먼저 걸립니다. ' +
       (topL.price < t.price ? '전용 85㎡를 넘는 집은 세금이 더 붙어 ' + S.fmtKorean(topL.price) + '까지입니다. ' : '') + (i.asked > i.years ? '수도권과 규제지역은 만기를 ' + MAX_YEARS + '년으로 보았습니다. ' : '') + '은행 심사 결과와 다를 수 있습니다.');
-    $('zone-note').hidden = !(i.area && i.area.zone === 'reg'); $('one-note').hidden = i.buyer !== 'one';
+    $('zone-note').hidden = !(i.area && i.area.zone === 'reg'); $('one-note').hidden = i.buyer !== 'one'; $('first300-field').hidden = i.buyer !== 'first';
     last = { i: i, t: t, full: full }; load();
   }
 
@@ -114,7 +114,7 @@
       recalc: function () { areas(); render(readInput()); },
       preset: function (name) {
         var p = { a: [200000000, 70000000, 'first', '41360'], b: [500000000, 100000000, 'none', '11350'], c: [150000000, 60000000, 'first', '30170'] }[name];
-        S.setMoney('have', p ? p[0] : null); S.setMoney('income', p ? p[1] : null); $('existing').value = ''; $('rate').value = DEFAULT_RATE; $('years').value = MAX_YEARS; $('buyer').value = p ? p[2] : 'first';
+        S.setMoney('have', p ? p[0] : null); S.setMoney('income', p ? p[1] : null); $('existing').value = ''; $('rate').value = DEFAULT_RATE; $('years').value = MAX_YEARS; $('buyer').value = p ? p[2] : 'first'; $('first300').checked = false;
         $('sido').value = p ? area(p[3]).sido : ''; areas(); $('sgg').value = p ? p[3] : '';
       },
       share: function () { return { title: '살 수 있는 집값', text: '[내 집 마련] ' + (last.full ? last.i.area.sido + ' ' + last.i.area.name + ' · 가진 돈 ' + S.fmtKorean(last.i.have) + '\n살 수 있는 집값 ' + S.fmtKorean(last.t.price) + ' · 대출 ' + S.fmtKorean(last.t.loan) : '가진 돈과 소득으로 살 수 있는 집값') }; },
