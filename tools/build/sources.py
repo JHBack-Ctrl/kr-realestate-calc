@@ -38,8 +38,8 @@ GUIDE_SOURCES = {
     # 집 살 때·팔 때
     "acquisition-tax": "지/11/취득세 세율;위택스", "acquisition-6-9": "지/11/취득세 세율;위택스", "first-home-acquisition": "지특/36의3/생애최초 감면;위택스", "second-home-acquisition": "지/13의2/주택 취득 중과;위택스", "mixed-use-acquisition": "지/11/취득세 세율;지령/19;위택스",
     "officetel-acquisition": "지/11/취득세 세율;지특/36의3/생애최초 감면;위택스", "officetel": "지/11/취득세 세율;소/89/비과세 양도소득;위택스", "buying-costs": "위택스;중개칙/20;등기소", "cash-to-buy-home": "금융위;위택스;기금", "self-registration": "등기소;부등;위택스", "registration-cost-table": "등기소;인지;주기", "down-payment": "민/565/해약금;인지",
-    "buy-vs-rent": "부동산원;금융상품", "buy-vs-rent-by-price": "부동산원;금융상품", "selling-costs": "소/97/필요경비;중개칙/20;홈택스", "cgt-exemption": "소/89/비과세 양도소득;소령/154/1세대 1주택;홈택스", "cgt-heavy": "소/104/양도소득세 세율;국세청",
-    "2027-real-estate-tax": "소;종부;조특;지특/36의3/생애최초 감면;국세청", "cgt-high-price": "소/95/장기보유특별공제;소령/160/고가주택 양도차익;홈택스", "relocation-cgt": "조특;국세청", "joint-ownership-cgt": "소/103/기본공제;종부/10의2/공동명의 1주택 특례", "long-term-deduction": "소/95/장기보유특별공제;소령/159의4",
+    "buy-vs-rent": "부동산원;금융상품", "buy-vs-rent-by-price": "부동산원;금융상품", "selling-costs": "소/97/필요경비;중개칙/20;홈택스", "cgt-exemption": "소/89/비과세 양도소득;소령/154/1세대 1주택;홈택스", "cgt-heavy": "소/104/양도소득세 세율;지/103의3/지방소득세 세율;국세청",
+    "2027-real-estate-tax": "소;종부;조특;지/103의3/지방소득세 세율;지/111의2/재산세 1주택 특례;지특/36의3/생애최초 감면;국세청", "cgt-high-price": "소/95/장기보유특별공제;소령/160/고가주택 양도차익;홈택스", "relocation-cgt": "조특/71의3/이주 양도세 감면;지특/167의2/지방소득세 감면;국세청", "joint-ownership-cgt": "소/103/기본공제;종부/10의2/공동명의 1주택 특례", "long-term-deduction": "소/95/장기보유특별공제;소령/159의4",
     "cgt-filing": "소/105/예정신고;지/103의5/지방소득세;홈택스", "presale-right-cgt": "소/104/양도소득세 세율;홈택스", "redevelopment-right-cgt": "소/89/비과세 양도소득;소령/166;도정", "inherited-home-cgt": "소령/155/1세대 1주택의 특례;소/104/양도소득세 세율", "gifted-home-cgt": "소/97의2/이월과세;국세청",
     "temporary-two-homes": "소령/155/1세대 1주택의 특례;국세청", "lh-land-store": "LH;지/11/취득세 세율", "area-84": "주택/2/정의;공급", "yield-vacancy": "부동산원;상임", "yield-leverage": "부동산원;금융상품",
     # 보유세·상속·증여

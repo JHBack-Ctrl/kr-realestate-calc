@@ -85,7 +85,8 @@ function near(label, got, want, tol) {
   const toggle = async id => page.click(`#${id} ~ .knob`);
   // 라디오는 숨겨진 input이라 page.check({force})가 가끔 다른 요소를 눌러 실패한다(#40에서 한 번 겪음). 값을 직접 바꾸고 change를 보낸다.
   const radio = async (name, value) => page.evaluate(([n, v]) => { const r = document.querySelector(`input[name="${n}"][value="${v}"]`); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, [name, value]);
-  const fresh = async p => { await page.goto(BASE + p); await page.evaluate(() => localStorage.clear()); await page.goto(BASE + p); };
+  // 같은 주소를 이어서 열면 브라우저가 앞 검사의 history.state(공유 링크 값)를 되살린다. 빈 쪽을 한 번 거쳐 새로 연다(2027-01-02 겪음)
+  const fresh = async p => { await page.goto(BASE + p); await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await page.goto(BASE + p); };
 
   console.log(`검사 대상: ${ROOT}`);
   console.log(`기준일: 2026-09-21 (브라우저 시계 고정)`);
@@ -224,6 +225,7 @@ function near(label, got, want, tol) {
   await page.fill('#saleDate', '2026-12-10'); expect('예정신고 12월 양도 → 2/28', (await evDates()).includes('2027-02-28'), true);
   await page.selectOption('#acqCause', 'gift'); await page.fill('#acqDate', '2026-08-15'); expect('증여 취득세 8월 → 11/30', (await evDates()).includes('2026-11-30'), true);
   await page.selectOption('#acqCause', 'inherit'); await page.fill('#acqDate', '2026-08-15'); expect('상속 취득세 8월 → 2/28', (await evDates()).includes('2027-02-28'), true);
+  expect('상속 취득세 외국 주소 9개월 안내', /6개월\. 돌아가신 분이나 상속인의 주소가 외국이면 9개월/.test(await page.textContent('#event-body')), true);   // 지방세법 20조 1항(2027-01-01 시행)
   // guide-cgt-filing.html — 양도일별 예정·확정신고 기한(취득일을 비워 양도 쪽 날짜만 보이게), 매수인 취득세 60일
   await page.fill('#acqDate', '');
   for (const [sd, pre, fin] of [['2026-06-01', '2026-08-31', '2027-05-31'], ['2026-06-30', '2026-08-31', '2027-05-31'], ['2026-08-31', '2026-10-31', '2027-05-31'], ['2026-11-02', '2027-01-31', '2027-05-31'],
@@ -548,6 +550,7 @@ function near(label, got, want, tol) {
   await cgt('양도세 조정 2주택 중과', { homes: '2', adj: true }, '233,816,000');
   await cgt('양도세 조정 3주택 중과', { homes: '3', adj: true }, '277,541,000');
   expect('양도세 2026 중과 신고 시점 부칙 경고', (await page.textContent('#judge-list')).includes('2027년 1월 1일 이후에 예정·확정신고'), true);
+  expect('양도세 2026 중과 부칙 경고에 지방소득세', (await page.textContent('#judge-list')).includes('지방소득세 예정·확정신고를 2027년 1월 1일 이후에 하면 0.5%p·1.0%p입니다'), true);
   // 2027·2028년 한시 완화(2026-12-22 공포): 같은 집을 그해 11월 2일에 양도. guide-cgt-heavy.html 「2027·2028년에 팔면」 표
   const cgtY = async (label, homes, adj, sale, want, acq = '2016-06-01') => {
     await fresh('capital-gains-tax.html');
@@ -558,14 +561,27 @@ function near(label, got, want, tol) {
     expect(label, await get('out-total'), want);
   };
   for (const [sale, two, three] of [['2027-11-02', '168,228,500', '190,091,000'], ['2028-11-02', '190,091,000', '211,953,500'], ['2029-11-02', '233,816,000', '277,541,000']]) {
-    await cgtY(`양도세 ${sale.slice(0, 4)} 조정 2주택`, '2', true, sale, two); await cgtY(`양도세 ${sale.slice(0, 4)} 조정 3주택`, '3', true, sale, three);
+    // 지방소득세를 지방세법 세율로 따로 셈해 견준다: 92조 1항(3억~5억원 4%, 누진공제 259만 4,000원) + 103조의3 10·11항의 가산(천분율)
+    const LADD = { 2027: [5, 10], 2028: [10, 15], 2029: [20, 30] }[sale.slice(0, 4)], local = k => Math.round(397500000 * (40 + LADD[k]) / 1000 - 2594000).toLocaleString('en-US');
+    await cgtY(`양도세 ${sale.slice(0, 4)} 조정 2주택`, '2', true, sale, two); expect(`지방소득세 ${sale.slice(0, 4)} 조정 2주택`, await get('out-local'), local(0));
+    await cgtY(`양도세 ${sale.slice(0, 4)} 조정 3주택`, '3', true, sale, three); expect(`지방소득세 ${sale.slice(0, 4)} 조정 3주택`, await get('out-local'), local(1));
   }
   await cgtY('양도세 2027 조정 2주택 완화 문구', '2', true, '2027-11-02', '168,228,500'); expect('양도세 2027 완화 문구', (await page.textContent('#judge-list')).includes('2027년 양도분 한시 완화'), true);
   expect('중과 글 2027년 지방소득세(국세의 10%)', await get('out-local'), '15,293,500'); expect('중과 글 2027년 과세표준', await get('out-base'), '397,500,000');
-  expect('양도세 2027 완화에 지방소득세 단서', (await page.textContent('#judge-list')).includes('지방세법 개정 전이라'), true);
-  { const at = async f => { await page.goto(BASE + f); return (await page.textContent('main')).replace(/\s+/g, ' '); };   // 지방소득세를 원래 가산(6%)으로 셈한 값: 397,500,000 × 6% − 2,594,000
-    const t = await at('guide-cgt-heavy.html'); expect('중과 글 지방소득세 두 금액', t.includes('1,529만원') && t.includes(Math.floor((397500000 * 0.06 - 2594000) / 1e4).toLocaleString('en-US') + '만원'), true);
-    for (const f of ['guide-cgt-heavy.html', 'guide-2027-real-estate-tax.html', 'guide-relocation-cgt.html']) expect(`${f} 지방세법 상태`, /12월 31일 국회를 통과/.test(await at(f)), true); }
+  expect('양도세 2027 완화에 지방소득세 가산', (await page.textContent('#judge-list')).includes('2026년 12월 31일 공포된 지방세법으로 0.5%p(원래 2.0%p)로 함께 낮아져'), true);
+  { const at = async f => { await page.goto(BASE + f); return (await page.textContent('main')).replace(/\s+/g, ' '); };
+    // 2026-12-31 공포된 지방세법(법률 제22177호)·지방세특례제한법(제22178호)을 반영한 문장. 공포 전 문장이 되살아나지 않는지도 본다
+    for (const [f, ...want] of [
+      ['guide-cgt-heavy.html', `1억 6,822만원 가운데 ${Math.floor((397500000 * 0.045 - 2594000) / 1e4).toLocaleString('en-US')}만원이 지방소득세`, '2027년 양도분은 2주택 0.5%포인트·3주택 이상 1%포인트, 2028년 양도분은 1%포인트·1.5%포인트', '지방세법 시행령에는 그 기준이 아직 없습니다', '양도세와 지방소득세를 모두 2026년 안에 신고한 경우', '지방세법 부칙 제10조 제2항'],
+      ['guide-divorce-home-tax.html', '소득세법과 지방세법 부칙에 정해져 있습니다'], ['inheritance-tax.html', '6개월 안입니다(돌아가신 분이나 상속인의 주소가 외국이면 9개월)'],
+      ['guide-2027-real-estate-tax.html', '2주택은 2%p에서 2027년 0.5%p, 2028년 1%p가 되고, 3주택 이상은 3%p에서 1%p, 1.5%p', '2029년분까지 3년 늘었습니다', '지방주거복지세는 담배소비세에만'],
+      ['guide-relocation-cgt.html', '지방세특례제한법 제167조의2', '2029년 말까지 늘었습니다', '파는 날 6개월 전부터 6개월 뒤까지', '이사 가려고 먼저 산 집은 시행령에서 정하는 집이면 갖고 있어도', '그 일이 생긴 달의 말일부터 2개월'],
+      ['capital-gains-tax.html', '2027년 양도분은 +0.5/+1.0%p, 2028년은 +1.0/+1.5%p', '지방소득세도 감면받은 양도소득세의 10%만큼', '지방세법 부칙 제10조 제2항', '지방세법 시행령에는 그 기준이 아직 없습니다'],
+      ['guide-property-tax.html', '2026년 12월 31일 공포된 지방세법으로 2029년분까지'], ['guide-property-tax-table.html', '2026년 12월 31일 공포된 지방세법으로 2029년분까지'], ['property-tax.html', '2026년 12월 31일 공포된 지방세법으로 2029년분까지'],
+      ['guide-car-tax-prepay.html', '2026년 12월 31일 공포된 지방세법', '2029년 6월 30일까지(렌터카 회사가 중소기업이면 2031년 6월 30일까지)', '배기량으로 세금을 매기는 승용차면'],
+      ['tax-calendar.html', '상속 취득세 기한은 9개월', '그날 6개월 기한이 아직 지나지 않은 상속에도'], ['term-chwideukse.html', '6개월(돌아가신 분이나 상속인의 주소가 외국이면 9개월)'], ['table-acquisition-tax.html', '6개월(돌아가신 분이나 상속인의 주소가 외국이면 9개월)']]) {
+      const t = await at(f); for (const w of want) expect(`${f} 지방세 개정: ${w.slice(0, 24)}`, t.includes(w), true);
+      expect(`${f} 공포 전 문장이 없음`, /지방세법 개정안|들어갔는지는 확인하지|그대로 남았는지는|공포된 조문을 보지|10%로 어림한/.test(t), false); } }
   await cgtY('양도세 2027 보유 1년 반은 완화 없음', '2', true, '2027-11-02', '262,350,000', '2026-05-01');
   await cgt('양도세 1주택 비과세', { homes: '1', adj: false }, '0');
   await cgt('양도세 차익1억 비조정', { homes: '2', adj: false, salePrice: '600000000' }, '14,124,000'); expect('차익1억 양도소득세', await get('out-tax'), '12,840,000');   // guide-cgt-filing.html 가산세·분납
@@ -2572,10 +2588,11 @@ function near(label, got, want, tol) {
         expect(`이주 감면 글 ${sp}억 거주${res}`, got.join('/'), want.join('/')); has(t, '이주 감면 글 표', `${sp}억원 (${ap}억원)${got.map(man).join('')}`); }
     }
     for (const x of ['50,589,000', '29,893,500', '40,241,250']) has(t, '이주 감면 글 첫 예시', krw(x));
-    has(t, '이주 감면 글 농특세', krw('4,599,000')); has(t, '이주 감면 글 지방소득세가 줄지 않으면', krw(String(22995000 * 0.1))); has(t, '이주 감면 글 감면세액', krw('22,995,000')); has(t, '이주 감면 글 10년 거주 차이', krw(String(10296000 - 6084000))); has(t, '이주 감면 글 5년 거주 차이', krw(String(50589000 - 29893500)));
-    has(t, '이주 감면 글 추징 이자', krw(String(Math.round(1e8 * 0.00022 * 1095))));
+    has(t, '이주 감면 글 농특세', krw('4,599,000')); has(t, '이주 감면 글 줄어드는 지방소득세', `지방소득세가 ${krw(String(22995000 * 0.1))} 줄고`); has(t, '이주 감면 글 감면세액', krw('22,995,000')); has(t, '이주 감면 글 10년 거주 차이', krw(String(10296000 - 6084000))); has(t, '이주 감면 글 5년 거주 차이', krw(String(50589000 - 29893500)));
+    has(t, '이주 감면 글 추징 이자', krw(String(Math.round(1e8 * 0.00022 * 1095)))); has(t, '이주 감면 글 지방소득세 추징 이자', krw(String(Math.round(1e8 * 0.00022 * 1095 / 10))));
     // 요건을 못 갖추면 감면을 넣지 않고 까닭을 알린다. 2028년은 30·15%, 한도는 2027년 60세 이상 5억원
     await page.fill('#resMonths', '60'); await type('salePrice', '2000000000'); await type('acqPrice', '900000000'); await page.selectOption('#reduction', 'move60');
+    { const l = []; for (const red of ['none', 'move60']) { await page.selectOption('#reduction', red); l.push(Number((await get('out-local')).replace(/\D/g, ''))); } expect('이주 감면 지방소득세는 감면세액의 10%만큼 줄어듦', l[0] - l[1], 2299500); }
     const moveNote = async (label, want, has1) => { expect('이주 감면 ' + label, await get('out-total'), want); expect('이주 감면 안내 ' + label, (await page.textContent('#judge-list')).includes(has1), true); };
     await page.fill('#saleDate', '2028-06-15'); await moveNote('2028년 60세 이상', '38,171,700', '감면 30%'); await page.selectOption('#reduction', 'move'); await moveNote('2028년 60세 미만', '44,380,350', '감면 15%');
     await page.fill('#saleDate', '2026-12-20'); await moveNote('2026년 양도는 없음', '50,589,000', '2028년 12월 31일까지 파는 집만'); await page.fill('#saleDate', '2029-01-05'); await moveNote('2029년 양도는 없음', '50,589,000', '2028년 12월 31일까지 파는 집만');
@@ -2583,11 +2600,11 @@ function near(label, got, want, tol) {
     await page.fill('#resMonths', '60'); await page.selectOption('#homes', '2'); expect('이주 감면 2주택은 없음', (await page.textContent('#judge-list')).includes('1세대 1주택만 대상이라'), true);
     await page.selectOption('#special', 'temp2'); await page.fill('#newHomeDate', '2026-01-15');   // 새 집이 비수도권이라는 표시가 있어야 감면
     await moveNote('일시적 2주택은 새 집이 비수도권이라고 켜야 함', '50,589,000', '비수도권이라는 표시가 없어'); expect('이주 감면 신주택 위치 칸', await page.isVisible('#newout-field'), true);
-    await setChk('newOutMetro', true); await moveNote('일시적 2주택, 새 집이 비수도권', '29,893,500', '시행령에 맡겨져'); await setChk('newAdj', true); await moveNote('새 집이 조정대상지역이면 켜도 없음', '50,589,000', '그 집 한 채만'); await setChk('newAdj', false); await setChk('newOutMetro', false);
+    await setChk('newOutMetro', true); await moveNote('일시적 2주택, 새 집이 비수도권', '29,893,500', '시행령에서 정하는 집이면 갖고 있어도 되지만'); await setChk('newAdj', true); await moveNote('새 집이 조정대상지역이면 켜도 없음', '50,589,000', '그 집 한 채만'); await setChk('newAdj', false); await setChk('newOutMetro', false);
     await page.selectOption('#reduction', 'none'); expect('이주 감면을 안 고르면 신주택 위치 칸은 숨김', await page.isVisible('#newout-field'), false); await page.selectOption('#reduction', 'move60');
     for (const sp of ['inherit', 'marriage', 'care', 'rental']) { await page.selectOption('#special', sp); await moveNote(`특례 ${sp}로 1주택이어도 없음`, '50,589,000', '그 집 한 채만'); }
     await page.selectOption('#special', 'none'); await page.selectOption('#homes', '1'); await page.fill('#acqDate', '2024-06-01'); expect('이주 감면 보유 3년은 거주 60개월을 넣어도 없음', (await page.textContent('#judge-list')).includes('가진 동안 통산 5년(60개월)'), true); await page.fill('#acqDate', '2016-06-01');
-    await moveNote('묻지 않는 요건 안내', '29,893,500', '판 날 앞뒤 6개월(정부 자료는 판 뒤 6개월)');
+    await moveNote('묻지 않는 요건 안내', '29,893,500', '판 날 앞뒤 6개월 안에 이사해야 합니다');
     await page.selectOption('#homes', '1'); await type('salePrice', '12000000000'); await type('acqPrice', '1000000000'); expect('이주 감면 한도 5억원', (await page.textContent('#detail-body')).includes('−500,000,000원'), true);
     // guide-rent-tax-credit-2027.html — 월세별 공제액(한도 1,000만 → 1,400만원)과 실제로 줄어드는 세금
     t = await gtext('guide-rent-tax-credit-2027.html');

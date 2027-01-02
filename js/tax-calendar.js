@@ -5,8 +5,8 @@
   var S = window.Site, $ = S.$;
 
   // =================== 상수 (기준일 표시) ===================
-  var RULES_DATE = '2026년 기준 지방세법·소득세법·종합부동산세법';
-  var ACQ_DEADLINE = { sale: { days: 60 }, inherit: { eomMonths: 6 }, gift: { eomMonths: 3 } }; // 취득세: 매매 60일, 상속 말일부터 6개월, 증여 말일부터 3개월
+  var RULES_DATE = '2026년 기준 지방세법·소득세법·종합부동산세법(상속 취득세 기한은 2027년 1월 1일 시행된 지방세법)';
+  var ACQ_DEADLINE = { sale: { days: 60 }, inherit: { eomMonths: 6 }, gift: { eomMonths: 3 } }; // 취득세(지방세법 20조 1항): 매매 60일, 상속 말일부터 6개월(피상속인이나 상속인의 주소가 외국이면 9개월, 안내만), 증여 말일부터 3개월
   var REGISTER_DAYS = 60;            // 소유권이전등기 신청 기한 (잔금일부터)
   var CGT_PRELIM_EOM_MONTHS = 2;     // 양도세 예정신고: 양도일이 속한 달 말일부터 2개월
   var CGT_FINAL = [5, 1, 5, 31];     // 확정신고 다음 해 5/1~5/31
@@ -38,7 +38,7 @@
       if (i.acqCause === 'inherit') d = eomPlus(i.acqDate, ACQ_DEADLINE.inherit.eomMonths);
       else if (i.acqCause === 'gift') d = eomPlus(i.acqDate, ACQ_DEADLINE.gift.eomMonths);
       else d = addDays(i.acqDate, ACQ_DEADLINE.sale.days);
-      ev.push({ date: d, name: '취득세 신고·납부 마감', desc: i.acqCause === 'inherit' ? '상속개시일이 속한 달의 말일부터 6개월' : (i.acqCause === 'gift' ? '취득일이 속한 달의 말일부터 3개월' : '취득일(잔금일)부터 60일'), where: '위택스·구청 세무과', key: 'acq' });
+      ev.push({ date: d, name: '취득세 신고·납부 마감', desc: i.acqCause === 'inherit' ? '상속개시일이 속한 달의 말일부터 6개월. 돌아가신 분이나 상속인의 주소가 외국이면 9개월' : (i.acqCause === 'gift' ? '취득일이 속한 달의 말일부터 3개월' : '취득일(잔금일)부터 60일'), where: '위택스·구청 세무과', key: 'acq' });
       if (i.acqCause !== 'inherit') ev.push({ date: addDays(i.acqDate, REGISTER_DAYS), name: '소유권이전등기 신청 기한', desc: '잔금일부터 60일 (부동산등기특별조치법)', where: '등기소·법무사', key: 'reg' });
     }
     if (i.saleDate) {
