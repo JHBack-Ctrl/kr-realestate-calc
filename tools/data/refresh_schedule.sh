@@ -33,8 +33,8 @@ unset ECOS_API_KEY
 timeout 300 python3 tools/data/fetch_rone.py || true   # 못 받으면 지난 자료를 쓰고 넘어간다. 서버가 느린 날이 있어 5분에서 끊는다
 unset RONE_API_KEY
 
-undo() { if [ "${GITHUB_ACTIONS:-}" = true ]; then git checkout -q -- "$@" && git clean -fdq; fi; }   # 손으로 돌릴 때는 작업 중인 파일을 지우지 않는다
-# 빌드하고 자료와 상관없는 파일이 바뀌지 않았는지 본다. apt/와 aptprice.json, villaprice.json, offiprice.json, myhome.json, onbid.json, rone_week.json, rstats.json은 .gitignore에 있어 여기 걸리지 않는다
+undo() { if [ "${GITHUB_ACTIONS:-}" = true ]; then git checkout -q -- "$@" && git clean -fdq; rm -rf cal; fi; }   # 손으로 돌릴 때는 작업 중인 파일을 지우지 않는다. cal/(캘린더 일정 파일)은 .gitignore에 있어 따로 지운다
+# 빌드하고 자료와 상관없는 파일이 바뀌지 않았는지 본다. apt/, cal/, aptprice.json, villaprice.json, offiprice.json, myhome.json, onbid.json, rone_week.json, rstats.json은 .gitignore에 있어 여기 걸리지 않는다
 build() {
   if ! python3 -B tools/build/build.py > /tmp/schedule-build.log 2>&1; then tail -5 /tmp/schedule-build.log; echo "::warning::$1 빌드가 실패했습니다"; return 1; fi
   local other; other=$(git status --porcelain | cut -c4- | grep -vxE "$ALLOWED")

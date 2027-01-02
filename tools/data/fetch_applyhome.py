@@ -268,9 +268,11 @@ def lh_plan(src, box, it):
         out["plan"]["vary"] = True
         if len(runs) > 1: out["plan"]["rcpts"] = [["신청", x, y] for x, y in runs]
     # 시각은 첫날 시작하는 줄과 마지막 날 끝나는 줄에서만 뽑는다. 단지마다 다르면 적지 않는다(늦은 시각을 적으면 신청을 놓친다)
-    if one_day: hours = {tuple(r[2]) for r in recs if r[2]}
+    # 하루씩만 받더라도 시각이 빠진 줄이 섞여 있으면 날마다 같다고 보지 않는다(청약 달력이 캘린더 일정의 시각으로 쓴다)
+    same = one_day and all(r[2] for r in recs)
+    if same: hours = {tuple(r[2]) for r in recs}
     else: hours = {(x, y) for x in {r[2][0] for r in recs if r[2] and r[0] == b} for y in {r[2][1] for r in recs if r[2] and r[1] == e}}
-    if len(hours) == 1: out["plan"]["time"] = [*hours.pop(), one_day]   # 셋째: 날마다 같은 시간인지(하루짜리)
+    if len(hours) == 1: out["plan"]["time"] = [*hours.pop(), same]   # 셋째: 날마다 같은 시간인지(하루짜리)
     out["plan"]["steps"] = sorted(([n, x, y, next(iter(t)) if len(t) == 1 else ""] for n, (d, t) in steps.items() for x, y in lh_runs(d) if x >= b), key=lambda s: (s[1], s[3], s[0]))
     wins = sorted({w for w in wins if w >= b})
     if wins:

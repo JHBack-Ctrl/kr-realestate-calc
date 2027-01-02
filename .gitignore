@@ -37,3 +37,5 @@ node_modules/
 /tools/data/rone_week.json
 # 하루 한 번 받는 한국부동산원 달·분기 통계(2026-12-31)
 /tools/data/rstats.json
+# 배포할 때 빌드가 만드는 청약 달력 「캘린더에 넣기」 일정 파일(2027-01-02)
+/cal/

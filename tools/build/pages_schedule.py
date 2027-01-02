@@ -4,7 +4,7 @@
 # 빌드는 날짜순으로만 놓는다. 「접수 중」「D-3」처럼 오늘에 따라 바뀌는 구분은 js/subscription-schedule.js가 방문자 화면에서 한다
 # (빌드한 날에 따라 결과가 달라지면 멱등이 깨지고, 하루 한 번 새로 받는 사이에도 날짜는 넘어간다).
 # 자료는 바깥에서 온 것이라 글자는 모두 esc()를 거친다. 링크는 받을 때 청약홈·LH 주소만 남긴 것이다.
-import datetime, html
+import datetime, glob, hashlib, html, os
 from site_core import *
 
 MAIN_REGIONS = ["서울", "경기", "인천"]   # 나머지 시·도는 화면에서 「그 외 지역」으로 묶는다(운영자 결정 2026-12-22: 「지방」이라고 쓰지 않는다)
@@ -65,20 +65,127 @@ def lh_meta(it):
     plan, out = it.get("plan") or {}, []
     if plan.get("time"):
         a, b, same = plan["time"]
-        out.append(f"신청&nbsp;시간&nbsp;{esc(a)}~{esc(b)}" if same else f"신청&nbsp;첫날&nbsp;{esc(a)}부터 마지막&nbsp;날&nbsp;{esc(b)}까지")
+        out.append(f"신청&nbsp;시간&nbsp;{esc(a)}~{esc(b)}" if same or it["rcpt"][0] == it["rcpt"][1] else f"신청&nbsp;첫날&nbsp;{esc(a)}부터 마지막&nbsp;날&nbsp;{esc(b)}까지")
     if plan.get("vary"): out.append("단지나&nbsp;대상마다 날짜가&nbsp;다름")
     return out
 
 def unit(it): return "실" if it["kind"] in ("오피스텔", "생활숙박시설") else "세대"
 
-def card(it, results=frozenset(), more="", to=None):
-    """more: 날짜 아래에 넣을 단지 목록(LH 임대·공공분양 쪽), to: 공고 링크를 바꿀 때의 (주소, 글자)"""
+# ---------------- 「캘린더에 넣기」 (2027-01-02) ----------------
+# 남은 접수일과 발표일을 방문자의 캘린더에 넣는 단추. 빌드는 카드에 표시만 붙이고(공고 번호 data-n, 접수 시각 data-t, 날짜가 다른 공고 data-vary, 줄의 표 data-k)
+# 줄마다 일정 파일 cal/<공고 번호>-<줄의 표>.ics를 만든다. 단추와 펼치는 칸은 js/cal-add.js가 방문한 날을 보고 만든다.
+# 제목과 설명은 구글 주소(js/cal-add.js)와 파일(여기)이 같아야 하니 한쪽을 고치면 다른 쪽도 고칠 것(verify가 견준다)
+CAL_ADD = True   # False로 바꾸고 빌드하면 단추, 표시, 파일이 모두 사라진다
+CAL_TABS = ("apt", "offi", "remn", "rent")   # 상가·토지는 넣지 않는다
+# 청약홈으로만 받는 종류의 접수 시각. 국민·신혼희망타운·임대는 LH청약플러스로 받는 곳이 있어 시각이 다르다. LH 자료에 날마다 같은 신청 시간이 있을 때만 그 시각을 쓴다
+CAL_HOURS, CAL_HOUR_KINDS = ("09:00", "17:30"), ("민영", "오피스텔", "도시형생활주택", "생활숙박시설", "무순위·잔여", "임의공급", "계약취소 재공급")
+# 단지나 대상마다 날짜가 다른 LH 임대(plan.vary). 신청 기간이 여러 곳의 날을 합친 처음과 끝이라 마감하는 날이 내 날이 아닐 수 있다. 펼친 칸과 일정 설명에 이 말을 넣고 제목 끝에도 날짜를 확인하라고 적는다
+CAL_VARY = "단지나 대상마다 날짜가 다릅니다. 내 날짜는 공고에서 확인하세요."
+def cal_vary(it): return bool((it.get("plan") or {}).get("vary"))
+def cal_ask(vary, hours):
+    """제목 끝에 붙이는 말. 시각을 모르는 일정은 오전 9시부터 30분으로 넣는다"""
+    return "" if hours and not vary else f" ({'시각은' if not vary else '날짜는' if hours else '날짜와 시각은'} 공고 확인)"
+WIN = "당첨자 발표"
+CAL_KEYS = {"특별공급": "sp", "일반공급": "gen", "접수": "rc", "신청": "rc", WIN: "win",
+            **{f"{n}순위{t}": f"r{n}{k}" for n in (1, 2) for t, k in (("", ""), (" 해당지역", "-local"), (" 기타경기", "-gg"), (" 기타지역", "-etc"))}}
+
+def cal_id(it):
+    """주소와 파일 이름에 쓰는 공고 번호. 청약홈은 같은 번호가 두 번 적혀 오니(2026000608-2026000608) 한 번만 쓴다. 바깥 자료라 영문·숫자·줄표가 아닌 글자가 있으면 쓰지 않는다"""
+    a, _, b = str(it["id"]).partition("-"); n = a if a == b else str(it["id"])
+    return n if re.fullmatch(r"[A-Za-z0-9-]{1,40}", n) else ""
+
+def cal_items(data):
+    """단추를 붙일 공고 {공고 번호: 공고}. 같은 번호가 둘 이상에 붙어 오면 어느 공고인지 가릴 수 없어 모두 뺀다"""
+    its = [(cal_id(it), it) for it in data["items"] if receipt_rows(it)] if CAL_ADD else []
+    ns = [n for n, _ in its]
+    return {n: it for n, it in its if n and ns.count(n) == 1 and cat_of(it) in CAL_TABS and not close_only(it)}
+
+def cal_rows(it):
+    """캘린더에 넣을 수 있는 줄 (표, 이름, [첫날, 마지막 날], 접수인지). 표는 일정의 UID에 들어가 날짜가 정정돼도 그대로다. 같은 이름이 또 나오면 -2, -3을 붙인다"""
+    seen, out, had = {}, [], set()
+    for n, v, rc in [(n, v, True) for n, v in receipt_rows(it)] + [(n, v, False) for n, v in after_rows(it) if n == WIN]:
+        if (n, *v) in had: continue   # 이름과 날짜가 모두 같은 줄은 하나로
+        had.add((n, *v))
+        k = CAL_KEYS.get(n) or "n" + hashlib.sha1(n.encode()).hexdigest()[:6]
+        seen[k] = seen.get(k, 0) + 1
+        out.append((k + (f"-{seen[k]}" if seen[k] > 1 else ""), n, v, rc))
+    return out
+
+def cal_hours(it):
+    """접수 시각 (시작, 끝). 모르면 None"""
+    if it["kind"] in CAL_HOUR_KINDS: return CAL_HOURS
+    t = (it.get("plan") or {}).get("time") or ["", "", False]
+    return (t[0], t[1]) if t[2] and all(re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", x) for x in t[:2]) and t[0] < t[1] else None
+
+def hm_text(t):   # 「오후 5시 30분」
+    h, m = int(t[:2]), int(t[3:]); return f"{'오전' if h < 12 else '오후'} {h if h < 13 else h - 12}시" + (f" {m}분" if m else "")
+
+def cal_clean(s): return re.sub(r"[\s\ufeff]+", " ", re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]", " ", str(s))).strip()
+def ics_text(s): return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+def ics_fold(line):
+    """한 줄은 75바이트까지. 한글과 「\\\\n」이 중간에서 잘리지 않게 글자 단위로 접고, 이어지는 줄은 빈칸 하나로 시작한다"""
+    out, cur, n = [], "", 0
+    for ch in re.findall(r"\\.|.", line):
+        b = len(ch.encode())
+        if n + b > 75: out.append(cur); cur, n = " ", 1
+        cur += ch; n += b
+    return "\r\n".join(out + [cur])
+def ics_utc(day, t): return (datetime.datetime.fromisoformat(f"{day}T{t}:00+09:00")).astimezone(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+def cal_event(n, key, it, name, day, rc, end, at):
+    """일정 하나의 .ics. at: 그 탭의 자료를 받은 시각"""
+    hours, vary = cal_hours(it) if rc else None, cal_vary(it)
+    word = "접수" if rc else "발표"; d = _d(at[:10])
+    a, b = hours or ("09:00", "09:30")
+    desc = ([CAL_VARY] if vary else []) + [f"{word} 시각: " + (f"{hm_text(a)}~{hm_text(b)}" if hours else "공고에서 확인하세요"), "공고: " + cal_clean(it["url"] or (LH_HOME if is_lh(it) else APPLYHOME_HOME)), "청약 달력: " + BASE + SCHEDULE_PAGE,
+            f"{d.year}년 {d.month}월 {d.day}일에 받은 자료입니다. 정정될 수 있으니 공고를 다시 확인하세요."]
+    # 알림 문구. 「곧」은 시각을 아는 접수에만 쓴다. 마감하는 날은 아침 9시부터라 「곧 마감」이 아니라 「오늘 마감」
+    soon = (f"내일 {WIN}", f"오늘 {WIN}") if not rc else ("내일 청약 접수 마감", "오늘 청약 접수 마감") if end else ("내일 청약 접수", "곧 청약 접수" if hours and not vary else "오늘 청약 접수일")
+    if vary: soon = tuple(x + cal_ask(True, True) for x in soon)
+    title = f"[청약] {cal_clean(it['name'])} · {cal_clean(name)}{' 마감' if end else ''}{cal_ask(vary, hours)}"
+    alarm = lambda when, text: ["BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:" + when, "DESCRIPTION:" + ics_text(text), "END:VALARM"]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:-//{BASE.split('/')[2]}//subscription-schedule//KO", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT", f"UID:{n}-{key}@{BASE.split('/')[2]}",
+             "DTSTAMP:" + ics_utc(at[:10], at[11:16]), "SEQUENCE:0", "DTSTART:" + ics_utc(day, a), "DTEND:" + ics_utc(day, b), "SUMMARY:" + ics_text(title), "DESCRIPTION:" + ics_text("\n".join(desc)), "URL:" + BASE + SCHEDULE_PAGE,
+             *alarm("-P1D", soon[0]), *alarm("-PT30M", soon[1]), "END:VEVENT", "END:VCALENDAR"]
+    return "".join(ics_fold(x) + "\r\n" for x in lines)
+
+def tab_at(data, cat):
+    """그 탭의 자료를 받은 시각. 청약홈과 LH가 섞인 탭은 먼저 받은 쪽"""
+    return min(((data.get("got") or {}).get(it["src"], data["fetched"]) for it in data["items"] if receipt_rows(it) and cat_of(it) == cat), default=data["fetched"])
+
+def cal_files(data=None):
+    """{파일 이름: 내용}. 자료를 받은 날보다 앞선 날짜는 만들지 않는다. 며칠 받는 줄은 시작하는 날(표 그대로)과 마감하는 날(-end)로 둘"""
+    data = data or APPLYHOME; out, ats = {}, {c: tab_at(data, c) for c in CAL_TABS}
+    for n, it in cal_items(data).items():
+        at = ats[cat_of(it)]
+        for k, name, (b, e), rc in cal_rows(it):
+            for key, day, end in [(k, b, False)] + ([(k + "-end", e, True)] if b != e else []):
+                if day < at[:10]: continue
+                f = f"{n}-{key}.ics"
+                assert f not in out and re.fullmatch(r"[A-Za-z0-9-]+\.ics", f), f"일정 파일 이름이 겹치거나 쓸 수 없음: {f}"
+                out[f] = cal_event(n, key, it, name, day, rc, end, at)
+    return out
+
+def write_cal_files():
+    """cal/ 폴더를 새로 만든다. 끝난 공고의 파일은 남기지 않고, 넣을 것이 없으면 폴더도 두지 않는다"""
+    files, d = cal_files(), os.path.join(ROOT, "cal")
+    for p in glob.glob(os.path.join(d, "*.ics")): os.remove(p)
+    if files: os.makedirs(d, exist_ok=True)
+    elif os.path.isdir(d) and not os.listdir(d): os.rmdir(d)
+    for f, t in files.items():
+        with open(os.path.join(d, f), "wb") as o: o.write(t.encode())   # 줄 끝이 CRLF라 글자 그대로 쓴다
+    if files: print(f"wrote cal/*.ics {len(files)}개")
+
+def card(it, results=frozenset(), more="", to=None, cal=""):
+    """more: 날짜 아래에 넣을 단지 목록(LH 임대·공공분양 쪽), to: 공고 링크를 바꿀 때의 (주소, 글자), cal: 「캘린더에 넣기」를 붙일 공고 번호(청약 달력에서만)"""
     rows = receipt_rows(it)
     start = min(v[0] for _, v in rows); rend = max(v[1] for _, v in rows)
     after = after_rows(it)
     end = max([rend] + [v[1] for _, v in after])
     before = [("정정 공고" if re.match(r"\s*\[[^\]]*정정", it["name"]) else "공고 게시", [it["notice"]] * 2)] if is_lh(it) and it["notice"] else []
-    li = "".join(f'<li data-b="{v[0]}" data-e="{v[1]}"{r}><span>{esc(n)}</span><b>{day_year(v[0]) if not r and v[0] == it["notice"] and (_d(end) - _d(v[0])).days > 180 else span_text(v)}</b></li>' for r, g in (("", before), (" data-r", rows), ("", after)) for n, v in g)
+    ks = {(n, *v): k for k, n, v, _ in cal_rows(it)} if cal else {}
+    key = lambda n, v: f' data-k="{ks[n, *v]}"' if (n, *v) in ks else ""
+    li = "".join(f'<li data-b="{v[0]}" data-e="{v[1]}"{r}{key(n, v)}><span>{esc(n)}</span><b>{day_year(v[0]) if not r and v[0] == it["notice"] and (_d(end) - _d(v[0])).days > 180 else span_text(v)}</b></li>' for r, g in (("", before), (" data-r", rows), ("", after)) for n, v in g)
     meta = ([esc(it["addr"])] if it["addr"] else []) + lh_meta(it)
     if it["units"]: meta.append(f'공급&nbsp;{it["units"]:,}{unit(it)}')
     if len(it["movein"]) == 6: meta.append(f'입주&nbsp;예정&nbsp;{it["movein"][:4]}년&nbsp;{int(it["movein"][4:])}월')
@@ -89,7 +196,7 @@ def card(it, results=frozenset(), more="", to=None):
     url, label = (it["url"], ("LH" if is_lh(it) else site) + " 공고 보기") if it["url"] else (home, site + "에서 찾기")
     if to: url, label = to
     sub = f'<span>{esc(it["sub"])}</span>' if is_lh(it) and it["sub"] and it["sub"] != it["kind"] else ""
-    return start, region, f'''<article class="sch" data-cat="{cat_of(it)}"{' data-close' if close_only(it) else ""} data-region="{region}" data-kind="{esc(it["kind"])}" data-start="{start}" data-rend="{rend}" data-win="{" ".join(win_days(it))}" data-end="{end}">
+    return start, region, f'''<article class="sch" data-cat="{cat_of(it)}"{' data-close' if close_only(it) else ""}{f' data-n="{cal}"' if cal else ""}{f' data-t="{"-".join(cal_hours(it))}"' if cal and cal_hours(it) else ""}{' data-vary' if cal and cal_vary(it) else ""} data-region="{region}" data-kind="{esc(it["kind"])}" data-start="{start}" data-rend="{rend}" data-win="{" ".join(win_days(it))}" data-end="{end}">
           <p class="sch-tags"><span class="sch-state" hidden></span><span>{region.replace(" ", " · ")}</span><span>{esc(it["kind"])}</span>{sub}</p>
           <h4>{esc(it["name"])}</h4>
           <p class="sch-meta">{" · ".join(meta)}</p>
@@ -106,11 +213,11 @@ def stamp_text(t):
 
 def cat_tabs(data, items):
     """종류 탭. 공고가 하나도 없는 종류는 탭을 만들지 않는다(LH를 아직 못 받은 때 등). 자료 안내와 받은 날은 종류마다 달라 탭에 담아 둔다"""
-    got, out = data.get("got") or {}, ""
+    out = ""
     for c, name, title, _ in CATS:
         its = [it for it in items if cat_of(it) == c]
         if not its: continue
-        at = min(got.get(it["src"], data["fetched"]) for it in its)
+        at = tab_at(data, c)
         lh, ah = any(is_lh(it) for it in its), any(not is_lh(it) for it in its)
         src = " · ".join(n for n, on in (("청약홈 모집공고", ah), ("LH 공고", lh)) if on)
         hint = f"{src} {len(its)}건, {stamp_text(at)}에 받은 자료입니다. 그 뒤 바뀐 공고는 다음에 받을 때 반영됩니다."
@@ -143,7 +250,8 @@ def schedule_list(data):
       <p>청약 일정 자료를 아직 받지 못했습니다. 지금 접수하는 단지는 <a href="{APPLYHOME_HOME}" target="_blank" rel="noopener">청약홈</a>에서 볼 수 있습니다.</p>
     </section>'''
     results = {r["id"] for r in data.get("results") or [] if r["types"]}   # 경쟁률이 나온 단지는 결과 쪽으로 잇는다
-    cards = sorted((card(it, results) for it in items), key=lambda c: c[0])   # 받은 순서(이름·번호)는 파이썬 정렬이 지켜 준다
+    cal = {id(it): n for n, it in cal_items(data).items()}
+    cards = sorted((card(it, results, cal=cal.get(id(it), "")) for it in items), key=lambda c: c[0])   # 받은 순서(이름·번호)는 파이썬 정렬이 지켜 준다
     days = {}
     for start, _, h in cards: days.setdefault(start, []).append(h)
     groups = "".join(f'''
@@ -226,7 +334,9 @@ def how_to(data):
     # 단추·탭 쓰는 법(2026-12-27에 안내 글 guide-subscription-calendar에서 옮김). 자료가 비면 탭도 달력도 없어 내지 않는다
     if not data["items"]:
         return ""
-    return '''
+    cal = '''
+          <li><strong>캘린더에 넣기</strong>를 누르고 접수일이나 발표일을 하나 고르면 그 일정을 내 휴대폰이나 컴퓨터의 캘린더에 넣을 수 있습니다. 상가·토지에는 이 단추가 없습니다</li>''' if CAL_ADD else ""
+    return f'''
     <section class="card">
       <h2>달력 보는 법</h2>
       <div class="prose">
@@ -234,7 +344,7 @@ def how_to(data):
           <li><strong>종류</strong>를 고릅니다. 공고가 없는 종류는 탭이 나오지 않습니다</li>
           <li><strong>지역</strong>을 고릅니다. 서울·경기·인천은 바로 고르고, 다른 곳은 「그 외 지역」을 누른 뒤 시·도를 고릅니다</li>
           <li><strong>날짜</strong>를 누르면 그날 접수하는 곳이 아래에 나옵니다. 아파트는 특별공급인지 1순위인지도 같이 보입니다</li>
-          <li><strong>목록</strong>은 날짜별과 지역별로 바꿔 봅니다. 「공고 보기」를 누르면 청약홈이나 LH의 원래 공고가 열립니다</li>
+          <li><strong>목록</strong>은 날짜별과 지역별로 바꿔 봅니다. 「공고 보기」를 누르면 청약홈이나 LH의 원래 공고가 열립니다</li>{cal}
         </ol>
         <p>「달력에 표시」를 「당첨자 발표일」로 바꾸면 발표일이 겹치는 단지가 한 칸에 모입니다. 접수 시각과 취소, 인증서처럼 넣는 날 막히기 쉬운 것은 <a href="guide-subscription-calendar.html">접수 전날부터 확인할 것</a>에 있습니다.</p>
       </div>
@@ -331,12 +441,13 @@ def schedule_page(data=None):
         ("접수는 어디에서 하나요?", ["청약홈 공고는 대부분 청약홈에서, LH 공고는 LH청약플러스에서 접수합니다. SH·GH 같은 공사는 자기 누리집에서 받기도 합니다. 공고문의 「접수처」를 확인하세요."]),
         ("단지를 고르는 순서가 있나요?", ["없습니다. 받은 공고를 날짜가 빠른 순서로만 놓습니다. 특정 단지를 추천하거나 광고비를 받고 올리지 않습니다."]),
     ])
-    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=["js/subscription-schedule.js"],
+    return page(title, desc, f, main, extra_head=breadcrumb_ld(name, f), scripts=(["js/cal-add.js"] if CAL_ADD and data["items"] else []) + ["js/subscription-schedule.js"],
                 disclaimer="본 일정은 청약홈과 LH의 공개 자료를 옮긴 참고용입니다. 접수일과 자격은 반드시 공고문으로 확인하세요.")
 
 SCHEDULE_PAGES = {SCHEDULE_PAGE: schedule_page}
 
 if __name__ == "__main__":   # verify.js가 가짜 자료로 그린 쪽을 시험할 때 쓴다: python3 pages_schedule.py < 자료.json
-    import sys   # 「home」을 붙이면 홈의 「다가오는 청약 일정」 묶음만 그린다
+    import sys   # 「home」을 붙이면 홈의 「다가오는 청약 일정」 묶음만, 「cal」은 일정 파일을 {이름: 내용}으로, 「nocal」은 「캘린더에 넣기」를 끈 쪽을 낸다
     data = json.load(sys.stdin)
-    sys.stdout.write(home_upcoming(data) if "home" in sys.argv[1:] else schedule_page(data))
+    if "nocal" in sys.argv[1:]: CAL_ADD = False
+    sys.stdout.write(home_upcoming(data) if "home" in sys.argv[1:] else json.dumps(cal_files(data)) if "cal" in sys.argv[1:] else schedule_page(data))
