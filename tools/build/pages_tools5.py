@@ -1,7 +1,7 @@
 # 계산기 9차(2026-12): 집 살 때 필요한 현금, 보유세(재산세 + 종부세), 상가 임대료(환산보증금·5% 상한)
 # 앞의 둘은 원래 계산기의 스크립트를 "lib:js/…"로 먼저 불러 그 식을 그대로 쓴다. 세율을 여기나 새 js에 다시 적지 말 것.
 from site_core import *
-from pages_new import money, apt_load, num, seg, date, check, first300_field, form_open, form_close, hero, result_hero, layout
+from pages_new import money, apt_load, gong_load, num, seg, date, check, first300_field, form_open, form_close, hero, result_hero, layout
 from pages_cgt import select
 from pages_tools2 import head_for
 from pages_tax import _breakdown
@@ -30,7 +30,7 @@ def home_buying_cash_page():
     faq = [
         ("취득세나 복비도 대출로 낼 수 있나요?", ["주택담보대출은 집값에 대해 나오는 돈이라 취득세, 중개보수, 등기비용은 따로 현금으로 준비해야 합니다. 6억원 집에 2억 4,000만원을 빌리면 집값에서 대출을 뺀 3억 6,000만원에 세금과 비용 1,130만원쯤이 더 듭니다. 취득세는 카드로 나눠 내는 방법도 있으니 위택스에서 확인하세요."]),
         ("계약금은 꼭 10%인가요?", ["법으로 정한 비율은 아니고 관행입니다. 매도인과 합의하면 5%로 줄이거나 가계약금을 나눠 내기도 합니다. 대출은 잔금 치르는 날 나오므로 계약금과 중도금은 모두 내 돈으로 먼저 내야 합니다."]),
-        ("공시가격을 비우면 어떻게 되나요?", ["국민주택채권은 공시가격으로 정하는데, 비워 두면 집값의 70%로 추정합니다. 2026년 아파트 공시가격은 평균 시세의 69%입니다. 단독·다가구주택은 비율이 더 낮으니 부동산공시가격알리미에서 찾아 넣으세요."]),
+        ("공시가격을 비우면 어떻게 되나요?", ["국민주택채권은 공시가격으로 정하는데, 비워 두면 집값의 70%로 추정합니다. 2026년 아파트 공시가격은 평균 시세의 69%입니다. 아파트와 빌라는 칸 아래 「공시가격 불러오기」에서 찾아 넣을 수 있습니다. 단독·다가구주택은 비율이 더 낮으니 부동산공시가격 알리미에서 찾아 넣으세요."]),
         ("등기비용 계산기와 금액이 조금 다릅니다", ["채권 할인율의 처음 값이 다르기 때문입니다. 등기비용 계산기는 예시로 10%, 이 계산기는 14%에서 시작합니다. 할인율은 날마다 바뀌는데 2026년 10월과 11월에 13~16% 사이로 보도돼 최근 값에 가깝게 두었습니다. 같은 할인율을 넣으면 같은 금액이 나옵니다."]),
         ("분양받은 아파트도 계산할 수 있나요?", ["기존 집을 사고파는 경우에 맞춘 계산기입니다. 분양이면 중개보수 칸에 0을 넣고, 집값에는 발코니 확장비와 옵션까지 더한 금액을 넣으세요. 취득세가 그 금액으로 매겨집니다. 중도금 후불이자는 「이사·수리와 그 밖의 돈」에 더하면 됩니다."]),
         ("전세 낀 집을 사면요?", ["「이어받는 전세보증금」에 넣으면 그만큼 필요한 돈이 줄어듭니다. 나중에 세입자가 나갈 때 돌려줄 돈이라 갚을 돈은 그대로입니다. 토지거래허가구역에서는 직접 들어가 살 사람만 허가받는 것이 원칙입니다. 다만 2026년 5월 12일부터 계속 무주택인 사람은 2026년 10월 1일에 이미 세를 주고 있던 집을 살 수 있고, 들어가 사는 시기를 임대차가 끝날 때까지 미룰 수 있다고 발표됐습니다(2027년 12월 31일까지 신청). 요건은 관할 구청에 확인하세요."]),
@@ -42,7 +42,7 @@ def home_buying_cash_page():
         select("situation", "이 집을 산 뒤 주택 수", [("one", "1주택 (또는 일시적 2주택)"), ("nonadj2", "비조정지역 2주택"), ("adj2", "조정대상지역 2주택"), ("nonadj3", "비조정지역 3주택"), ("adj3", "조정대상지역 3주택 이상"), ("nonadj4", "비조정지역 4주택 이상")]) + \
         check("firstHome", "생애 처음 사는 집 (취득세 감면)", "12억원 이하 집이면 취득세를 200만원까지 덜 냅니다. 켜면 한도가 300만원인 집인지도 고를 수 있습니다.") + first300_field() + \
         check("large", "전용면적 85㎡ 초과") + \
-        _group("비용을 더 정확하게", money("std", "공시가격", "420,000,000", help_="비우면 집값의 70%로 추정합니다") +
+        _group("비용을 더 정확하게", money("std", "공시가격", "420,000,000", help_="비우면 집값의 70%로 추정합니다") + gong_load("std", "공시가격", region=("region", "metro")) +
                select("region", "주택 소재지", [("metro", "특별시·광역시"), ("other", "그 밖의 지역")]) +
                num("discount", "채권 할인율", "14", "%", step="0.01", help_="채권을 사서 바로 팔 때 떼이는 비율입니다. 날마다 바뀌며 2026년 11월 24일 13.8%로 보도됐습니다") +
                money("fee", "중개보수 (부가세 포함)", "2,640,000", help_="비우면 법정 상한에 부가세 10%를 더한 금액으로 계산합니다") +
@@ -95,6 +95,7 @@ def holding_tax_page():
     path = "holding-tax.html"
     faq = [
         ("보유세는 언제 내나요?", ["재산세는 7월 16~31일과 9월 16~30일에 절반씩, 종합부동산세는 12월 1~15일에 냅니다. 6월 1일에 집을 가진 사람이 그해 세금을 모두 냅니다. 재산세 본세가 20만원 이하인 집은 7월에 한 번에 나옵니다."]),
+        ("공시가격은 어디서 찾나요?", ["공시가격 칸 아래 「공시가격 불러오기」에서 시·군·구를 고르고 아파트나 빌라 이름을 넣으세요. 국토교통부 공동주택 공시가격을 모은 자료이고, 처음에는 그 면적의 가운데값이 들어갑니다. 최저나 최고 값으로 바꿔 세금이 얼마나 달라지는지 볼 수 있습니다.", "층과 방향에 따라 값이 다르니 우리 집 공시가격은 부동산공시가격 알리미에서 동과 호로 확인하세요. 단독·다가구주택은 이 자료에 없어 알리미에서 찾아 넣어야 합니다."]),
         ("집이 두 채인데 재산세를 합쳐서 매기나요?", ["재산세는 집마다 따로 계산해 더하고, 종부세는 사람마다 가진 집의 공시가격을 합쳐 계산합니다. 그래서 공시가격 합계가 같아도 한 채를 가졌을 때와 두 채를 가졌을 때 세금이 다릅니다."]),
         ("부부가 한 채씩 가지면 각자 1주택인가요?", ["1세대 1주택은 세대 전체로 봅니다. 부부가 한 채씩 가지면 세대가 두 채를 가진 것이라 재산세 1주택 특례와 종부세 12억원 공제를 받지 못하고, 종부세는 각자 9억원을 뺍니다. 소유자를 「배우자」로 고르면 그렇게 계산합니다."]),
         ("부부 공동명의 1주택은 어떻게 계산하나요?", ["따로 신청하지 않으면 각자 지분에서 9억원씩 빼고, 9월 16~30일에 신청하면 한 사람이 가진 것으로 보고 12억원과 고령자·장기보유 공제를 적용합니다. 소유자를 「부부 공동」으로 고르면 두 금액을 나란히 보여 줍니다."]),
@@ -104,7 +105,7 @@ def holding_tax_page():
     houses = ""
     for k in range(1, MAX_HOUSES + 1):
         houses += f'<div id="h{k}"{"" if k == 1 else " hidden"}>' + money(f"p{k}", f"집 {k} 공시가격" if k > 1 else "공시가격", ["1,500,000,000", "500,000,000", "300,000,000", "300,000,000", "300,000,000"][k - 1]) + \
-            select(f"own{k}", f"집 {k} 소유자" if k > 1 else "소유자", [("me", "나"), ("sp", "배우자"), ("both", "부부 공동 (5:5)")]) + "</div>"
+            gong_load(f"p{k}", f"집 {k} 공시가격" if k > 1 else "공시가격") + select(f"own{k}", f"집 {k} 소유자" if k > 1 else "소유자", [("me", "나"), ("sp", "배우자"), ("both", "부부 공동 (5:5)")]) + "</div>"
     prevs = "".join(f'<div id="yf{k}"{"" if k == 1 else " hidden"}>' + money(f"y{k}", f"집 {k} 작년 공시가격" if k > 1 else "작년 공시가격", ["1,250,000,000", "450,000,000", "280,000,000", "280,000,000", "280,000,000"][k - 1]) + "</div>" for k in range(1, MAX_HOUSES + 1))
     left = form_open([("one15", "1주택 15억"), ("joint20", "부부 공동 20억"), ("two", "2주택 10억 + 5억"), ("clear", "지우기")]) + \
         select("count", "우리 세대가 가진 주택 수", [(str(k), f"{k}채" if k > 1 else "1채 (1세대 1주택)") for k in range(1, MAX_HOUSES + 1)]) + houses + \
@@ -365,8 +366,8 @@ def my_home_page():
 MY_HOME_ROWS = [("3,000만원", "3억 2,320만원", "3억 3,680만원", "3억 7,390만원"), ("5,000만원", "3억 2,320만원", "4억 3,030만원", "4억 9,230만원"), ("7,000만원", "3억 2,320만원", "5억 2,380만원", "6억 1,030만원"), ("1억원", "3억 2,320만원", "6억 2,390만원", "6억 2,310만원")]
 
 TOOLS5_PAGES = {
-    "home-buying-cash.html": (home_buying_cash_page, ["lib:js/acquisition-tax.js", "lib:js/fee.js", "lib:js/registration-cost.js", "js/home-buying-cash.js", "js/apt-load.js"], "필요한 내 돈"),
-    "holding-tax.html": (holding_tax_page, ["lib:js/property-tax.js", "lib:js/comprehensive-property-tax.js", "js/holding-tax.js"], "1년 보유세"),
+    "home-buying-cash.html": (home_buying_cash_page, ["lib:js/acquisition-tax.js", "lib:js/fee.js", "lib:js/registration-cost.js", "js/home-buying-cash.js", "js/apt-load.js", "js/gong-load.js"], "필요한 내 돈"),
+    "holding-tax.html": (holding_tax_page, ["lib:js/property-tax.js", "lib:js/comprehensive-property-tax.js", "js/holding-tax.js", "js/apt-load.js", "js/gong-load.js"], "1년 보유세"),
     "commercial-rent.html": (commercial_rent_page, "js/commercial-rent.js", "환산보증금"),
     "car-tax.html": (car_tax_page, "js/car-tax.js", "1월에 내면"),
     "my-home.html": (my_home_page, ["lib:js/acquisition-tax.js", "lib:js/fee.js", "lib:js/registration-cost.js", "lib:js/home-buying-cash.js", "lib:js/dsr.js", "js/apt-load.js", "js/my-home.js"], "살 수 있는 집값"),

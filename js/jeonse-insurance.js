@@ -15,6 +15,9 @@
   var APPLY_BEFORE_HALF = true; // 계약기간 1/2 경과 전 신청
   var HUG_URL = 'https://www.khug.or.kr';
 
+  // 앞선 빚이 없을 때 이 집값으로 가입되는 보증금. 「공시가격 불러오기」(js/gong-load.js)도 이 식을 쓴다
+  S.hugMax = function (region, price) { return Math.min(DEPOSIT_CAP[region] || DEPOSIT_CAP.other, price * LTV_CAP / 100); };
+
   function readInput() {
     return { region: $('region').value, price: S.parseMoney($('price').value), deposit: S.parseMoney($('deposit').value), senior: S.parseMoney($('senior').value), multi: S.parseMoney($('multi').value),
       term: Math.floor(S.parseNonNegative($('term').value)) || 0, elapsed: Math.floor(S.parseNonNegative($('elapsed').value)) || 0,

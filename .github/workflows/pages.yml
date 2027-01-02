@@ -110,6 +110,15 @@ jobs:
           key: myhome-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: myhome-
 
+      # 공동주택 공시가격(계산기의 「공시가격 불러오기」). aptprice.yml이 파일이 바뀔 때만 받아 셈해 둔다. 가장 나중에 만든 묶음을 쓴다
+      - name: Restore public prices
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/data/pubprice.zip
+          key: pubprice-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pubprice-v1-
+
       - name: Refresh subscription schedule and apartment prices
         id: schedule
         env:
@@ -117,6 +126,15 @@ jobs:
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
           RONE_API_KEY: ${{ secrets.RONE_API_KEY }}
         run: bash tools/data/refresh_schedule.sh
+
+      # 위 단계가 apt/를 비우거나 다시 만들 수 있어 그 뒤에 푼다. 묶음이 없거나 깨졌으면 공시가격 없이 배포한다(계산기는 그대로 되고 불러오기만 「받지 못했습니다」가 나온다)
+      - name: Unpack public prices
+        run: |
+          Z=tools/data/pubprice.zip
+          if [ ! -f "$Z" ]; then echo "::warning::공시가격 묶음이 없어 공시가격 없이 배포합니다"; exit 0; fi
+          mkdir -p apt
+          if unzip -tq "$Z" && unzip -qo "$Z" 'p-*.json' -d apt && [ -s apt/p-index.json ]; then echo "공시가격 파일 $(ls apt | grep -c '^p-')개"
+          else rm -f apt/p-*.json; echo "::warning::공시가격 묶음을 풀지 못해 공시가격 없이 배포합니다"; fi
 
       - name: Save subscription data
         if: steps.schedule.outputs.fetched == 'true'

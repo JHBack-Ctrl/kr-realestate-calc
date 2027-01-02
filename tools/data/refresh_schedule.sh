@@ -34,7 +34,7 @@ timeout 300 python3 tools/data/fetch_rone.py || true   # 못 받으면 지난 �
 unset RONE_API_KEY
 
 undo() { if [ "${GITHUB_ACTIONS:-}" = true ]; then git checkout -q -- "$@" && git clean -fdq; rm -rf cal; fi; }   # 손으로 돌릴 때는 작업 중인 파일을 지우지 않는다. cal/(캘린더 일정 파일)은 .gitignore에 있어 따로 지운다
-# 빌드하고 자료와 상관없는 파일이 바뀌지 않았는지 본다. apt/, cal/, aptprice.json, villaprice.json, offiprice.json, myhome.json, onbid.json, rone_week.json, rstats.json은 .gitignore에 있어 여기 걸리지 않는다
+# 빌드하고 자료와 상관없는 파일이 바뀌지 않았는지 본다. apt/, cal/, aptprice.json, villaprice.json, offiprice.json, myhome.json, onbid.json, rone_week.json, rstats.json, pubprice.zip은 .gitignore에 있어 여기 걸리지 않는다
 build() {
   if ! python3 -B tools/build/build.py > /tmp/schedule-build.log 2>&1; then tail -5 /tmp/schedule-build.log; echo "::warning::$1 빌드가 실패했습니다"; return 1; fi
   local other; other=$(git status --porcelain | cut -c4- | grep -vxE "$ALLOWED")
@@ -66,6 +66,7 @@ if has_more; then
   keep rates
   [ "${GITHUB_ACTIONS:-}" = true ] && rm -f $MORE
 fi
+# 아래에서 apt/를 통째로 지울 수 있다. 공시가격(apt/p-….json)은 이 스크립트가 끝난 뒤 pages.yml이 푼다. 푸는 단계를 앞으로 옮기면 여기서 함께 지워진다
 if [ -s "$APT" ]; then
   if build "실거래가를 넣은"; then out "$fetched"; exit 0; fi
   keep rates

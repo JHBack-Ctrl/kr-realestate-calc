@@ -10,7 +10,7 @@
   <meta name="google-adsense-account" content="ca-pub-8294238973326626">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/site.css?v=e9e3df07">
+  <link rel="stylesheet" href="css/site.css?v=b6e3066d">
   <link rel="canonical" href="https://xn--989anm2s84p8on6teba611m.com/holding-tax.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -63,6 +63,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "재산세는 7월 16~31일과 9월 16~30일에 절반씩, 종합부동산세는 12월 1~15일에 냅니다. 6월 1일에 집을 가진 사람이 그해 세금을 모두 냅니다. 재산세 본세가 20만원 이하인 집은 7월에 한 번에 나옵니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "공시가격은 어디서 찾나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "공시가격 칸 아래 「공시가격 불러오기」에서 시·군·구를 고르고 아파트나 빌라 이름을 넣으세요. 국토교통부 공동주택 공시가격을 모은 자료이고, 처음에는 그 면적의 가운데값이 들어갑니다. 최저나 최고 값으로 바꿔 세금이 얼마나 달라지는지 볼 수 있습니다. 층과 방향에 따라 값이 다르니 우리 집 공시가격은 부동산공시가격 알리미에서 동과 호로 확인하세요. 단독·다가구주택은 이 자료에 없어 알리미에서 찾아 넣어야 합니다."
       }
     },
     {
@@ -184,31 +192,36 @@
               </div><div id="h1">              <div class="field">
                 <label for="p1">공시가격</label>
                 <div class="input-wrap"><input id="p1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1,500,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
-              </div>              <div class="field">
+              </div>
+              <details class="ld" data-gong data-price="p1" data-name="공시가격"><summary>공시가격 불러오기<small>아파트, 빌라</small></summary><div class="ld-b field"></div></details>              <div class="field">
                 <label for="own1">소유자</label>
                 <select id="own1"><option value="me">나</option><option value="sp">배우자</option><option value="both">부부 공동 (5:5)</option></select>
               </div></div><div id="h2" hidden>              <div class="field">
                 <label for="p2">집 2 공시가격</label>
                 <div class="input-wrap"><input id="p2" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 500,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
-              </div>              <div class="field">
+              </div>
+              <details class="ld" data-gong data-price="p2" data-name="집 2 공시가격"><summary>공시가격 불러오기<small>아파트, 빌라</small></summary><div class="ld-b field"></div></details>              <div class="field">
                 <label for="own2">집 2 소유자</label>
                 <select id="own2"><option value="me">나</option><option value="sp">배우자</option><option value="both">부부 공동 (5:5)</option></select>
               </div></div><div id="h3" hidden>              <div class="field">
                 <label for="p3">집 3 공시가격</label>
                 <div class="input-wrap"><input id="p3" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 300,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
-              </div>              <div class="field">
+              </div>
+              <details class="ld" data-gong data-price="p3" data-name="집 3 공시가격"><summary>공시가격 불러오기<small>아파트, 빌라</small></summary><div class="ld-b field"></div></details>              <div class="field">
                 <label for="own3">집 3 소유자</label>
                 <select id="own3"><option value="me">나</option><option value="sp">배우자</option><option value="both">부부 공동 (5:5)</option></select>
               </div></div><div id="h4" hidden>              <div class="field">
                 <label for="p4">집 4 공시가격</label>
                 <div class="input-wrap"><input id="p4" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 300,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
-              </div>              <div class="field">
+              </div>
+              <details class="ld" data-gong data-price="p4" data-name="집 4 공시가격"><summary>공시가격 불러오기<small>아파트, 빌라</small></summary><div class="ld-b field"></div></details>              <div class="field">
                 <label for="own4">집 4 소유자</label>
                 <select id="own4"><option value="me">나</option><option value="sp">배우자</option><option value="both">부부 공동 (5:5)</option></select>
               </div></div><div id="h5" hidden>              <div class="field">
                 <label for="p5">집 5 공시가격</label>
                 <div class="input-wrap"><input id="p5" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 300,000,000" data-money data-add><span class="suffix">원</span></div><div class="add-row" role="group" aria-label="금액 더하기" data-nosnippet><button type="button" data-n="100000000">+1억</button><button type="button" data-n="10000000">+1,000만</button><button type="button" data-n="1000000">+100만</button><button type="button" data-n="0">지우기</button></div>
-              </div>              <div class="field">
+              </div>
+              <details class="ld" data-gong data-price="p5" data-name="집 5 공시가격"><summary>공시가격 불러오기<small>아파트, 빌라</small></summary><div class="ld-b field"></div></details>              <div class="field">
                 <label for="own5">집 5 소유자</label>
                 <select id="own5"><option value="me">나</option><option value="sp">배우자</option><option value="both">부부 공동 (5:5)</option></select>
               </div></div><div id="joint-field" hidden>              <div class="field">
@@ -300,7 +313,7 @@
       <p>집마다 공시가격과 소유자를 넣으면 재산세와 종합부동산세를 함께 계산하고 7월, 9월, 12월에 낼 금액으로 나눠 보여 줍니다. 부부 공동명의와 최대 다섯 채까지, 작년 공시가격을 넣으면 세금이 오르는 폭의 상한도 반영합니다.</p>
       <p class="calc-terms">이 계산기에 나오는 용어: <a href='term-jaesanse.html'>재산세 과세기준일</a> · <a href='term-ilsegae-iljutaek.html'>1세대 1주택 비과세</a></p><!--auto:src-->
       <p class="calc-src">직접 확인할 곳: <a href="https://www.law.go.kr/법령/지방세법/제111조" target="_blank" rel="noopener">지방세법 제111조(재산세 세율)</a> · <a href="https://www.law.go.kr/법령/종합부동산세법/제9조" target="_blank" rel="noopener">종합부동산세법 제9조(세율)</a> · <a href="https://www.realtyprice.kr/" target="_blank" rel="noopener">부동산 공시가격 알리미</a></p><!--/auto:src-->
-      <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.12.22 · 수정 2027.01.01</p>
+      <p class="calc-date"><a href="about.html#how">100lab 작성</a> · 2026.12.22 · 수정 2027.01.02</p>
     </section>
     <section class="card related related-guides" aria-labelledby="rel-guides-title">
       <nav class="next-calcs" aria-label="다음에 볼 계산기"><span class="k">다음 계산</span><a class="chip" href="property-tax.html">재산세</a><a class="chip" href="comprehensive-property-tax.html">종합부동산세</a><a class="chip" href="capital-gains-tax.html">양도소득세</a></nav>
@@ -346,6 +359,13 @@
           <summary>보유세는 언제 내나요?</summary>
           <div class="a">
           <p>재산세는 7월 16~31일과 9월 16~30일에 절반씩, 종합부동산세는 12월 1~15일에 냅니다. 6월 1일에 집을 가진 사람이 그해 세금을 모두 냅니다. 재산세 본세가 20만원 이하인 집은 7월에 한 번에 나옵니다.</p>
+          </div>
+        </details>
+        <details>
+          <summary>공시가격은 어디서 찾나요?</summary>
+          <div class="a">
+          <p>공시가격 칸 아래 「공시가격 불러오기」에서 시·군·구를 고르고 아파트나 빌라 이름을 넣으세요. 국토교통부 공동주택 공시가격을 모은 자료이고, 처음에는 그 면적의 가운데값이 들어갑니다. 최저나 최고 값으로 바꿔 세금이 얼마나 달라지는지 볼 수 있습니다.</p>
+          <p>층과 방향에 따라 값이 다르니 우리 집 공시가격은 부동산공시가격 알리미에서 동과 호로 확인하세요. 단독·다가구주택은 이 자료에 없어 알리미에서 찾아 넣어야 합니다.</p>
           </div>
         </details>
         <details>
@@ -406,6 +426,8 @@
   <script src="js/analytics.js?v=2280d6f3"></script>
   <script src="js/property-tax.js?v=32ce8fc6" data-lib></script>
   <script src="js/comprehensive-property-tax.js?v=3be2f716" data-lib></script>
-  <script src="js/holding-tax.js?v=4883ec40"></script>
+  <script src="js/holding-tax.js?v=c19140fc"></script>
+  <script src="js/apt-load.js?v=57490a7b"></script>
+  <script src="js/gong-load.js?v=d876dcc7"></script>
 </body>
 </html>

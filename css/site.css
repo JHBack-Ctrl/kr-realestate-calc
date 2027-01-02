@@ -1969,6 +1969,59 @@ main:has(.more-tiles.searching) .sec-head span.n { display: none; }
 .ld-item b { display: block; font-size: 14px; overflow-wrap: anywhere; }
 .ld-item b small { font-size: 12px; font-weight: 500; color: var(--ink-3); }
 .ld-item span { display: inline-block; margin-right: 10px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+/* 계산기의 「공시가격 불러오기」(js/gong-load.js). 폰과 넓은 화면의 두 칸 배치에서 상자 폭이 제각각이라 화면 폭이 아니라 상자 폭으로 가른다 */
+.ld + .ld { margin-top: -8px; }
+.ld > summary small { margin: 0 12px 0 auto; font-size: 13px; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+[data-gong] > .ld-b { container: gl / inline-size; }
+[data-gong] .ld-item span { display: block; margin-right: 0; white-space: normal; }
+[data-gong] .ld-item small { display: inline-block; }
+[data-gong] i { font-style: normal; white-space: nowrap; }
+@container gl (min-width: 290px) { .ld-row { grid-template-columns: 2fr 3fr; } }
+.gl-on { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius-sm); }
+.gl-on[hidden] { display: none; }
+.gl-on div { flex: 1; min-width: 0; padding: 4px 0; }
+.gl-on b, .gl-on span { display: block; line-height: 1.5; overflow-wrap: anywhere; }
+.gl-on b { font-size: 14px; }
+.gl-on span { font-size: 13px; color: var(--ink-2); }
+.gl-on button { flex: none; min-height: 44px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); background: var(--fill); border: 0; border-radius: var(--radius-sm); cursor: pointer; }
+.gl-t { margin: 12px 0 8px; font-size: 13px; font-weight: 700; }
+.gl-v { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.gl-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gl-pick button { min-height: 44px; padding: 8px 0; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius-sm); cursor: pointer; }
+.gl-pick .on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.gl-pick span, .gl-pick b { display: block; line-height: 1.5; letter-spacing: -.02em; white-space: nowrap; }
+.gl-pick span { font-size: 12px; color: var(--ink-3); }
+.gl-pick b { font-size: 14px; }
+.gl-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 12px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius-sm); text-align: center; text-decoration: none; text-wrap: balance; cursor: pointer; }
+@media (hover: hover) { .gl-pick button:hover:not(.on), .gl-go:hover { border-color: var(--ink-3); } }
+.gl-go + .gl-go { margin-top: 8px; }
+.gl-sub { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.gl-on button:focus-visible, .gl-pick button:focus-visible, .gl-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ld-b .field-help a { color: inherit; font-weight: 600; white-space: nowrap; }
+.ld-b > .gl-a { margin-top: 12px; }
+@media (max-width: 339px) { .ld[data-see] > summary small { margin-right: 8px; font-size: 12px; } [data-rate]:not([data-see]) > summary small { display: none; } [data-rate]:not([data-see]) > summary::after { margin-left: auto; } }
+/* 좁으면 세 단추의 사이와 글자를 줄이고, 더 좁으면 세로로. 10억원(gl-w)과 100억원(gl-x)이 넘는 값은 글자가 길어 먼저 바뀐다 */
+@container gl (min-width: 264px) and (max-width: 295px) { .gl-pick { gap: 4px; } .gl-pick b { font-size: 13px; } }
+@container gl (min-width: 296px) and (max-width: 307px) { .gl-w { gap: 4px; } .gl-w b { font-size: 13px; } }
+@container gl (max-width: 263px) {
+  .gl-pick { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .gl-pick button { display: grid; grid-template-columns: auto 1fr auto; gap: 4px; align-items: center; padding: 4px 8px; text-align: left; }
+  .gl-pick b { grid-column: 3; grid-row: 1; font-size: 14px; }
+  .gl-pick .gl-s { grid-column: 2; grid-row: 1; }
+}
+@container gl (max-width: 263px) { .gl-w.gl-r .gl-s, .gl-x.gl-r .gl-s { grid-column: 2 / 4; grid-row: 2; text-align: right; } }
+@container gl (max-width: 295px) {
+  .gl-w { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .gl-w button { display: grid; grid-template-columns: auto 1fr auto; gap: 4px; align-items: center; padding: 4px 8px; text-align: left; }
+  .gl-w b { grid-column: 3; grid-row: 1; font-size: 14px; }
+  .gl-w .gl-s { grid-column: 2; grid-row: 1; }
+}
+@container gl (max-width: 355px) {
+  .gl-x { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .gl-x button { display: grid; grid-template-columns: auto 1fr auto; gap: 4px; align-items: center; padding: 4px 8px; text-align: left; }
+  .gl-x b { grid-column: 3; grid-row: 1; font-size: 14px; }
+  .gl-x .gl-s { grid-column: 2; grid-row: 1; }
+}
 
 /* ---------- 다크 ---------- */
 @media (prefers-color-scheme: dark) {

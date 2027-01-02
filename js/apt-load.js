@@ -42,7 +42,7 @@
 
   var box = $('apt-load'); if (!box) return;
   var SHOW = 6, body = box.querySelector('.ld-b'), to = box.getAttribute('data-price'), toName = box.getAttribute('data-name');
-  var sido, sgg, q, list, note, kind = '', unit = '단지', data = null, picked = null, asked = 0, filled = '', base = '';
+  var sido, sgg, q, list, note, kind = '', unit = '단지', data = null, picked = null, asked = 0, filled = '', base = '', put = 0, gong = document.querySelector('details[data-gong]');
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function option(v, t) { var o = el('option', '', t); o.value = v; return o; }
   function say(t) { note.textContent = t; }
@@ -58,10 +58,10 @@
       if (filled && $(jeonse).value === filled) { $(jeonse).value = ''; send(jeonse, 'input'); }
       filled = ''; tail = ' 이 ' + unit + (unit === '단지' ? '는' : '은') + ' 최근 새 전세가 없어 전세금은 넣지 않았습니다. 직접 넣어 주세요.';
     }
-    S.setMoney(to, h[SALE] * 10000); send(to, 'input');
+    put = h[SALE] * 10000; S.setMoney(to, put); send(to, 'input');
     picked = h; mark(btn);
     say(label(h) + ' 전용 ' + h[AREA] + '㎡의 매매 ' + won(h[SALE]) + '원을 ' + toName + ' 칸에 넣었습니다.' + tail +
-      (also.length ? ' ' + also.join('·') + '도 이 ' + unit + '에 맞췄습니다.' : '') + (h[SALE_N] < 3 ? ' 매매가 ' + h[SALE_N] + '건뿐이라 다른 거래도 함께 보세요.' : '') + (box.getAttribute('data-tail') ? ' ' + box.getAttribute('data-tail') : '') + (kind === 'v-' ? ' 보증기관은 빌라의 집값을 대체로 공시가격의 140%로 봅니다.' : ''));
+      (also.length ? ' ' + also.join('·') + '도 이 ' + unit + '에 맞췄습니다.' : '') + (h[SALE_N] < 3 ? ' 매매가 ' + h[SALE_N] + '건뿐이라 다른 거래도 함께 보세요.' : '') + (box.getAttribute('data-tail') ? ' ' + box.getAttribute('data-tail') : '') + (kind === 'v-' ? ' 보증기관은 빌라의 집값을 대체로 공시가격의 140%로 봅니다.' + (!gong ? '' : gong.hasAttribute('data-see') ? ' 아래 「공시가격 보기」에서 볼 수 있습니다.' : ' 아래 「공시가격 불러오기」로 넣어 보세요.') : ''));
   }
   function mark(btn) { [].forEach.call(list.children, function (b) { var on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
   function draw() {
@@ -129,8 +129,8 @@
       function (e) { body.textContent = ''; body.appendChild(el('p', 'field-help', e && e.message === '404' ? '실거래가 자료를 아직 받지 못했습니다.' : '실거래가를 불러오지 못했습니다. 접었다 다시 펼쳐 보세요.')); });
   }
   box.addEventListener('toggle', open); open();
-  // 값을 손으로 고치거나 예시·지우기를 누르면 고른 표시와 「넣었습니다」를 지운다
+  // 값을 손으로 고치거나 더하기 단추, 공시가격 불러오기, 예시·지우기로 바꾸면 고른 표시와 「넣었습니다」를 지운다
   function clear() { if (list && picked) { picked = null; mark(null); say(base); } }
-  $(to).addEventListener('input', function (e) { if (e.isTrusted) clear(); });
+  $(to).addEventListener('input', function () { if (S.parseMoney($(to).value) !== put) clear(); });
   S.$$('.chip[data-preset]').forEach(function (c) { c.addEventListener('click', clear); });
 })();

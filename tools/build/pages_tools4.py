@@ -1,7 +1,7 @@
 # 계산기 5차(2026-10): 연말정산 환급액, 등기비용, 연금저축·IRP 세액공제, 육아휴직 급여, 연차휴가, 주택임대소득세
 # 6차(2026-10): 종합소득세(프리랜서 3.3%)
 from site_core import *
-from pages_new import money, num, date, check, seg, form_open, form_close, hero, result_hero, layout
+from pages_new import money, gong_load, num, date, check, seg, form_open, form_close, hero, result_hero, layout
 from pages_cgt import select
 from pages_tools2 import head_for
 from pages_tax import _breakdown
@@ -75,13 +75,13 @@ def registration_cost_page():
     path = "registration-cost.html"
     faq = [
         ("셀프등기를 하면 얼마나 아끼나요?", ["법정 비용(취득세, 국민주택채권, 인지세, 신청수수료)은 같고, 법무사 보수만 줄어듭니다. 법무사 보수는 집값과 지역, 대출 여부에 따라 수십만원 선에서 정해집니다."]),
-        ("국민주택채권은 꼭 사야 하나요?", ["주택을 사서 소유권이전등기를 하려면 공시가격(시가표준액)에 따라 정해진 금액만큼 제1종 국민주택채권을 사야 합니다. 대부분 은행에서 사자마자 팔고(즉시 매도) 할인된 만큼만 부담합니다. 공시가격 2,000만원 미만이면 사지 않습니다."]),
+        ("국민주택채권은 꼭 사야 하나요?", ["주택을 사서 소유권이전등기를 하려면 공시가격(시가표준액)에 따라 정해진 금액만큼 제1종 국민주택채권을 사야 합니다. 대부분 은행에서 사자마자 팔고(즉시 매도) 할인된 만큼만 부담합니다. 공시가격 2,000만원 미만이면 사지 않습니다.", "아파트와 빌라는 칸 아래 「공시가격 불러오기」에서 건물과 면적을 골라 넣을 수 있습니다. 국토교통부 공동주택 공시가격이고, 살 집의 값은 부동산공시가격 알리미에서 동과 호로 확인하세요."]),
         ("할인율은 어디서 보나요?", ["매일 바뀝니다. 주택도시기금 사이트의 '매입대상금액 조회'나 채권을 사는 은행 창구에서 그날 기준으로 확인할 수 있습니다. 시장 금리가 오르면 할인율도 오릅니다."]),
         ("인지세는 누가 내나요?", ["매매계약서에 붙이는 세금으로 매도인과 매수인이 함께 냅니다. 계약서를 한 부 만들어 반씩 내는 경우가 많습니다. 주택은 매매가 1억원 이하면 없습니다. 전자수입인지로 냅니다."]),
         ("등기신청수수료는 왜 방법마다 다른가요?", ["2025년 8월 1일부터 서면(등기소 방문) 18,000원, 전자표준양식(인터넷으로 작성해 방문 제출) 15,000원, 전자신청(공동인증서로 온라인 제출) 10,000원입니다. 매매는 보통 등기소에 서류를 내야 해서 전자표준양식을 많이 씁니다."]),
     ]
     left = form_open([("s6", "서울 6억"), ("s9", "서울 9억"), ("l3", "그 밖 지역 3억"), ("clear", "지우기")]) + \
-        money("price", "매매가격", "600,000,000", help_="계약서 금액. 인지세에 씁니다") + money("std", "공시가격 (시가표준액)", "420,000,000", help_="부동산공시가격 알리미. 채권 매입액에 씁니다") + \
+        money("price", "매매가격", "600,000,000", help_="계약서 금액. 인지세에 씁니다") + money("std", "공시가격 (시가표준액)", "420,000,000", help_="부동산공시가격 알리미. 채권 매입액에 씁니다") + gong_load("std", "공시가격", region=("region", "metro")) + \
         select("region", "주택 소재지", [("metro", "특별시·광역시"), ("other", "그 밖의 지역")]) + \
         num("discount", "채권 즉시매도 할인율", "10", "%", step="0.01", help_="매일 바뀝니다. 10%는 예시이니 등기하는 날 확인하세요") + \
         select("method", "등기 신청 방법", [("eform", "전자표준양식 (작성 후 방문 제출)"), ("paper", "서면 (등기소 방문)"), ("online", "전자신청 (온라인 제출)")]) + \
@@ -495,7 +495,7 @@ def apartment_multiple_page():
 
 TOOLS4_PAGES = {
     "year-end-tax.html": (year_end_tax_page, "js/year-end-tax.js", "예상 환급액"),
-    "registration-cost.html": (registration_cost_page, "js/registration-cost.js", "등기비용 합계"),
+    "registration-cost.html": (registration_cost_page, ["js/registration-cost.js", "js/apt-load.js", "js/gong-load.js"], "등기비용 합계"),
     "pension-tax-credit.html": (pension_tax_credit_page, "js/pension-tax-credit.js", "세액공제"),
     "parental-leave.html": (parental_leave_page, "js/parental-leave.js", "육아휴직 급여 합계"),
     "annual-leave.html": (annual_leave_page, "js/annual-leave.js", "지금 연차"),
